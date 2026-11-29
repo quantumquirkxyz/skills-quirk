@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -166,9 +166,7 @@ test('issue report contains stable acceptance, rollback, cadence, and no-remote 
 });
 
 test('release-check blocks a dirty worktree and includes lockfile provenance', () => {
-  const hadArtifactDirectory = existsSync(ARTIFACTS);
-  const marker = path.join(ARTIFACTS, `.release-check-dirty-${process.pid}-${Date.now()}.tmp`);
-  mkdirSync(ARTIFACTS, { recursive: true });
+  const marker = path.join(REPO_ROOT, `.qslp-release-check-dirty-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}.tmp`);
   writeFileSync(marker, 'temporary dirty-worktree marker\n', 'utf8');
   try {
     const result = runCli(['release-check', '--json'], 1);
@@ -179,7 +177,6 @@ test('release-check blocks a dirty worktree and includes lockfile provenance', (
     assert.ok(Object.hasOwn(report.provenance.hashes, 'skills-lock.json'));
   } finally {
     rmSync(marker, { force: true });
-    removeCreatedArtifactDirectory(hadArtifactDirectory);
   }
 });
 
