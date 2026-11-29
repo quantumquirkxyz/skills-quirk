@@ -16,6 +16,8 @@ This project follows semantic versioning once releases are cut:
 
 - Added the governed QSLP skill lifecycle protocol, read-only lifecycle CLI, and lifecycle workflow tests.
 
+- Added vendor-neutral QSLP Autopilot invocation with bounded planning, typed handoffs, safety boundaries, and recovery state.
+
 ## [3.2.2] - 2026-11-27
 
 - Added vendor-neutral flat discovery aliases for every skill, including qualified aliases for domain-name collisions, so generic coding agents can invoke the full bundle without vendor-specific configuration.
