@@ -10,6 +10,8 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Fixed implementation validator branch isolation for detached and pull request CI runs.
+
 - Added migration evidence coverage for all canonical loop, project, and QA skills.
 
 ## [3.2.2] - 2026-11-27
