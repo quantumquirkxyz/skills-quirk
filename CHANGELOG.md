@@ -14,6 +14,8 @@ This project follows semantic versioning once releases are cut:
 
 - Added migration evidence coverage for all canonical loop, project, and QA skills.
 
+- Added the governed QSLP skill lifecycle protocol, read-only lifecycle CLI, and lifecycle workflow tests.
+
 ## [3.2.2] - 2026-11-27
 
 - Added vendor-neutral flat discovery aliases for every skill, including qualified aliases for domain-name collisions, so generic coding agents can invoke the full bundle without vendor-specific configuration.

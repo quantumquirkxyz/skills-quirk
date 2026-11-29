@@ -1,10 +1,11 @@
 {
   "name": "@quantumquirkxyz/skills-quirk",
-  "version": "3.2.5",
+  "version": "3.3.0",
   "type": "module",
   "description": "Quirk Skills — portable, validated skills bundle for AI coding agents",
   "scripts": {
     "test": "node --test .agents/skills/platform/tests/*.test.mjs tests/*.test.mjs",
+    "test:lifecycle": "node --test tests/skill-lifecycle.test.mjs",
     "inventory": "node scripts/skill-inventory.mjs",
     "baseline": "node scripts/baseline-report.mjs",
     "baseline:compare": "node scripts/baseline-scorecard.mjs",
