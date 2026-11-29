@@ -8,6 +8,12 @@ This project follows semantic versioning once releases are cut:
 - `MINOR` for new skills, new validators, new scenarios, or compatible workflow extensions.
 - `PATCH` for documentation fixes, template clarifications, and non-breaking validator fixes.
 
+## [Unreleased]
+
+- Fixed implementation validator branch isolation for detached and pull request CI runs.
+
+- Added migration evidence coverage for all canonical loop, project, and QA skills.
+
 ## [3.2.2] - 2026-11-27
 
 - Added vendor-neutral flat discovery aliases for every skill, including qualified aliases for domain-name collisions, so generic coding agents can invoke the full bundle without vendor-specific configuration.
