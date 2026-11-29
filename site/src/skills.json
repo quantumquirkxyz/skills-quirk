@@ -1,5 +1,5 @@
 {
-  "totalSkills": 272,
+  "totalSkills": 273,
   "categories": [
     "accessibility",
     "ai",
@@ -3131,6 +3131,26 @@
       ],
       "sideEffects": [],
       "path": ".agents/skills/qa/qa-security-testing"
+    },
+    {
+      "name": "qslp-autopilot",
+      "category": "routing",
+      "description": "Run a bounded, vendor-neutral QSLP delivery workflow from a target and objective, producing auditable planning, review, research, implementation, validation, versioning, release, publication, and post-merge artifacts without assuming a particular agent runtime.",
+      "version": "1",
+      "maturity": "experimental",
+      "risk": "high",
+      "trustTier": "4",
+      "capabilities": [
+        "orchestrate existing quirk Skills through typed artifact handoffs",
+        "parse and validate QSLP invocations",
+        "plan read-only by default and fail closed on ambiguity or stale evidence",
+        "preserve operation identity, fixed points, provenance, approvals, and recovery state"
+      ],
+      "sideEffects": [
+        "delegated-local-repository-effects-only",
+        "delegated-remote-effects-only-with-explicit-approval"
+      ],
+      "path": ".agents/skills/routing/qslp-autopilot"
     },
     {
       "name": "quant-backtest",
