@@ -24,7 +24,7 @@ function aliasName(skill) {
 
 test('every canonical skill has a vendor-neutral flat discovery alias', () => {
   const canonical = canonicalSkills(skillsRoot);
-  assert.equal(canonical.length, 272);
+  assert.equal(canonical.length, 273);
   assert.equal(new Set(canonical.map((skill) => skill.name)).size, canonical.length);
   for (const skill of canonical) {
     const alias = path.join(skillsRoot, aliasName(skill));
