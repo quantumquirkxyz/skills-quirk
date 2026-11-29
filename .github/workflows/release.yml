@@ -34,7 +34,24 @@ jobs:
       - name: Verify site drift (skills-to-site consistency)
         run: node scripts/generate-site-data.mjs --check
       - name: Verify quality scorer domain consistency
-        run: node .agents/skills/platform/quality-scorer.mjs --json .agents/skills/ | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(r.total>=60?'PASS':'FAIL'); process.exit(r.total<60?1:0)"
+        shell: bash
+        run: |
+          set -o pipefail
+          node .agents/skills/platform/scripts/evaluate-skills-by-domain.mjs --all
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('.agents/skills/platform/artifacts/evaluation/all-report.json', 'utf8'));
+          const errors = Array.isArray(report.errors) ? report.errors : [];
+          const valid = report.totalSkills > 0
+            && errors.length === 0
+            && Number.isFinite(report.avgScore)
+            && report.avgScore >= 60;
+          if (!valid) {
+            console.error(`FAIL: totalSkills=${report.totalSkills}, errors=${errors.length}, avgScore=${report.avgScore}`);
+            process.exit(1);
+          }
+          console.log(`PASS: ${report.totalSkills} skills, avgScore=${report.avgScore}`);
+          NODE
       - name: Verify prompt regression tests
         run: |
           GOLDEN_DIR=.agents/skills/platform/golden
