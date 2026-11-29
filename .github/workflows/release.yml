@@ -86,5 +86,77 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" --verify-tag --generate-notes --title "quirk Skills ${GITHUB_REF_NAME}"
-          echo "Release created successfully for ${GITHUB_REF_NAME}"
+          set -euo pipefail
+
+          tag="${GITHUB_REF_NAME}"
+          repository="${GITHUB_REPOSITORY}"
+          expected_commit="$(git rev-parse HEAD)"
+          case "$tag" in
+            v[0-9A-Za-z._-]*) ;;
+            *) echo "FAIL: unexpected release tag format: $tag" >&2; exit 1 ;;
+          esac
+
+          tag_ref="$(gh api "repos/${repository}/git/ref/tags/${tag}" --jq '.object.type + ":" + .object.sha')"
+          IFS=: read -r tag_type tag_object_sha <<< "$tag_ref"
+          case "$tag_type" in
+            commit) tag_commit="$tag_object_sha" ;;
+            tag)
+              tag_object="$(gh api "repos/${repository}/git/tags/${tag_object_sha}" --jq '.object.type + ":" + .object.sha')"
+              IFS=: read -r tag_object_type tag_commit <<< "$tag_object"
+              test "$tag_object_type" = commit || {
+                echo "FAIL: annotated tag $tag does not resolve to a commit" >&2
+                exit 1
+              }
+              ;;
+            *)
+              echo "FAIL: tag $tag has unsupported target type: $tag_type" >&2
+              exit 1
+              ;;
+          esac
+          test "$tag_commit" = "$expected_commit" || {
+            echo "FAIL: tag $tag resolves to $tag_commit, expected $expected_commit" >&2
+            exit 1
+          }
+
+          release_error="$(mktemp)"
+          if release_json="$(gh api "repos/${repository}/releases/tags/${tag}" 2>"$release_error")"; then
+            if ! metadata_error="$(printf '%s' "$release_json" | RELEASE_TAG="$tag" node -e '
+              let input = "";
+              process.stdin.on("data", chunk => { input += chunk; });
+              process.stdin.on("end", () => {
+                const release = JSON.parse(input);
+                const expected = {
+                  tag_name: process.env.RELEASE_TAG,
+                  name: `quirk Skills ${process.env.RELEASE_TAG}`,
+                  draft: false,
+                  prerelease: false,
+                };
+                const mismatches = Object.entries(expected)
+                  .filter(([key, value]) => release[key] !== value)
+                  .map(([key, value]) => `${key}=${JSON.stringify(release[key])} (expected ${JSON.stringify(value)})`);
+                if (mismatches.length > 0) {
+                  console.error(mismatches.join(", "));
+                  process.exit(1);
+                }
+              });
+            ')"; then
+              echo "FAIL: existing release metadata is invalid for $tag: $metadata_error" >&2
+              rm -f "$release_error"
+              exit 1
+            fi
+            rm -f "$release_error"
+            echo "Release already exists and is valid for $tag at $expected_commit; continuing without mutation."
+          else
+            release_status="$(tr '\n' ' ' < "$release_error")"
+            rm -f "$release_error"
+            case "$release_status" in
+              *"HTTP 404"*)
+                gh release create "$tag" --verify-tag --generate-notes --title "quirk Skills $tag"
+                echo "Release created successfully for $tag"
+                ;;
+              *)
+                echo "FAIL: could not inspect existing release for $tag: $release_status" >&2
+                exit 1
+                ;;
+            esac
+          fi
