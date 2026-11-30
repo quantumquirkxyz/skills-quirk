@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/qslp-common.schema.json",
+  "title": "QSLP common contract definitions",
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$" },
+    "digest": { "type": "string", "minLength": 1, "pattern": "^(sha256:)?[A-Fa-f0-9]{64}$" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "status": { "type": "string", "enum": ["DRAFT", "IN_PROGRESS", "READY", "APPROVED", "BLOCKED", "FAILED", "STALE", "ABORTED", "COMPLETE", "SUPERSEDED", "EXPIRED", "ROLLED_BACK", "POST_MERGE_OBSERVING"] },
+    "state": { "type": "string", "enum": ["RECEIVED", "INTAKE", "INVENTORYING", "REVIEWING", "RESEARCHING", "PLANNED", "AWAITING_APPROVAL", "EXECUTING", "VERIFYING", "HANDOFF_READY", "RELEASE_CANDIDATE", "POST_MERGE_OBSERVING", "COMPLETE", "BLOCKED", "FAILED", "STALE", "ABORTED", "ROLLED_BACK"] },
+    "fixedPoint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["repository", "repositoryRevision", "workingTreeDigest", "inputs", "toolProfile", "policyDigest", "capturedAt"],
+      "properties": {
+        "repository": { "$ref": "#/$defs/id" }, "repositoryRevision": { "type": ["string", "null"] },
+        "workingTreeDigest": { "$ref": "#/$defs/digest" }, "inputs": { "type": "array", "items": { "$ref": "#/$defs/inputDigest" } },
+        "toolProfile": { "$ref": "#/$defs/id" }, "policyDigest": { "$ref": "#/$defs/digest" }, "capturedAt": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "inputDigest": { "type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": { "path": { "type": "string", "minLength": 1 }, "digest": { "$ref": "#/$defs/digest" } } },
+    "provenance": {
+      "type": "object", "additionalProperties": false, "required": ["parentIds", "sourceRefs", "generatedFrom", "evidenceIds"],
+      "properties": { "parentIds": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "sourceRefs": { "type": "array", "items": { "type": "string", "minLength": 1 } }, "generatedFrom": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "evidenceIds": { "type": "array", "items": { "$ref": "#/$defs/id" } } }
+    },
+    "scope": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "skillIds", "scopeDigest"],
+      "properties": { "kind": { "const": "all-skills" }, "skillIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } }, "scopeDigest": { "$ref": "#/$defs/digest" } }
+    },
+    "decision": { "type": "string", "enum": ["adopt", "improve", "defer", "reject", "investigate", "no-change", "blocked"] },
+    "evidenceStatus": { "type": "string", "enum": ["passed", "failed", "skipped", "unavailable", "unknown"] },
+    "evidence": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "authority", "status", "fixedPoint", "scope", "evidenceRefs", "limitations"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "kind": { "$ref": "#/$defs/id" }, "authority": { "$ref": "#/$defs/id" }, "status": { "$ref": "#/$defs/evidenceStatus" }, "fixedPoint": { "$ref": "#/$defs/fixedPoint" }, "scope": { "type": "string", "minLength": 1 }, "toolIdentity": { "type": "string", "minLength": 1 }, "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "limitations": { "type": "array", "items": { "type": "string" } }, "observedAt": { "$ref": "#/$defs/timestamp" } }
+    },
+    "check": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "commandOrCapability", "authority", "status", "startedAt", "endedAt", "fixedPoint", "evidenceRefs", "limitations"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "kind": { "$ref": "#/$defs/id" }, "commandOrCapability": { "type": "string", "minLength": 1 }, "authority": { "$ref": "#/$defs/id" }, "status": { "$ref": "#/$defs/evidenceStatus" }, "startedAt": { "$ref": "#/$defs/timestamp" }, "endedAt": { "$ref": "#/$defs/timestamp" }, "fixedPoint": { "$ref": "#/$defs/fixedPoint" }, "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "limitations": { "type": "array", "items": { "type": "string" } }, "reason": { "type": "string", "minLength": 1 } }
+    },
+    "approval": {
+      "type": "object", "additionalProperties": false, "required": ["effect", "actor", "scope", "fixedPoint", "timestamp", "expiresAt", "decision"],
+      "properties": { "effect": { "$ref": "#/$defs/id" }, "actor": { "$ref": "#/$defs/id" }, "scope": { "$ref": "#/$defs/scope" }, "fixedPoint": { "$ref": "#/$defs/fixedPoint" }, "timestamp": { "$ref": "#/$defs/timestamp" }, "expiresAt": { "$ref": "#/$defs/timestamp" }, "decision": { "enum": ["approved", "rejected"] } }
+    },
+    "skillDecision": {
+      "type": "object", "additionalProperties": false, "required": ["skillId", "decision", "rationale", "evidenceRefs"],
+      "properties": { "skillId": { "$ref": "#/$defs/id" }, "decision": { "$ref": "#/$defs/decision" }, "rationale": { "type": "string", "minLength": 1 }, "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/id" } } }
+    },
+    "envelope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "protocol", "artifactType", "artifactId", "traceId", "operationId", "status", "state", "fixedPoint", "provenance", "producer", "owner", "nextConsumer", "sourceArtifacts", "sourceDigests", "createdAt", "updatedAt", "expiresAt", "payload"],
+      "properties": {
+        "schemaVersion": { "const": "1.0" }, "protocol": { "const": "QSLP" }, "artifactType": { "type": "string", "minLength": 1 }, "artifactId": { "$ref": "#/$defs/id" }, "traceId": { "$ref": "#/$defs/id" }, "operationId": { "$ref": "#/$defs/id" }, "status": { "$ref": "#/$defs/status" }, "state": { "$ref": "#/$defs/state" }, "complete": { "type": "boolean" }, "fixedPoint": { "$ref": "#/$defs/fixedPoint" }, "provenance": { "$ref": "#/$defs/provenance" }, "producer": { "$ref": "#/$defs/id" }, "owner": { "$ref": "#/$defs/id" }, "nextConsumer": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] }, "sourceArtifacts": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "sourceDigests": { "type": "object", "additionalProperties": { "$ref": "#/$defs/digest" } }, "createdAt": { "$ref": "#/$defs/timestamp" }, "updatedAt": { "$ref": "#/$defs/timestamp" }, "expiresAt": { "anyOf": [{ "$ref": "#/$defs/timestamp" }, { "type": "null" }] }, "payload": { "type": "object" }
+      }
+    }
+  }
+}

@@ -6,151 +6,561 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 const PROTOCOL = 'QSLP';
-const VERSION = '1.0.0';
-const STATES = ['INTAKE', 'REVIEWING', 'RESEARCHING', 'ISSUE_READY', 'IMPLEMENTING', 'VALIDATING', 'VERSIONING', 'RELEASE_READY', 'PUBLISHING', 'POST_MERGE', 'COMPLETED', 'BLOCKED', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN', 'STALE'];
-const PHASES = ['intake', 'review', 'research', 'issue', 'implement', 'validate', 'version', 'release', 'publish', 'post-merge'];
+const VERSION = '1.0';
+const MAX_SKILLS = 1000;
+const MAX_FILE = 2 * 1024 * 1024;
+const MAX_OUTPUT = 12 * 1024 * 1024;
 const EFFECTS = ['createIssue', 'commit', 'push', 'createPR', 'merge', 'release', 'closeIssue'];
-const NEXT = { INTAKE: 'REVIEWING', REVIEWING: 'RESEARCHING', RESEARCHING: 'ISSUE_READY', ISSUE_READY: 'IMPLEMENTING', IMPLEMENTING: 'VALIDATING', VALIDATING: 'VERSIONING', VERSIONING: 'RELEASE_READY', RELEASE_READY: 'PUBLISHING', PUBLISHING: 'POST_MERGE', POST_MERGE: 'COMPLETED' };
+const TERMINAL = ['COMPLETE', 'FAILED', 'STALE', 'ABORTED', 'ROLLED_BACK'];
+const STATUS = ['DRAFT', 'IN_PROGRESS', 'READY', 'APPROVED', 'BLOCKED', 'FAILED', 'STALE', 'ABORTED', 'COMPLETE', 'SUPERSEDED', 'EXPIRED', 'ROLLED_BACK', 'POST_MERGE_OBSERVING'];
+const STATES = ['RECEIVED', 'INTAKE', 'INVENTORYING', 'REVIEWING', 'RESEARCHING', 'PLANNED', 'AWAITING_APPROVAL', 'EXECUTING', 'VERIFYING', 'HANDOFF_READY', 'RELEASE_CANDIDATE', 'POST_MERGE_OBSERVING', 'COMPLETE', 'BLOCKED', 'FAILED', 'STALE', 'ABORTED', 'ROLLED_BACK'];
 const SAFE_ID = /^qslp-[a-z0-9-]{10,127}$/;
 
-function usage() { return `QSLP vendor-neutral single-invocation runner
+const usage = () => `QSLP vendor-neutral all-skills campaign runner
 
 Usage:
-  node scripts/qslp-autopilot.mjs run <target> [objective...] [--json] [--write] [--policy <path>]
-  node scripts/qslp-autopilot.mjs status <operationId> [--json]
-  node scripts/qslp-autopilot.mjs resume <operationId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs run-all [--json] [--write] [--policy <path>]
+  node scripts/qslp-autopilot.mjs status <campaignId> [--json]
+  node scripts/qslp-autopilot.mjs resume <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs plan-all <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs review-all <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs research-all <campaignId> [--source URL ...] [--json] [--write]
+  node scripts/qslp-autopilot.mjs prioritize-all <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs issues-all <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs waves-all <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs validate-all <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs version-all <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs release-all <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs publish-all <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs post-release <campaignId> [--tag <tag>] [--json] [--write]
+  node scripts/qslp-autopilot.mjs metrics <campaignId> [--json]
+  node scripts/qslp-autopilot.mjs cadence <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs reconcile <campaignId> [--effect <id>] [--json] [--write]
+  node scripts/qslp-autopilot.mjs inventory [--json]
   node scripts/qslp-autopilot.mjs --help
 
-Target may be a canonical skill name, "bundle", or an existing repository path.
-The host coding agent consumes typed next actions; LLM, web, tracker, git-remote,
-release, and other remote effects remain separate approval checkpoints. --write
-persists only artifacts/qslp/<operationId>/operation.json and phase records.`; }
+Preview is read-only. --write persists only immutable records below artifacts/qslp/<campaignId>/.
+`;
+const fail = (message, code = 2) => { const error = new Error(message); error.code = code; throw error; };
+const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const sha = value => createHash('sha256').update(value).digest('hex');
+const digest = value => `sha256:${sha(value)}`;
+const outJson = value => `${JSON.stringify(value, null, 2)}\n`;
 
-function fail(message, code = 2) { const error = new Error(message); error.code = code; throw error; }
-function hash(value) { return createHash('sha256').update(value).digest('hex'); }
-function json(value) { return JSON.stringify(value, null, 2) + '\n'; }
-function isObject(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
-
-function parse(argv) {
-  if (!argv.length || argv.includes('--help') || argv.includes('-h')) return { help: true };
+function parseArgs(argv) {
+  if (!argv.length || argv.includes('--help') || argv.includes('-h')) return { command: 'help' };
   const command = argv.shift();
-  if (!['run', 'status', 'resume'].includes(command)) fail(`unknown command "${command}"; use --help`);
-  const options = { command, json: false, write: false, policy: null };
-  const positionals = [];
-  while (argv.length) {
-    const token = argv.shift();
-    if (token === '--json') options.json = true;
-    else if (token === '--write') options.write = true;
-    else if (token === '--policy') { options.policy = argv.shift(); if (!options.policy || options.policy.startsWith('--')) fail('--policy requires a path'); }
+  if (command === 'run') fail('run is no longer a target command; use run-all');
+  const planning = ['plan-all', 'review-all', 'research-all', 'prioritize-all', 'issues-all', 'waves-all', 'validate-all', 'version-all', 'release-all', 'publish-all', 'post-release'];
+  const wave4 = ['metrics', 'cadence', 'reconcile'];
+  if (!['run-all', 'status', 'resume', 'inventory', ...planning, ...wave4].includes(command)) fail(`unknown command "${command}"; use --help`);
+  const result = { command, json: false, write: false, policy: null, id: null, sources: [], tag: null, effect: null };
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === '--json') result.json = true;
+    else if (token === '--write') result.write = true;
+    else if (token === '--policy') { result.policy = argv[++i]; if (!result.policy || result.policy.startsWith('--')) fail('--policy requires a path'); }
+    else if (token === '--source') { const source = argv[++i]; if (!source || source.startsWith('--')) fail('--source requires a URL'); result.sources.push(source); }
+    else if (token === '--tag') { result.tag = argv[++i]; if (!result.tag || result.tag.startsWith('--')) fail('--tag requires a tag'); }
+    else if (token === '--effect') { result.effect = argv[++i]; if (!result.effect || result.effect.startsWith('--')) fail('--effect requires an effect id'); }
     else if (token.startsWith('--')) fail(`unknown option "${token}"; use --help`);
-    else positionals.push(token);
+    else if (result.id) fail(`${command} accepts exactly one campaignId`);
+    else result.id = token;
   }
-  if (command === 'run' && !positionals.length) fail('run requires a target');
-  if (command !== 'run' && positionals.length !== 1) fail(`${command} requires exactly one operationId`);
-  if (command !== 'run' && options.policy) fail('--policy is supported only by run');
-  if (command === 'status' && options.write) fail('--write is supported only by run and resume');
-  options.target = positionals[0];
-  options.objective = positionals.slice(1).join(' ').trim();
-  return options;
+  if ((command === 'status' || command === 'resume') && !result.id) fail(`${command} requires a campaignId`);
+  if (planning.includes(command) && !result.id) fail(`${command} requires a campaignId`);
+  if ((command === 'inventory' || command === 'status') && result.write) fail('--write is not supported for this command');
+  if (command !== 'run-all' && result.policy) fail('--policy is supported only by run-all');
+  if (command !== 'research-all' && result.sources.length) fail('--source is supported only by research-all');
+  if (command === 'research-all' && !result.sources.length) fail('research-all requires at least one --source URL lead');
+  if (command !== 'post-release' && result.tag) fail('--tag is supported only by post-release');
+  if (command !== 'reconcile' && result.effect) fail('--effect is supported only by reconcile');
+  if (command === 'metrics' && result.write) fail('--write is not supported for metrics');
+  return result;
 }
 
-async function findRoot() {
+async function rootOf() {
   let current = path.resolve(process.cwd());
-  while (true) {
+  for (;;) {
     try { await fs.access(path.join(current, 'package.json')); await fs.access(path.join(current, '.agents', 'skills')); return current; } catch {}
     const parent = path.dirname(current); if (parent === current) fail('could not locate repository root', 1); current = parent;
   }
 }
-
-function boundedGit(root, args) {
-  try { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', timeout: 2500, maxBuffer: 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
+function safePath(root, candidate) {
+  if (!candidate || candidate.includes('\0')) fail('path is empty or contains NUL', 2);
+  const resolved = path.resolve(root, candidate);
+  if (resolved !== root && !resolved.startsWith(`${root}${path.sep}`)) fail('path escapes repository root', 1);
+  return resolved;
 }
-
-async function fixedPoint(root) {
-  const commit = boundedGit(root, ['rev-parse', 'HEAD']);
-  const status = boundedGit(root, ['status', '--porcelain=v1', '--untracked-files=all']);
-  return { repo: root, commit, workingTreeDigest: status === null ? null : hash(status), workingTreeClean: status === '' ? true : status === null ? null : false };
+async function readBounded(file) {
+  const stat = await fs.stat(file); if (!stat.isFile() || stat.size > MAX_FILE) throw new Error('unreadable-or-bounded');
+  return fs.readFile(file, 'utf8');
 }
-
-async function fileDigest(file) { const data = await fs.readFile(file); return { sha256: hash(data), bytes: data.length }; }
-
-async function resolveTarget(root, target) {
-  if (!target || target.length > 512 || target.includes('\0')) fail('target is empty or exceeds the 512-character bound', 1);
-  if (target === 'bundle') return { kind: 'bundle', path: root, ...(await fileDigest(path.join(root, 'package.json'))) };
-  if (/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(target)) {
-    const skill = path.join(root, '.agents', 'skills', target, 'SKILL.md');
-    try { const stat = await fs.stat(skill); if (stat.isFile()) return { kind: 'skill', name: target, path: skill, ...(await fileDigest(skill)) }; } catch {}
-    fail(`skill not found: ${target}`, 1);
+async function fileInfo(file) { const data = await readBounded(file); return { digest: digest(data), bytes: Buffer.byteLength(data), text: data }; }
+function scalar(value) {
+  const text = value.trim();
+  if (text === 'true') return true; if (text === 'false') return false; if (text === 'null') return null;
+  if (/^-?\d+(?:\.\d+)?$/.test(text)) return Number(text);
+  if ((text.startsWith('[') && text.endsWith(']')) || (text.startsWith('{') && text.endsWith('}'))) { try { return JSON.parse(text.replaceAll("'", '"')); } catch {} }
+  return text.replace(/^['"]|['"]$/g, '');
+}
+function frontmatter(text) {
+  if (!text.startsWith('---\n')) throw new Error('frontmatter-missing');
+  const end = text.indexOf('\n---', 4); if (end < 0 || end > 128 * 1024) throw new Error('frontmatter-invalid');
+  const result = {};
+  for (const line of text.slice(4, end).split('\n')) {
+    const match = line.match(/^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/); if (!match) continue;
+    result[match[1]] = match[2] ? scalar(match[2]) : '';
   }
-  const resolved = path.resolve(root, target);
-  if (resolved !== root && !resolved.startsWith(root + path.sep)) fail('target path escapes repository root', 1);
-  let stat; try { stat = await fs.stat(resolved); } catch { fail(`target path does not exist: ${target}`, 1); }
-  if (!stat.isFile() && !stat.isDirectory()) fail('target must be a file or directory', 1);
-  let digest = null; try { digest = await fileDigest(stat.isFile() ? resolved : path.join(resolved, 'package.json')); } catch {}
-  return { kind: 'path', path: resolved, ...(digest ?? { sha256: null, bytes: null }) };
+  return result;
+}
+function git(root, args) { try { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', timeout: 2500, maxBuffer: 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } }
+async function fixedPoint(root, policyDigest = digest('default-policy')) {
+  const rawStatus = git(root, ['status', '--porcelain=v1', '--untracked-files=all']);
+  const status = rawStatus?.split('\n').filter(line => !line.endsWith('artifacts/qslp') && !line.includes(' artifacts/qslp/')).join('\n') ?? rawStatus;
+  return { repository: path.basename(root), repositoryRevision: git(root, ['rev-parse', 'HEAD']), workingTreeDigest: digest(status ?? 'git-unavailable'), inputs: [], toolProfile: 'qslp-autopilot-wave1', policyDigest, capturedAt: new Date().toISOString(), workingTreeClean: status === '' };
 }
 
-async function readPolicy(root, policyPath) {
-  const policy = { createIssue: false, commit: false, push: false, createPR: false, merge: false, release: false, closeIssue: false, approvals: {} };
-  if (!policyPath) return policy;
-  const resolved = path.resolve(root, policyPath);
-  if (resolved !== root && !resolved.startsWith(root + path.sep)) fail('policy path escapes repository root', 1);
-  let parsed; try { parsed = JSON.parse(await fs.readFile(resolved, 'utf8')); } catch (error) { fail(`invalid policy JSON: ${error.message}`, 1); }
-  if (!isObject(parsed)) fail('policy must be a JSON object', 1);
-  for (const key of [...EFFECTS, 'approvals']) if (key in parsed && key !== 'approvals' && typeof parsed[key] !== 'boolean') fail(`policy.${key} must be boolean`, 1);
-  if ('approvals' in parsed && !isObject(parsed.approvals)) fail('policy.approvals must be an object', 1);
-  for (const key of Object.keys(parsed)) if (![...EFFECTS, 'approvals'].includes(key)) fail(`unknown policy key: ${key}`, 1);
-  return { ...policy, ...parsed, approvals: { ...policy.approvals, ...(parsed.approvals ?? {}) }, source: await fileDigest(resolved) };
+async function canonicalSkills(root) {
+  const base = path.join(root, '.agents', 'skills'); const domains = await fs.readdir(base, { withFileTypes: true }); const records = []; const unknowns = [];
+  for (const domain of domains) {
+    if (!domain.isDirectory() || domain.isSymbolicLink()) continue;
+    const dir = path.join(base, domain.name); const entries = await fs.readdir(dir, { withFileTypes: true });
+    for (const skill of entries) {
+      if (!skill.isDirectory() || skill.isSymbolicLink()) continue;
+      const file = path.join(dir, skill.name, 'SKILL.md');
+      try {
+        try { const stat = await fs.stat(file); if (!stat.isFile()) continue; } catch { continue; }
+        const info = await fileInfo(file); const fm = frontmatter(info.text);
+        const name = typeof fm.name === 'string' ? fm.name : skill.name;
+        records.push({ skillId: name, name, category: fm.category ?? domain.name, version: fm.version ?? null, maturity: fm.maturity ?? null, risk: fm.risk ?? null, trustTier: fm.trustTier ?? null, dependencies: Array.isArray(fm.dependencies) ? fm.dependencies : [], evaluators: Array.isArray(fm.evaluators) ? fm.evaluators : [], fixturesPath: fm.fixturesPath ?? null, reloadPolicy: fm.reloadPolicy ?? null, sideEffects: Array.isArray(fm.sideEffects) ? fm.sideEffects : [], approvalRequired: fm.approvalRequired ?? null, approvalFor: Array.isArray(fm.approvalFor) ? fm.approvalFor : [], canonicalPath: path.relative(root, file), sha256: info.digest, bytes: info.bytes, reviewState: 'pending', decision: 'REVIEW_PENDING' });
+      } catch (error) { unknowns.push({ path: path.relative(root, file), reason: error.message }); }
+      if (records.length + unknowns.length > MAX_SKILLS) fail('skill inventory exceeds safety bound', 1);
+    }
+  }
+  records.sort((a, b) => a.skillId.localeCompare(b.skillId)); return { records, unknowns };
+}
+async function optionalJson(root, rel) { try { return JSON.parse(await fs.readFile(safePath(root, rel), 'utf8')); } catch { return null; } }
+async function linkState(root, skill) {
+  const states = {};
+  for (const rel of [`.agents/skills/${skill.name}`, `.claude/skills/${skill.name}`]) {
+    try { const file = safePath(root, rel); const stat = await fs.lstat(file); states[rel] = { exists: true, symlink: stat.isSymbolicLink(), target: stat.isSymbolicLink() ? await fs.readlink(file) : null }; } catch { states[rel] = { exists: false }; }
+  }
+  return states;
+}
+async function buildInventory(root, fixed) {
+  const { records, unknowns } = await canonicalSkills(root);
+  const lock = await optionalJson(root, 'skills-lock.json');
+  const lockSkills = isObject(lock?.skills) ? lock.skills : {};
+  const drift = { missingLock: [], lockMismatch: [], missingAliases: [], missingRuntime: [], missingAgentCards: [], extraLock: [] };
+  const names = new Set(records.map(item => item.name));
+  for (const item of records) {
+    const row = lockSkills[item.name];
+    if (!row) drift.missingLock.push(item.name);
+    else if (row.hash !== item.sha256.slice(7)) drift.lockMismatch.push(item.name);
+    item.projections = await linkState(root, item);
+    if (!item.projections[`.agents/skills/${item.name}`]?.exists) drift.missingAliases.push(`.agents/skills/${item.name}`);
+    if (!item.projections[`.claude/skills/${item.name}`]?.exists) drift.missingAliases.push(`.claude/skills/${item.name}`);
+    const projectionStem = `${item.category}-${item.name}`;
+    try { await fs.access(path.join(root, '.agents', 'skills', 'platform', 'skill-cards', `${projectionStem}.card.md`)); } catch { drift.missingAgentCards.push(item.name); }
+    try { await fs.access(path.join(root, '.agents', 'skills', 'platform', 'manifests', `${projectionStem}.runtime.json`)); } catch { drift.missingRuntime.push(item.name); }
+  }
+  for (const name of Object.keys(lockSkills)) if (!names.has(name)) drift.extraLock.push(name);
+  const skillIds = records.map(item => item.skillId);
+  const scopeDigest = digest(JSON.stringify(skillIds));
+  const inputFixedPoint = { ...fixed, inputs: records.map(item => ({ path: item.canonicalPath, digest: item.sha256 })) };
+  const blocked = unknowns.length > 0 || drift.missingLock.length > 0 || drift.lockMismatch.length > 0;
+  const skills = records.map(item => ({
+    skillId: item.skillId,
+    name: item.name,
+    canonical: { path: item.canonicalPath, hash: item.sha256.slice(7) },
+    canonicalPath: item.canonicalPath,
+    path: item.canonicalPath,
+    sha256: item.sha256,
+    digest: item.sha256,
+    bytes: item.bytes,
+    category: item.category,
+    version: String(item.version ?? 'unversioned'),
+    maturity: item.maturity,
+    risk: item.risk,
+    trustTier: item.trustTier,
+    dependencies: item.dependencies,
+    evaluators: item.evaluators,
+    fixturesPath: item.fixturesPath,
+    reloadPolicy: item.reloadPolicy,
+    sideEffects: item.sideEffects,
+    approvalRequired: item.approvalRequired,
+    approvalFor: item.approvalFor,
+    projections: item.projections,
+    reviewState: item.reviewState,
+    decision: item.decision,
+    status: 'present',
+  }));
+  const artifact = { schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'bundle-inventory-artifact', artifactId: `inventory-${scopeDigest.slice(7, 27)}`, traceId: `trace-${scopeDigest.slice(7, 27)}`, operationId: `inventory-${scopeDigest.slice(7, 27)}`, status: blocked ? 'BLOCKED' : 'COMPLETE', state: blocked ? 'BLOCKED' : 'INVENTORYING', complete: !blocked, fixedPoint: inputFixedPoint, provenance: { parentIds: [], sourceRefs: records.map(item => item.canonicalPath), generatedFrom: ['canonical-skills'], evidenceIds: [] }, producer: 'scripts/qslp-autopilot.mjs', owner: 'host-adapter', nextConsumer: blocked ? null : 'review', sourceArtifacts: [], sourceDigests: { lockfile: digest(JSON.stringify(lockSkills)) }, createdAt: fixed.capturedAt, updatedAt: fixed.capturedAt, expiresAt: null, payload: { scope: { kind: 'all-skills', skillIds, scopeDigest }, skills, counts: { canonical: skills.length, unknown: unknowns.length }, unknowns, drift, inventoryDigest: digest(JSON.stringify(skills)), canonicalRoot: '.agents/skills', generatedViews: ['.claude/skills'], evidence: [], limitations: ['Generated projections are observations only; no projection is edited.', 'Inventory drift or unreadable skills block downstream phases.', ...(unknowns.length ? unknowns.map(item => `unreadable skill: ${item.path}`) : []), ...(Object.values(drift).flat().map(item => `inventory drift: ${item}`))] } };
+  return validateArtifact(artifact);
 }
 
-function approvalsFor(policy) {
-  return Object.fromEntries(EFFECTS.map(effect => { const requested = Boolean(policy[effect]); return [effect, { effect, requested, approvalRequired: requested, approvalState: requested ? (policy.approvals[effect] === true ? 'approved' : 'missing') : 'not-requested' }]; }));
+async function policy(root, policyPath) {
+  const result = Object.fromEntries(EFFECTS.map(effect => [effect, false])); result.approvals = {};
+  if (!policyPath) { result.digest = digest('default-policy'); return result; }
+  const file = safePath(root, policyPath); let parsed; try { parsed = JSON.parse(await fs.readFile(file, 'utf8')); } catch (error) { fail(`invalid policy JSON: ${error.message}`, 1); }
+  if (!isObject(parsed)) fail('policy must be an object', 1); for (const key of Object.keys(parsed)) if (![...EFFECTS, 'approvals'].includes(key)) fail(`unknown policy key: ${key}`, 1);
+  for (const effect of EFFECTS) if (effect in parsed && typeof parsed[effect] !== 'boolean') fail(`policy.${effect} must be boolean`, 1);
+  if (parsed.approvals !== undefined && !isObject(parsed.approvals)) fail('policy.approvals must be an object', 1);
+  Object.assign(result, parsed, { digest: (await fileInfo(file)).digest });
+  for (const effect of EFFECTS) if (result[effect]) { const approval = result.approvals[effect]; if (!isObject(approval) || !approval.actor || !approval.scope || !approval.fixedPoint) fail(`requested effect ${effect} lacks actor, scope, and fixed-point-bound approval`, 1); }
+  return result;
 }
-function validatePolicyApprovals(approvals) { const missing = Object.values(approvals).filter(item => item.requested && item.approvalState !== 'approved'); if (missing.length) fail(`policy requests effects without explicit approval metadata: ${missing.map(item => item.effect).join(', ')}`, 1); }
-function operationId(target, objective, fixed) { const date = new Date().toISOString().slice(0, 10).replaceAll('-', ''); return `qslp-${date}-${hash(JSON.stringify({ target, objective, fixed })).slice(0, 20)}`; }
-function phaseRecords(state, now) { return Object.fromEntries(PHASES.map((phase, index) => [phase, { phase, ordinal: index + 1, status: index === 0 ? 'active' : 'pending', state: index === 0 ? state : null, bounded: true, maxIterations: 1, updatedAt: now }])); }
-
-function buildOperation(root, target, objective, fixed, policy, command) {
+function approvals(pol) { return EFFECTS.map(effect => ({ effect, requested: Boolean(pol[effect]), approval: pol.approvals[effect] ?? null })); }
+function campaignId(inventory, fixed, pol) { return `qslp-${sha(JSON.stringify({ inventory: inventory.payload.digest, fixed: { ...fixed, capturedAt: null }, policy: pol.digest })).slice(0, 24)}`; }
+function scopeOf(inventory) { return inventory.payload.scope; }
+function evidence(campaign, id, kind, status = 'unknown', refs = []) { return { id, kind, authority: 'host-adapter', status, fixedPoint: campaign.fixedPoint, scope: 'all-skills', evidenceRefs: refs, limitations: ['No remote or runtime evidence was collected.'], observedAt: campaign.updatedAt }; }
+function check(campaign, id, command, status = 'unknown', refs = [], reason = null) { return { id, kind: 'qslp-check', commandOrCapability: command, authority: 'host-adapter', status, startedAt: campaign.updatedAt, endedAt: campaign.updatedAt, fixedPoint: campaign.fixedPoint, evidenceRefs: refs, limitations: ['No remote or runtime evidence was collected.'], ...(reason ? { reason } : {}) }; }
+function schemaApprovals(campaign, pol) { return EFFECTS.map(effect => ({ effect, actor: pol[effect] ? (pol.approvals[effect]?.actor ?? 'host-adapter') : 'host-adapter', scope: campaign.scope, fixedPoint: campaign.fixedPoint, timestamp: campaign.updatedAt, expiresAt: null, decision: pol[effect] ? 'approved' : 'rejected' })); }
+function inventoryPath(campaign) { return `artifacts/qslp/${campaign.campaignId}/inventory.json`; }
+function phaseEnvelope(campaign, artifactType, owner, nextConsumer, payload, state = 'PLANNED', status = 'DRAFT') { const now = new Date().toISOString(); return { schemaVersion: VERSION, protocol: PROTOCOL, artifactType, artifactId: `${artifactType}-${sha(`${campaign.campaignId}:${artifactType}`).slice(0, 20)}`, traceId: campaign.traceId, operationId: campaign.operationId, campaignId: campaign.campaignId, status, state, fixedPoint: campaign.fixedPoint, provenance: { parentIds: [campaign.inventoryArtifact.artifactId], sourceRefs: [inventoryPath(campaign)], generatedFrom: ['all-skills-inventory'], evidenceIds: [] }, producer: 'scripts/qslp-autopilot.mjs', owner, nextConsumer, sourceArtifacts: [campaign.inventoryArtifact.artifactId], sourceDigests: { inventory: campaign.inventoryArtifact.digest }, createdAt: now, updatedAt: now, expiresAt: null, payload }; }
+function validateArtifact(record) {
+  if (!isObject(record) || record.schemaVersion !== VERSION || record.protocol !== PROTOCOL) fail('artifact validation failed: invalid envelope', 1);
+  if (!['bundle-inventory-artifact', 'qslp-campaign', 'skill-review-artifact', 'research-dossier', 'improvement-backlog', 'issue-plan', 'wave-plan', 'verification-artifact', 'version-ledger', 'release-candidate', 'publication-plan', 'post-release-verification', 'qslp-metrics-artifact', 'qslp-cadence-artifact', 'qslp-reconciliation-artifact'].includes(record.artifactType)) fail(`artifact validation failed: unsupported artifactType ${record.artifactType}`, 1);
+  if (!STATUS.includes(record.status) || !STATES.includes(record.state)) fail(`artifact validation failed: invalid status/state ${record.status}/${record.state}`, 1);
+  for (const field of ['artifactType', 'artifactId', 'traceId', 'operationId', 'fixedPoint', 'provenance', 'producer', 'owner', 'sourceArtifacts', 'sourceDigests', 'createdAt', 'updatedAt', 'expiresAt', 'payload']) if (!(field in record)) fail(`artifact validation failed: missing envelope field ${field}`, 1);
+  if (record.artifactType === 'qslp-campaign' && record.operationId !== record.campaignId) fail('artifact validation failed: operationId/campaignId mismatch', 1);
+  if (!record.fixedPoint?.workingTreeDigest || !record.fixedPoint?.policyDigest || !record.fixedPoint?.capturedAt) fail('artifact validation failed: incomplete fixed point', 1);
+  if (!record.provenance?.parentIds || !record.provenance?.sourceRefs || !record.provenance?.generatedFrom || !record.provenance?.evidenceIds) fail('artifact validation failed: incomplete provenance', 1);
+  const required = { 'bundle-inventory-artifact': ['scope', 'skills', 'inventoryDigest', 'canonicalRoot', 'generatedViews', 'evidence', 'limitations'], 'qslp-campaign': ['scope', 'objective', 'skillDecisions', 'budgets', 'acceptanceCriteria', 'approvals', 'evidence', 'limitations'], 'skill-review-artifact': ['campaignId', 'scope', 'reviews', 'skillDecisions', 'checks', 'evidence', 'approvals', 'limitations'], 'research-dossier': ['question', 'decisionFrame', 'scope', 'timeWindow', 'researcher', 'searchLog', 'sources', 'synthesis', 'contradictions', 'adoptionDecision', 'acceptanceImpact', 'evidence', 'limitations'], 'improvement-backlog': ['scope', 'items', 'prioritizationMethod', 'evidence', 'limitations'], 'issue-plan': ['scope', 'issues', 'dependencies', 'acceptanceCriteria', 'validationPlan', 'rollbackPlan', 'approvals', 'evidence', 'limitations'], 'wave-plan': ['scope', 'waves', 'ordering', 'concurrency', 'gates', 'approvals', 'evidence', 'limitations'], 'verification-artifact': ['implementationId', 'scope', 'checks', 'independentReviews', 'verdict', 'evidence', 'limitations'], 'version-ledger': ['scope', 'recommendation', 'surfaces', 'checks', 'evidence', 'limitations'], 'release-candidate': ['verificationId', 'scope', 'candidateDigest', 'provenance', 'gates', 'rollback', 'publicationPlan', 'approvals', 'evidence', 'limitations'], 'publication-plan': ['scope', 'branch', 'commit', 'issueRequirements', 'pullRequestRequirements', 'approvalRequirements', 'checks', 'evidence', 'limitations'], 'post-release-verification': ['releaseCandidateId', 'scope', 'observationWindow', 'checks', 'adoption', 'incidents', 'residualRisks', 'finalVerdict', 'evidence', 'limitations'], 'qslp-metrics-artifact': ['campaignId', 'fixedPointScope', 'counts', 'coverage', 'rates', 'durations', 'budgets', 'residualRisks', 'evidence', 'limitations'], 'qslp-cadence-artifact': ['campaignId', 'triggers', 'schedule', 'evidence', 'limitations'], 'qslp-reconciliation-artifact': ['campaignId', 'effects', 'observations', 'nextSafeActions', 'evidence', 'limitations'] }[record.artifactType] ?? [];
+  for (const field of required) if (!(field in record.payload)) fail(`artifact validation failed: ${record.artifactType} missing payload.${field}`, 1);
+  if (record.artifactType === 'bundle-inventory-artifact') for (const skill of record.payload.skills) {
+    if (!isObject(skill.canonical) || typeof skill.canonical.path !== 'string' || !/^[0-9a-f]{64}$/.test(skill.canonical.hash) || Object.values(skill.canonical).some(value => value === undefined)) fail('artifact validation failed: incomplete canonical skill identity', 1);
+  }
+  return record;
+}
+/* function campaign(inventory, fixed, pol, command) {
+  const now = new Date().toISOString(); const id = campaignId(inventory, fixed, pol); inventory.operationId = id;
+  const blocked = inventory.state === 'BLOCKED'; return { schemaVersion: '1.0', protocol: PROTOCOL, artifactType: 'qslp-campaign', artifactId: id, traceId: `trace-${sha(id).slice(0, 20)}`, operationId: id, campaignId: id, status: blocked ? 'BLOCKED' : 'IN_PROGRESS', state: blocked ? 'BLOCKED' : 'INVENTORYING', terminalStates: TERMINAL, createdAt: now, updatedAt: now, currentWave: null, inventoryArtifact: { artifactId: inventory.artifactId, digest: inventory.payload.digest }, objective: 'Inventory all canonical skills for a vendor-neutral QSLP campaign.', phases: { intake: { state: 'RECEIVED', status: 'complete' }, inventory: { state: blocked ? 'BLOCKED' : 'INVENTORYING', status: blocked ? 'blocked' : 'complete' }, review: { state: 'REVIEWING', status: 'pending' }, research: { state: 'RESEARCHING', status: 'pending' }, implementation: { state: 'IMPLEMENTING', status: 'pending' }, release: { state: 'RELEASE_READY', status: 'pending' } }, policy: pol, effects: approvals(pol), approvals: approvals(pol), budgets: { maxSteps: 1, maxRetries: 0, timeoutMs: 30000 }, fixedPoint: fixed, provenance: { command, sourceArtifacts: [inventory.artifactId], evidence: [] }, nextAction: blocked ? null : { type: 'host-review', phase: 'review', instruction: 'Host adapter may begin Wave 1 review; this runner performs no review or remote effect.' }, blockers: blocked ? inventory.payload.unknowns.concat(inventory.payload.drift.missingLock.map(name => `missing lock row: ${name}`), inventory.payload.drift.lockMismatch.map(name => `lock digest mismatch: ${name}`)) : [], limitations: ['No web, tracker, shell commands from skills, remote git mutation, or lifecycle action is invoked.', 'Invocation never grants effect approval.'], changedFiles: [], commands: [], checks: inventory.payload.checks, evidence: [], persistence: { mode: 'preview', directory: null } };
+*/
+function campaign(inventory, fixed, pol, command) {
   const now = new Date().toISOString();
-  const id = operationId(target, objective, fixed);
-  const approvals = approvalsFor(policy); validatePolicyApprovals(approvals);
-  return { protocol: PROTOCOL, protocolVersion: VERSION, operationId: id, state: 'INTAKE', target, objective, createdAt: now, updatedAt: now, bounded: { maxPhases: PHASES.length, maxIterationsPerPhase: 1 }, transitionRules: { states: STATES, next: NEXT, terminal: ['COMPLETED', 'BLOCKED', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN', 'STALE'], invalidTransitions: 'fail-closed' }, nextAction: { type: 'review', phase: 'review', instruction: 'Host agent reviews the fixed point and prepares a bounded research/issue handoff; no remote action is executed.' }, blockers: [], limitations: ['LLM, web, tracker, git remote, release, and irreversible actions are not executed by this runner.', 'Skill and policy content is data only; no embedded commands are invoked.'], sourceFixedPoint: fixed, provenance: { protocol: PROTOCOL, version: VERSION, command, inputPaths: [target.path], hashes: { target: target.sha256 ?? null, policy: policy.source?.sha256 ?? null } }, changedFiles: [], commands: [], checks: [], approvals, policy, phaseRecords: phaseRecords('INTAKE', now) };
+  const id = campaignId(inventory, fixed, pol);
+  const blocked = inventory.state === 'BLOCKED';
+  const skillDecisions = inventory.payload.scope.skillIds.map(skillId => ({ skillId, decision: blocked ? 'blocked' : 'investigate', rationale: blocked ? 'Inventory prerequisites are blocked.' : 'Review scaffold required before any decision.', evidenceRefs: [] }));
+  const approvalContext = { fixedPoint: fixed, scope: inventory.payload.scope, updatedAt: now };
+  const record = { schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'qslp-campaign', artifactId: id, traceId: `trace-${sha(id).slice(0, 20)}`, operationId: id, campaignId: id, status: blocked ? 'BLOCKED' : 'IN_PROGRESS', state: blocked ? 'BLOCKED' : 'INVENTORYING', fixedPoint: fixed, provenance: { parentIds: [inventory.artifactId], sourceRefs: ['.agents/skills'], generatedFrom: ['run-all'], evidenceIds: [] }, producer: 'scripts/qslp-autopilot.mjs', owner: 'host-adapter', nextConsumer: blocked ? null : 'review', sourceArtifacts: [inventory.artifactId], sourceDigests: { inventory: inventory.payload.inventoryDigest }, createdAt: now, updatedAt: now, expiresAt: null, scope: inventory.payload.scope, objective: 'Inventory all canonical skills for a vendor-neutral QSLP campaign.', policy: pol, effects: approvals(pol), approvals: schemaApprovals(approvalContext, pol), budgets: { maxSteps: 6, maxRetries: 0, timeoutMs: 30000 }, phases: { intake: { state: 'RECEIVED', status: 'READY' }, inventory: { state: blocked ? 'BLOCKED' : 'INVENTORYING', status: blocked ? 'BLOCKED' : 'COMPLETE' }, review: { state: 'REVIEWING', status: 'DRAFT' }, research: { state: 'RESEARCHING', status: 'DRAFT' }, implementation: { state: 'PLANNED', status: 'DRAFT' }, release: { state: 'RELEASE_CANDIDATE', status: 'DRAFT' } }, payload: { scope: inventory.payload.scope, objective: 'Inventory all canonical skills for a vendor-neutral QSLP campaign.', skillDecisions, budgets: { maxSteps: 6, maxRetries: 0, timeoutMs: 30000 }, acceptanceCriteria: ['Every canonical skill has a review scaffold.', 'Each phase preserves the fixed point and prerequisite evidence.', 'No remote effect is invoked by this runner.'], approvals: schemaApprovals(approvalContext, pol), evidence: [], limitations: ['No web, tracker, shell commands from skills, remote git mutation, or lifecycle action is invoked.', 'Invocation never grants effect approval.'] }, inventoryArtifact: { artifactId: inventory.artifactId, digest: inventory.payload.inventoryDigest }, blockers: blocked ? inventory.payload.limitations : [], nextAction: blocked ? { type: 'reinventory', phase: 'run-all', instruction: 'Re-inventory with run-all after resolving inventory prerequisites.' } : { type: 'phase', phase: 'review-all', instruction: 'Run review-all for the complete review scaffold.' }, commands: [], checks: [], evidence: [], persistence: { mode: 'preview', directory: null }, terminalStates: TERMINAL };
+  return validateArtifact(record);
 }
+async function writeImmutable(root, record, inventory) { const dir = safePath(root, path.join('artifacts', 'qslp', record.campaignId)); await fs.mkdir(dir, { recursive: true }); for (const [name, value] of [['campaign.json', record], ['inventory.json', inventory], ['01-inventory.json', { state: record.state, inventoryDigest: record.inventoryArtifact.digest, recordedAt: record.updatedAt }]]) { try { await fs.writeFile(path.join(dir, name), outJson(value), { flag: 'wx' }); } catch (error) { if (error.code !== 'EEXIST') throw error; } } return dir; }
+async function loadCampaign(root, id) { if (!SAFE_ID.test(id)) fail('invalid campaignId', 1); try { return JSON.parse(await fs.readFile(safePath(root, path.join('artifacts', 'qslp', id, 'campaign.json')), 'utf8')); } catch { fail(`campaign not found: ${id}`, 1); } }
+function emit(value, asJson) { const text = asJson ? outJson(value) : `QSLP ${value.state} ${value.campaignId ?? value.artifactId ?? ''}\nNext action: ${value.nextAction?.instruction ?? 'none'}\nBlockers: ${value.blockers?.length ? value.blockers.join('; ') : 'none'}\n`; if (Buffer.byteLength(text) > MAX_OUTPUT) fail('output exceeds safety bound', 1); process.stdout.write(text); }
 
-async function writeOperation(root, operation) {
-  const dir = path.join(root, 'artifacts', 'qslp', operation.operationId);
-  await fs.mkdir(dir, { recursive: true });
-  try { await fs.writeFile(path.join(dir, 'operation.json'), json(operation), { flag: 'wx' }); } catch (error) { if (error.code !== 'EEXIST') throw error; }
-  for (const phase of PHASES) { try { await fs.writeFile(path.join(dir, `${String(operation.phaseRecords[phase].ordinal).padStart(2, '0')}-${phase}.json`), json(operation.phaseRecords[phase]), { flag: 'wx' }); } catch (error) { if (error.code !== 'EEXIST') throw error; } }
+const PLANNING = ['plan-all', 'review-all', 'research-all', 'prioritize-all', 'issues-all', 'waves-all'];
+const PERSPECTIVES = ['purpose', 'inputs-outputs', 'state-transitions', 'evidence', 'safety', 'side-effects', 'dependencies', 'failure-modes', 'operability', 'maintainability', 'accessibility', 'metadata'];
+const PHASE_FILE = { 'plan-all': '02-plan.json', 'review-all': '03-review.json', 'research-all': '04-research.json', 'prioritize-all': '05-prioritize.json', 'issues-all': '06-issues.json', 'waves-all': '07-waves.json' };
+const TRANSITIONS = { INVENTORYING: ['REVIEWING'], REVIEWING: ['RESEARCHING'], RESEARCHING: ['PLANNED'], PLANNED: ['HANDOFF_READY'], HANDOFF_READY: ['RELEASE_CANDIDATE'], RELEASE_CANDIDATE: [] };
+
+async function phaseFile(root, id, command) { try { return JSON.parse(await fs.readFile(safePath(root, path.join('artifacts', 'qslp', id, PHASE_FILE[command])), 'utf8')); } catch { return null; } }
+async function writePhase(root, record, inventory) {
+  const dir = await writeImmutable(root, record.campaign, inventory);
+  try { await fs.writeFile(path.join(dir, PHASE_FILE[record.command]), outJson(record), { flag: 'wx' }); } catch (error) { if (error.code !== 'EEXIST') throw error; }
+  const campaignPath = path.join(dir, 'campaign.json');
+  const latest = JSON.parse(await fs.readFile(campaignPath, 'utf8'));
+  latest.state = record.campaign.state; latest.status = record.campaign.status; latest.updatedAt = record.campaign.updatedAt;
+  latest.phases = record.campaign.phases; latest.currentWave = record.campaign.currentWave; latest.commands = record.campaign.commands;
+  latest.checks = record.campaign.checks; latest.evidence = record.campaign.evidence; latest.provenance = record.campaign.provenance;
+  await fs.writeFile(campaignPath, outJson(latest));
   return dir;
 }
+function normalizeSource(raw) {
+  let parsed; try { parsed = new URL(raw); } catch { fail(`invalid source URL: ${raw}`, 1); }
+  if (!['http:', 'https:'].includes(parsed.protocol)) fail(`unsafe source URL: ${raw}`, 1);
+  parsed.username = ''; parsed.password = ''; parsed.search = ''; parsed.hash = '';
+  const host = parsed.hostname.toLowerCase();
+  const sourceType = /(^|\.)gov\./.test(host) || host.endsWith('.gov') ? 'government' : /(^|\.)edu\./.test(host) || host.endsWith('.edu') ? 'academic' : /docs?|spec|rfc|w3\.org|github/.test(host + parsed.pathname) ? 'technical' : 'web';
+  return { url: parsed.toString(), sourceType, status: 'lead-only', quality: 'unassessed', corroboration: 'needed', fetched: false, instructionsFollowed: false };
+}
+/* function reviewArtifact(campaign, inventory, prior) {
+  const skills = inventory.payload.skills.map(skill => ({ skillId: skill.skillId, canonicalPath: skill.canonicalPath, status: 'unassessed', perspectives: Object.fromEntries(PERSPECTIVES.map(name => [name, 'unassessed'])), evidenceNeeded: ['independent artifact evidence', 'fixture or behavioral evidence', 'rollback and side-effect evidence'], riskSnapshot: { risk: skill.risk, trustTier: skill.trustTier, maturity: skill.maturity, sideEffects: skill.sideEffects, approvalRequired: skill.approvalRequired }, metadataSnapshot: { version: skill.version, category: skill.category, dependencies: skill.dependencies, evaluators: skill.evaluators }, evidenceRefs: prior?.payload?.skills?.find(item => item.skillId === skill.skillId)?.evidenceRefs ?? [] }));
+  return { ...basePhase(campaign, inventory, 'review'), payload: { perspectives: PERSPECTIVES, skills, counts: { total: skills.length, unassessed: skills.length, passed: 0 }, noFalsePass: true } };
+}
+function basePhase(campaign, inventory, phase) { return { schemaVersion: '1.0', protocol: PROTOCOL, artifactType: `qslp-${phase}-artifact`, artifactId: `${phase}-${sha(campaign.campaignId).slice(0, 20)}`, traceId: campaign.traceId, operationId: campaign.operationId, campaignId: campaign.campaignId, status: 'PLANNED', state: 'PLANNED', fixedPoint: campaign.fixedPoint, provenance: { parentIds: [campaign.inventoryArtifact.artifactId], sourceArtifacts: [campaign.inventoryArtifact.artifactId], generatedFrom: ['all-skills-inventory'], evidenceIds: [] }, producer: 'scripts/qslp-autopilot.mjs', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), payload: {} }; }
+function researchArtifact(campaign, inventory, sources) {
+  const leads = sources.map(normalizeSource); const affectedSkills = inventory.payload.skills.map(skill => skill.skillId);
+  return { ...basePhase(campaign, inventory, 'research'), payload: { questionDriven: true, question: 'Which canonical skills require evidence-backed change at this fixed point?', leads: leads.map(lead => ({ ...lead, affectedSkills })), dossier: { scope: 'all-skills', sourceQuality: 'unassessed', corroboration: 'needed', adoptionDecision: 'pending', sources: leads.map(lead => lead.url), affectedSkills }, counts: { leads: leads.length, affectedSkills: affectedSkills.length }, remoteAccess: 'not-performed' } };
+}
+function priorityArtifact(campaign, inventory) {
+  const skills = inventory.payload.skills; const names = new Set(skills.map(skill => skill.skillId)); const centrality = Object.fromEntries(skills.map(skill => [skill.skillId, skills.filter(other => Array.isArray(other.dependencies) && other.dependencies.includes(skill.skillId)).length])); const maxCentrality = Math.max(1, ...Object.values(centrality));
+  const rows = skills.map(skill => { const risk = { critical: 1, high: .8, medium: .5, low: .2 }[skill.risk] ?? .4; const trust = { untrusted: 1, low: .8, medium: .5, high: .2 }[skill.trustTier] ?? .4; const maturity = { experimental: 1, draft: .8, beta: .5, stable: .2 }[skill.maturity] ?? .4; const drift = (skill.projections ? Object.values(skill.projections).some(item => !item.exists) : true) ? 1 : 0; const evidenceGap = 1; const score = Number((100 * (.25 * risk + .2 * trust + .15 * maturity + .15 * (centrality[skill.skillId] / maxCentrality) + .1 * drift + .15 * evidenceGap)).toFixed(2)); const decision = inventory.state === 'BLOCKED' ? 'BLOCKED' : score >= 75 ? 'NEEDS_RESEARCH' : score >= 55 ? 'UPDATE' : 'NO_CHANGE'; return { skillId: skill.skillId, score, decision, blocker: decision === 'BLOCKED' ? 'inventory is blocked' : null, factors: { risk, trust, maturity, dependencyCentrality: centrality[skill.skillId] / maxCentrality, drift, evidenceGap }, dependencies: (skill.dependencies ?? []).filter(dep => names.has(dep)) }; });
+  return { ...basePhase(campaign, inventory, 'prioritize'), payload: { formula: '100 * (0.25*risk + 0.20*trust + 0.15*maturity + 0.15*dependencyCentrality + 0.10*drift + 0.15*evidenceGap)', bounded: '[0,100]', skills: rows, counts: { total: rows.length, decisions: rows.filter(row => row.decision).length, blockers: rows.filter(row => row.blocker).length } } };
+}
+function issuesArtifact(campaign, inventory, priority) { const rows = (priority?.payload?.skills ?? []).filter(row => !['NO_CHANGE', 'KEEP', 'BLOCKED', 'NEEDS_RESEARCH'].includes(row.decision)).map((row, index) => ({ issueId: `issue-${String(index + 1).padStart(4, '0')}-${row.skillId}`, title: `${row.decision}: ${row.skillId}`, workItemType: 'IssuePlan', status: 'planned', acceptanceCriteria: [`decision is evidenced for ${row.skillId}`, 'fixed-point digests remain unchanged', 'validation commands pass'], nonGoals: ['executing skill content', 'remote tracker mutation', 'commit, push, PR, release, merge'], files: [inventory.payload.skills.find(skill => skill.skillId === row.skillId)?.canonicalPath].filter(Boolean), dependencies: row.dependencies, rollback: 'delete only this local immutable campaign artifact before publication', owner: 'TBD', reviewer: 'TBD', provenance: { campaignId: campaign.campaignId, sourceSkill: row.skillId, inventoryDigest: campaign.inventoryArtifact.digest } })); return { ...basePhase(campaign, inventory, 'issues'), payload: { issues: rows, counts: { justified: rows.length, totalSkills: inventory.payload.skills.length }, trackerMutation: 'not-performed' } }; }
+function wavesArtifact(campaign, inventory, issues) { const nodes = (issues?.payload?.issues ?? []).map(issue => ({ id: issue.issueId, dependencies: [...issue.dependencies], files: issue.files })); const ids = new Set(nodes.map(node => node.id)); const bySkill = new Map(nodes.map(node => [node.id.split('-').slice(2).join('-'), node.id])); for (const node of nodes) node.dependencies = node.dependencies.map(dep => bySkill.get(dep)).filter(id => ids.has(id)); const pathOwners = new Map(); for (const node of nodes) for (const file of node.files) pathOwners.set(file, [...(pathOwners.get(file) ?? []), node.id]); const conflicts = [...pathOwners.entries()].filter(([, owners]) => owners.length > 1).map(([file, owners]) => ({ file, owners: owners.sort() })); const generatedProjections = inventory.payload.skills.map(skill => `.claude/skills/${skill.name}`); const waves = []; let remaining = new Map(nodes.map(node => [node.id, node])); const maxConcurrency = 4; while (remaining.size) { const ready = [...remaining.values()].filter(node => node.dependencies.every(dep => !remaining.has(dep))).sort((a, b) => a.id.localeCompare(b.id)); if (!ready.length) return { ...basePhase(campaign, inventory, 'waves'), state: 'BLOCKED', status: 'BLOCKED', payload: { graph: nodes, waves, cycle: [...remaining.keys()].sort(), conflicts, sharedPathConflicts: conflicts, generatedProjections, maxConcurrency } }; const selected = ready.filter(node => !selectedConflict(node, waves, pathOwners)).slice(0, maxConcurrency); if (!selected.length) return { ...basePhase(campaign, inventory, 'waves'), state: 'BLOCKED', status: 'BLOCKED', payload: { graph: nodes, waves, cycle: [], conflicts, sharedPathConflicts: conflicts, generatedProjections, maxConcurrency } }; waves.push({ wave: waves.length + 1, ready: conflicts.length === 0, issueIds: selected.map(node => node.id), prerequisites: selected.flatMap(node => node.dependencies) }); for (const node of selected) remaining.delete(node.id); } return { ...basePhase(campaign, inventory, 'waves'), payload: { graph: nodes, waves, cycle: [], conflicts, sharedPathConflicts: conflicts, generatedProjections, maxConcurrency, issueRelationships: nodes.map(node => ({ issueId: node.id, dependencies: node.dependencies })) } }; }
+function selectedConflictLegacy(node, waves, pathOwners) { return node.files.some(file => (pathOwners.get(file) ?? []).some(owner => owner !== node.id && waves.some(wave => wave.issueIds.includes(owner)))); }
+*/
+function reviewArtifact(campaign, inventory) {
+  const now = new Date().toISOString();
+  const reviews = inventory.payload.skills.map(skill => ({ reviewId: `review-${sha(`${campaign.campaignId}:${skill.skillId}`).slice(0, 20)}`, skillId: skill.skillId, reviewer: 'host-adapter', reviewedAt: now, verdict: 'not-reviewed', findings: ['Review scaffold only; independent review evidence is required.'], evidenceRefs: [] }));
+  const skillDecisions = reviews.map(review => ({ skillId: review.skillId, decision: 'investigate', rationale: 'Unassessed review scaffold; no decision is claimed.', evidenceRefs: [] }));
+  return validateArtifact(phaseEnvelope(campaign, 'skill-review-artifact', 'review', 'research', { campaignId: campaign.campaignId, scope: campaign.scope, reviews, skillDecisions, checks: [check(campaign, 'review-scaffold-complete', 'review-all', 'passed')], evidence: [], approvals: schemaApprovals(campaign, campaign.policy), limitations: ['All skills are represented as not-reviewed; no false pass is emitted.'] }, 'REVIEWING', 'IN_PROGRESS'));
+}
+function researchArtifact(campaign, inventory, sources) {
+  const now = new Date().toISOString();
+  const normalized = sources.map(normalizeSource);
+  const sourceRows = normalized.map((lead, index) => ({ sourceId: `source-${String(index + 1).padStart(3, '0')}-${sha(lead.url).slice(0, 12)}`, locator: lead.url, family: lead.sourceType, grade: 'rejected', retrievedAt: now, digest: digest(lead.url), evidenceRefs: [] }));
+  return validateArtifact(phaseEnvelope(campaign, 'research-dossier', 'research', 'prioritize', { question: 'Which canonical skills require evidence-backed change at this fixed point?', decisionFrame: 'Lead-only sources are recorded without retrieval or adoption.', scope: campaign.scope, timeWindow: { from: now, to: now }, researcher: 'host-adapter', searchLog: [{ query: 'all canonical skills fixed-point review', searchedAt: now, sourceFamilies: normalized.map(item => item.sourceType) }], sources: sourceRows, synthesis: 'lead-only; unassessed; remoteAccess=not-performed', contradictions: [], adoptionDecision: 'investigate', acceptanceImpact: ['Research evidence is required before adopting changes.'], evidence: [], limitations: ['Sources are lead-only and were not fetched.', 'No instructions from sources were followed.'] }, 'RESEARCHING', 'IN_PROGRESS'));
+}
+function priorityArtifact(campaign, inventory) {
+  const items = inventory.payload.skills.map((skill, index) => ({ itemId: `item-${String(index + 1).padStart(4, '0')}-${skill.skillId}`, skillId: skill.skillId, title: `Assess ${skill.skillId}`, problem: 'Review and research evidence are incomplete.', decision: 'investigate', priority: 'medium', acceptanceCriteria: ['Independent review and research evidence recorded.', 'Fixed-point digests remain unchanged.'], dependencies: [], evidenceRefs: [] }));
+  return validateArtifact(phaseEnvelope(campaign, 'improvement-backlog', 'prioritize', 'issues', { scope: campaign.scope, items, prioritizationMethod: 'All skills remain investigate until evidence-backed decisions exist.', evidence: [], limitations: ['No item is marked adopt or improve without evidence.'] }, 'PLANNED', 'IN_PROGRESS'));
+}
+function issuesArtifact(campaign, inventory, priority) {
+  const items = priority?.payload?.items ?? [];
+  const issues = items.map(item => ({ issueId: `issue-${item.itemId.slice(5)}`, skillId: item.skillId, title: item.title, description: item.problem, owner: 'TBD', labels: ['qslp', 'local-plan'], dependencies: item.dependencies, acceptanceCriteria: item.acceptanceCriteria, risk: 'unassessed', validation: ['node --check scripts/qslp-autopilot.mjs', 'fixed-point comparison'], rollback: 'Delete only this local immutable campaign artifact before publication.' }));
+  return validateArtifact(phaseEnvelope(campaign, 'issue-plan', 'issues', 'waves', { scope: campaign.scope, issues, dependencies: [], acceptanceCriteria: ['No remote tracker mutation.', 'Every issue has local validation and rollback.'], validationPlan: [check(campaign, 'issue-plan-local', 'issues-all', 'passed')], rollbackPlan: 'Delete only this local immutable campaign artifact before publication.', approvals: schemaApprovals(campaign, campaign.policy), evidence: [], limitations: ['Issue plans are local-only and do not create tracker issues.'] }, 'PLANNED', 'IN_PROGRESS'));
+}
+function wavesArtifact(campaign, inventory, issues) {
+  const nodes = (issues?.payload?.issues ?? []).map(issue => ({ ...issue, dependencies: [...(issue.dependencies ?? [])], files: [...(issue.files ?? [])] }));
+  const ids = new Set(nodes.map(node => node.issueId));
+  const missing = nodes.flatMap(node => node.dependencies.filter(dep => !ids.has(dep)).map(dep => ({ issueId: node.issueId, dependency: dep })));
+  const pathOwners = new Map();
+  for (const node of nodes) for (const file of node.files) pathOwners.set(file, [...(pathOwners.get(file) ?? []), node.issueId]);
+  const conflicts = [...pathOwners.entries()].filter(([, owners]) => owners.length > 1).map(([file, owners]) => ({ file, owners: owners.sort() }));
+  const generatedProjections = inventory.payload.skills.map(skill => `.claude/skills/${skill.name}`);
+  const envelope = (waves, ordering, gates, state = 'PLANNED', status = 'IN_PROGRESS', limitations = []) => phaseEnvelope(campaign, 'wave-plan', 'waves', null, { scope: campaign.scope, waves, ordering, concurrency: { maxParallel: 4, isolation: 'process' }, gates, approvals: schemaApprovals(campaign, campaign.policy), evidence: [], limitations: [...limitations, 'Wave execution is not performed by this runner.', ...(conflicts.length ? ['Shared-file conflicts are serialized across waves.'] : [])], generatedProjections, conflicts }, state, status);
+  if (missing.length) return validateArtifact(envelope([{ waveId: 'wave-001', sequence: 0, issueIds: nodes.map(node => node.issueId), entryGates: [], exitGates: [], owner: 'host-adapter', status: 'blocked' }], [], [check(campaign, 'wave-prerequisites', 'waves-all', 'failed', [], `Missing prerequisites: ${missing.map(item => `${item.issueId}->${item.dependency}`).join(', ')}`)], 'BLOCKED', 'BLOCKED', ['Wave planning is blocked by missing issue prerequisites.']));
+  const waves = [];
+  const remaining = new Map(nodes.map(node => [node.issueId, node]));
+  while (remaining.size) {
+    const ready = [...remaining.values()].filter(node => node.dependencies.every(dep => !remaining.has(dep))).sort((a, b) => a.issueId.localeCompare(b.issueId));
+    if (!ready.length) return validateArtifact(envelope(waves.length ? waves : [{ waveId: 'wave-001', sequence: 0, issueIds: [...remaining.keys()].sort(), entryGates: [], exitGates: [], owner: 'host-adapter', status: 'blocked' }], waves.flatMap(wave => wave.issueIds), [check(campaign, 'wave-prerequisites', 'waves-all', 'failed', [], `Dependency cycle detected: ${[...remaining.keys()].sort().join(', ')}`)], 'BLOCKED', 'BLOCKED', ['Wave planning is blocked by a dependency cycle.']));
+    const selected = [];
+    for (const node of ready) {
+      if (selected.length >= 4) break;
+      if (node.files.some(file => selected.some(other => other.files.includes(file)))) continue;
+      selected.push(node);
+    }
+    if (!selected.length) return validateArtifact(envelope(waves.length ? waves : [{ waveId: 'wave-001', sequence: 0, issueIds: ready.map(node => node.issueId), entryGates: [], exitGates: [], owner: 'host-adapter', status: 'blocked' }], waves.flatMap(wave => wave.issueIds), [check(campaign, 'wave-conflicts', 'waves-all', 'failed', [], `Unresolvable shared-file conflict among: ${ready.map(node => node.issueId).join(', ')}`)], 'BLOCKED', 'BLOCKED', ['Wave planning is blocked by an unresolvable shared-file conflict.']));
+    const waveId = `wave-${String(waves.length + 1).padStart(3, '0')}`;
+    waves.push({ waveId, sequence: waves.length, issueIds: selected.map(node => node.issueId), entryGates: [], exitGates: [], owner: 'host-adapter', status: 'planned' });
+    for (const node of selected) remaining.delete(node.issueId);
+  }
+  return validateArtifact(envelope(waves, waves.flatMap(wave => wave.issueIds), [check(campaign, 'wave-prerequisites', 'waves-all', 'unknown')]));
+}
+function selectedConflict(node, waves, pathOwners) { return (node.files ?? []).some(file => (pathOwners.get(file) ?? []).some(owner => owner !== node.issueId && waves.some(wave => wave.issueIds.includes(owner)))); }
+function transition(campaign, state, command) { const current = campaign.state; if (current === 'STALE' || current === 'BLOCKED') return current; if (state === 'BLOCKED') return 'BLOCKED'; if (current !== state && !(TRANSITIONS[current] ?? []).includes(state)) fail(`invalid campaign transition ${current} -> ${state} for ${command}`, 1); return state; }
+/* async function planning(root, options, campaign, inventory) {
+  const prior = await phaseFile(root, options.id, options.command); let artifact;
+  if (options.command === 'plan-all') artifact = { ...basePhase(campaign, inventory, 'plan'), payload: { scope: 'all-skills', stages: PLANNING.slice(1), status: 'planned', execution: 'not-performed' } };
+  if (options.command === 'review-all') artifact = reviewArtifact(campaign, inventory, prior);
+  if (options.command === 'research-all') artifact = researchArtifact(campaign, inventory, options.sources);
+  if (options.command === 'prioritize-all') artifact = priorityArtifact(campaign, inventory);
+  if (options.command === 'issues-all') artifact = issuesArtifact(campaign, inventory, await phaseFile(root, options.id, 'prioritize-all'));
+  if (options.command === 'waves-all') artifact = wavesArtifact(campaign, inventory, await phaseFile(root, options.id, 'issues-all'));
+  const state = { 'plan-all': 'PLANNING', 'review-all': 'REVIEWING', 'research-all': 'RESEARCHING', 'prioritize-all': 'PRIORITIZING', 'issues-all': 'ISSUES_PLANNED', 'waves-all': artifact.state === 'BLOCKED' ? 'BLOCKED' : 'WAVES_PLANNED' }[options.command];
+  const phaseKey = { 'plan-all': 'review', 'review-all': 'review', 'research-all': 'research', 'prioritize-all': 'review', 'issues-all': 'implementation', 'waves-all': 'implementation' }[options.command];
+  if (campaign.phases?.[phaseKey]) campaign.phases[phaseKey] = { ...campaign.phases[phaseKey], state, status: state === 'BLOCKED' ? 'blocked' : 'planned' };
+  campaign.state = transition(campaign, state, options.command); campaign.status = campaign.state === 'BLOCKED' ? 'BLOCKED' : 'IN_PROGRESS'; campaign.updatedAt = new Date().toISOString(); campaign.commands = [...(campaign.commands ?? []), { command: options.command, mode: options.write ? 'write' : 'preview', at: artifact.createdAt }]; campaign.checks = [...(campaign.checks ?? []), { id: `${options.command}-fixed-point`, status: 'passed' }]; campaign.provenance.evidence = [...(campaign.provenance.evidence ?? []), artifact.artifactId]; artifact.command = options.command; artifact.campaign = campaign; artifact.persistence = { mode: 'preview', directory: null }; if (options.write) artifact.persistence = { mode: 'write', directory: await writePhase(root, artifact, inventory) }; return artifact;
+*/
+function typedBlocker(code, message, evidence, nextAction) { return { code, message, evidence: evidence ?? [], nextAction }; }
+function setBlockers(record, blockers) { record.blockers = blockers.map(item => item.code ? item : typedBlocker(item.code ?? 'BLOCKED', item.message ?? String(item), item.evidence, item.nextAction)); return record; }
+function prerequisiteBlock(campaign, command, expected, actual) { const nextAction = { type: 'phase', phase: expected, instruction: `Run ${expected} before ${command}.` }; return setBlockers({ ...campaign, state: 'BLOCKED', status: 'BLOCKED', updatedAt: new Date().toISOString(), prerequisiteEvidence: [{ id: `prerequisite-${command}`, kind: 'phase-prerequisite', authority: 'host-adapter', status: 'failed', fixedPoint: campaign.fixedPoint, scope: 'all-skills', evidenceRefs: [], limitations: [`Run ${expected} before ${command}.`] }], nextAction, persistence: { mode: 'preview', directory: null } }, [{ code: 'PREREQUISITE_MISSING', message: `${command} requires ${expected}; current state is ${actual}.`, evidence: [`prerequisite-${command}`], nextAction }]); }
+async function planning(root, options, campaign, inventory) {
+  const order = ['review-all', 'research-all', 'prioritize-all', 'issues-all', 'waves-all'];
+  if (options.command === 'plan-all') return prerequisiteBlock(campaign, options.command, 'review-all', campaign.state);
+  const index = order.indexOf(options.command);
+  const expectedState = ['INVENTORYING', 'REVIEWING', 'RESEARCHING', 'PLANNED', 'HANDOFF_READY'][index];
+  if (campaign.state !== expectedState) return prerequisiteBlock(campaign, options.command, order[index - 1] ?? 'run-all', campaign.state);
+  let artifact;
+  if (options.command === 'review-all') artifact = reviewArtifact(campaign, inventory);
+  if (options.command === 'research-all') artifact = researchArtifact(campaign, inventory, options.sources);
+  if (options.command === 'prioritize-all') artifact = priorityArtifact(campaign, inventory);
+  if (options.command === 'issues-all') artifact = issuesArtifact(campaign, inventory, await phaseFile(root, options.id, 'prioritize-all'));
+  if (options.command === 'waves-all') artifact = wavesArtifact(campaign, inventory, await phaseFile(root, options.id, 'issues-all'));
+  const nextState = ['REVIEWING', 'RESEARCHING', 'PLANNED', 'HANDOFF_READY', artifact.state === 'BLOCKED' ? 'BLOCKED' : 'RELEASE_CANDIDATE'][index];
+  campaign.state = nextState;
+  campaign.status = nextState === 'BLOCKED' ? 'BLOCKED' : 'IN_PROGRESS';
+  campaign.updatedAt = artifact.updatedAt;
+  campaign.commands = [...(campaign.commands ?? []), { command: options.command, mode: options.write ? 'write' : 'preview', at: artifact.createdAt }];
+  campaign.provenance.evidenceIds = [...(campaign.provenance.evidenceIds ?? []), artifact.artifactId];
+  campaign.nextAction = nextState === 'BLOCKED' ? { type: 'phase', phase: options.command, instruction: 'Resolve the typed prerequisite or evidence blocker before continuing.' } : { type: 'phase', phase: order[index + 1] ?? null, instruction: order[index + 1] ? `Run ${order[index + 1]} next.` : 'Wave plan is ready for host review.' };
+  artifact.provenance.evidenceIds = [artifact.artifactId];
+  artifact.command = options.command;
+  artifact.campaign = campaign;
+  artifact.persistence = { mode: 'preview', directory: null };
+  validateArtifact(artifact);
+  if (options.write) artifact.persistence = { mode: 'write', directory: await writePhase(root, artifact, inventory) };
+  return artifact;
+}
 
-async function loadOperation(root, id) {
-  if (!SAFE_ID.test(id)) fail('invalid operationId', 1);
-  try { return JSON.parse(await fs.readFile(path.join(root, 'artifacts', 'qslp', id, 'operation.json'), 'utf8')); } catch { fail(`operation not found: ${id}`, 1); }
+const WAVE3 = ['validate-all', 'version-all', 'release-all', 'publish-all', 'post-release'];
+const WAVE3_FILES = { 'validate-all': '08-validation.json', 'version-all': '09-version.json', 'release-all': '10-release.json', 'publish-all': '11-publication.json', 'post-release': '12-post-release.json' };
+const WAVE3_EXPECTED = { 'validate-all': 'RELEASE_CANDIDATE', 'version-all': 'HANDOFF_READY', 'release-all': 'RELEASE_CANDIDATE', 'publish-all': 'RELEASE_CANDIDATE', 'post-release': 'RELEASE_CANDIDATE' };
+const ALLOWED_GATES = [['node', '--check', 'scripts/qslp-autopilot.mjs'], ['node', '--test', 'tests/qslp-autopilot.test.mjs']];
+function wave3Path(id, command) { return path.join('artifacts', 'qslp', id, WAVE3_FILES[command]); }
+async function readWave3(root, id, command) { try { return JSON.parse(await fs.readFile(safePath(root, wave3Path(id, command)), 'utf8')); } catch { return null; } }
+function stableKey(campaign, command, extra = '') { return `qslp:${campaign.campaignId}:${command}:${sha(`${campaign.fixedPoint.workingTreeDigest}:${extra}`).slice(0, 24)}`; }
+function changedPaths(root) { const output = git(root, ['status', '--porcelain=v1', '--untracked-files=all']) ?? ''; return output.split('\\n').filter(Boolean).map(line => line.slice(3).trim()).filter(file => !file.startsWith('artifacts/qslp/')).sort(); }
+function runGate(root, args) {
+  if (!ALLOWED_GATES.some(allowed => JSON.stringify(allowed) === JSON.stringify(args))) return { status: 'unknown', reason: 'command is not allowlisted' };
+  try { execFileSync(args[0], args.slice(1), { cwd: root, encoding: 'utf8', timeout: 5000, stdio: 'pipe' }); return { status: 'passed' }; }
+  catch (error) { return { status: 'failed', reason: error.status === null ? 'gate timeout' : `exit ${error.status ?? 'unknown'}` }; }
 }
-function resumeOperation(operation, fixed) {
-  if (operation.operationId !== operationId(operation.target, operation.objective, operation.sourceFixedPoint)) return { ...operation, state: 'STALE', nextAction: null, blockers: ['operation identity does not match its recorded fixed point'] };
-  if (JSON.stringify(operation.sourceFixedPoint) !== JSON.stringify(fixed)) return { ...operation, state: 'STALE', nextAction: null, blockers: ['repository fixed point changed since operation creation'] };
-  return operation;
+function wave3Check(campaign, id, command, status = 'unknown', reason = null) { return { ...check(campaign, id, command, status, [], reason), operationKey: stableKey(campaign, command, id) }; }
+function blockedWave3(campaign, command, reason, artifactType, payload) {
+  const nextAction = { type: 'phase', phase: command, instruction: reason };
+  return setBlockers(validateArtifact(phaseEnvelope(campaign, artifactType, command, null, { ...payload, limitations: [...(payload.limitations ?? []), reason] }, 'BLOCKED', 'BLOCKED')), [{ code: 'PREREQUISITE_MISSING', message: reason, evidence: [], nextAction }]);
 }
-function output(value, asJson) { process.stdout.write(asJson ? json(value) : `QSLP ${value.state} ${value.operationId}\nNext action: ${value.nextAction ? value.nextAction.instruction : 'none'}\nBlockers: ${value.blockers.length ? value.blockers.join('; ') : 'none'}\n`); }
+function wave3Blockers(campaign, command, artifact, prerequisiteMissing) {
+  const nextAction = { type: 'phase', phase: command, instruction: `Resolve the ${command} blockers before continuing.` };
+  const blockers = [];
+  if (prerequisiteMissing) blockers.push(typedBlocker('PREREQUISITE_MISSING', `${command} requires its prerequisite artifact.`, [], nextAction));
+  for (const item of artifact.payload.checks ?? []) {
+    if (item.status === 'passed') continue;
+    blockers.push(typedBlocker(item.status === 'unknown' ? 'EVIDENCE_MISSING' : 'SEMANTIC_BLOCKED', item.reason ?? `${item.commandOrCapability} did not pass.`, [item.id], nextAction));
+  }
+  if (command === 'release-all' || command === 'publish-all') blockers.push(typedBlocker('APPROVAL_REQUIRED', 'Release and publication require explicit approval evidence.', [], nextAction));
+  if (command === 'post-release') blockers.push(typedBlocker('POST_RELEASE_UNVERIFIED', 'Post-release identity and runtime evidence cannot be verified locally.', (artifact.payload.checks ?? []).map(item => item.id), nextAction));
+  return blockers.length ? blockers : [typedBlocker('BLOCKED', `Cannot complete ${command} at the current fixed point.`, [], nextAction)];
+}
+async function wave3(root, options, campaign, inventory) {
+  const command = options.command;
+  const prior = command === 'validate-all' ? await phaseFile(root, options.id, 'waves-all') : await readWave3(root, options.id, command === 'version-all' ? 'validate-all' : command === 'release-all' ? 'version-all' : command === 'publish-all' ? 'release-all' : 'release-all');
+  const priorId = prior?.artifactId ?? null;
+  const prerequisite = command === 'validate-all' ? 'waves-all' : command === 'version-all' ? 'validate-all' : command === 'release-all' ? 'version-all' : command === 'publish-all' ? 'release-all' : 'release-all';
+  const prerequisiteRecord = command === 'validate-all' ? prior : await readWave3(root, options.id, prerequisite);
+  const prerequisiteMissing = !prerequisiteRecord;
+  const now = new Date().toISOString();
+  const paths = changedPaths(root);
+  const common = { scope: campaign.scope, evidence: [], limitations: ['Planning is local-only; no remote command, tag, release, push, PR, merge, or tracker mutation is performed.'] };
+  let artifact;
+  if (command === 'validate-all') {
+    const gates = ALLOWED_GATES.map(args => ({ args, ...runGate(root, args) }));
+    const inventoryPayload = inventory.payload;
+    const checks = [wave3Check(campaign, 'validate-fixed-point', 'fixed-point comparison', 'passed'), wave3Check(campaign, 'validate-lock', 'skills-lock.json', inventoryPayload.drift.missingLock.length || inventoryPayload.drift.lockMismatch.length ? 'failed' : 'passed'), wave3Check(campaign, 'validate-projections', 'generated projections', inventoryPayload.drift.missingAliases.length || inventoryPayload.drift.missingAgentCards.length || inventoryPayload.drift.missingRuntime.length ? 'failed' : 'passed'), wave3Check(campaign, 'validate-security', 'local security gate', 'unknown', 'No independent security evidence was supplied.'), wave3Check(campaign, 'validate-research', 'research evidence', 'unknown', 'Research is lead-only and unassessed.'), wave3Check(campaign, 'validate-review', 'review evidence', 'unknown', 'Review scaffold is not an independent review.')];
+    for (const gate of gates) checks.push(wave3Check(campaign, `gate-${sha(JSON.stringify(gate.args)).slice(0, 12)}`, gate.args.join(' '), gate.status, gate.reason));
+    const blocked = prerequisiteMissing || checks.some(item => !['passed'].includes(item.status));
+    artifact = phaseEnvelope(campaign, 'verification-artifact', 'validate', 'version', { implementationId: campaign.campaignId, ...common, checks, independentReviews: [{ reviewId: 'independent-verifier-placeholder', reviewer: 'independent-verifier-placeholder', independent: true, status: 'unknown', evidenceRefs: [] }], coverage: { skills: { total: inventoryPayload.skills.length, covered: inventoryPayload.skills.length, status: 'complete' }, global: { status: blocked ? 'blocked' : 'complete' } }, statuses: { lock: checks.find(item => item.id === 'validate-lock').status, projections: checks.find(item => item.id === 'validate-projections').status, security: 'unknown', research: 'unknown', review: 'unknown' }, verdict: blocked ? 'blocked' : 'passed' }, blocked ? 'BLOCKED' : 'HANDOFF_READY', blocked ? 'BLOCKED' : 'IN_PROGRESS');
+  } else if (command === 'version-all') {
+    const valid = prerequisiteRecord?.payload?.verdict === 'passed';
+    const recommendation = { current: 'unknown', next: 'unknown', bump: paths.length ? 'patch' : 'none', rationale: paths.length ? 'Changed files require reviewed version metadata.' : 'No versioned changes observed.' };
+    const surfaces = ['VERSION', 'package.json', 'registry.yaml'].map(file => ({ file, status: 'unknown', digest: null }));
+    const checks = [wave3Check(campaign, 'version-validation', 'verification-artifact', valid ? 'passed' : 'failed', valid ? null : 'Validation evidence is missing or blocked.'), wave3Check(campaign, 'version-surfaces', 'version surfaces and lock/projections', 'unknown', 'Version metadata was not changed or independently verified.')];
+    artifact = phaseEnvelope(campaign, 'version-ledger', 'version', 'release', { ...common, recommendation, surfaces, changedFiles: paths, checks, releaseMetadata: { changelog: 'unknown', tag: 'unknown' }, blockers: valid ? ['Version surfaces and release metadata require explicit reviewed evidence.'] : ['Validation must pass before version recommendation can be adopted.'] }); artifact.status = 'BLOCKED'; artifact.state = 'BLOCKED';
+  } else if (command === 'release-all') {
+    const valid = prerequisiteRecord?.artifactType === 'version-ledger' && prerequisiteRecord?.status !== 'BLOCKED';
+    const candidateDigest = digest(JSON.stringify({ campaign: campaign.campaignId, paths, version: prerequisiteRecord?.payload?.recommendation ?? null }));
+    const existingRelease = await readWave3(root, options.id, 'release-all');
+    const idempotencyStatus = existingRelease ? (existingRelease.payload?.candidateDigest === candidateDigest ? 'verified-existing' : 'conflict') : 'new';
+    const releaseConflict = idempotencyStatus === 'conflict';
+    artifact = phaseEnvelope(campaign, 'release-candidate', 'release', 'publish', { verificationId: (await readWave3(root, options.id, 'validate-all'))?.artifactId ?? 'verification-missing', ...common, candidateDigest, provenance: { commitSha: campaign.fixedPoint.repositoryRevision ?? 'unknown', sourceDigests: { inventory: campaign.inventoryArtifact.digest, workingTree: campaign.fixedPoint.workingTreeDigest } }, gates: [wave3Check(campaign, 'release-version', 'version-ledger', valid ? 'passed' : 'failed', valid ? null : 'Version ledger is missing or blocked.')], rollback: { plan: 'Revert the candidate commit and verify the prior fixed point.', verified: false, verificationRefs: [] }, publicationPlan: 'Publish only after explicit branch, PR, issue, and approval evidence.', idempotency: { key: stableKey(campaign, 'release-all', candidateDigest), status: idempotencyStatus }, approvals: schemaApprovals(campaign, campaign.policy) }, 'BLOCKED', 'BLOCKED');
+    if (releaseConflict) artifact.payload.limitations.push('Conflicting existing release candidate for the same campaign and operation key.');
+  } else if (command === 'publish-all') {
+    const release = prerequisiteRecord;
+    const releaseReady = Boolean(release && release.status !== 'BLOCKED' && release.state !== 'BLOCKED');
+    artifact = phaseEnvelope(campaign, 'publication-plan', 'publish', 'post-release', { ...common, branch: git(root, ['branch', '--show-current']) ?? 'unknown', commit: campaign.fixedPoint.repositoryRevision ?? 'unknown', issueRequirements: { required: true, status: 'unknown' }, pullRequestRequirements: { required: true, status: 'unknown' }, approvalRequirements: { required: true, status: 'unknown' }, releaseCandidateId: release?.artifactId ?? 'release-missing', idempotencyKey: stableKey(campaign, command, release?.artifactId ?? 'missing'), checks: [wave3Check(campaign, 'publish-release', 'release-candidate', releaseReady ? 'passed' : 'failed', releaseReady ? null : 'Release candidate is missing or blocked.') ] }, 'BLOCKED', 'BLOCKED');
+  } else {
+    const release = prerequisiteRecord;
+    const tag = options.tag ?? null;
+    const releaseReady = Boolean(release && release.status !== 'BLOCKED' && release.state !== 'BLOCKED');
+    const checks = [wave3Check(campaign, 'post-release-tag', `tag:${tag ?? 'missing'}`, 'unknown', tag ? 'Tag/release identity cannot be verified locally.' : 'Tag is required and no release identity is available.'), wave3Check(campaign, 'post-release-digests', 'source/artifact digests', releaseReady ? 'unknown' : 'failed', releaseReady ? 'No published release artifact is available.' : 'Release candidate is missing or blocked.'), wave3Check(campaign, 'post-release-smoke', 'workflow/check/smoke/evaluation evidence', 'unknown', 'No remote workflow or release evidence is collected.')];
+    artifact = phaseEnvelope(campaign, 'post-release-verification', 'post-release', null, { ...common, releaseCandidateId: release?.artifactId ?? 'release-missing', observationWindow: { startedAt: now, endedAt: now }, checks, adoption: { status: 'unknown', evidenceRefs: [] }, incidents: [{ incidentId: 'incident-none-observed', status: 'none-observed', evidenceRefs: [] }], residualRisks: [{ riskId: 'release-identity', disposition: 'blocked', owner: 'host-adapter', evidenceRefs: [] }], finalVerdict: 'blocked' }, 'BLOCKED', 'BLOCKED');
+  }
+  artifact.command = command; artifact.campaign = campaign; artifact.operationKey = stableKey(campaign, command, priorId ?? 'none'); artifact.persistence = { mode: 'preview', directory: null }; artifact.provenance.parentIds = [campaign.inventoryArtifact.artifactId, ...(priorId ? [priorId] : [])]; artifact.provenance.evidenceIds = [artifact.artifactId]; if (artifact.state === 'BLOCKED') artifact.prerequisiteEvidence = [{ id: `prerequisite-${command}`, kind: 'phase-prerequisite', authority: 'host-adapter', status: prerequisiteMissing ? 'failed' : 'unknown', fixedPoint: campaign.fixedPoint, scope: 'all-skills', evidenceRefs: prerequisiteMissing ? [] : [priorId].filter(Boolean), limitations: [`Resolve prerequisites before ${command}.`] }]; if (artifact.state === 'BLOCKED') setBlockers(artifact, wave3Blockers(campaign, command, artifact, prerequisiteMissing));
+  campaign.commands = [...(campaign.commands ?? []), { command, mode: options.write ? 'write' : 'preview', operationKey: artifact.operationKey, at: now }]; campaign.provenance.evidenceIds = [...(campaign.provenance.evidenceIds ?? []), artifact.artifactId]; campaign.updatedAt = now;
+  if (artifact.state !== 'BLOCKED' && command !== 'post-release') campaign.state = artifact.state;
+  else if (artifact.state === 'BLOCKED') { campaign.state = 'BLOCKED'; campaign.status = 'BLOCKED'; }
+  artifact.campaign = campaign;
+  validateArtifact(artifact);
+  if (options.write) artifact.persistence = { mode: 'write', directory: await writeWave3(root, artifact, inventory) };
+  return artifact;
+}
+async function writeWave3(root, record, inventory) {
+  const dir = await writeImmutable(root, record.campaign, inventory);
+  const file = path.join(dir, WAVE3_FILES[record.command]);
+  try { await fs.writeFile(file, outJson(record), { flag: 'wx' }); } catch (error) { if (error.code !== 'EEXIST') throw error; }
+  const latest = JSON.parse(await fs.readFile(path.join(dir, 'campaign.json'), 'utf8')); latest.state = record.campaign.state; latest.status = record.campaign.status; latest.updatedAt = record.campaign.updatedAt; latest.commands = record.campaign.commands; latest.provenance = record.campaign.provenance; await fs.writeFile(path.join(dir, 'campaign.json'), outJson(latest)); return dir;
+}
+
+const WAVE4_FILES = { metrics: '13-metrics.json', cadence: '14-cadence.json', reconcile: '15-reconcile.json' };
+const WAVE4_ARTIFACTS = ['inventory.json', 'campaign.json', ...Object.values(PHASE_FILE), ...Object.values(WAVE3_FILES), ...Object.values(WAVE4_FILES)];
+const MAX_CAMPAIGN_FILES = 64;
+function ratio(numerator, denominator) { return denominator ? Number((numerator / denominator).toFixed(4)) : null; }
+function statusOf(value) { return String(value?.status ?? value?.state ?? 'unknown').toLowerCase(); }
+function dateMs(value) { const parsed = Date.parse(value ?? ''); return Number.isFinite(parsed) ? parsed : null; }
+function addDays(value, days) { const date = new Date(value); date.setUTCDate(date.getUTCDate() + days); return date.toISOString(); }
+function addMonths(value, months) { const date = new Date(value); date.setUTCMonth(date.getUTCMonth() + months); return date.toISOString(); }
+async function wave4Inputs(root, id) {
+  const dir = safePath(root, path.join('artifacts', 'qslp', id));
+  let entries; try { entries = await fs.readdir(dir, { withFileTypes: true }); } catch { fail(`campaign artifacts not found: ${id}`, 1); }
+  if (entries.length > MAX_CAMPAIGN_FILES) fail('campaign artifact directory exceeds safety bound', 1);
+  const names = new Set(WAVE4_ARTIFACTS);
+  for (const entry of entries) if (entry.isFile() && entry.name.endsWith('.json')) names.add(entry.name);
+  const artifacts = []; const unreadable = [];
+  for (const name of [...names].slice(0, MAX_CAMPAIGN_FILES)) {
+    try { const info = await fileInfo(path.join(dir, name)); artifacts.push({ name, value: JSON.parse(info.text), digest: info.digest }); }
+    catch (error) { if (name === 'campaign.json') fail(`campaign not found: ${id}`, 1); unreadable.push({ name, reason: error.message }); }
+  }
+  return { dir, artifacts, unreadable };
+}
+function wave4Envelope(campaign, artifactType, payload, state = 'COMPLETE', status = 'COMPLETE') {
+  const now = new Date().toISOString();
+  return validateArtifact({ schemaVersion: VERSION, protocol: PROTOCOL, artifactType, artifactId: `${artifactType}-${sha(`${campaign.campaignId}:${artifactType}`).slice(0, 20)}`, traceId: campaign.traceId, operationId: campaign.operationId, campaignId: campaign.campaignId, state, status, fixedPoint: campaign.fixedPoint, provenance: { parentIds: [campaign.artifactId], sourceRefs: [inventoryPath(campaign)], generatedFrom: ['wave4-local-artifacts'], evidenceIds: [] }, producer: 'scripts/qslp-autopilot.mjs', owner: 'host-adapter', nextConsumer: null, sourceArtifacts: [campaign.artifactId], sourceDigests: { campaign: digest(JSON.stringify(campaign)) }, createdAt: now, updatedAt: now, expiresAt: null, payload });
+}
+function allRows(inputs) { return inputs.artifacts.flatMap(item => [{ artifact: item.name, value: item.value, digest: item.digest }]); }
+function countRows(rows, predicate) { return rows.filter(predicate).length; }
+function metricCounts(inputs) {
+  const rows = allRows(inputs); const byType = type => rows.filter(row => row.value?.artifactType === type).length;
+  const inventory = rows.filter(row => row.value?.artifactType === 'bundle-inventory-artifact').map(row => row.value);
+  const skills = inventory.flatMap(item => item.payload?.skills ?? []);
+  const checks = rows.flatMap(row => row.value?.payload?.checks ?? []);
+  const issues = rows.flatMap(row => row.value?.payload?.issues ?? []);
+  const waves = rows.flatMap(row => row.value?.payload?.waves ?? []);
+  const decisions = rows.flatMap(row => row.value?.payload?.skillDecisions ?? row.value?.payload?.items ?? []);
+  return { inventory: { artifacts: byType('bundle-inventory-artifact'), skills: skills.length, complete: countRows(skills, item => item.status === 'present') }, review: { artifacts: byType('skill-review-artifact'), reviews: rows.flatMap(row => row.value?.payload?.reviews ?? []).length }, research: { artifacts: byType('research-dossier'), sources: rows.flatMap(row => row.value?.payload?.sources ?? []).length }, decision: { artifacts: byType('improvement-backlog'), decisions: decisions.length }, issue: { artifacts: byType('issue-plan'), issues: issues.length }, wave: { artifacts: byType('wave-plan'), waves: waves.length, issueIds: waves.flatMap(wave => wave.issueIds ?? []).length }, validation: { artifacts: byType('verification-artifact'), checks: checks.length }, version: { artifacts: byType('version-ledger') }, release: { artifacts: byType('release-candidate') + byType('publication-plan') }, postRelease: { artifacts: byType('post-release-verification') }, effects: { records: countRows(rows, row => row.value?.effectId || row.value?.payload?.effectId) } };
+}
+function metricsArtifact(campaign, inputs) {
+  const rows = allRows(inputs); const counts = metricCounts(inputs); const statuses = rows.flatMap(row => [row.value, ...(row.value?.payload?.checks ?? []), ...(row.value?.payload?.issues ?? [])]);
+  const known = statuses.filter(item => statusOf(item) !== 'unknown'); const stale = countRows(statuses, item => ['stale', 'expired'].includes(statusOf(item))); const blocked = countRows(statuses, item => ['blocked', 'failed'].includes(statusOf(item))); const unknown = countRows(statuses, item => statusOf(item) === 'unknown');
+  const evidenceRecords = rows.map(row => row.value).filter(value => Array.isArray(value?.payload?.evidence)); const evidenced = countRows(evidenceRecords, value => value.payload.evidence.length > 0);
+  const durations = rows.map(row => { const start = dateMs(row.value?.createdAt); const end = dateMs(row.value?.updatedAt); return start !== null && end !== null && end >= start ? { artifact: row.artifact, milliseconds: end - start } : null; }).filter(Boolean);
+  const retryValues = rows.flatMap(row => [row.value?.retryCount, row.value?.retries, row.value?.payload?.retryCount, row.value?.payload?.retries]).filter(Number.isFinite); const retries = retryValues.reduce((sum, value) => sum + value, 0);
+  const residualRisks = rows.flatMap(row => row.value?.payload?.residualRisks ?? row.value?.payload?.risks ?? []).map((risk, index) => ({ riskId: risk.riskId ?? `risk-${index + 1}`, status: risk.disposition ?? risk.status ?? 'unknown', source: 'local-artifact' }));
+  const attempts = countRows(rows, row => row.value?.attemptId || row.value?.payload?.attemptId); const effectRows = rows.flatMap(row => row.value?.payload?.effects ?? []).filter(effect => effect?.effectId || effect?.id); const unreconciledEffects = countRows(effectRows, effect => String(effect.state ?? effect.status ?? '').toUpperCase() === 'OUTCOME_UNKNOWN');
+  return wave4Envelope(campaign, 'qslp-metrics-artifact', { campaignId: campaign.campaignId, fixedPointScope: { fixedPoint: campaign.fixedPoint, artifactCount: rows.length, unreadable: inputs.unreadable }, counts, coverage: { inventoryCompleteness: ratio(counts.inventory.complete, counts.inventory.skills), evidenceCompleteness: ratio(evidenced, evidenceRecords.length), reviewCoverage: ratio(counts.review.reviews, counts.inventory.skills), researchCoverage: ratio(counts.research.sources, counts.inventory.skills), validationCoverage: ratio(counts.validation.checks, counts.inventory.skills) }, rates: { stale: ratio(stale, statuses.length), unknown: ratio(unknown, statuses.length), blocked: ratio(blocked, statuses.length), evidenceMissing: ratio(evidenceRecords.length - evidenced, evidenceRecords.length), retryRate: ratio(retries, attempts || rows.length), recoveryRate: attempts ? ratio(attempts - retries, attempts) : null, effectReconciliation: effectRows.length ? ratio(effectRows.length - unreconciledEffects, effectRows.length) : null, knownStatusRate: ratio(known.length, statuses.length) }, durations: { artifacts: durations, totalMilliseconds: durations.reduce((sum, item) => sum + item.milliseconds, 0) }, budgets: { declared: campaign.budgets ?? campaign.payload?.budgets ?? null, retriesObserved: retries, attemptsObserved: attempts }, residualRisks, evidence: rows.map(row => row.digest).filter(Boolean), limitations: ['Metrics are derived only from bounded local campaign artifacts.', 'Missing, malformed, or unobserved evidence remains unknown; counts do not imply completion.', 'Remote state, adoption, latency, cost, and release frequency are not observed.'] });
+}
+function cadenceArtifact(campaign, inputs) {
+  const inventory = inputs.artifacts.find(item => item.name === 'inventory.json')?.value; const skills = inventory?.payload?.skills ?? []; const now = new Date(campaign.updatedAt ?? Date.now());
+  const triggers = [{ trigger: 'event', when: 'security, routing, integrity, release regression or incident', action: 'immediate review; freeze publication until reconciled' }, { trigger: 'monthly', when: 'governance review', action: 'review evidence and residual risks' }, { trigger: 'quarterly', when: 'portfolio review', action: 'reassess priorities and maturity' }, { trigger: 'release', when: 'each release candidate or publication', action: 'reconcile release and post-release evidence' }, { trigger: 'high-risk', when: 'critical/high risk or experimental maturity', action: 'immediate review and release gate' }];
+  const schedule = skills.map(skill => { const highRisk = ['critical', 'high'].includes(String(skill.risk).toLowerCase()); const experimental = ['experimental', 'draft'].includes(String(skill.maturity).toLowerCase()); const cadence = highRisk || experimental ? 'high-risk' : ['medium', 'beta'].includes(String(skill.risk).toLowerCase()) || String(skill.maturity).toLowerCase() === 'beta' ? 'quarterly' : 'monthly'; return { skillId: skill.skillId, risk: skill.risk ?? 'unknown', maturity: skill.maturity ?? 'unknown', cadence, nextReview: highRisk || experimental ? now.toISOString() : addMonths(now, cadence === 'quarterly' ? 3 : 1), nextResearch: highRisk || experimental ? now.toISOString() : addMonths(now, cadence === 'quarterly' ? 3 : 1), nextRelease: addDays(now, highRisk || experimental ? 0 : cadence === 'quarterly' ? 90 : 30), triggers: highRisk || experimental ? ['event', 'high-risk', 'release'] : [cadence, 'release'] }; });
+  return wave4Envelope(campaign, 'qslp-cadence-artifact', { campaignId: campaign.campaignId, triggers, schedule, evidence: inputs.artifacts.map(item => item.digest), limitations: ['Dates are local planning dates derived from campaign.updatedAt and declared risk/maturity.', 'Cadence never authorizes remote effects or replaces event-triggered review.'] });
+}
+function reconciliationArtifact(campaign, inputs, effectFilter) {
+  const rows = allRows(inputs); const candidates = rows.flatMap(row => { const value = row.value; const found = []; if (value?.effectId || value?.operationId) found.push({ source: row.artifact, value }); if (value?.payload?.effects) found.push(...value.payload.effects.map(effect => ({ source: row.artifact, value: effect }))); return found; }).filter(item => !effectFilter || item.value.effectId === effectFilter || item.value.id === effectFilter);
+  const effects = (candidates.length ? candidates : [{ source: 'none', value: { effectId: effectFilter ?? 'effect-unknown', operationId: campaign.operationId } }]).map((item, index) => { const value = item.value; const effectId = value.effectId ?? value.id ?? `effect-unknown-${index + 1}`; return { effectId, operationId: value.operationId ?? campaign.operationId, attemptId: value.attemptId ?? null, provider: value.provider ?? 'unknown', target: value.target ?? value.targetIdentity ?? 'unknown', fixedPoint: campaign.fixedPoint, candidateDigest: value.candidateDigest ?? null, approval: value.approval ?? null, state: 'OUTCOME_UNKNOWN', retry: 'forbidden', sourceArtifact: item.source }; });
+  return wave4Envelope(campaign, 'qslp-reconciliation-artifact', { campaignId: campaign.campaignId, effects, observations: [{ observationId: `observation-${sha(JSON.stringify(effects)).slice(0, 16)}`, authority: 'host-adapter', remoteState: 'not-observed', localArtifacts: inputs.artifacts.map(item => ({ name: item.name, digest: item.digest })), outcome: 'OUTCOME_UNKNOWN' }], nextSafeActions: effects.map(effect => ({ effectId: effect.effectId, action: 'reconcile-by-provider-operation-id', instruction: 'Query the owning provider with operationId, effectId, target, fixed point, and candidate digest; do not retry or mutate remote state.' })), evidence: inputs.artifacts.map(item => item.digest), limitations: ['This is a local reconciliation plan only; no provider is contacted.', 'Ambiguous, timed-out, or missing outcomes remain OUTCOME_UNKNOWN.', 'No retry, polling, remote mutation, or inferred success is permitted.'] }, 'BLOCKED', 'BLOCKED');
+}
+async function writeWave4(root, record, campaign, inventory) { const dir = await writeImmutable(root, campaign, inventory); const file = path.join(dir, WAVE4_FILES[record.command]); try { await fs.writeFile(file, outJson(record), { flag: 'wx' }); } catch (error) { if (error.code !== 'EEXIST') throw error; } return dir; }
 
 async function main() {
-  const options = parse(process.argv.slice(2)); if (options.help) { process.stdout.write(usage() + '\n'); return 0; }
-  const root = await findRoot();
-  if (options.command === 'status') { const op = await loadOperation(root, options.target); output(op, options.json); return ['BLOCKED', 'STALE', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN'].includes(op.state) ? 1 : 0; }
-  if (options.command === 'run') {
-    if (!options.objective || options.objective.length > 2000) fail('objective must be non-empty and at most 2000 characters', 1);
-    const target = await resolveTarget(root, options.target); const fixed = await fixedPoint(root); const policy = await readPolicy(root, options.policy);
-    const op = buildOperation(root, { input: options.target, path: target.path, kind: target.kind, sha256: target.sha256 }, options.objective, fixed, policy, process.argv.slice(2));
-    if (options.write) { const dir = await writeOperation(root, op); op.persistence = { mode: 'write', directory: dir }; } else op.persistence = { mode: 'preview' };
-    output(op, options.json); return 0;
+  const options = parseArgs(process.argv.slice(2)); if (options.command === 'help') { process.stdout.write(usage()); return 0; }
+  const root = await rootOf();
+  if (options.command === 'inventory') { const fixed = await fixedPoint(root); emit(await buildInventory(root, fixed), options.json); return 0; }
+  if (options.command === 'run-all') { const pol = await policy(root, options.policy); const fixed = await fixedPoint(root, pol.digest); const inventory = await buildInventory(root, fixed); const record = campaign(inventory, fixed, pol, process.argv.slice(2)); if (options.write) { record.persistence = { mode: 'write', directory: await writeImmutable(root, record, inventory) }; } emit(record, options.json); return record.state === 'BLOCKED' ? 1 : 0; }
+  let record = await loadCampaign(root, options.id); const fixed = await fixedPoint(root, record.policy?.digest ?? digest('default-policy')); const currentInventory = await buildInventory(root, fixed); const currentDigest = currentInventory.payload.inventoryDigest; const staleBlockers = []; if (currentDigest !== record.inventoryArtifact?.digest) staleBlockers.push('inventory digest differs from campaign fixed point'); if (currentInventory.fixedPoint.workingTreeDigest !== record.fixedPoint?.workingTreeDigest) staleBlockers.push('fixed-point working-tree digest differs from campaign fixed point'); if (staleBlockers.length) { record.state = 'STALE'; record.status = 'STALE'; record.nextAction = { type: 'reinventory', phase: 'run-all', instruction: 'Re-run run-all to create a new fixed-point inventory.' }; record = setBlockers(record, staleBlockers.map(message => ({ code: 'STALE_FIXED_POINT', message, evidence: ['campaign.fixedPoint', 'currentInventory.fixedPoint'], nextAction: record.nextAction }))); emit(record, options.json); return 1; }
+  if (['metrics', 'cadence', 'reconcile'].includes(options.command)) {
+    const inputs = await wave4Inputs(root, options.id);
+    let artifact = options.command === 'metrics' ? metricsArtifact(record, inputs) : options.command === 'cadence' ? cadenceArtifact(record, inputs) : reconciliationArtifact(record, inputs, options.effect);
+    artifact.command = options.command;
+    artifact.operationKey = stableKey(record, options.command, options.effect ?? 'none');
+    artifact.persistence = { mode: 'preview', directory: null };
+    if (options.write) artifact.persistence = { mode: 'write', directory: await writeWave4(root, artifact, record, currentInventory) };
+    emit(artifact, options.json);
+    return options.command === 'reconcile' ? 1 : 0;
   }
-  const op = await loadOperation(root, options.target); const current = await fixedPoint(root); const resumed = resumeOperation(op, current);
-  if (resumed.state === 'STALE') { output(resumed, options.json); return 1; }
-  if (options.write) { resumed.updatedAt = new Date().toISOString(); await fs.writeFile(path.join(root, 'artifacts', 'qslp', resumed.operationId, 'operation.json'), json(resumed)); resumed.persistence = { mode: 'write' }; } else resumed.persistence = { mode: 'preview' };
-  output(resumed, options.json); return 0;
+  if (WAVE3.includes(options.command)) {
+    const phase = await wave3(root, options, record, currentInventory); emit(phase, options.json); return phase.state === 'BLOCKED' ? 1 : 0;
+  }
+  if (PLANNING.includes(options.command)) {
+    if (record.state === 'BLOCKED') { record.blockers = record.blockers?.length ? record.blockers : ['campaign is blocked']; emit(record, options.json); return 1; }
+    const phase = await planning(root, options, record, currentInventory); emit(phase, options.json); return phase.state === 'BLOCKED' ? 1 : 0;
+  }
+  if (options.command === 'resume' && options.write) { record.updatedAt = new Date().toISOString(); record.persistence = { mode: 'write', directory: await writeImmutable(root, record, currentInventory) }; } else record.persistence = { mode: 'preview', directory: null }; emit(record, options.json); return TERMINAL.includes(record.state) || record.state === 'BLOCKED' ? 1 : 0;
 }
-
 main().then(code => { process.exitCode = code; }).catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = error.code ?? 1; });

@@ -1,5 +1,5 @@
 name: qslp-autopilot
-description: "Run a bounded, vendor-neutral QSLP delivery workflow from a target and objective, producing auditable planning, review, research, implementation, validation, versioning, release, publication, and post-merge artifacts without assuming a particular agent runtime."
+description: "Run a bounded, vendor-neutral QSLP campaign over every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and post-release artifacts without assuming a particular agent runtime."
 trigger:
   type: webhook
   events: [pull_request.opened, issues.opened]
@@ -12,4 +12,4 @@ steps:
       task: "{{ event.title }}"
 policy:
   approvalRequired: true
-  sideEffects: [delegated-local-repository-effects-only, delegated-remote-effects-only-with-explicit-approval]
+  sideEffects: [delegated-local-repository-effects-only, delegated-remote-effects-only-with-explicit-effect-approval]

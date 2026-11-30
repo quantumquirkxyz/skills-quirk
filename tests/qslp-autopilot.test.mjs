@@ -3,13 +3,30 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const sourceRoot = path.resolve(new URL('..', import.meta.url).pathname);
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qslp-autopilot-test-'));
+for (const relative of ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'skills-lock.json', 'package.json']) {
+  fs.cpSync(path.join(sourceRoot, relative), path.join(root, relative), { recursive: true, dereference: false });
+}
+process.once('exit', () => fs.rmSync(root, { recursive: true, force: true }));
 const script = path.join(root, 'scripts', 'qslp-autopilot.mjs');
 const artifactsRoot = path.join(root, 'artifacts', 'qslp');
 const policyPath = path.join(root, '.qslp-autopilot-test-policy.json');
+const testLockDirectory = '/tmp/qslp-skills-quirk-qslp-tests.lock';
+const isolatedPolicyPath = path.join(artifactsRoot, '.test-policy-autopilot.json');
+
+function ensureIsolatedPolicy() {
+  fs.mkdirSync(artifactsRoot, { recursive: true });
+  fs.writeFileSync(isolatedPolicyPath, '{"push":false}\n');
+}
 
 function runCli(...args) {
+  if (args[0] === 'run-all' && !args.includes('--policy')) {
+    ensureIsolatedPolicy();
+    args = [...args, '--policy', path.relative(root, isolatedPolicyPath)];
+  }
   return spawnSync(process.execPath, [script, ...args], {
     cwd: root,
     encoding: 'utf8',
@@ -35,97 +52,239 @@ function repositoryFiles() {
   return new Set(filesUnder(root));
 }
 
-test('help describes the vendor-neutral, read-only QSLP boundary', () => {
+function campaignDirectory(campaignId) {
+  return path.join(artifactsRoot, campaignId);
+}
+
+function removeCampaign(campaignId) {
+  fs.rmSync(campaignDirectory(campaignId), { recursive: true, force: true });
+  fs.rmSync(isolatedPolicyPath, { force: true });
+  if (fs.existsSync(artifactsRoot) && fs.readdirSync(artifactsRoot).length === 0) {
+    fs.rmSync(artifactsRoot, { recursive: true, force: true });
+  }
+}
+
+function campaignIds() {
+  if (!fs.existsSync(artifactsRoot)) return [];
+  return fs.readdirSync(artifactsRoot, { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .map(entry => entry.name);
+}
+
+function assertTypedBlockers(blockers) {
+  assert.ok(Array.isArray(blockers));
+  assert.ok(blockers.length > 0);
+  for (const blocker of blockers) {
+    assert.equal(typeof blocker.code, 'string');
+    assert.ok(blocker.code.length > 0);
+    assert.equal(typeof blocker.message, 'string');
+    assert.ok(blocker.message.length > 0);
+    assert.ok(Array.isArray(blocker.evidence));
+    assert.ok(blocker.nextAction && typeof blocker.nextAction === 'object');
+    assert.equal(typeof blocker.nextAction.type, 'string');
+    assert.equal(typeof blocker.nextAction.instruction, 'string');
+  }
+  return blockers;
+}
+
+async function serializedTest(t, body) {
+  const key = Symbol.for('qslp-tests-campaign-lock');
+  const ownerPath = path.join(testLockDirectory, 'owner');
+  const previous = globalThis[key] ?? Promise.resolve();
+  let release;
+  const current = new Promise(resolve => { release = resolve; });
+  globalThis[key] = previous.then(() => current);
+  await previous;
+  for (;;) {
+    try {
+      fs.mkdirSync(testLockDirectory);
+      break;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      let owner;
+      try { owner = Number(fs.readFileSync(ownerPath, 'utf8')); } catch {}
+      if (Number.isInteger(owner) && owner > 0) {
+        try {
+          process.kill(owner, 0);
+        } catch (probeError) {
+          if (probeError.code === 'ESRCH') fs.rmSync(testLockDirectory, { recursive: true, force: true });
+        }
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+    }
+  }
+  fs.writeFileSync(ownerPath, String(process.pid));
+  const initialCampaigns = new Set(campaignIds());
+  const hadPolicy = fs.existsSync(policyPath);
+  const initialPolicy = hadPolicy ? fs.readFileSync(policyPath, 'utf8') : null;
+  try {
+    return await body();
+  } finally {
+    for (const id of campaignIds()) {
+      if (!initialCampaigns.has(id)) removeCampaign(id);
+    }
+    if (hadPolicy) fs.writeFileSync(policyPath, initialPolicy);
+    else fs.rmSync(policyPath, { force: true });
+    fs.rmSync(isolatedPolicyPath, { force: true });
+    if (fs.existsSync(artifactsRoot) && fs.readdirSync(artifactsRoot).length === 0) fs.rmSync(artifactsRoot, { recursive: true, force: true });
+    if (fs.existsSync(ownerPath) && fs.readFileSync(ownerPath, 'utf8') === String(process.pid)) {
+      fs.rmSync(testLockDirectory, { recursive: true, force: true });
+    }
+    release();
+  }
+}
+
+test('help describes the vendor-neutral all-skills, read-only and approval boundaries', () => {
   const result = runCli('--help');
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /QSLP vendor-neutral/i);
-  assert.match(result.stdout, /--write\s+persists only artifacts\/qslp/i);
-  assert.match(result.stdout, /remote effects remain separate approval checkpoints/i);
+  assert.match(result.stdout, /QSLP vendor-neutral all-skills campaign runner/i);
+  assert.match(result.stdout, /run-all/);
+  assert.match(result.stdout, /Preview is read-only/);
+  assert.match(result.stdout, /--write\s+persists only immutable records below artifacts\/qslp/i);
+  assert.match(result.stdout, /--policy <path>/i);
 });
 
-test('preview emits a bounded intake operation without writing artifacts', () => {
+test('inventory --json inventories all canonical skills with unique identities', () => {
+  const inventory = readJson(runCli('inventory', '--json'));
+  assert.equal(inventory.protocol, 'QSLP');
+  assert.equal(inventory.state, 'INVENTORYING');
+  assert.equal(inventory.payload.scope.kind, 'all-skills');
+
+  const skills = inventory.payload.skills;
+  assert.ok(skills.length > 0);
+  assert.equal(inventory.payload.counts.canonical, skills.length);
+  assert.equal(new Set(skills.map(skill => skill.canonicalPath)).size, skills.length);
+  for (const skill of skills) {
+    assert.equal(typeof skill.canonicalPath, 'string');
+    assert.match(skill.canonicalPath, /^\.agents\/skills\/.*\/SKILL\.md$/);
+    assert.equal(typeof skill.name, 'string');
+    assert.match(skill.sha256, /^sha256:[0-9a-f]{64}$/);
+    assert.equal(typeof skill.reviewState, 'string');
+    assert.equal(typeof skill.decision, 'string');
+  }
+});
+
+test('run-all preview emits an inventoried campaign without writing artifacts', t => serializedTest(t, () => {
+  ensureIsolatedPolicy();
   const before = repositoryFiles();
-  const operation = readJson(runCli('run', 'react', 'improve', 'routing', '--json'));
+  const campaign = readJson(runCli('run-all', '--json'));
   const after = repositoryFiles();
 
-  assert.match(operation.operationId, /^qslp-[a-z0-9-]{10,127}$/);
-  assert.equal(operation.state, 'INTAKE');
-  assert.deepEqual(Object.keys(operation.phaseRecords), [
-    'intake', 'review', 'research', 'issue', 'implement',
-    'validate', 'version', 'release', 'publish', 'post-merge',
+  assert.equal(campaign.state, 'INVENTORYING');
+  assert.match(campaign.campaignId, /^qslp-[a-z0-9-]{10,127}$/);
+  assert.equal(campaign.operationId, campaign.campaignId);
+  assert.match(campaign.inventoryArtifact.artifactId, /^inventory-/);
+  assert.match(campaign.inventoryArtifact.digest, /^sha256:[0-9a-f]{64}$/);
+  assert.deepEqual(Object.keys(campaign.phases), [
+    'intake', 'inventory', 'review', 'research', 'implementation', 'release',
   ]);
-  assert.equal(operation.phaseRecords.intake.status, 'active');
-  assert.equal(operation.phaseRecords.review.status, 'pending');
-  assert.deepEqual(operation.transitionRules.next, {
-    INTAKE: 'REVIEWING',
-    REVIEWING: 'RESEARCHING',
-    RESEARCHING: 'ISSUE_READY',
-    ISSUE_READY: 'IMPLEMENTING',
-    IMPLEMENTING: 'VALIDATING',
-    VALIDATING: 'VERSIONING',
-    VERSIONING: 'RELEASE_READY',
-    RELEASE_READY: 'PUBLISHING',
-    PUBLISHING: 'POST_MERGE',
-    POST_MERGE: 'COMPLETED',
-  });
-  assert.equal(operation.transitionRules.invalidTransitions, 'fail-closed');
-  assert.equal(typeof operation.sourceFixedPoint.commit, 'string');
-  assert.equal(typeof operation.sourceFixedPoint.workingTreeDigest, 'string');
-  assert.equal(operation.provenance.protocol, 'QSLP');
-  assert.equal(operation.provenance.inputPaths.length, 1);
-  assert.equal(operation.provenance.inputPaths[0], path.join(root, '.agents', 'skills', 'react', 'SKILL.md'));
-  for (const effect of ['createIssue', 'commit', 'push', 'createPR', 'merge', 'release', 'closeIssue']) {
-    assert.equal(operation.approvals[effect].approvalState, 'not-requested');
+  assert.equal(campaign.fixedPoint.toolProfile, 'qslp-autopilot-wave1');
+  assert.equal(campaign.sourceArtifacts[0], campaign.inventoryArtifact.artifactId);
+  assert.ok(Array.isArray(campaign.commands));
+  assert.equal(campaign.policy.push, false);
+  assert.equal(campaign.policy.merge, false);
+  assert.equal(campaign.policy.release, false);
+  for (const effect of campaign.effects) {
+    assert.equal(effect.requested, false);
+    assert.equal(effect.approval, null);
   }
-  assert.ok(operation.limitations.some(text => /git remote|irreversible actions/i.test(text)));
-  assert.ok(operation.limitations.some(text => /content is data only/i.test(text)));
+  assert.deepEqual(campaign.blockers, []);
+  assert.equal(campaign.persistence.mode, 'preview');
+  assert.equal(campaign.persistence.directory, null);
   assert.deepEqual([...after].filter(file => !before.has(file)), []);
-});
+}));
 
-test('write persists only the operation checkpoint directory and status/resume read it', t => {
+test('run-all --write persists campaign, inventory and phase records; status and resume remain non-stale', t => serializedTest(t, () => {
+  const preview = readJson(runCli('run-all', '--json'));
+  removeCampaign(preview.campaignId);
+
+  const campaign = readJson(runCli('run-all', '--write', '--json'));
+  const directory = campaignDirectory(campaign.campaignId);
+  t.after(() => removeCampaign(campaign.campaignId));
+
+  assert.equal(campaign.persistence.mode, 'write');
+  assert.equal(campaign.persistence.directory, directory);
+  assert.deepEqual(fs.readdirSync(directory).sort(), [
+    '01-inventory.json', 'campaign.json', 'inventory.json',
+  ]);
+  assert.deepEqual(filesUnder(directory).sort(), [
+    '01-inventory.json', 'campaign.json', 'inventory.json',
+  ]);
+
+  const status = readJson(runCli('status', campaign.campaignId, '--json'));
+  assert.equal(status.campaignId, campaign.campaignId);
+  assert.equal(status.inventoryArtifact.digest, campaign.inventoryArtifact.digest);
+  assert.notEqual(status.state, 'STALE');
+
+  const resumed = readJson(runCli('resume', campaign.campaignId, '--json'));
+  assert.equal(resumed.campaignId, campaign.campaignId);
+  assert.notEqual(resumed.state, 'STALE');
+  assert.equal(resumed.persistence.mode, 'preview');
+}));
+
+test('resume rejects a stale artifact copy without mutating tracked or canonical files', t => serializedTest(t, () => {
+  const campaign = readJson(runCli('run-all', '--write', '--json'));
+  const sourceDirectory = campaignDirectory(campaign.campaignId);
+  const staleId = `qslp-stale-${Date.now().toString(36)}`;
+  const staleDirectory = campaignDirectory(staleId);
+  fs.mkdirSync(staleDirectory, { recursive: true });
+  for (const name of ['campaign.json', 'inventory.json', '01-inventory.json']) {
+    fs.copyFileSync(path.join(sourceDirectory, name), path.join(staleDirectory, name));
+  }
+  const staleCampaignPath = path.join(staleDirectory, 'campaign.json');
+  const staleCampaign = JSON.parse(fs.readFileSync(staleCampaignPath, 'utf8'));
+  staleCampaign.inventoryArtifact.digest = 'sha256:' + '0'.repeat(64);
+  fs.writeFileSync(staleCampaignPath, `${JSON.stringify(staleCampaign, null, 2)}\n`);
   const before = repositoryFiles();
-  const operation = readJson(runCli('run', 'react', 'improve', 'routing', '--write', '--json'));
-  const operationDirectory = path.join(artifactsRoot, operation.operationId);
   t.after(() => {
-    fs.rmSync(operationDirectory, { recursive: true, force: true });
-    if (fs.existsSync(artifactsRoot) && fs.readdirSync(artifactsRoot).length === 0) fs.rmSync(artifactsRoot, { recursive: true });
+    removeCampaign(campaign.campaignId);
+    removeCampaign(staleId);
   });
 
-  assert.equal(operation.persistence.mode, 'write');
-  assert.equal(operation.persistence.directory, operationDirectory);
-  assert.ok(fs.existsSync(path.join(operationDirectory, 'operation.json')));
-  const changed = [...repositoryFiles()].filter(file => !before.has(file));
-  assert.ok(changed.length > 0);
-  assert.ok(changed.every(file => file.startsWith(path.join('artifacts', 'qslp', operation.operationId) + path.sep)));
+  const result = runCli('resume', staleId, '--json');
+  assert.notEqual(result.status, 0);
+  const response = JSON.parse(result.stdout);
+  assert.equal(response.state, 'STALE');
+  const blockers = assertTypedBlockers(response.blockers);
+  assert.ok(blockers.every(blocker => blocker.code === 'STALE_FIXED_POINT'));
+  assert.ok(blockers.some(blocker => /inventory[- ]digest/i.test(blocker.message)));
+  assert.ok(blockers.some(blocker => /fixed[- ]point/i.test(blocker.message)));
+  assert.equal(response.nextAction.instruction, 'Re-run run-all to create a new fixed-point inventory.');
+  assert.deepEqual([...repositoryFiles()].filter(file => !before.has(file)), []);
+}));
 
-  const status = readJson(runCli('status', operation.operationId, '--json'));
-  assert.equal(status.operationId, operation.operationId);
-  assert.equal(status.state, 'INTAKE');
-  const resumed = readJson(runCli('resume', operation.operationId, '--json'));
-  assert.equal(resumed.operationId, operation.operationId);
-  assert.equal(resumed.state, 'INTAKE');
-  assert.equal(resumed.persistence.mode, 'preview');
+test('targeted and arbitrary path commands fail with the all-skills-only boundary', () => {
+  for (const args of [
+    ['run', 'react', 'improve', 'routing', '--json'],
+    ['run', '../outside', 'improve', 'routing', '--json'],
+  ]) {
+    const result = runCli(...args);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /all-skills|run-all|target command/i);
+  }
 });
 
-test('policy approvals fail closed and unsafe paths are rejected', t => {
-  fs.writeFileSync(policyPath, JSON.stringify({ push: true, approvals: {} }));
+test('unsafe policy effects fail closed and defaults keep every effect false', t => serializedTest(t, () => {
+  fs.writeFileSync(policyPath, JSON.stringify({ push: true, merge: true, release: true, approvals: {} }));
   t.after(() => fs.rmSync(policyPath, { force: true }));
-  const denied = runCli('run', 'react', 'improve', 'routing', '--policy', path.basename(policyPath), '--json');
+
+  const denied = runCli('run-all', '--policy', path.basename(policyPath), '--json');
   assert.notEqual(denied.status, 0);
-  assert.match(denied.stderr, /push/i);
-  assert.match(denied.stderr, /approval/i);
+  assert.match(denied.stderr, /lacks actor, scope, and fixed-point-bound approval/i);
 
-  const outside = runCli('run', 'react', 'improve', 'routing', '--policy', '/tmp/qslp-policy-outside-root.json', '--json');
-  assert.notEqual(outside.status, 0);
-  assert.match(outside.stderr, /escapes repository root/i);
-});
+  const safe = readJson(runCli('run-all', '--json'));
+  for (const effect of ['createIssue', 'commit', 'push', 'createPR', 'merge', 'release', 'closeIssue']) {
+    assert.equal(safe.policy[effect], false);
+    assert.equal(safe.effects.find(row => row.effect === effect).requested, false);
+  }
+}));
 
-test('invalid traversal targets and unknown options fail without executing skills', () => {
-  const traversal = runCli('run', '../outside', 'improve', 'routing', '--json');
+test('path traversal and unknown options fail non-zero', () => {
+  const traversal = runCli('run-all', '--policy', '../outside-policy.json', '--json');
   assert.notEqual(traversal.status, 0);
-  assert.match(traversal.stderr, /escapes repository root|does not exist/i);
+  assert.match(traversal.stderr, /escapes repository root/i);
 
-  const unknown = runCli('run', 'react', 'improve', 'routing', '--unknown-option', '--json');
+  const unknown = runCli('run-all', '--unknown-option', '--json');
   assert.notEqual(unknown.status, 0);
   assert.match(unknown.stderr, /unknown option/i);
 });
