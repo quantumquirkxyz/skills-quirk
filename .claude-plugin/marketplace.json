@@ -4077,21 +4077,23 @@
         },
         {
           "name": "qslp-autopilot",
-          "description": "Run a bounded, vendor-neutral QSLP delivery workflow from a target and objective, producing auditable planning, review, research, implementation, validation, versioning, release, publication, and post-merge artifacts without assuming a particular agent runtime.",
+          "description": "Run a bounded, vendor-neutral QSLP campaign over every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and post-release artifacts without assuming a particular agent runtime.",
           "category": "routing",
-          "version": "1",
+          "version": "2",
           "maturity": "experimental",
           "risk": "high",
           "trustTier": "4",
           "capabilities": [
-            "parse and validate QSLP invocations",
-            "orchestrate existing quirk Skills through typed artifact handoffs",
-            "preserve operation identity, fixed points, provenance, approvals, and recovery state",
-            "plan read-only by default and fail closed on ambiguity or stale evidence"
+            "activate an all-canonical-skills QSLP campaign",
+            "inventory every canonical Skill and its owned evidence",
+            "coordinate typed, fixed-point-bound campaign handoffs",
+            "distinguish scaffolded or unassessed evidence from executed pass evidence",
+            "preserve authority, approvals, provenance, recovery, and bounded-loop state",
+            "fail closed on omission, ambiguity, stale state, unsupported capability, or unknown outcome"
           ],
           "sideEffects": [
             "delegated-local-repository-effects-only",
-            "delegated-remote-effects-only-with-explicit-approval"
+            "delegated-remote-effects-only-with-explicit-effect-approval"
           ],
           "path": ".agents/skills/routing/qslp-autopilot"
         },

@@ -1,9 +1,9 @@
 ---
-description: "Run a bounded, vendor-neutral QSLP delivery workflow from a target and objective, producing auditable planning, review, research, implementation, validation, versioning, release, publication, and post-merge artifacts without assuming a particular agent runtime."
+description: "Run a bounded, vendor-neutral QSLP campaign over every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and post-release artifacts without assuming a particular agent runtime."
 ---
 # qslp-autopilot
 
-When to use: Run a bounded, vendor-neutral QSLP delivery workflow from a target and objective, producing auditable planning, review, research, implementation, validation, versioning, release, publication, and post-merge artifacts without assuming a particular agent runtime.
+When to use: Run a bounded, vendor-neutral QSLP campaign over every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and post-release artifacts without assuming a particular agent runtime.
 
 ## Workflow
 
@@ -16,7 +16,7 @@ When to use: Run a bounded, vendor-neutral QSLP delivery workflow from a target 
 ## Guardrails
 
 - risk: high; trust tier: 4; approval required: yes
-- side effects: delegated-local-repository-effects-only, delegated-remote-effects-only-with-explicit-approval
+- side effects: delegated-local-repository-effects-only, delegated-remote-effects-only-with-explicit-effect-approval
 - isolation: none; model tier: router
 
-Stop when: Return one schema-valid QslpAutopilotArtifact when the workflow reaches a terminal status, a declared handoff, an approval boundary, a stale or unknown outcome, or an exhausted budget; never continue after a terminal condition.
+Stop when: Return one schema-valid QSLP campaign artifact when every canonical Skill has an explicit disposition and required waves are evidenced, or at a declared approval, blocker, stale point, unknown outcome, bounded-budget stop, or other terminal state; never silently omit a Skill or continue after a terminal condition.
