@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/schema-index.json",
+  "title": "QSLP schema index",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "protocol", "schemas"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "protocol": { "const": "QSLP" },
+    "schemas": {
+      "type": "array",
+      "minItems": 13,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "qslp-common.schema.json", "qslp-campaign.schema.json", "bundle-inventory-artifact.schema.json",
+          "skill-review-artifact.schema.json", "research-dossier.schema.json", "improvement-backlog.schema.json",
+          "issue-plan.schema.json", "wave-plan.schema.json", "implementation-artifact.schema.json",
+          "verification-artifact.schema.json", "release-candidate.schema.json", "post-release-verification.schema.json",
+          "qslp-artifact-envelope.schema.json"
+        ]
+      }
+    }
+  }
+}
