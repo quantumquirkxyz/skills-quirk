@@ -3,7 +3,7 @@ name: qslp-autopilot
 description: "Run a bounded, vendor-neutral QSLP campaign over every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and post-release artifacts without assuming a particular agent runtime."
 category: routing
 maturity: experimental
-version: 2
+version: 3
 license: MIT
 capabilities:
   - activate an all-canonical-skills QSLP campaign

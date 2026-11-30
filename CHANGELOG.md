@@ -10,6 +10,8 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Prepared QSLP protocol 4.0.0: the lifecycle contract now governs a fixed all-canonical-skills campaign rather than an arbitrary single target. Consumers must migrate to `run-all` and treat unsupported remote, release, and post-release actions as explicit handoffs.
+
 - Fixed implementation validator branch isolation for detached and pull request CI runs.
 
 - Added migration evidence coverage for all canonical loop, project, and QA skills.
