@@ -384,8 +384,8 @@ test('version-all emits an explainable SemVer ledger and blocks absent or stale 
   assert.equal(ledger.status, 'BLOCKED');
   assert.ok(['major', 'minor', 'patch', 'none'].includes(ledger.payload.recommendation.bump));
   assert.match(ledger.payload.recommendation.rationale, /version|change/i);
-  assert.deepEqual(ledger.payload.surfaces.map(surface => surface.file), ['VERSION', 'package.json', 'registry.yaml']);
-  assert.ok(ledger.payload.surfaces.every(surface => ['unknown', 'verified', 'stale', 'failed'].includes(surface.status)));
+  assert.deepEqual(ledger.payload.surfaces.map(surface => surface.file), ['VERSION', 'package.json', 'registry.yaml', 'skills.json']);
+  assert.ok(ledger.payload.surfaces.every(surface => ['unknown', 'verified', 'stale', 'failed', 'present'].includes(surface.status)));
   assert.ok(ledger.payload.checks.some(check => check.status === 'unknown'));
   assertTypedBlockers(ledger.blockers);
   assert.ok(ledger.payload.blockers.length > 0);
