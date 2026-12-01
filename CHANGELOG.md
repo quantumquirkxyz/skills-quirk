@@ -8,9 +8,9 @@ This project follows semantic versioning once releases are cut:
 - `MINOR` for new skills, new validators, new scenarios, or compatible workflow extensions.
 - `PATCH` for documentation fixes, template clarifications, and non-breaking validator fixes.
 
-## [5.0.0] - 2026-12-01
+## [4.1.0] - 2026-12-01
 
-- Complete QSLP all-skills campaign protocol: implement-all command with attempt and remote-effect artifacts, state/status unification, schema validation enforcement, and end-to-end campaign tests. Major version bump due to the artifact envelope contract change (campaignId, attemptId, effectId, new statuses and terminal states, new required envelope fields) from v4.0.0.
+- Complete QSLP all-skills campaign protocol: implement-all command with attempt and remote-effect artifacts, state/status unification, schema validation enforcement, and end-to-end campaign tests. Minor version bump for new non-breaking capabilities (implement-all, new schemas, tests) from v4.0.0.
 
 ## [Unreleased]
 
