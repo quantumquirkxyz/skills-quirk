@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/adapter-conformance-artifact.schema.json",
+  "title": "Adapter conformance artifact",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["artifactType", "payload"],
+      "properties": {
+        "artifactType": { "const": "adapter-conformance-artifact" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adapterId", "runtime", "version", "capabilities", "trustBoundary", "limits", "checks", "verdict", "evidence", "limitations"],
+      "properties": {
+        "adapterId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "runtime": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "capabilities": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "trustBoundary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["domain", "enforced"],
+          "properties": { "domain": { "type": "string", "minLength": 1 }, "enforced": { "type": "boolean" } }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commands", "timeMs", "retries", "fileSize", "outputSize"],
+          "properties": {
+            "commands": { "type": "integer", "minimum": 0 },
+            "timeMs": { "type": "number", "minimum": 0 },
+            "retries": { "type": "integer", "minimum": 0 },
+            "fileSize": { "type": "integer", "minimum": 0 },
+            "outputSize": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "checks": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/check" } },
+        "verdict": { "enum": ["conformant", "non-conformant", "partial", "unknown"] },
+        "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/evidence" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

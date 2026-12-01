@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/prioritization-artifact.schema.json",
+  "title": "Prioritization artifact",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["artifactType", "payload"],
+      "properties": {
+        "artifactType": { "const": "prioritization-artifact" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "items", "formula", "counts", "evidence", "limitations"],
+      "properties": {
+        "scope": { "$ref": "qslp-common.schema.json#/$defs/scope" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["itemId", "skillId", "decision", "score", "priority", "factors", "rationale", "evidenceRefs"],
+            "properties": {
+              "itemId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+              "skillId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+              "decision": { "$ref": "qslp-common.schema.json#/$defs/decision" },
+              "score": { "type": "number", "minimum": 0, "maximum": 100 },
+              "priority": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "factors": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["risk", "trust", "maturity", "dependencyCentrality", "drift", "evidenceGap"],
+                "properties": {
+                  "risk": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "trust": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "maturity": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "dependencyCentrality": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "drift": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "evidenceGap": { "type": "number", "minimum": 0, "maximum": 1 }
+                }
+              },
+              "rationale": { "type": "string", "minLength": 1 },
+              "evidenceRefs": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/id" } }
+            }
+          }
+        },
+        "formula": { "type": "string", "minLength": 1 },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "decided", "blocked"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "decided": { "type": "integer", "minimum": 0 },
+            "blocked": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/evidence" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/preflight-artifact.schema.json",
+  "title": "Preflight artifact",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["artifactType", "payload"],
+      "properties": {
+        "artifactType": { "const": "preflight-artifact" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "repository", "fixedPoint", "toolProfile", "policyDigest", "capabilities", "drift", "blocks", "evidence", "limitations"],
+      "properties": {
+        "scope": { "$ref": "qslp-common.schema.json#/$defs/scope" },
+        "repository": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "fixedPoint": { "$ref": "qslp-common.schema.json#/$defs/fixedPoint" },
+        "toolProfile": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "policyDigest": { "$ref": "qslp-common.schema.json#/$defs/digest" },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["inventory", "review", "research", "implementation", "validation", "versioning", "release", "publication", "postRelease"],
+          "properties": {
+            "inventory": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } },
+            "review": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } },
+            "research": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } },
+            "implementation": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } },
+            "validation": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } },
+            "versioning": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } },
+            "release": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } },
+            "publication": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } },
+            "postRelease": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } }
+          }
+        },
+        "drift": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["skillsLock", "projections", "generatedViews", "versionSurfaces"],
+          "properties": {
+            "skillsLock": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } },
+            "projections": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } },
+            "generatedViews": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } },
+            "versionSurfaces": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "$ref": "qslp-common.schema.json#/$defs/evidenceStatus" }, "detail": { "type": "string", "minLength": 1 } } }
+          }
+        },
+        "blocks": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/blocker" } },
+        "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/evidence" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

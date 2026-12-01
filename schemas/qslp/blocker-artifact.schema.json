@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/blocker-artifact.schema.json",
+  "title": "Blocker artifact",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["artifactType", "payload"],
+      "properties": {
+        "artifactType": { "const": "blocker-artifact" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["campaignId", "blockers", "nextAction", "evidence", "limitations"],
+      "properties": {
+        "campaignId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "blockers": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/blocker" } },
+        "nextAction": { "$ref": "qslp-common.schema.json#/$defs/nextAction" },
+        "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/evidence" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/cadence-artifact.schema.json",
+  "title": "Cadence artifact",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["artifactType", "payload"],
+      "properties": {
+        "artifactType": { "const": "cadence-artifact" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["campaignId", "triggers", "schedule", "evidence", "limitations"],
+      "properties": {
+        "campaignId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["trigger", "when", "action"],
+            "properties": {
+              "trigger": { "type": "string", "minLength": 1 },
+              "when": { "type": "string", "minLength": 1 },
+              "action": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "schedule": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["skillId", "risk", "maturity", "cadence", "nextReview", "nextResearch", "nextRelease", "triggers"],
+            "properties": {
+              "skillId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+              "risk": { "enum": ["low", "medium", "high", "critical"] },
+              "maturity": { "enum": ["initial", "developing", "stable", "mature", "legacy"] },
+              "cadence": { "enum": ["high-risk", "monthly", "quarterly"] },
+              "nextReview": { "$ref": "qslp-common.schema.json#/$defs/timestamp" },
+              "nextResearch": { "$ref": "qslp-common.schema.json#/$defs/timestamp" },
+              "nextRelease": { "$ref": "qslp-common.schema.json#/$defs/timestamp" },
+              "triggers": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/id" } }
+            }
+          }
+        },
+        "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/evidence" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

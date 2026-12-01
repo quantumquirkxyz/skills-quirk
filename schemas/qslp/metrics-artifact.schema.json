@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/metrics-artifact.schema.json",
+  "title": "Metrics artifact",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["artifactType", "payload"],
+      "properties": {
+        "artifactType": { "const": "metrics-artifact" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["campaignId", "fixedPointScope", "counts", "coverage", "rates", "durations", "budgets", "residualRisks", "evidence", "limitations"],
+      "properties": {
+        "campaignId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "fixedPointScope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fixedPoint", "artifactCount", "unreadable"],
+          "properties": {
+            "fixedPoint": { "$ref": "qslp-common.schema.json#/$defs/fixedPoint" },
+            "artifactCount": { "type": "integer", "minimum": 0 },
+            "unreadable": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["inventory", "review", "research", "decision", "issue", "wave", "validation", "version", "release", "postRelease", "effects"],
+          "properties": {
+            "inventory": { "type": "object", "additionalProperties": false, "required": ["total"], "properties": { "total": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 }, "failed": { "type": "integer", "minimum": 0 } } },
+            "review": { "type": "object", "additionalProperties": false, "required": ["total"], "properties": { "total": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 }, "failed": { "type": "integer", "minimum": 0 } } },
+            "research": { "type": "object", "additionalProperties": false, "required": ["total"], "properties": { "total": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 }, "failed": { "type": "integer", "minimum": 0 } } },
+            "decision": { "type": "object", "additionalProperties": false, "required": ["total"], "properties": { "total": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 }, "failed": { "type": "integer", "minimum": 0 } } },
+            "issue": { "type": "object", "additionalProperties": false, "required": ["total"], "properties": { "total": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 }, "failed": { "type": "integer", "minimum": 0 } } },
+            "wave": { "type": "object", "additionalProperties": false, "required": ["total"], "properties": { "total": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 }, "failed": { "type": "integer", "minimum": 0 } } },
+            "validation": { "type": "object", "additionalProperties": false, "required": ["total"], "properties": { "total": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 }, "failed": { "type": "integer", "minimum": 0 } } },
+            "version": { "type": "object", "additionalProperties": false, "required": ["total"], "properties": { "total": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 }, "failed": { "type": "integer", "minimum": 0 } } },
+            "release": { "type": "object", "additionalProperties": false, "required": ["total"], "properties": { "total": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 }, "failed": { "type": "integer", "minimum": 0 } } },
+            "postRelease": { "type": "object", "additionalProperties": false, "required": ["total"], "properties": { "total": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 }, "failed": { "type": "integer", "minimum": 0 } } },
+            "effects": { "type": "object", "additionalProperties": false, "required": ["total"], "properties": { "total": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 }, "failed": { "type": "integer", "minimum": 0 } } }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["inventoryCompleteness", "evidenceCompleteness", "reviewCoverage", "researchCoverage", "validationCoverage"],
+          "properties": {
+            "inventoryCompleteness": { "type": "number", "minimum": 0, "maximum": 1 },
+            "evidenceCompleteness": { "type": "number", "minimum": 0, "maximum": 1 },
+            "reviewCoverage": { "type": "number", "minimum": 0, "maximum": 1 },
+            "researchCoverage": { "type": "number", "minimum": 0, "maximum": 1 },
+            "validationCoverage": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "rates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stale", "unknown", "blocked", "evidenceMissing", "retryRate", "recoveryRate", "effectReconciliation", "knownStatusRate"],
+          "properties": {
+            "stale": { "type": "number", "minimum": 0, "maximum": 1 },
+            "unknown": { "type": "number", "minimum": 0, "maximum": 1 },
+            "blocked": { "type": "number", "minimum": 0, "maximum": 1 },
+            "evidenceMissing": { "type": "number", "minimum": 0, "maximum": 1 },
+            "retryRate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "recoveryRate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "effectReconciliation": { "type": "number", "minimum": 0, "maximum": 1 },
+            "knownStatusRate": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "durations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["artifacts", "totalMilliseconds"],
+          "properties": {
+            "artifacts": {
+              "type": "array",
+              "items": { "type": "object", "additionalProperties": false, "required": ["artifactId", "durationMs"], "properties": { "artifactId": { "$ref": "qslp-common.schema.json#/$defs/id" }, "durationMs": { "type": "number", "minimum": 0 } } }
+            },
+            "totalMilliseconds": { "type": "number", "minimum": 0 }
+          }
+        },
+        "budgets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["declared", "retriesObserved", "attemptsObserved"],
+          "properties": {
+            "declared": { "type": "number", "minimum": 0 },
+            "retriesObserved": { "type": "integer", "minimum": 0 },
+            "attemptsObserved": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "residualRisks": {
+          "type": "array",
+          "items": { "type": "object", "additionalProperties": false, "required": ["risk", "severity"], "properties": { "risk": { "type": "string", "minLength": 1 }, "severity": { "enum": ["low", "medium", "high", "critical"] } } }
+        },
+        "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/id" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

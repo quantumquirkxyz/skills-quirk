@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/publication-plan.schema.json",
+  "title": "Publication plan",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["artifactType", "payload"],
+      "properties": {
+        "artifactType": { "const": "publication-plan" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "branch", "commit", "issueRequirements", "pullRequestRequirements", "approvalRequirements", "releaseCandidateId", "idempotencyKey", "checks", "evidence", "limitations"],
+      "properties": {
+        "scope": { "$ref": "qslp-common.schema.json#/$defs/scope" },
+        "branch": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "minLength": 1 },
+        "issueRequirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required", "status", "linkage"],
+          "properties": {
+            "required": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/id" } },
+            "status": { "$ref": "qslp-common.schema.json#/$defs/status" },
+            "linkage": { "type": "string", "minLength": 1 }
+          }
+        },
+        "pullRequestRequirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required", "status", "review", "mergeability"],
+          "properties": {
+            "required": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/id" } },
+            "status": { "$ref": "qslp-common.schema.json#/$defs/status" },
+            "review": { "enum": ["approved", "changes-requested", "pending", "none"] },
+            "mergeability": { "enum": ["mergeable", "conflicts", "unknown", "blocked"] }
+          }
+        },
+        "approvalRequirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commit", "push", "pr", "merge", "release"],
+          "properties": {
+            "commit": { "enum": ["unknown", "granted", "denied", "missing"] },
+            "push": { "enum": ["unknown", "granted", "denied", "missing"] },
+            "pr": { "enum": ["unknown", "granted", "denied", "missing"] },
+            "merge": { "enum": ["unknown", "granted", "denied", "missing"] },
+            "release": { "enum": ["unknown", "granted", "denied", "missing"] }
+          }
+        },
+        "releaseCandidateId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "idempotencyKey": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "checks": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/check" } },
+        "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/evidence" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

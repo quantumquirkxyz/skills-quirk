@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/version-ledger.schema.json",
+  "title": "Version ledger",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["artifactType", "payload"],
+      "properties": {
+        "artifactType": { "const": "version-ledger" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "recommendation", "surfaces", "checks", "evidence", "limitations"],
+      "properties": {
+        "scope": { "$ref": "qslp-common.schema.json#/$defs/scope" },
+        "recommendation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["current", "next", "bump", "rationale"],
+          "properties": {
+            "current": { "type": "string", "minLength": 1 },
+            "next": { "type": "string", "minLength": 1 },
+            "bump": { "enum": ["major", "minor", "patch", "none"] },
+            "rationale": { "type": "string", "minLength": 1 }
+          }
+        },
+        "surfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "status", "digest"],
+            "properties": {
+              "file": { "type": "string", "minLength": 1 },
+              "status": { "enum": ["current", "outdated", "missing", "updated"] },
+              "digest": { "$ref": "qslp-common.schema.json#/$defs/digest" }
+            }
+          }
+        },
+        "checks": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/check" } },
+        "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/evidence" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

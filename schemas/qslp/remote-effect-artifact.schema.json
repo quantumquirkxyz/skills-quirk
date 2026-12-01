@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/remote-effect-artifact.schema.json",
+  "title": "Remote effect artifact",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["artifactType", "payload"],
+      "properties": {
+        "artifactType": { "const": "remote-effect-artifact" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["campaignId", "effectId", "effectType", "target", "approval", "state", "observation", "retry", "evidence", "limitations"],
+      "properties": {
+        "campaignId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "effectId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "effectType": { "enum": ["createIssue", "commit", "push", "createPR", "merge", "release", "closeIssue", "deploy"] },
+        "target": { "type": "string", "minLength": 1 },
+        "approval": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "state": { "$ref": "qslp-common.schema.json#/$defs/effectStatus" },
+        "observation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["observationId", "provider", "observedAt", "evidenceRefs"],
+          "properties": {
+            "remoteState": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "type": "string", "minLength": 1 }, "digest": { "$ref": "qslp-common.schema.json#/$defs/digest" }, "observedAt": { "$ref": "qslp-common.schema.json#/$defs/timestamp" } } },
+            "observationId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+            "provider": { "$ref": "qslp-common.schema.json#/$defs/id" },
+            "observedAt": { "$ref": "qslp-common.schema.json#/$defs/timestamp" },
+            "evidenceRefs": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/id" } }
+          }
+        },
+        "retry": { "const": "forbidden" },
+        "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/evidence" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

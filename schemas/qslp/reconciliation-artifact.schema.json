@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/reconciliation-artifact.schema.json",
+  "title": "Reconciliation artifact",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["artifactType", "payload"],
+      "properties": {
+        "artifactType": { "const": "reconciliation-artifact" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["campaignId", "effects", "observations", "nextSafeActions", "evidence", "limitations"],
+      "properties": {
+        "campaignId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["effectId", "operationId", "attemptId", "provider", "target", "fixedPoint", "candidateDigest", "approval", "state", "retry", "sourceArtifact"],
+            "properties": {
+              "effectId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+              "operationId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+              "attemptId": { "anyOf": [{ "$ref": "qslp-common.schema.json#/$defs/id" }, { "type": "null" }] },
+              "provider": { "$ref": "qslp-common.schema.json#/$defs/id" },
+              "target": { "type": "string", "minLength": 1 },
+              "fixedPoint": { "$ref": "qslp-common.schema.json#/$defs/fixedPoint" },
+              "candidateDigest": { "$ref": "qslp-common.schema.json#/$defs/digest" },
+              "approval": { "$ref": "qslp-common.schema.json#/$defs/id" },
+              "state": { "const": "OUTCOME_UNKNOWN" },
+              "retry": { "const": "forbidden" },
+              "sourceArtifact": { "$ref": "qslp-common.schema.json#/$defs/id" }
+            }
+          }
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["observationId", "authority", "remoteState", "localArtifacts", "outcome"],
+            "properties": {
+              "observationId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+              "authority": { "$ref": "qslp-common.schema.json#/$defs/id" },
+              "remoteState": { "type": "object", "additionalProperties": false, "required": ["status"], "properties": { "status": { "type": "string", "minLength": 1 }, "digest": { "$ref": "qslp-common.schema.json#/$defs/digest" }, "observedAt": { "$ref": "qslp-common.schema.json#/$defs/timestamp" } } },
+              "localArtifacts": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/id" } },
+              "outcome": { "const": "OUTCOME_UNKNOWN" }
+            }
+          }
+        },
+        "nextSafeActions": {
+          "type": "array",
+          "items": { "type": "object", "additionalProperties": false, "required": ["effectId", "action", "instruction"], "properties": { "effectId": { "$ref": "qslp-common.schema.json#/$defs/id" }, "action": { "type": "string", "minLength": 1 }, "instruction": { "type": "string", "minLength": 1 } } }
+        },
+        "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/evidence" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

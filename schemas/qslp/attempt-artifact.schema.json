@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/attempt-artifact.schema.json",
+  "title": "Attempt artifact",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["artifactType", "payload"],
+      "properties": {
+        "artifactType": { "const": "attempt-artifact" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["campaignId", "attemptId", "parentAttemptId", "phase", "state", "reason", "status", "evidence", "limitations"],
+      "properties": {
+        "campaignId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "attemptId": { "$ref": "qslp-common.schema.json#/$defs/id" },
+        "parentAttemptId": { "anyOf": [{ "$ref": "qslp-common.schema.json#/$defs/id" }, { "type": "null" }] },
+        "phase": { "type": "string", "minLength": 1 },
+        "state": { "$ref": "qslp-common.schema.json#/$defs/state" },
+        "reason": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "qslp-common.schema.json#/$defs/status" },
+        "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/evidence" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
