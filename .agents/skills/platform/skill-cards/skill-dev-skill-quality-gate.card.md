@@ -9,14 +9,14 @@ of the bundle. Regenerate every card with:
 - **Domain**: `skill-dev`
 - **Category**: `skill-dev`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `3`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../skill-dev/skill-quality-gate/SKILL.md)
 
 ## Description
 
-Run and interpret the skill bundle quality gate across schema, lockfile, semantic, routing, placeholder, rule, metadata, and side-effect checks before promotion or publication.
+Run a reproducible, composable Skill-bundle quality gate with policy-as-code severities, baseline deltas, security and agentic evaluations, mutation/property/adversarial checks, SARIF/attestations, and fail-closed verdicts.
 
 ## Risk and execution
 
@@ -24,7 +24,8 @@ Run and interpret the skill bundle quality gate across schema, lockfile, semanti
 - **Trust tier**: `1`
 - **Model tier**: `reasoning`
 - **Max iterations**: `5`
-- **Prompt version**: `2.0`
+- **Prompt version**: `4.0`
+- **Reload policy**: `on-trigger`
 - **Artifact type**: `skill-dev`
 - **Approval required**: `no`
 - **Approval for**: none declared
@@ -32,13 +33,13 @@ Run and interpret the skill bundle quality gate across schema, lockfile, semanti
 
 ## Capabilities
 
-- `apply skill quality gate methods within explicit skill-dev boundaries`
-- `analyze run and interpret the skill bundle quality gate across schema, lockfile, semantic, routing, placeholder, rule, metadata, and side-effect checks before promotion or publication with assumptions, constraints, and failure modes`
-- `produce and validate a skill-dev artifact with evidence, decisions, and next steps`
+- `define and execute dependency-aware quality gates within explicit skill-dev scope`
+- `evaluate structural, behavioral, security, agentic, reproducibility, and artifact integrity properties`
+- `compare immutable baselines and emit evidence-backed release decisions`
 
 ## Tags
 
-`skill-dev`
+`skill-dev`, `quality-gate`, `policy-as-code`, `security`, `reproducibility`
 
 ## Inputs
 
@@ -53,7 +54,7 @@ None declared. Artifact type: `skill-dev`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 
@@ -84,7 +85,7 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Run and interpret the skill bundle quality gate across schema, lockfile, semantic, routing, placeholder, rule, metadata, and side-effect checks before promotion or publication.
+- In scope: Run a reproducible, composable Skill-bundle quality gate with policy-as-code severities, baseline deltas, security and agentic evaluations, mutation/property/adversarial checks, SARIF/attestations, and fail-closed verdicts.
 - Out of scope: requests that do not match that declared trigger.
 - This card is documentation; the contract lives in the skill body.
 

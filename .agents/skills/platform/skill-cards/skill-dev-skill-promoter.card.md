@@ -54,7 +54,7 @@ None declared. Artifact type: `pull-request`.
 - **Behavioral fixture**: [../fixtures/behavioral/skill-promoter.json](../fixtures/behavioral/skill-promoter.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/skill-promoter.json`
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 

@@ -53,7 +53,7 @@ None declared. Artifact type: `skill-dev`.
 - **Behavioral fixture**: [../fixtures/behavioral/skill-creator.json](../fixtures/behavioral/skill-creator.json)
 - **Regression fixture**: [../fixtures/regression/core-bodies.json](../fixtures/regression/core-bodies.json)
 - **Routing fixture**: not present
-- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/skill-creator.json`
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 

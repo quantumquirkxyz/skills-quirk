@@ -46,14 +46,22 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `plan`.
+```yaml
+- type: object
+  name: CapabilityRouterArtifact
+  properties:
+    result:
+      type: object
+      description: "Selected skill, rationale, candidate matches, side effects, blockers, risk level, and next consumer"
+    required: [result]
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: [../../../../evals/routing/routing-capability-router.csv](../../../../evals/routing/routing-capability-router.csv) - 14 rows, 3 negative control(s)
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 

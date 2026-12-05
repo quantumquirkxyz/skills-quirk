@@ -27,8 +27,8 @@ Audit the Skills bundle, lockfile, symlink parity, and contract drift — with a
 - **Prompt version**: `2.0`
 - **Reload policy**: `on-trigger`
 - **Artifact type**: `skill-dev`
-- **Approval required**: `no`
-- **Approval for**: none declared
+- **Approval required**: `yes`
+- **Approval for**: `write-files`
 - **Side effects**: `write-files`
 
 ## Capabilities
@@ -54,7 +54,7 @@ None declared. Artifact type: `skill-dev`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: [../../../../evals/routing/skill-dev-skill-audit.csv](../../../../evals/routing/skill-dev-skill-audit.csv) - 15 rows, 4 negative control(s)
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 

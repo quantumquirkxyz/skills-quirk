@@ -9,36 +9,37 @@ of the bundle. Regenerate every card with:
 - **Domain**: `skill-dev`
 - **Category**: `skill-dev`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../skill-dev/skill-sandbox/SKILL.md)
 
 ## Description
 
-Create, test, and iterate on experimental skills in an isolated environment without affecting the canonical skills bundle.
+Create, test, and iterate on experimental skills inside a deny-by-default sandbox with isolation, adversarial fixtures, deterministic replay, cleanup attestation, and promotion gates.
 
 ## Risk and execution
 
-- **Risk**: `low`
-- **Trust tier**: `1`
+- **Risk**: `high`
+- **Trust tier**: `4`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
-- **Prompt version**: `2.0`
+- **Prompt version**: `3.0`
 - **Artifact type**: `skill-dev`
-- **Approval required**: `no`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval required**: `yes`
+- **Approval for**: `write-files`, `execute-processes`, `network`, `credentials`, `canonical-paths`, `symlinks`, `promotion`
+- **Side effects**: `write-files`, `execute-processes`, `network-denied`, `create-sandbox`
 
 ## Capabilities
 
-- `apply skill sandbox methods within explicit skill-dev boundaries`
-- `analyze create, test, and iterate on experimental skills in an isolated environment without affecting the canonical skills bundle with assumptions, constraints, and failure modes`
-- `produce and validate a skill-dev artifact with evidence, decisions, and next steps`
+- `create isolated experimental skill workspaces`
+- `enforce filesystem, network, credential, process, time, and resource boundaries`
+- `run deterministic behavioral and adversarial fixtures with replay evidence`
+- `attest cleanup, sign artifacts, recover from crashes, and recommend promotion`
 
 ## Tags
 
-`skill-dev`
+`skill-dev`, `sandbox`, `isolation`, `security`
 
 ## Inputs
 
@@ -53,26 +54,27 @@ None declared. Artifact type: `skill-dev`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 
 - **File**: [../manifests/skill-dev-skill-sandbox.runtime.json](../manifests/skill-dev-skill-sandbox.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
-- **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Default agent**: `general`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Bash`, `Edit`, `Write`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`, `execute-processes`, `network-denied`, `create-sandbox`
 - **Verification commands**: `node .agents/skills/platform/check-all.mjs`
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies
 
-None declared.
+- [skill-creator](skill-dev-skill-creator.card.md)
+- [skill-testing-framework](skill-dev-skill-testing-framework.card.md)
 
 ## Compatible skills
 
@@ -84,7 +86,7 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Create, test, and iterate on experimental skills in an isolated environment without affecting the canonical skills bundle.
+- In scope: Create, test, and iterate on experimental skills inside a deny-by-default sandbox with isolation, adversarial fixtures, deterministic replay, cleanup attestation, and promotion gates.
 - Out of scope: requests that do not match that declared trigger.
 - This card is documentation; the contract lives in the skill body.
 

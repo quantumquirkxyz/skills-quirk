@@ -26,9 +26,9 @@ Use when the user wants to publish a finished subissue as an open GitHub pull re
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Reload policy**: `always`
-- **Artifact type**: `pull-request`
+- **Artifact type**: `publish-open-pr`
 - **Approval required**: `yes`
-- **Approval for**: `push-branch`, `create-pull-request`
+- **Approval for**: none declared
 - **Side effects**: `push-branch`, `create-pull-request`
 
 ## Capabilities
@@ -44,7 +44,9 @@ Use when the user wants to publish a finished subissue as an open GitHub pull re
 
 ## Inputs
 
-None declared.
+- `operationId or idempotencyKey (optional for backward compatibility)`
+- `fixedPoint (optional legacy alias for the prepared branch revision)`
+- `validated issue branch, linked issue identity/metadata, PR bundle metadata, and quality gate results`
 
 ## Outputs
 
@@ -52,8 +54,9 @@ None declared.
 - type: object
   name: PublishOpenPrArtifact
   properties:
-    status: { type: string, enum: [completed, blocked, failed] }
+    status: { type: string, enum: [planned, completed, blocked, needs-approval, outcome-unknown, stale-input, validation-failed, budget-exceeded, repeated-action, superseded, rolled-back] }
     branch: { type: string }
+    commitSha: { type: string, pattern: "^[0-9a-fA-F]{40}$" }
     prNumber: { type: integer }
     prUrl: { type: string }
     title: { type: string }
@@ -61,6 +64,15 @@ None declared.
     gateCiResult: { type: object }
     reviewers: { type: array, items: { type: string } }
     labels: { type: array, items: { type: string } }
+    issueMetadata: { type: object }
+    prMetadata: { type: object }
+    mutationEvidence: { type: array, items: { type: object } }
+    checkpoint: { type: object }
+    operationId: { type: string }
+    recoveryStatus: { type: string, enum: [planned, completed, blocked, needs-approval, outcome-unknown, stale-input, validation-failed, budget-exceeded, repeated-action, superseded, rolled-back] }
+    reconciliationEvidence: { type: array, items: { type: object } }
+    dryRun: { type: boolean }
+    saga: { type: object }
   required: [status, branch, prNumber, prUrl, title, validation, gateCiResult]
 ```
 
@@ -69,7 +81,7 @@ None declared.
 - **Behavioral fixture**: [../fixtures/behavioral/publish-open-pr.json](../fixtures/behavioral/publish-open-pr.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/publish-open-pr.json`
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 
@@ -79,11 +91,11 @@ None declared.
 - **Isolation**: `none`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Bash`
 - **Tools deny**: none declared
 - **Guardrail side effects**: `push-branch`, `create-pull-request`
 - **Verification commands**: none declared
-- **Artifact schema**: none
+- **Artifact schema**: `.agents/skills/platform/schemas/publish-open-pr-schema.json`
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies
@@ -101,7 +113,7 @@ None declared.
 
 ## Clauses
 
-- **PUBLISH-OPEN-PR-1**: Never open a PR before gate-ci has passed on the pushed branch; stop and report the failure instead. - check: [evals/behavioral/publish-open-pr.json#PUBLISH-OPEN-PR-1](../../../../evals/behavioral/publish-open-pr.json#PUBLISH-OPEN-PR-1)
+- **PUBLISH-OPEN-PR-1**: Never open a PR before every mandatory gate has passed on the exact pushed commit; skipped, blocked, partial, and unknown outcomes prevent publication. - check: [evals/behavioral/publish-open-pr.json#PUBLISH-OPEN-PR-1](../../../../evals/behavioral/publish-open-pr.json#PUBLISH-OPEN-PR-1)
 - **PUBLISH-OPEN-PR-2**: Never create or amend commits here, and never merge the PR or close the issue; those belong to implement and ship-subissue. - check: [evals/behavioral/publish-open-pr.json#PUBLISH-OPEN-PR-2](../../../../evals/behavioral/publish-open-pr.json#PUBLISH-OPEN-PR-2)
 - **PUBLISH-OPEN-PR-3**: Take the linked issue labels and milestone as the source of truth for PR metadata. - check: [evals/behavioral/publish-open-pr.json#PUBLISH-OPEN-PR-3](../../../../evals/behavioral/publish-open-pr.json#PUBLISH-OPEN-PR-3)
 - **PUBLISH-OPEN-PR-4**: Confirm branch scope and prerequisites first, and stop to ask for clarification when the intended scope is unclear. - check: [evals/behavioral/publish-open-pr.json#PUBLISH-OPEN-PR-4](../../../../evals/behavioral/publish-open-pr.json#PUBLISH-OPEN-PR-4)

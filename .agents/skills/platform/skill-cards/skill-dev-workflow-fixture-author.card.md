@@ -25,7 +25,7 @@ Author deterministic scenario and behavioral fixtures for skills so routing, con
 - **Model tier**: `fast`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `authentication`
+- **Artifact type**: `skill-dev-fixture`
 - **Approval required**: `no`
 - **Approval for**: none declared
 - **Side effects**: none declared
@@ -46,14 +46,14 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `authentication`.
+None declared. Artifact type: `skill-dev-fixture`.
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 

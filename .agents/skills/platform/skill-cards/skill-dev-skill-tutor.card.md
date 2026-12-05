@@ -16,7 +16,7 @@ of the bundle. Regenerate every card with:
 
 ## Description
 
-Interactive tutorial that guides users through creating their first quirk skill using structured worksheets and hands-on
+Interactive tutorial that guides users through creating their first quirk skill using structured worksheets and hands-on practice.
 
 ## Risk and execution
 
@@ -53,7 +53,7 @@ None declared. Artifact type: `skill-dev`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 
@@ -84,7 +84,7 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Interactive tutorial that guides users through creating their first quirk skill using structured worksheets and hands-on.
+- In scope: Interactive tutorial that guides users through creating their first quirk skill using structured worksheets and hands-on practice.
 - Out of scope: requests that do not match that declared trigger.
 - This card is documentation; the contract lives in the skill body.
 

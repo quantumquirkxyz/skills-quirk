@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `routing`
 - **Category**: `routing`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../routing/handoff/SKILL.md)
@@ -27,8 +27,8 @@ Compact the current conversation into a handoff document for another agent to pi
 - **Prompt version**: `2.0`
 - **Artifact type**: `routing`
 - **Approval required**: `yes`
-- **Approval for**: `write-temp-file`
-- **Side effects**: `write-temp-file`
+- **Approval for**: `write-temp-file`, `write-files`
+- **Side effects**: `write-temp-file`, `write-files`
 
 ## Capabilities
 
@@ -42,30 +42,62 @@ Compact the current conversation into a handoff document for another agent to pi
 
 ## Inputs
 
-None declared.
+```yaml
+- type: object
+  name: HandoffInput
+  properties:
+    objective: { type: string }
+    sourceArtifacts: { type: array, items: { type: string } }
+    contextSummary: { type: string }
+    scope: { type: object }
+    authority: { type: object }
+    validation: { type: object }
+    blockers: { type: array, items: { type: string } }
+    nextConsumer: { type: string }
+  required: [objective, sourceArtifacts, contextSummary, scope, authority, validation, blockers, nextConsumer]
+```
 
 ## Outputs
 
-None declared. Artifact type: `routing`.
+```yaml
+- type: object
+  name: HandoffArtifact
+  properties:
+    handoffVersion: { type: string, const: "2" }
+    artifactId: { type: string }
+    traceId: { type: string }
+    status: { type: string, enum: [completed, blocked, needs-approval, stale-input, validation-failed, superseded] }
+    objective: { type: string }
+    scope: { type: object }
+    sourceArtifacts: { type: array, items: { type: string } }
+    evidence: { type: array, items: { type: object } }
+    decisions: { type: array, items: { type: object } }
+    risks: { type: array, items: { type: object } }
+    nextAction: { type: string }
+    authority: { type: object }
+    blockers: { type: array, items: { type: string } }
+    idempotencyKey: { type: string }
+  required: [handoffVersion, artifactId, traceId, status, objective, scope, sourceArtifacts, evidence, decisions, risks, nextAction, authority, blockers, idempotencyKey]
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 
 - **File**: [../manifests/routing-handoff.runtime.json](../manifests/routing-handoff.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`
 - **Tools deny**: none declared
-- **Guardrail side effects**: `write-temp-file`
+- **Guardrail side effects**: `write-temp-file`, `write-files`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`

@@ -69,7 +69,7 @@ Orchestrate a dependency-aware fleet of issue agents in isolated local worktrees
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: `.agents/skills/routing/parallel-issue-fleet/behavioral-fixtures/fleet.json`
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 

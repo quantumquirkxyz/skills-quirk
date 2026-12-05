@@ -16,7 +16,7 @@ of the bundle. Regenerate every card with:
 
 ## Description
 
-Design and review smart contracts — security, gas optimization, upgradeability, account abstraction, EIP-7702 — with an adversarial review step.
+Design and review smart contracts with threat modeling, executable invariants, fuzz/property/formal verification plans, upgrade and account-abstraction safety, cross-chain risk controls, provenance, and an adversarial deployment gate.
 
 ## Risk and execution
 
@@ -27,18 +27,18 @@ Design and review smart contracts — security, gas optimization, upgradeability
 - **Prompt version**: `2.0`
 - **Artifact type**: `web3`
 - **Approval required**: `yes`
-- **Approval for**: none declared
+- **Approval for**: `deployment`, `upgrade`, `pause`, `unpause`, `role-change`, `bridge-route-change`, `oracle-change`
 - **Side effects**: none declared
 
 ## Capabilities
 
-- `apply web3 smart contracts methods within explicit web3 boundaries`
-- `analyze design and review smart contracts — security, gas optimization, upgradeability, account abstraction, eip-7702 — with an adversarial review step with assumptions, constraints, and failure modes`
-- `produce and validate a web3 artifact with evidence, decisions, and next steps`
+- `design and review smart contracts within explicit web3 boundaries`
+- `specify invariants, adversarial fixtures, verification plans, and operational controls`
+- `produce a typed web3 artifact with decisions, assumptions, residual risks, and deployment status`
 
 ## Tags
 
-`web3`
+`web3`, `solidity`, `security`, `verification`
 
 ## Inputs
 
@@ -53,7 +53,7 @@ None declared. Artifact type: `web3`.
 - **Behavioral fixture**: [../fixtures/behavioral/web3-smart-contracts.json](../fixtures/behavioral/web3-smart-contracts.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/web3-smart-contracts.json`
+- **Declared fixturesPath**: `tests/skill-output-migration-web3.test.mjs`
 
 ## Runtime manifest
 
@@ -84,7 +84,7 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Design and review smart contracts — security, gas optimization, upgradeability, account abstraction, EIP-7702 — with an adversarial review step.
+- In scope: Design and review smart contracts with threat modeling, executable invariants, fuzz/property/formal verification plans, upgrade and account-abstraction safety, cross-chain risk controls, provenance, and an adversarial deployment gate.
 - Out of scope: requests that do not match that declared trigger.
 - This card is documentation; the contract lives in the skill body.
 

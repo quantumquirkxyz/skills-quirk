@@ -16,7 +16,7 @@ of the bundle. Regenerate every card with:
 
 ## Description
 
-Move issues and external PRs through a state machine of triage roles — categorise, verify, grill if needed, and write ag
+Move issues and external PRs through a state machine of triage roles — categorise, verify, grill if needed, and write agent briefs.
 
 ## Risk and execution
 
@@ -53,7 +53,7 @@ None declared. Artifact type: `routing`.
 - **Behavioral fixture**: [../fixtures/behavioral/triage.json](../fixtures/behavioral/triage.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/triage.json`
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 
@@ -63,7 +63,7 @@ None declared. Artifact type: `routing`.
 - **Isolation**: `worktree`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `WebFetch`, `WebSearch`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
 - **Guardrail side effects**: `label-issue`, `post-comment`, `close-issue`, `write-files`
 - **Verification commands**: none declared
@@ -84,7 +84,7 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Move issues and external PRs through a state machine of triage roles — categorise, verify, grill if needed, and write ag.
+- In scope: Move issues and external PRs through a state machine of triage roles — categorise, verify, grill if needed, and write agent briefs.
 - Out of scope: requests that do not match that declared trigger.
 - This card is documentation; the contract lives in the skill body.
 

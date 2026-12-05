@@ -80,7 +80,7 @@ Ask which skill or flow fits your situation. A router over the skills in this re
 - **Behavioral fixture**: [../fixtures/behavioral/ask-to.json](../fixtures/behavioral/ask-to.json)
 - **Regression fixture**: [../fixtures/regression/ask-to.json](../fixtures/regression/ask-to.json)
 - **Routing fixture**: [../../../../evals/routing/routing-ask-to.csv](../../../../evals/routing/routing-ask-to.csv) - 17 rows, 6 negative control(s)
-- **Declared fixturesPath**: `.agents/skills/platform/fixtures/regression/ask-to.json`
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 
@@ -99,7 +99,7 @@ Ask which skill or flow fits your situation. A router over the skills in this re
 
 ## Dependencies
 
-None declared.
+- [context-pack](routing-context-pack.card.md)
 
 ## Compatible skills
 
@@ -110,6 +110,8 @@ None declared.
 - [project-viability](project-project-viability.card.md)
 - [wayfinder](routing-wayfinder.card.md)
 - [observability](foundation-observability.card.md)
+- [work-item-router](routing-work-item-router.card.md)
+- [engineering-preflight](engineering-engineering-preflight.card.md)
 
 ## Agent card
 
@@ -125,7 +127,7 @@ None declared.
 
 - In scope: Ask which skill or flow fits your situation.
 - Out of scope: requests that do not match that declared trigger.
-- When the request belongs to `grill-with-docs`, `to-spec`, `diagnosing-bugs`, `project-development`, `project-viability`, `wayfinder`, `observability`, hand off there instead of widening this skill's scope.
+- When the request belongs to `grill-with-docs`, `to-spec`, `diagnosing-bugs`, `project-development`, `project-viability`, `wayfinder`, `observability`, `work-item-router`, `engineering-preflight`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

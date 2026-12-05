@@ -25,7 +25,7 @@ Prototype user experiences — wireframes, interactive mockups, and rapid valida
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `pull-request`
+- **Artifact type**: `ux`
 - **Approval required**: `no`
 - **Approval for**: none declared
 - **Side effects**: none declared
@@ -46,7 +46,7 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `pull-request`.
+None declared. Artifact type: `ux`.
 
 ## Fixtures
 

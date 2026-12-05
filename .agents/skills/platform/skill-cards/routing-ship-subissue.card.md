@@ -26,7 +26,7 @@ Use when a finished subissue already has a clean PR and you need to merge it, ma
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Reload policy**: `always`
-- **Artifact type**: `routing`
+- **Artifact type**: `ship-subissue`
 - **Approval required**: `yes`
 - **Approval for**: `merge-pull-request`, `close-issue`, `update-project`
 - **Side effects**: `merge-pull-request`, `close-issue`, `update-project`
@@ -43,18 +43,31 @@ Use when a finished subissue already has a clean PR and you need to merge it, ma
 
 ## Inputs
 
-None declared.
+- `operationId or idempotencyKey (optional for backward compatibility)`
+- `fixedPoint (optional; identifies the reviewed PR/commit state)`
+- `approved PR, linked issue, review result, and repository context`
 
 ## Outputs
 
-None declared. Artifact type: `routing`.
+```yaml
+- type: object
+  name: ShipSubissueArtifact
+  properties:
+    status: { type: string, enum: [planned, completed, blocked, needs-approval, outcome-unknown, stale-input, validation-failed, budget-exceeded, repeated-action, superseded, rolled-back] }
+    checkpoint: { type: object }
+    operationId: { type: string }
+    recoveryStatus: { type: string, enum: [planned, completed, blocked, needs-approval, outcome-unknown, stale-input, validation-failed, budget-exceeded, repeated-action, superseded, rolled-back] }
+    reconciliationEvidence: { type: array, items: { type: object } }
+    dryRun: { type: boolean }
+    saga: { type: object }
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: [../fixtures/behavioral/ship-subissue.json](../fixtures/behavioral/ship-subissue.json)
 - **Regression fixture**: not present
 - **Routing fixture**: [../../../../evals/routing/routing-ship-subissue.csv](../../../../evals/routing/routing-ship-subissue.csv) - 15 rows, 4 negative control(s)
-- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/ship-subissue.json`
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 
@@ -64,11 +77,11 @@ None declared. Artifact type: `routing`.
 - **Isolation**: `none`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Bash`
 - **Tools deny**: none declared
 - **Guardrail side effects**: `merge-pull-request`, `close-issue`, `update-project`
 - **Verification commands**: none declared
-- **Artifact schema**: none
+- **Artifact schema**: `.agents/skills/platform/schemas/ship-subissue-schema.json`
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies

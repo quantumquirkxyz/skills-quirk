@@ -44,7 +44,13 @@ Create isolated local git worktrees and launch one local coding agent per open G
 
 ## Inputs
 
-None declared.
+```yaml
+- issueUrls: non-empty HTTPS GitHub issue URLs
+- baseRevision: explicit immutable base branch or revision
+- operationId or idempotencyKey: optional caller-supplied retry identity
+- dryRun: optional boolean; when true no resources are created
+- scope: allowed issue, branch, path, and agent limits
+```
 
 ## Outputs
 
@@ -57,7 +63,11 @@ None declared.
     created: { type: array }
     skipped: { type: array }
     error: { type: string }
-  required: [ok, created, skipped]
+    operationId: { type: string }
+    checkpoint: { type: object }
+    reconciliationEvidence: { type: array }
+    status: { type: string, enum: [planned, completed, blocked, needs-approval, outcome-unknown, rolled-back] }
+  required: [ok, created, skipped, status]
 ```
 
 ## Fixtures
@@ -65,7 +75,7 @@ None declared.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: `.agents/skills/routing/worktree-swarm/behavioral-fixtures`
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 

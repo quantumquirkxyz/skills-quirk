@@ -46,14 +46,22 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `routing`.
+```yaml
+- type: object
+  name: ContextPackArtifact
+  properties:
+    result:
+      type: object
+      description: "Minimal fresh context pack with ordered reads and provenance, next skill, decisions, risks, and blockers"
+    required: [result]
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 

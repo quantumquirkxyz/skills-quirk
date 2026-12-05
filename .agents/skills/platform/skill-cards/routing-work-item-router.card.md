@@ -75,7 +75,7 @@ Force reading the canonical work-item governance index before routing specs, tic
 - **Behavioral fixture**: [../fixtures/behavioral/work-item-router.json](../fixtures/behavioral/work-item-router.json)
 - **Regression fixture**: [../fixtures/regression/work-item-router.json](../fixtures/regression/work-item-router.json)
 - **Routing fixture**: [../../../../evals/routing/routing-work-item-router.csv](../../../../evals/routing/routing-work-item-router.csv) - 14 rows, 3 negative control(s)
-- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/work-item-router.json`
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 
@@ -99,6 +99,7 @@ None declared.
 ## Compatible skills
 
 - [ask-to](routing-ask-to.card.md)
+- [engineering-preflight](engineering-engineering-preflight.card.md)
 - [to-spec](project-to-spec.card.md)
 - [to-tickets](project-to-tickets.card.md)
 - [make-project](project-make-project.card.md)
@@ -118,7 +119,7 @@ None declared.
 
 - In scope: Force reading the canonical work-item governance index before routing specs, tickets, project boards, or publication flows.
 - Out of scope: requests that do not match that declared trigger.
-- When the request belongs to `ask-to`, `to-spec`, `to-tickets`, `make-project`, hand off there instead of widening this skill's scope.
+- When the request belongs to `ask-to`, `engineering-preflight`, `to-spec`, `to-tickets`, `make-project`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

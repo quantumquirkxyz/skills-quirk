@@ -53,7 +53,7 @@ None declared. Artifact type: `web3`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-web3.test.mjs`
 
 ## Runtime manifest
 

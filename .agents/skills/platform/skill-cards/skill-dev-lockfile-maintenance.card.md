@@ -26,8 +26,8 @@ Maintain the skills lockfile by detecting missing, stale, extra, or mismatched s
 - **Max iterations**: `5`
 - **Prompt version**: `2.0`
 - **Artifact type**: `skill-dev`
-- **Approval required**: `no`
-- **Approval for**: none declared
+- **Approval required**: `yes`
+- **Approval for**: `write-files`
 - **Side effects**: `write-files`
 
 ## Capabilities
@@ -53,7 +53,7 @@ None declared. Artifact type: `skill-dev`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 

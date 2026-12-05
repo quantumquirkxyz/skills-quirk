@@ -9,14 +9,14 @@ of the bundle. Regenerate every card with:
 - **Domain**: `skill-dev`
 - **Category**: `skill-dev`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../skill-dev/evaluate-skill/SKILL.md)
 
 ## Description
 
-Evaluate a Skill against fixed scenarios for routing, completion, and artifact validity.
+Evaluate a Skill with versioned baseline/candidate experiments for routing, completion, safety, artifact validity, evaluator reliability, and regression risk.
 
 ## Risk and execution
 
@@ -24,7 +24,7 @@ Evaluate a Skill against fixed scenarios for routing, completion, and artifact v
 - **Trust tier**: `1`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
-- **Prompt version**: `2.0`
+- **Prompt version**: `3.0`
 - **Reload policy**: `on-trigger`
 - **Artifact type**: `skill-dev`
 - **Approval required**: `no`
@@ -33,13 +33,14 @@ Evaluate a Skill against fixed scenarios for routing, completion, and artifact v
 
 ## Capabilities
 
-- `apply evaluate skill methods within explicit skill-dev boundaries`
-- `analyze evaluate a skill against fixed scenarios for routing, completion, and artifact validity with assumptions, constraints, and failure modes`
-- `produce and validate a skill-dev artifact with evidence, decisions, and next steps`
+- `evaluate routing, completion, artifact validity, safety, and declared side effects`
+- `run reproducible baseline/candidate experiments with calibrated judges and trace evidence`
+- `detect contamination, reward hacking, evaluator drift, cost/latency regressions, and flaky outcomes`
+- `produce a typed PASS, FAIL, BLOCKED, or NOT-RUN evaluation artifact`
 
 ## Tags
 
-`skill-dev`
+`skill-dev`, `evaluation`, `reproducibility`, `safety`
 
 ## Inputs
 
@@ -54,7 +55,7 @@ None declared. Artifact type: `skill-dev`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: [../../../../evals/routing/skill-dev-evaluate-skill.csv](../../../../evals/routing/skill-dev-evaluate-skill.csv) - 16 rows, 5 negative control(s)
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-routing-skill-dev.test.mjs`
 
 ## Runtime manifest
 
@@ -85,13 +86,13 @@ None declared.
 
 ## Clauses
 
-- **EVALUATE-SKILL-1**: Separate routing failures, artifact-shape failures, and contract mismatches instead of reporting one blurred verdict. - check: [evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-1](../../../../evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-1)
-- **EVALUATE-SKILL-2**: Never promote a Skill whose declared side effects differ from observed behavior; treat missing stop conditions or vague outputs as evaluability defects. - check: [evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-2](../../../../evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-2)
-- **EVALUATE-SKILL-3**: Preserve deterministic runner output as evidence and add or update a fixture whenever a failure represents a regression class. - check: [evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-3](../../../../evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-3)
+- **EVALUATE-SKILL-1**: Separate routing, completion, artifact-shape, contract, safety, and reliability findings; never collapse them into one score. - check: [evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-1](../../../../evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-1)
+- **EVALUATE-SKILL-2**: Never promote on uncalibrated or drifting judges, contaminated trials, fabricated evidence, missing negative tests, or undeclared side effects. - check: [evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-2](../../../../evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-2)
+- **EVALUATE-SKILL-3**: Preserve deterministic seeds, manifests, raw traces, tool calls, costs, latencies, and runner output; add a fixture for every regression class. - check: [evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-3](../../../../evals/behavioral/evaluate-skill-clauses.json#EVALUATE-SKILL-3)
 
 ## Non-goals / when not to use
 
-- In scope: Evaluate a Skill against fixed scenarios for routing, completion, and artifact validity.
+- In scope: Evaluate a Skill with versioned baseline/candidate experiments for routing, completion, safety, artifact validity, evaluator reliability, and regression risk.
 - Out of scope: requests that do not match that declared trigger.
 - This card is documentation; the contract lives in the skill body.
 
