@@ -11,20 +11,20 @@ This document distinguishes the **current implementation** from the **target arc
 
 ## 1. Invocation and Scope
 
-The only canonical invocation is:
+QSLP is invocable through the canonical all-skills campaign:
 
 ```text
 QSLP
 Activate QSLP
 ```
 
-The universal CLI entrypoint is:
+The canonical CLI entrypoint is:
 
 ```text
 node scripts/qslp-autopilot.mjs run-all
 ```
 
-No target, skill name, path, or objective narrows a campaign. The campaign target is the repository inventory matched by `.agents/skills/**/SKILL.md`.
+The campaign always selects the complete canonical inventory. It never accepts a narrowed target or infers scope from user-provided paths.
 
 A **canonical Skill** is a directory below `.agents/skills/` containing `SKILL.md`; its owned references, fixtures, evaluation inputs, metadata, and provenance are included when the inventory establishes ownership. `.claude/skills/` is a generated compatibility view and is never a source of truth.
 
@@ -34,7 +34,7 @@ A **canonical Skill** is a directory below `.agents/skills/` containing `SKILL.m
 
 **Modify all** means the campaign MAY produce an issue-backed change for every canonical Skill only when each Skill independently passes prioritization, scope, authority, design, implementation, and validation gates. It does not mean one bulk edit, one issue, one commit, or one approval. A Skill with no approved change remains evaluated and is recorded `NO_CHANGE`, `DEFERRED`, `REJECTED`, or `BLOCKED`.
 
-The campaign MUST NOT infer “modify all” from “evaluate all”. The campaign objective, approval record, and manifest MUST state which mode is active. Any request to modify generated views, schemas, runner code, tests, package metadata, lockfiles, or unrelated repository files is out of scope unless a separately approved issue expands the scope. This protocol change itself is documentation-only and does not authorize those edits.
+The campaign MUST NOT infer “modify all” from “evaluate all”. The campaign objective and approval record MUST state which objective is active. Generated views remain projections and are never direct targets. Any request to modify generated views, schemas, runner code, tests, package metadata, lockfiles, or unrelated repository files is out of scope unless a separately approved issue expands the scope. This protocol change does not authorize those edits.
 
 ## 2. Identity Model
 
@@ -48,6 +48,14 @@ QSLP separates four identities. IDs are stable, content-addressed where possible
 | Remote effect | One separately authorized external mutation, reconciled by provider operation identity. | `qslp-effect-<provider>-<id>` |
 
 Campaign identity MUST include campaign mode, inventory digest, repository fixed point, protocol/schema version, policy digest, and objective. A skill operation MUST include its campaign ID and canonical Skill path/digest. An attempt MUST include the predecessor attempt, budgets, adapter identity, and candidate digest. A remote effect MUST include effect type, actor, target, approval, candidate digest, provider operation ID, and observed result.
+
+## 3. Dynamic Capability Composition
+
+QSLP MAY compose canonical Skills dynamically, but only as a runtime-agnostic plan. A composition plan MUST name canonical `skillId` values from the fixed-point inventory, capability intent, typed dependencies, adapter identity (or an explicit unavailable blocker), authority, and bounded `maxDepth`, `maxRetries`, timeout, and cost limits. It MUST detect cycles and unknown capabilities before handoff. The plan MUST state `execution: handoff-only` and `skillContentExecution: forbidden`; neither the runner nor an adapter may execute or interpret `SKILL.md` as a program.
+
+The only execution boundary is a typed invocation handoff containing the immutable plan digest, fixed point, next consumer, allowed actions, and forbidden actions. Authority is not inherited across Skills, adapters, providers, or attempts. Missing adapter, authority, dependency, fixed point, limit, or verifier is `BLOCKED`; an ambiguous or unavailable result is `OUTCOME_UNKNOWN`. Retries consume the declared budget, never repeat an unreconciled mutation, and create a linked attempt. A loop terminates on `fail-closed`, `reconcile-before-retry`, or `await-handoff`; no polling or unbounded recursion is permitted.
+
+The `route-all` CLI command emits this plan and handoff only; it does not invoke Skills, select a runtime, perform remote effects, or widen all-skills scope.
 
 ## 3. Campaign State Machine
 
@@ -270,9 +278,9 @@ QSLP composes existing Skills and scripts; names are routing hints, not claims o
 | Publication/shipping | `publish-open-pr`, `pr-operations`, `review-pr`, `ship-subissue` | Separate push, PR, merge, and issue-close effects. |
 | Release/operations | `release-management`, `deployment`, `observability`, `sre`, `gate-post-merge` | Release authority, rollback, and post-release evidence. |
 
-The repository-wide inventory is authoritative over this summary. Existing `scripts/qslp-autopilot.mjs` currently implements `run`, `status`, and `resume` for one target, emits an intake operation, supports preview or local `--write` checkpoints, validates policy approval metadata, and does not execute Skills or remote effects. It does **not** currently implement `run-all`, campaign inventory, multi-perspective review, research, issue slicing, dependency waves, implementation, validation orchestration, release, publication, or post-release verification. Existing `tests/qslp-autopilot.test.mjs` verifies that bounded current contract. `schemas/qslp/` currently contains campaign, envelope, inventory, review, research, issue, wave, implementation, verification, release, and post-release schema files, but the current runner does not yet wire those schemas into an all-skills campaign. Missing schema coverage or validation wiring is a blocker for claiming schema-backed campaign automation.
+The repository-wide inventory is authoritative over this summary. Existing `scripts/qslp-autopilot.mjs run-all` is the canonical all-skills campaign entrypoint and does not execute Skills or remote effects.
 
-No current script is to be treated as silently supporting the target architecture. The implementation roadmap below is required before claiming conformance.
+Unsupported execution, adapter, research, validation, and publication capabilities remain blockers or unassessed handoffs; the runner does not silently support them. The implementation roadmap below is required before claiming full conformance.
 
 ## 12. External Standards Rationale
 
@@ -292,21 +300,21 @@ These links justify concepts and interoperability boundaries. They do not prove 
 ## 13. Implementation Roadmap
 
 1. Define and validate `schemas/qslp/` for the envelope, campaign, inventory, phase artifacts, attempts, effects, blockers, metrics, and release records.
-2. Add read-only `run-all` inventory and fixed-point emission without changing canonical Skills.
+2. Add read-only `run-all` inventory and fixed-point emission without executing canonical Skills.
 3. Add Wave 1/2 artifact validation, perspective assignment, source grading, and fail-closed blockers.
 4. Add prioritization, issue-slice planning, dependency DAGs, and bounded wave planning; keep tracker mutations approval-gated.
 5. Add adapter execution for local implementation and validation, with independent gate evidence and idempotent attempts.
 6. Add version/release-candidate assembly, publication reconciliation, rollback records, and post-release observation.
 7. Add campaign status/resume, metrics, fixtures, adversarial untrusted-input tests, and migration documentation.
-8. Update the current runner and tests only through separate approved implementation work; this protocol document does not authorize those edits.
+
 
 ## 14. Acceptance Criteria
 
 The target architecture is accepted only when:
 
-- `QSLP` and `Activate QSLP` resolve to the all-skills campaign semantics;
-- `node scripts/qslp-autopilot.mjs run-all` exists, is documented, and emits a complete inventory fixed point;
-- evaluate-all and modify-all are distinct, testable modes;
+- `QSLP` and `Activate QSLP` invoke the all-skills campaign protocol;
+- `node scripts/qslp-autopilot.mjs run-all` emits a fixed-point-bound all-skills campaign;
+- `evaluate-all` and `modify-all` remain distinct, testable objectives;
 - campaign, skill operation, attempt, and remote effect IDs are stable and linked;
 - every canonical state and terminal/blocked transition is schema-validated and fail closed;
 - Waves 0–2, prioritization, issue slicing, dependency waves, implementation, validation, versioning, release, publication, and post-release verification emit the required artifacts;
