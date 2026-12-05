@@ -1,6 +1,6 @@
 # Skill cards (generated)
 
-One Markdown card per bundle skill: 255 cards in this directory.
+One Markdown card per bundle skill: 273 cards in this directory.
 These files and this index are GENERATED. Do not edit them by hand; regenerate with:
 
     node .agents/skills/platform/scripts/build-skill-dashboard.mjs --write
@@ -24,27 +24,28 @@ and the non-goals derived from the declared trigger.
 | [`accessibility/accessibility`](accessibility-accessibility.card.md) | accessibility | low | 1 | reasoning | - | ok |
 | [`accessibility/accessibility-design`](accessibility-accessibility-design.card.md) | accessibility | low | 1 | reasoning | - | ok |
 | [`accessibility/accessibility-testing`](accessibility-accessibility-testing.card.md) | accessibility | low | 1 | reasoning | - | ok |
-| [`ai/agent-orchestration`](ai-agent-orchestration.card.md) | ai | low | 1 | reasoning | - | ok |
+| [`ai/agent-orchestration`](ai-agent-orchestration.card.md) | ai | medium | 3 | reasoning | - | ok |
 | [`ai/ai-ml-pipeline`](ai-ai-ml-pipeline.card.md) | ai | medium | 3 | reasoning | beh | ok |
 | [`ai/ai-model-evaluation`](ai-ai-model-evaluation.card.md) | ai | medium | 3 | reasoning | beh | ok |
 | [`ai/ai-prompt-engineering`](ai-ai-prompt-engineering.card.md) | ai | medium | 3 | reasoning | beh | ok |
+| [`ai/ai-systems-engineering`](ai-ai-systems-engineering.card.md) | ai | high | 4 | reasoning | beh | ok |
 | [`ai/ai-time-series-forecasting`](ai-ai-time-series-forecasting.card.md) | ai | medium | 3 | reasoning | beh | ok |
 | [`ai/llm-eval`](ai-llm-eval.card.md) | ai | medium | 3 | reasoning | beh | ok |
 | [`ai/llm-fine-tuning`](ai-llm-fine-tuning.card.md) | ai | medium | 3 | reasoning | beh | ok |
 | [`ai/llmops`](ai-llmops.card.md) | ai | medium | 3 | reasoning | beh | ok |
 | [`ai/mlops`](ai-mlops.card.md) | ai | medium | 3 | reasoning | beh | ok |
-| [`ai/multimodal-prompting`](ai-multimodal-prompting.card.md) | ai | low | 1 | reasoning | - | ok |
-| [`ai/prompt-template-library`](ai-prompt-template-library.card.md) | ai | low | 1 | reasoning | - | ok |
+| [`ai/multimodal-prompting`](ai-multimodal-prompting.card.md) | ai | low | 1 | reasoning | beh | ok |
+| [`ai/prompt-template-library`](ai-prompt-template-library.card.md) | ai | low | 1 | reasoning | beh | ok |
 | [`ai/rag-pipeline`](ai-rag-pipeline.card.md) | ai | medium | 3 | reasoning | beh | ok |
-| [`ai/structured-output`](ai-structured-output.card.md) | ai | low | 1 | reasoning | - | ok |
+| [`ai/structured-output`](ai-structured-output.card.md) | ai | low | 1 | reasoning | beh | ok |
 | [`auxiliary/execution-policy`](auxiliary-execution-policy.card.md) | auxiliary | low | 1 | reasoning | - | ok |
 | [`auxiliary/integration-playground`](auxiliary-integration-playground.card.md) | auxiliary | low | 2 | fast | - | ok |
 | [`auxiliary/interactive-tutorial-builder`](auxiliary-interactive-tutorial-builder.card.md) | auxiliary | low | 2 | fast | - | ok |
 | [`auxiliary/setup-quirk-skills`](auxiliary-setup-quirk-skills.card.md) | auxiliary | medium | 3 | reasoning | beh | ok |
 | [`backend/api-gateway`](backend-api-gateway.card.md) | backend | medium | 3 | reasoning | beh | ok |
-| [`backend/backend-architecture`](backend-backend-architecture.card.md) | backend | low | 1 | reasoning | - | ok |
-| [`backend/backend-caching`](backend-backend-caching.card.md) | backend | low | 1 | reasoning | - | ok |
-| [`backend/backend-queues`](backend-backend-queues.card.md) | backend | low | 1 | reasoning | - | ok |
+| [`backend/backend-architecture`](backend-backend-architecture.card.md) | backend | low | 1 | reasoning | beh | ok |
+| [`backend/backend-caching`](backend-backend-caching.card.md) | backend | low | 1 | reasoning | beh | ok |
+| [`backend/backend-queues`](backend-backend-queues.card.md) | backend | low | 1 | reasoning | beh | ok |
 | [`backend/caching-advanced`](backend-caching-advanced.card.md) | backend | medium | 3 | reasoning | beh | ok |
 | [`backend/distributed-tracing`](backend-distributed-tracing.card.md) | backend | medium | 3 | reasoning | beh | ok |
 | [`backend/event-driven-architecture`](backend-event-driven-architecture.card.md) | backend | medium | 3 | reasoning | beh | ok |
@@ -92,7 +93,7 @@ and the non-goals derived from the declared trigger.
 | [`delivery/resolving-merge-conflicts`](delivery-resolving-merge-conflicts.card.md) | delivery | medium | 3 | reasoning | beh | ok |
 | [`delivery/review-fix-loop`](delivery-review-fix-loop.card.md) | delivery | medium | 3 | reasoning | beh neg | ok |
 | [`delivery/review-pr`](delivery-review-pr.card.md) | delivery | medium | 3 | reasoning | beh reg neg | ok |
-| [`delivery/tdd`](delivery-tdd.card.md) | delivery | low | 1 | reasoning | beh reg neg | ok |
+| [`delivery/tdd`](delivery-tdd.card.md) | delivery | medium | 3 | reasoning | beh reg neg | ok |
 | [`delivery/testing`](delivery-testing.card.md) | delivery | low | 1 | reasoning | - | ok |
 | [`delivery/webapp-testing`](delivery-webapp-testing.card.md) | delivery | low | 1 | reasoning | - | ok |
 | [`devops/backup-disaster-recovery`](devops-backup-disaster-recovery.card.md) | devops | medium | 3 | reasoning | beh | ok |
@@ -106,12 +107,20 @@ and the non-goals derived from the declared trigger.
 | [`devops/incident-response`](devops-incident-response.card.md) | devops | medium | 3 | reasoning | beh | ok |
 | [`devops/secret-management`](devops-secret-management.card.md) | devops | medium | 3 | reasoning | beh | ok |
 | [`docs/docs-adrs`](docs-docs-adrs.card.md) | docs | low | 1 | reasoning | beh | ok |
-| [`docs/docs-knowledge-base`](docs-docs-knowledge-base.card.md) | docs | low | 1 | reasoning | - | ok |
-| [`docs/docs-technical-writing`](docs-docs-technical-writing.card.md) | docs | low | 1 | reasoning | - | ok |
+| [`docs/docs-knowledge-base`](docs-docs-knowledge-base.card.md) | docs | low | 1 | reasoning | beh | ok |
+| [`docs/docs-technical-writing`](docs-docs-technical-writing.card.md) | docs | low | 1 | reasoning | beh | ok |
+| [`engineering/agent-native-engineering`](engineering-agent-native-engineering.card.md) | engineering | medium | 3 | reasoning | - | ok |
+| [`engineering/architecture-evaluation`](engineering-architecture-evaluation.card.md) | engineering | medium | 3 | reasoning | - | ok |
+| [`engineering/engineering-governance`](engineering-engineering-governance.card.md) | engineering | high | 4 | reasoning | - | ok |
+| [`engineering/engineering-preflight`](engineering-engineering-preflight.card.md) | engineering | medium | 3 | reasoning | - | ok |
+| [`engineering/green-software-engineering`](engineering-green-software-engineering.card.md) | engineering | medium | 3 | reasoning | - | ok |
 | [`engineering/improve-codebase-architecture`](engineering-improve-codebase-architecture.card.md) | engineering | low | 2 | fast | - | ok |
-| [`finance/finance-corporate-val`](finance-finance-corporate-val.card.md) | finance | low | 1 | reasoning | - | ok |
-| [`finance/finance-dcf`](finance-finance-dcf.card.md) | finance | low | 1 | reasoning | - | ok |
-| [`finance/finance-portfolio-theory`](finance-finance-portfolio-theory.card.md) | finance | low | 1 | reasoning | - | ok |
+| [`engineering/safety-critical-software`](engineering-safety-critical-software.card.md) | engineering | high | 4 | reasoning | - | ok |
+| [`engineering/software-economics`](engineering-software-economics.card.md) | engineering | medium | 3 | reasoning | beh | ok |
+| [`engineering/software-factory`](engineering-software-factory.card.md) | engineering | medium | 3 | reasoning | - | ok |
+| [`finance/finance-corporate-val`](finance-finance-corporate-val.card.md) | finance | medium | 3 | reasoning | - | ok |
+| [`finance/finance-dcf`](finance-finance-dcf.card.md) | finance | medium | 3 | reasoning | - | ok |
+| [`finance/finance-portfolio-theory`](finance-finance-portfolio-theory.card.md) | finance | medium | 3 | reasoning | - | ok |
 | [`foundation/agent-canvas`](foundation-agent-canvas.card.md) | foundation | low | 2 | fast | beh | ok |
 | [`foundation/agent-card`](foundation-agent-card.card.md) | foundation | low | 1 | router | beh reg | ok |
 | [`foundation/agent-memory`](foundation-agent-memory.card.md) | foundation | low | 2 | fast | beh | ok |
@@ -120,12 +129,12 @@ and the non-goals derived from the declared trigger.
 | [`foundation/codebase-design`](foundation-codebase-design.card.md) | foundation | low | 1 | reasoning | beh | ok |
 | [`foundation/context-compaction`](foundation-context-compaction.card.md) | foundation | low | 2 | fast | beh | ok |
 | [`foundation/context-engine`](foundation-context-engine.card.md) | foundation | low | 2 | fast | beh | ok |
-| [`foundation/domain-modeling`](foundation-domain-modeling.card.md) | foundation | low | 1 | reasoning | beh | ok |
+| [`foundation/domain-modeling`](foundation-domain-modeling.card.md) | foundation | medium | 3 | reasoning | beh | ok |
 | [`foundation/mcp-server`](foundation-mcp-server.card.md) | foundation | low | 1 | router | beh reg | ok |
 | [`foundation/observability`](foundation-observability.card.md) | foundation | low | 1 | reasoning | beh | ok |
 | [`foundation/skill-composition`](foundation-skill-composition.card.md) | foundation | medium | 3 | reasoning | beh | ok |
 | [`foundation/subagent-swarm`](foundation-subagent-swarm.card.md) | foundation | medium | 3 | reasoning | beh | ok |
-| [`foundation/verify-delegation`](foundation-verify-delegation.card.md) | foundation | low | 2 | reasoning | - | ok |
+| [`foundation/verify-delegation`](foundation-verify-delegation.card.md) | foundation | medium | 3 | reasoning | - | ok |
 | [`frontend/astro`](frontend-astro.card.md) | frontend | low | 1 | reasoning | - | ok |
 | [`frontend/design-system`](frontend-design-system.card.md) | frontend | low | 1 | reasoning | - | ok |
 | [`frontend/frontend-design`](frontend-frontend-design.card.md) | frontend | low | 1 | reasoning | - | ok |
@@ -136,6 +145,8 @@ and the non-goals derived from the declared trigger.
 | [`frontend/remix`](frontend-remix.card.md) | frontend | low | 1 | reasoning | - | ok |
 | [`frontend/state-management`](frontend-state-management.card.md) | frontend | low | 1 | reasoning | - | ok |
 | [`frontend/styling`](frontend-styling.card.md) | frontend | low | 1 | reasoning | - | ok |
+| [`graph/graph-skill-routing`](graph-graph-skill-routing.card.md) | graph | low | 2 | router | - | ok |
+| [`graph/skill-graph-engineering`](graph-skill-graph-engineering.card.md) | graph | low | 2 | reasoning | - | ok |
 | [`graphic-design/brand-identity`](graphic-design-brand-identity.card.md) | graphic-design | low | 1 | reasoning | - | ok |
 | [`graphic-design/design-system-visual`](graphic-design-design-system-visual.card.md) | graphic-design | low | 1 | reasoning | - | ok |
 | [`graphic-design/graphic-design-accessibility`](graphic-design-graphic-design-accessibility.card.md) | graphic-design | low | 1 | reasoning | - | ok |
@@ -156,10 +167,12 @@ and the non-goals derived from the declared trigger.
 | [`integrations/pr-operations`](integrations-pr-operations.card.md) | integrations | medium | 3 | reasoning | beh | ok |
 | [`integrations/search`](integrations-search.card.md) | integrations | low | 1 | reasoning | - | ok |
 | [`iot/iot-embedded`](iot-iot-embedded.card.md) | iot | low | 1 | reasoning | - | ok |
+| [`loop/loop-engineering`](loop-loop-engineering.card.md) | loop | low | 2 | reasoning | beh | ok |
+| [`loop/retry-backoff`](loop-retry-backoff.card.md) | loop | low | 2 | reasoning | beh | ok |
 | [`math/math-computation-reproducible`](math-math-computation-reproducible.card.md) | math | low | 1 | reasoning | - | ok |
 | [`math/math-computational`](math-math-computational.card.md) | math | low | 1 | reasoning | - | ok |
-| [`math/math-cryptography`](math-math-cryptography.card.md) | math | low | 1 | reasoning | - | ok |
-| [`math/math-formal-proof`](math-math-formal-proof.card.md) | math | low | 1 | reasoning | - | ok |
+| [`math/math-cryptography`](math-math-cryptography.card.md) | math | medium | 3 | reasoning | - | ok |
+| [`math/math-formal-proof`](math-math-formal-proof.card.md) | math | medium | 3 | reasoning | - | ok |
 | [`math/math-grant-structure`](math-math-grant-structure.card.md) | math | low | 1 | reasoning | - | ok |
 | [`math/math-linear-algebra`](math-math-linear-algebra.card.md) | math | low | 1 | reasoning | - | ok |
 | [`math/math-literature-track`](math-math-literature-track.card.md) | math | low | 1 | reasoning | - | ok |
@@ -178,47 +191,51 @@ and the non-goals derived from the declared trigger.
 | [`physics/physics-astro`](physics-physics-astro.card.md) | physics | low | 1 | reasoning | - | ok |
 | [`physics/physics-career-postdoc`](physics-physics-career-postdoc.card.md) | physics | low | 1 | reasoning | - | ok |
 | [`physics/physics-classical`](physics-physics-classical.card.md) | physics | low | 1 | reasoning | - | ok |
-| [`physics/physics-data-analysis-root`](physics-physics-data-analysis-root.card.md) | physics | low | 1 | reasoning | - | ok |
-| [`physics/physics-experimental-notebook`](physics-physics-experimental-notebook.card.md) | physics | low | 1 | reasoning | - | ok |
+| [`physics/physics-data-analysis-root`](physics-physics-data-analysis-root.card.md) | physics | medium | 3 | reasoning | - | ok |
+| [`physics/physics-experimental-notebook`](physics-physics-experimental-notebook.card.md) | physics | medium | 3 | reasoning | - | ok |
 | [`physics/physics-literature-search`](physics-physics-literature-search.card.md) | physics | low | 1 | reasoning | - | ok |
 | [`physics/physics-quantum`](physics-physics-quantum.card.md) | physics | low | 1 | reasoning | - | ok |
 | [`physics/physics-reproducibility-archive`](physics-physics-reproducibility-archive.card.md) | physics | low | 1 | reasoning | - | ok |
-| [`physics/physics-simulation-setup`](physics-physics-simulation-setup.card.md) | physics | low | 1 | reasoning | - | ok |
+| [`physics/physics-simulation-setup`](physics-physics-simulation-setup.card.md) | physics | medium | 3 | reasoning | - | ok |
 | [`physics/physics-talk-design`](physics-physics-talk-design.card.md) | physics | low | 1 | reasoning | - | ok |
 | [`physics/physics-thermo`](physics-physics-thermo.card.md) | physics | low | 1 | reasoning | - | ok |
 | [`physics/physics-writing-revtex`](physics-physics-writing-revtex.card.md) | physics | low | 1 | reasoning | - | ok |
 | [`product/brainstorming`](product-brainstorming.card.md) | product | low | 1 | reasoning | - | ok |
 | [`product/prod-ab-testing`](product-prod-ab-testing.card.md) | product | medium | 3 | reasoning | beh | ok |
-| [`product/prod-okr-planning`](product-prod-okr-planning.card.md) | product | low | 1 | reasoning | - | ok |
-| [`product/prod-prd-writing`](product-prod-prd-writing.card.md) | product | low | 1 | reasoning | - | ok |
+| [`product/prod-okr-planning`](product-prod-okr-planning.card.md) | product | low | 1 | reasoning | beh | ok |
+| [`product/prod-prd-writing`](product-prod-prd-writing.card.md) | product | low | 1 | reasoning | beh | ok |
 | [`professional/pro-market-analysis`](professional-pro-market-analysis.card.md) | professional | low | 1 | reasoning | - | ok |
 | [`professional/professional-communication`](professional-professional-communication.card.md) | professional | low | 1 | reasoning | - | ok |
-| [`professional/professional-project-management`](professional-professional-project-management.card.md) | professional | low | 1 | reasoning | - | ok |
-| [`project/analyze-artifacts`](project-analyze-artifacts.card.md) | project | low | 2 | reasoning | - | ok |
-| [`project/docs-management`](project-docs-management.card.md) | project | low | 1 | reasoning | - | ok |
+| [`professional/professional-project-management`](professional-professional-project-management.card.md) | professional | low | 1 | reasoning | beh | ok |
+| [`project/analyze-artifacts`](project-analyze-artifacts.card.md) | project | low | 2 | reasoning | beh | ok |
+| [`project/docs-management`](project-docs-management.card.md) | project | low | 1 | reasoning | beh | ok |
 | [`project/make-project`](project-make-project.card.md) | project | medium | 3 | reasoning | beh | ok |
-| [`project/project-development`](project-project-development.card.md) | project | low | 1 | reasoning | - | ok |
+| [`project/project-development`](project-project-development.card.md) | project | low | 1 | reasoning | beh | ok |
 | [`project/project-viability`](project-project-viability.card.md) | project | low | 1 | reasoning | beh | ok |
+| [`project/requirements-engineering`](project-requirements-engineering.card.md) | project | high | 4 | reasoning | beh | ok |
+| [`project/software-maintenance-evolution`](project-software-maintenance-evolution.card.md) | project | high | 4 | reasoning | beh | ok |
 | [`project/spec-driven-development`](project-spec-driven-development.card.md) | project | medium | 3 | reasoning | beh | ok |
 | [`project/to-spec`](project-to-spec.card.md) | project | medium | 3 | reasoning | beh reg neg | ok |
 | [`project/to-tickets`](project-to-tickets.card.md) | project | medium | 3 | reasoning | beh reg neg | ok |
-| [`qa/performance-testing`](qa-performance-testing.card.md) | qa | low | 1 | reasoning | - | ok |
-| [`qa/qa-automation`](qa-qa-automation.card.md) | qa | low | 1 | reasoning | - | ok |
-| [`qa/qa-manual-testing`](qa-qa-manual-testing.card.md) | qa | low | 1 | reasoning | - | ok |
-| [`qa/qa-security-testing`](qa-qa-security-testing.card.md) | qa | low | 1 | reasoning | - | ok |
-| [`quant/quant-backtest`](quant-quant-backtest.card.md) | quant | low | 1 | reasoning | - | ok |
-| [`quant/quant-credit-risk`](quant-quant-credit-risk.card.md) | quant | low | 1 | reasoning | - | ok |
-| [`quant/quant-derivatives-pricing`](quant-quant-derivatives-pricing.card.md) | quant | low | 1 | reasoning | - | ok |
-| [`quant/quant-factors`](quant-quant-factors.card.md) | quant | low | 1 | reasoning | - | ok |
-| [`quant/quant-market-micro`](quant-quant-market-micro.card.md) | quant | low | 1 | reasoning | - | ok |
-| [`quant/quant-portfolio-opt`](quant-quant-portfolio-opt.card.md) | quant | low | 1 | reasoning | - | ok |
-| [`quant/quant-risk-modeling`](quant-quant-risk-modeling.card.md) | quant | low | 1 | reasoning | - | ok |
-| [`research/github-project-analysis`](research-github-project-analysis.card.md) | research | medium | 3 | reasoning | - | ok |
-| [`research/research-data-archiving`](research-research-data-archiving.card.md) | research | low | 1 | reasoning | - | ok |
-| [`research/research-literature-review`](research-research-literature-review.card.md) | research | low | 1 | reasoning | - | ok |
-| [`research/scientific-hypothesis`](research-scientific-hypothesis.card.md) | research | low | 1 | reasoning | - | ok |
+| [`qa/performance-testing`](qa-performance-testing.card.md) | qa | low | 1 | reasoning | beh | ok |
+| [`qa/qa-automation`](qa-qa-automation.card.md) | qa | low | 1 | reasoning | beh | ok |
+| [`qa/qa-manual-testing`](qa-qa-manual-testing.card.md) | qa | low | 1 | reasoning | beh | ok |
+| [`qa/qa-security-testing`](qa-qa-security-testing.card.md) | qa | low | 1 | reasoning | beh | ok |
+| [`quant/quant-backtest`](quant-quant-backtest.card.md) | quant | high | 4 | reasoning | - | ok |
+| [`quant/quant-credit-risk`](quant-quant-credit-risk.card.md) | quant | medium | 3 | reasoning | - | ok |
+| [`quant/quant-derivatives-pricing`](quant-quant-derivatives-pricing.card.md) | quant | medium | 3 | reasoning | - | ok |
+| [`quant/quant-factors`](quant-quant-factors.card.md) | quant | medium | 3 | reasoning | - | ok |
+| [`quant/quant-market-micro`](quant-quant-market-micro.card.md) | quant | medium | 3 | reasoning | - | ok |
+| [`quant/quant-portfolio-opt`](quant-quant-portfolio-opt.card.md) | quant | medium | 3 | reasoning | - | ok |
+| [`quant/quant-risk-modeling`](quant-quant-risk-modeling.card.md) | quant | medium | 3 | reasoning | - | ok |
+| [`research/empirical-software-engineering`](research-empirical-software-engineering.card.md) | research | medium | 3 | reasoning | - | ok |
+| [`research/github-project-analysis`](research-github-project-analysis.card.md) | research | medium | 3 | reasoning | beh | ok |
+| [`research/research-data-archiving`](research-research-data-archiving.card.md) | research | high | 4 | reasoning | beh | ok |
+| [`research/research-literature-review`](research-research-literature-review.card.md) | research | medium | 3 | reasoning | beh | ok |
+| [`research/scientific-hypothesis`](research-scientific-hypothesis.card.md) | research | low | 1 | reasoning | beh | ok |
 | [`routing/artifact-handoff`](routing-artifact-handoff.card.md) | routing | low | 1 | router | - | ok |
 | [`routing/ask-to`](routing-ask-to.card.md) | routing | low | 1 | router | beh reg neg | ok |
+| [`routing/automatic-refinement`](routing-automatic-refinement.card.md) | routing | medium | 3 | reasoning | beh | ok |
 | [`routing/capability-router`](routing-capability-router.card.md) | routing | low | 1 | router | neg | ok |
 | [`routing/context-pack`](routing-context-pack.card.md) | routing | low | 1 | router | - | ok |
 | [`routing/grill`](routing-grill.card.md) | routing | low | 1 | router | - | ok |
@@ -229,6 +246,7 @@ and the non-goals derived from the declared trigger.
 | [`routing/knowledge-curator`](routing-knowledge-curator.card.md) | routing | low | 2 | router | - | ok |
 | [`routing/parallel-issue-fleet`](routing-parallel-issue-fleet.card.md) | routing | high | 4 | reasoning | - | ok |
 | [`routing/publish-open-pr`](routing-publish-open-pr.card.md) | routing | medium | 3 | router | beh | ok |
+| [`routing/qslp-autopilot`](routing-qslp-autopilot.card.md) | routing | high | 4 | router | - | stale |
 | [`routing/ship-subissue`](routing-ship-subissue.card.md) | routing | high | 4 | router | beh neg | ok |
 | [`routing/triage`](routing-triage.card.md) | routing | medium | 3 | router | beh | ok |
 | [`routing/wayfinder`](routing-wayfinder.card.md) | routing | low | 1 | router | - | ok |
@@ -257,7 +275,7 @@ and the non-goals derived from the declared trigger.
 | [`skill-dev/skill-performance-metrics`](skill-dev-skill-performance-metrics.card.md) | skill-dev | low | 1 | reasoning | - | ok |
 | [`skill-dev/skill-promoter`](skill-dev-skill-promoter.card.md) | skill-dev | medium | 3 | reasoning | beh | ok |
 | [`skill-dev/skill-quality-gate`](skill-dev-skill-quality-gate.card.md) | skill-dev | low | 1 | reasoning | - | ok |
-| [`skill-dev/skill-sandbox`](skill-dev-skill-sandbox.card.md) | skill-dev | low | 1 | reasoning | - | ok |
+| [`skill-dev/skill-sandbox`](skill-dev-skill-sandbox.card.md) | skill-dev | high | 4 | reasoning | - | ok |
 | [`skill-dev/skill-template-generator`](skill-dev-skill-template-generator.card.md) | skill-dev | low | 2 | fast | - | ok |
 | [`skill-dev/skill-testing-framework`](skill-dev-skill-testing-framework.card.md) | skill-dev | low | 1 | reasoning | - | ok |
 | [`skill-dev/skill-tutor`](skill-dev-skill-tutor.card.md) | skill-dev | low | 2 | fast | - | ok |
@@ -279,12 +297,12 @@ and the non-goals derived from the declared trigger.
 
 ## Totals
 
-- Skills: 255 across 35 domains.
-- Risk: low 179, medium 74, high 2.
-- Trust tiers: 157 / 22 / 74 / 2 for tiers 1 to 4.
-- Skills with a declared side effect: 34; requiring approval: 82.
-- Behavioral fixture: 89 of 255; regression fixture: 12 of 255; routing negative controls: 13 of 255.
-- Runtime manifests: 255 present, 0 missing, 0 stale.
+- Skills: 273 across 37 domains.
+- Risk: low 161, medium 101, high 11.
+- Trust tiers: 136 / 25 / 101 / 11 for tiers 1 to 4.
+- Skills with a declared side effect: 67; requiring approval: 118.
+- Behavioral fixture: 118 of 273; regression fixture: 12 of 273; routing negative controls: 13 of 273.
+- Runtime manifests: 273 present, 0 missing, 1 stale.
 
 Legend - fixtures: `beh` behavioral, `reg` regression, `neg` routing negative controls, `-` none.
 Manifest: `ok` fresh, `stale` behind its `SKILL.md` frontmatter hash, `missing` not generated.
