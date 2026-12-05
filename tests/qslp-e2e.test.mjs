@@ -64,14 +64,12 @@ function campaignIds() {
 function assertTypedBlockers(blockers) {
   assert.ok(Array.isArray(blockers) && blockers.length > 0, 'expected typed blockers');
   for (const blocker of blockers) {
-    assert.equal(typeof blocker.code, 'string');
-    assert.ok(blocker.code.length > 0);
-    assert.equal(typeof blocker.message, 'string');
-    assert.ok(blocker.message.length > 0);
-    assert.ok(Array.isArray(blocker.evidence));
-    assert.ok(blocker.nextAction && typeof blocker.nextAction === 'object');
-    assert.equal(typeof blocker.nextAction.type, 'string');
-    assert.equal(typeof blocker.nextAction.instruction, 'string');
+    assert.equal(typeof blocker.blockerId, 'string');
+    assert.ok(blocker.blockerId.length > 0);
+    assert.equal(typeof blocker.reason, 'string');
+    assert.ok(blocker.reason.length > 0);
+    assert.ok(Array.isArray(blocker.evidenceRefs));
+    assert.equal(typeof blocker.nextAction, 'string');
   }
   return blockers;
 }
@@ -424,9 +422,9 @@ test('stale fixed point: resume returns STALE with typed blockers', t => seriali
   assert.equal(response.state, 'STALE');
   assert.equal(response.status, 'STALE');
   const blockers = assertTypedBlockers(response.blockers);
-  assert.ok(blockers.every(blocker => blocker.code === 'STALE_FIXED_POINT'));
-  assert.ok(blockers.some(blocker => /inventory[- ]digest/i.test(blocker.message)));
-  assert.ok(blockers.some(blocker => /fixed[- ]point/i.test(blocker.message)));
+  assert.ok(blockers.every(blocker => blocker.blockerId === 'STALE_FIXED_POINT'));
+  assert.ok(blockers.some(blocker => /inventory[- ]digest/i.test(blocker.reason)));
+  assert.ok(blockers.some(blocker => /fixed[- ]point/i.test(blocker.reason)));
   assert.equal(response.nextAction.instruction, 'Re-run run-all to create a new fixed-point inventory.');
   assert.deepEqual([...repositoryFiles()].filter(file => !before.has(file)), []);
 }));
