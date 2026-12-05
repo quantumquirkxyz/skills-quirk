@@ -50,10 +50,10 @@ None declared. Artifact type: `adr`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/docs-knowledge-base.json](../fixtures/behavioral/docs-knowledge-base.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/docs-knowledge-base.json`
 
 ## Runtime manifest
 

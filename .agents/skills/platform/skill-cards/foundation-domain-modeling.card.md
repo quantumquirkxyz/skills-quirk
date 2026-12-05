@@ -20,15 +20,15 @@ Build and sharpen a project's domain model. Record the execution traceId and lin
 
 ## Risk and execution
 
-- **Risk**: `low`
-- **Trust tier**: `1`
+- **Risk**: `medium`
+- **Trust tier**: `3`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `model`
-- **Approval required**: `no`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Artifact type**: `DesignArtifact`
+- **Approval required**: `yes`
+- **Approval for**: `write-files`, `write-docs`
+- **Side effects**: `write-files`, `write-docs`
 
 ## Capabilities
 
@@ -66,12 +66,12 @@ Build and sharpen a project's domain model. Record the execution traceId and lin
 - **File**: [../manifests/foundation-domain-modeling.runtime.json](../manifests/foundation-domain-modeling.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
-- **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Default agent**: `general`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`, `write-docs`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`

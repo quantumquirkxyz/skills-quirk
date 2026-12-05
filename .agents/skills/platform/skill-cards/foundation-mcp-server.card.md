@@ -9,14 +9,14 @@ of the bundle. Regenerate every card with:
 - **Domain**: `foundation`
 - **Category**: `foundation`
 - **Maturity**: `beta`
-- **Version**: `2`
+- **Version**: `3`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../foundation/mcp-server/SKILL.md)
 
 ## Description
 
-Define an MCP server that exposes quirk Skills as tools, resources, and prompts to external LLM agents via the Model Context Protocol.
+Define and harden an MCP server that exposes quirk Skills as least-privilege tools, resources, and prompts to external LLM agents via the Model Context Protocol.
 
 ## Risk and execution
 
@@ -27,7 +27,7 @@ Define an MCP server that exposes quirk Skills as tools, resources, and prompts 
 - **Prompt version**: `2.0`
 - **Artifact type**: `plan`
 - **Approval required**: `yes`
-- **Approval for**: `write-files`
+- **Approval for**: `write-files`, `network-egress`, `mutable-tool`
 - **Side effects**: `write-files`
 
 ## Capabilities
@@ -116,7 +116,7 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Define an MCP server that exposes quirk Skills as tools, resources, and prompts to external LLM agents via the Model Context Protocol.
+- In scope: Define and harden an MCP server that exposes quirk Skills as least-privilege tools, resources, and prompts to external LLM agents via the Model Context Protocol.
 - Out of scope: requests that do not match that declared trigger.
 - When the request belongs to `all skills`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.

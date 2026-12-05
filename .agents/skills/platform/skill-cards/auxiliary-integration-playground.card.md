@@ -42,18 +42,42 @@ Create a disposable fixture environment for safely exercising Skills against loc
 
 ## Inputs
 
-None declared.
+```yaml
+type: object
+properties:
+  fixture:
+    type: object
+    description: "Fixture definition describing APIs, data, and files to expose in the playground"
+  command:
+    type: array
+    items:
+      type: string
+    description: "Optional executable plus argument array; runs shell-free"
+  outputDirectory:
+    type: string
+    description: "Temporary output directory under the system temporary directory"
+required:
+  - fixture
+```
 
 ## Outputs
 
-None declared. Artifact type: `auxiliary`.
+```yaml
+- type: object
+  name: IntegrationPlaygroundArtifact
+  properties:
+    result:
+      type: object
+      description: "Disposable playground directory path, command exit status and output, and command evidence"
+    required: [result]
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-auxiliary-cms-compilers-cs-db.test.mjs`
 
 ## Runtime manifest
 

@@ -56,10 +56,10 @@ Design backend caching strategies — cache keys, TTLs, invalidation, stale-whil
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/backend-caching.json](../fixtures/behavioral/backend-caching.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/backend-caching.json`
 
 ## Runtime manifest
 

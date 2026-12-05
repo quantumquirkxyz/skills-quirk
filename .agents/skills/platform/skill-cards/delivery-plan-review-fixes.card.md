@@ -27,7 +27,7 @@ Convert review-pr findings on a GitHub PR into a concrete remediation plan and p
 - **Prompt version**: `2.0`
 - **Artifact type**: `review`
 - **Approval required**: `yes`
-- **Approval for**: `post-pr-comment`
+- **Approval for**: none declared
 - **Side effects**: `post-pr-comment`
 
 ## Capabilities
@@ -42,11 +42,22 @@ Convert review-pr findings on a GitHub PR into a concrete remediation plan and p
 
 ## Inputs
 
-None declared.
+- `operationId or idempotencyKey (optional for backward compatibility)`
+- `fixedPoint (optional; review command or commit being planned)`
+- `PR and review findings context`
 
 ## Outputs
 
-None declared. Artifact type: `review`.
+```yaml
+- type: object
+  name: PlanReviewFixesArtifact
+  properties:
+    status: { type: string, enum: [completed, blocked, needs-approval, stale-input, validation-failed, superseded] }
+    checkpoint: { type: object }
+    operationId: { type: string }
+    recoveryStatus: { type: string, enum: [completed, blocked, needs-approval, stale-input, validation-failed, superseded] }
+    reconciliationEvidence: { type: array, items: { type: object } }
+```
 
 ## Fixtures
 
@@ -63,7 +74,7 @@ None declared. Artifact type: `review`.
 - **Isolation**: `worktree`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Bash`
 - **Tools deny**: none declared
 - **Guardrail side effects**: `post-pr-comment`
 - **Verification commands**: `node .agents/skills/platform/check-all.mjs`

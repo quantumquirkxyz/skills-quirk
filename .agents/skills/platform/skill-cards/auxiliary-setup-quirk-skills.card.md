@@ -27,8 +27,8 @@ Configure this repo for the engineering skills — set up its issue tracker, tri
 - **Prompt version**: `2.0`
 - **Artifact type**: `auxiliary`
 - **Approval required**: `yes`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval for**: `write-files`, `write-generated-projections`
+- **Side effects**: `write-files`, `write-temp-file`, `write-generated-projections`
 
 ## Capabilities
 
@@ -42,30 +42,41 @@ Configure this repo for the engineering skills — set up its issue tracker, tri
 
 ## Inputs
 
-None declared.
+```yaml
+type: object
+required: [repositoryRoot, requestedProvider, approval]
+properties:
+  repositoryRoot: {type: string}
+  requestedProvider: {type: string}
+  approval: {type: string, enum: [pending, approved, refused]}
+```
 
 ## Outputs
 
-None declared. Artifact type: `auxiliary`.
+```yaml
+- type: object
+  name: SetupQuirkSkillsArtifact
+  required: [provider, permissions, operationId, idempotency, generatedProjections, rollback, status]
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: [../fixtures/behavioral/setup-quirk-skills.json](../fixtures/behavioral/setup-quirk-skills.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/setup-quirk-skills.json`
+- **Declared fixturesPath**: `tests/skill-output-migration-auxiliary-cms-compilers-cs-db.test.mjs`
 
 ## Runtime manifest
 
 - **File**: [../manifests/auxiliary-setup-quirk-skills.runtime.json](../manifests/auxiliary-setup-quirk-skills.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`, `write-temp-file`, `write-generated-projections`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`

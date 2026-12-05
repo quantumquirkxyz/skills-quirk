@@ -28,7 +28,7 @@ Analyze a repository or requested code scope for logical correctness, behavior, 
 - **Reload policy**: `on-trigger`
 - **Artifact type**: `repository-audit`
 - **Approval required**: `yes`
-- **Approval for**: `post-pr-comment`
+- **Approval for**: none declared
 - **Side effects**: `post-pr-comment`
 
 ## Capabilities
@@ -80,7 +80,7 @@ Analyze a repository or requested code scope for logical correctness, behavior, 
 - **Isolation**: `worktree`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Bash`
 - **Tools deny**: none declared
 - **Guardrail side effects**: `post-pr-comment`
 - **Verification commands**: `node .agents/skills/platform/check-all.mjs`

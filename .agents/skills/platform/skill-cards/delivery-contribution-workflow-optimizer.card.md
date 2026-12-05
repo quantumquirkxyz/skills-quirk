@@ -16,7 +16,7 @@ of the bundle. Regenerate every card with:
 
 ## Description
 
-Inspect changed Skills and recommend contribution improvements across standards, docs, tests, and examples; use when eva
+Inspect changed Skills and recommend contribution improvements across standards, docs, tests, and examples; use when evaluating changed skills for contribution readiness.
 
 ## Risk and execution
 
@@ -84,7 +84,7 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: eva.
+- In scope: evaluating changed skills for contribution readiness.
 - Out of scope: requests that do not match that declared trigger.
 - This card is documentation; the contract lives in the skill body.
 

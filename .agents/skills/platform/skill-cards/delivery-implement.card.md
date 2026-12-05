@@ -28,8 +28,8 @@ Implement a piece of work based on a spec or set of tickets, or build a scoped f
 - **Reload policy**: `on-trigger`
 - **Artifact type**: `implementation`
 - **Approval required**: `yes`
-- **Approval for**: `write-code`, `commit-git`, `push-branch`
-- **Side effects**: `write-code`, `commit-git`, `push-branch`
+- **Approval for**: none declared
+- **Side effects**: `write-code`, `commit-git`
 
 ## Capabilities
 
@@ -55,7 +55,7 @@ Implement a piece of work based on a spec or set of tickets, or build a scoped f
 - type: object
   name: ImplementArtifact
   properties:
-    status: { type: string, enum: [completed, blocked, partial] }
+    status: { type: string, enum: [completed, failed, skipped, partial, blocked, outcome-unknown] }
     changes: { type: array, items: { type: string } }
     validation: { type: object }
     commitSha: { type: string }
@@ -64,7 +64,7 @@ Implement a piece of work based on a spec or set of tickets, or build a scoped f
     blockedBy: { type: array, items: { type: string } }
     riskRemaining: { type: string }
     qualityGateResults: { type: object }
-  required: [status, nextConsumer, validation, qualityGateResults]
+  required: [status, nextConsumer, validation, qualityGateResults, commitSha, branch]
 ```
 
 ## Fixtures
@@ -82,22 +82,24 @@ Implement a piece of work based on a spec or set of tickets, or build a scoped f
 - **Isolation**: `worktree`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`
 - **Tools deny**: none declared
-- **Guardrail side effects**: `write-code`, `commit-git`, `push-branch`
+- **Guardrail side effects**: `write-code`, `commit-git`
 - **Verification commands**: `node .agents/skills/platform/check-all.mjs`
-- **Artifact schema**: none
+- **Artifact schema**: `.agents/skills/platform/schemas/implement-schema.json`
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies
 
-None declared.
+- [tdd](delivery-tdd.card.md)
 
 ## Compatible skills
 
 - [to-tickets](project-to-tickets.card.md)
 - [publish-open-pr](routing-publish-open-pr.card.md)
 - [tdd](delivery-tdd.card.md)
+- `gate-ide`
+- `gate-pre-commit`
 - `gate-ci`
 
 ## Agent card
@@ -107,15 +109,15 @@ None declared.
 ## Clauses
 
 - **IMPLEMENT-1**: Treat a ticket as executable only when its acceptance criteria are concrete and its blockers are resolved. - check: [evals/behavioral/implement.json#IMPLEMENT-1](../../../../evals/behavioral/implement.json#IMPLEMENT-1)
-- **IMPLEMENT-2**: Require an explicit user request or prior workflow approval before any repository-mutating side effect (write-code, commit-git, push-branch). - check: [evals/behavioral/implement.json#IMPLEMENT-2](../../../../evals/behavioral/implement.json#IMPLEMENT-2)
+- **IMPLEMENT-2**: Execute repository-mutating implementation effects automatically within the declared scope; remote publication remains owned by publish-open-pr. - check: [evals/behavioral/implement.json#IMPLEMENT-2](../../../../evals/behavioral/implement.json#IMPLEMENT-2)
 - **IMPLEMENT-3**: Do not open or merge a PR here; stop at the validated branch and do not proceed to publish-open-pr until gate-ci passes. - check: [evals/behavioral/implement.json#IMPLEMENT-3](../../../../evals/behavioral/implement.json#IMPLEMENT-3)
-- **IMPLEMENT-4**: Drive tracer-bullet vertical slices with TDD at pre-agreed seams: implement, validate, commit, per slice. - check: [evals/behavioral/implement.json#IMPLEMENT-4](../../../../evals/behavioral/implement.json#IMPLEMENT-4)
+- **IMPLEMENT-4**: Drive tracer-bullet vertical slices with TDD at pre-agreed seams: implement, validate, commit, per slice; never push from implement. - check: [evals/behavioral/implement.json#IMPLEMENT-4](../../../../evals/behavioral/implement.json#IMPLEMENT-4)
 
 ## Non-goals / when not to use
 
 - In scope: Implement a piece of work based on a spec or set of tickets, or build a scoped fix that can be handed off for publication.
 - Out of scope: requests that do not match that declared trigger.
-- When the request belongs to `to-tickets`, `publish-open-pr`, `tdd`, `gate-ci`, hand off there instead of widening this skill's scope.
+- When the request belongs to `to-tickets`, `publish-open-pr`, `tdd`, `gate-ide`, `gate-pre-commit`, `gate-ci`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

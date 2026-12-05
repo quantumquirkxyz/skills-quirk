@@ -20,16 +20,16 @@ Test-driven development. Use when the user wants to build features or fix bugs t
 
 ## Risk and execution
 
-- **Risk**: `low`
-- **Trust tier**: `1`
+- **Risk**: `medium`
+- **Trust tier**: `3`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Reload policy**: `on-trigger`
 - **Artifact type**: `implementation`
-- **Approval required**: `no`
+- **Approval required**: `yes`
 - **Approval for**: none declared
-- **Side effects**: none declared
+- **Side effects**: `write-code`, `commit-git`
 
 ## Capabilities
 
@@ -89,6 +89,10 @@ Test-driven development. Use when the user wants to build features or fix bugs t
         type: string
     completionCriteriaMet:
       type: boolean
+    operationId: { type: string }
+    fixedPoint: { type: string }
+    checkpoint: { type: object }
+    status: { type: string, enum: [completed, blocked, needs-approval, outcome-unknown, validation-failed] }
 ```
 
 ## Fixtures
@@ -103,14 +107,14 @@ Test-driven development. Use when the user wants to build features or fix bugs t
 - **File**: [../manifests/delivery-tdd.runtime.json](../manifests/delivery-tdd.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
-- **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Default agent**: `general`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-code`, `commit-git`
 - **Verification commands**: `node .agents/skills/platform/check-all.mjs`
-- **Artifact schema**: none
+- **Artifact schema**: `.agents/skills/platform/schemas/implement-schema.json`
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies

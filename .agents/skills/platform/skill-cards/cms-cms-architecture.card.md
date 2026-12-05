@@ -53,7 +53,7 @@ None declared. Artifact type: `cms`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-auxiliary-cms-compilers-cs-db.test.mjs`
 
 ## Runtime manifest
 
@@ -63,7 +63,7 @@ None declared. Artifact type: `cms`.
 - **Isolation**: `none`
 - **Max turns**: `6`
 - **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
 - **Guardrail side effects**: none declared
 - **Verification commands**: none declared

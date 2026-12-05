@@ -57,7 +57,7 @@ Generates and maintains Agent Cards for A2A (Agent-to-Agent) discovery.
   properties:
     agentCard:
       type: object
-      description: JSON AgentCard conforming to agent-card-schema.json
+      description: JSON AgentCard conforming to the schema defined inline in this skill
       properties:
         name:
           type: string

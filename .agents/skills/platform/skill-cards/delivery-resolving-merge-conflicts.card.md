@@ -26,8 +26,8 @@ Use when you need to resolve a conflicted or blocked branch state: in-progress g
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Artifact type**: `delivery`
-- **Approval required**: `yes`
-- **Approval for**: `write-code`, `commit-git`, `continue-merge-or-rebase`
+- **Approval required**: `no`
+- **Approval for**: none declared
 - **Side effects**: `write-code`, `commit-git`, `continue-merge-or-rebase`
 
 ## Capabilities
@@ -46,7 +46,15 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `delivery`.
+```yaml
+- type: object
+  name: ResolvingMergeConflictsArtifact
+  properties:
+    result:
+      type: object
+      description: "Resolution artifact path, per-file conflict decisions with intent preservation and trade-offs, and validation status"
+    required: [result]
+```
 
 ## Fixtures
 
@@ -63,7 +71,7 @@ None declared. Artifact type: `delivery`.
 - **Isolation**: `worktree`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`
 - **Tools deny**: none declared
 - **Guardrail side effects**: `write-code`, `commit-git`, `continue-merge-or-rebase`
 - **Verification commands**: `node .agents/skills/platform/check-all.mjs`

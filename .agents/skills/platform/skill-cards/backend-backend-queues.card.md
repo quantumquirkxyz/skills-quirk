@@ -56,10 +56,10 @@ Design backend queues and background job systems — durability, retries, orderi
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/backend-queues.json](../fixtures/behavioral/backend-queues.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/backend-queues.json`
 
 ## Runtime manifest
 

@@ -26,9 +26,9 @@ Orchestrate the PR repair loop: run review-pr, use plan-review-fixes when findin
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Reload policy**: `on-trigger`
-- **Artifact type**: `review`
+- **Artifact type**: `ReviewFixLoopArtifact`
 - **Approval required**: `yes`
-- **Approval for**: `write-code`, `post-pr-comment`, `commit-git`, `push-branch`
+- **Approval for**: none declared
 - **Side effects**: `write-code`, `post-pr-comment`, `commit-git`, `push-branch`
 
 ## Capabilities
@@ -47,7 +47,7 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `review`.
+None declared. Artifact type: `ReviewFixLoopArtifact`.
 
 ## Fixtures
 
@@ -64,16 +64,18 @@ None declared. Artifact type: `review`.
 - **Isolation**: `worktree`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`
 - **Tools deny**: none declared
 - **Guardrail side effects**: `write-code`, `post-pr-comment`, `commit-git`, `push-branch`
 - **Verification commands**: `node .agents/skills/platform/check-all.mjs`
-- **Artifact schema**: none
+- **Artifact schema**: `.agents/skills/platform/schemas/ReviewFixLoopArtifact-schema.json`
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies
 
-None declared.
+- [review-pr](delivery-review-pr.card.md)
+- [plan-review-fixes](delivery-plan-review-fixes.card.md)
+- [implement-review-fixes](delivery-implement-review-fixes.card.md)
 
 ## Compatible skills
 

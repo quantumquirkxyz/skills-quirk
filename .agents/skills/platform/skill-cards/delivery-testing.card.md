@@ -46,14 +46,22 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `test-strategy`.
+```yaml
+- type: object
+  name: TestingArtifact
+  properties:
+    result:
+      type: object
+      description: "Test strategy with behavior slices, seam assignments, test levels, seam guidance, and coverage boundaries"
+    required: [result]
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `evals/behavioral/testing.json`
 
 ## Runtime manifest
 
@@ -63,7 +71,7 @@ None declared. Artifact type: `test-strategy`.
 - **Isolation**: `none`
 - **Max turns**: `6`
 - **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
 - **Guardrail side effects**: none declared
 - **Verification commands**: `node .agents/skills/platform/check-all.mjs`

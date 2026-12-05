@@ -16,7 +16,7 @@ of the bundle. Regenerate every card with:
 
 ## Description
 
-Review a pull request against the fixed point the user supplies, separating Standards and Spec findings into distinct ax
+Review a pull request against the fixed point the user supplies, separating Standards and Spec findings into distinct axes.
 
 ## Risk and execution
 
@@ -28,7 +28,7 @@ Review a pull request against the fixed point the user supplies, separating Stan
 - **Reload policy**: `on-trigger`
 - **Artifact type**: `review`
 - **Approval required**: `yes`
-- **Approval for**: `post-pr-comment`
+- **Approval for**: none declared
 - **Side effects**: `post-pr-comment`
 
 ## Capabilities
@@ -119,7 +119,7 @@ Review a pull request against the fixed point the user supplies, separating Stan
 - **Isolation**: `worktree`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Bash`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
 - **Guardrail side effects**: `post-pr-comment`
 - **Verification commands**: `node .agents/skills/platform/check-all.mjs`
@@ -149,7 +149,7 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Review a pull request against the fixed point the user supplies, separating Standards and Spec findings into distinct ax.
+- In scope: Review a pull request against the fixed point the user supplies, separating Standards and Spec findings into distinct axes.
 - Out of scope: requests that do not match that declared trigger.
 - When the request belongs to `plan-review-fixes`, `ship-subissue`, `resolving-merge-conflicts`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.

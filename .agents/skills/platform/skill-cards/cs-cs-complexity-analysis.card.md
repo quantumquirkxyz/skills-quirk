@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `cs`
 - **Category**: `cs`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../cs/cs-complexity-analysis/SKILL.md)
@@ -53,7 +53,7 @@ None declared. Artifact type: `cs`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-auxiliary-cms-compilers-cs-db.test.mjs`
 
 ## Runtime manifest
 
@@ -63,7 +63,7 @@ None declared. Artifact type: `cs`.
 - **Isolation**: `none`
 - **Max turns**: `6`
 - **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
 - **Guardrail side effects**: none declared
 - **Verification commands**: none declared
@@ -76,7 +76,8 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [cs-algorithms](cs-cs-algorithms.card.md)
+- [cs-data-structures](cs-cs-data-structures.card.md)
 
 ## Agent card
 
@@ -86,6 +87,7 @@ None declared.
 
 - In scope: Analyze algorithmic complexity — time, space, amortized cost, and lower bounds — with explicit assumptions and proof sketches.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `cs-algorithms`, `cs-data-structures`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

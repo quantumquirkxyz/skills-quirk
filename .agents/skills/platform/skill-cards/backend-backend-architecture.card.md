@@ -57,10 +57,10 @@ Shape backend systems — REST/gRPC APIs, service contracts, data flow, state ma
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/backend-architecture.json](../fixtures/behavioral/backend-architecture.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/backend-architecture.json`
 
 ## Runtime manifest
 

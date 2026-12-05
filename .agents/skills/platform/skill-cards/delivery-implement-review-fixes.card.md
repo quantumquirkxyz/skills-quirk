@@ -16,7 +16,7 @@ of the bundle. Regenerate every card with:
 
 ## Description
 
-Read a GitHub PR remediation plan produced by plan-review-fixes, implement the planned corrections through the repositor
+Apply a plan-review-fixes remediation plan through implement, validate each finding, and hand off a traceable implementation result.
 
 ## Risk and execution
 
@@ -27,8 +27,8 @@ Read a GitHub PR remediation plan produced by plan-review-fixes, implement the p
 - **Prompt version**: `2.0`
 - **Artifact type**: `review`
 - **Approval required**: `yes`
-- **Approval for**: `write-code`, `commit-git`, `push-branch`
-- **Side effects**: `write-code`, `commit-git`, `push-branch`
+- **Approval for**: none declared
+- **Side effects**: `write-files`, `post-pr-comment`
 
 ## Capabilities
 
@@ -42,11 +42,48 @@ Read a GitHub PR remediation plan produced by plan-review-fixes, implement the p
 
 ## Inputs
 
-None declared.
+```yaml
+- type: object
+  name: ReviewFixPlanArtifact
+  required: true
+  description: "Plan-review-fixes artifact with finding identities, locations, rationale, and remediation steps."
+- type: string
+  name: fixedPoint
+  required: true
+  description: "Commit, branch, tag, or merge-base against which plan freshness is checked."
+- type: object
+  name: branchState
+  required: true
+  description: "Current branch, PR head/base, cleanliness, and conflict state."
+- type: object
+  name: approval
+  required: true
+  description: "Approval decision and scope for delegated edits and PR reporting."
+- type: array
+  name: validationCommands
+  required: true
+  description: "Commands required to validate each finding and the resulting change surface."
+- type: object
+  name: scope
+  required: true
+  description: "Allowed files, symbols, findings, and side-effect boundary."
+```
 
 ## Outputs
 
-None declared. Artifact type: `review`.
+```yaml
+- type: ImplementReviewFixesArtifact
+  properties:
+    planIdentity: { type: object }
+    planDigest: { type: string }
+    findingResults: { type: array }
+    changedFiles: { type: array }
+    validation: { type: object }
+    deferredFindings: { type: array }
+    status: { type: string, enum: [completed, partial, blocked, needs-approval, stale-plan, validation-failed, superseded, outcome-unknown] }
+    blockers: { type: array }
+    nextConsumer: { type: string }
+```
 
 ## Fixtures
 
@@ -63,16 +100,19 @@ None declared. Artifact type: `review`.
 - **Isolation**: `worktree`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `WebFetch`, `WebSearch`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
-- **Guardrail side effects**: `write-code`, `commit-git`, `push-branch`
+- **Guardrail side effects**: `write-files`, `post-pr-comment`
 - **Verification commands**: `node .agents/skills/platform/check-all.mjs`
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies
 
-None declared.
+- [plan-review-fixes](delivery-plan-review-fixes.card.md)
+- [implement](delivery-implement.card.md)
+- [review-pr](delivery-review-pr.card.md)
+- [resolving-merge-conflicts](delivery-resolving-merge-conflicts.card.md)
 
 ## Compatible skills
 
@@ -84,7 +124,7 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Read a GitHub PR remediation plan produced by plan-review-fixes, implement the planned corrections through the repositor.
+- In scope: Apply a plan-review-fixes remediation plan through implement, validate each finding, and hand off a traceable implementation result.
 - Out of scope: requests that do not match that declared trigger.
 - This card is documentation; the contract lives in the skill body.
 

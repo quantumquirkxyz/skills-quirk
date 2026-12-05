@@ -34,7 +34,7 @@ Decide whether a Skill action is allowed, requires approval, or must stop.
 
 - `apply execution policy methods within explicit auxiliary boundaries`
 - `analyze decide whether a skill action is allowed, requires approval, or must stop with assumptions, constraints, and failure modes`
-- `produce and validate a auxiliary artifact with evidence, decisions, and next steps`
+- `produce and validate an auxiliary artifact with evidence, decisions, and next steps`
 
 ## Tags
 
@@ -42,18 +42,69 @@ Decide whether a Skill action is allowed, requires approval, or must stop.
 
 ## Inputs
 
-None declared.
+```yaml
+type: object
+required:
+  - requestedAction
+  - skillManifest
+properties:
+  requestedAction:
+    type: object
+    required:
+      - kind
+      - target
+    properties:
+      kind:
+        type: string
+        enum: ["read", "write", "delete", "network", "external"]
+        description: "Action class: read, write, delete, network, or external"
+      target:
+        type: string
+        description: "File, path, URL, or system target of the action"
+      description:
+        type: string
+        description: "Human-readable summary of what the action does"
+      destructive:
+        type: boolean
+        default: false
+        description: "Whether the action mutates or destroys state irreversibly"
+  skillManifest:
+    type: object
+    required:
+      - name
+      - sideEffects
+    properties:
+      name:
+        type: string
+      sideEffects:
+        type: array
+        items:
+          type: string
+        description: "Declared side effects from the skill manifest"
+      approvalThreshold:
+        type: string
+        enum: ["none", "anyWrite", "anyDelete", "anyNetwork", "externalOnly"]
+        default: "anyWrite"
+```
 
 ## Outputs
 
-None declared. Artifact type: `auxiliary`.
+```yaml
+- type: object
+  name: ExecutionPolicyArtifact
+  properties:
+    result:
+      type: object
+      description: "Execution-policy decision with reason, rollback path, approval requirement, evidence, and risk level"
+    required: [result]
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-auxiliary-cms-compilers-cs-db.test.mjs`
 
 ## Runtime manifest
 

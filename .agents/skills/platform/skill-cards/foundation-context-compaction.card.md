@@ -28,7 +28,7 @@ Run the context compaction discipline for long agent sessions: summarize the wor
 - **Artifact type**: `compaction-report`
 - **Approval required**: `no`
 - **Approval for**: none declared
-- **Side effects**: `write-temp-file`
+- **Side effects**: `write-temp-file: "ephemeral staging and discarded tool-result indexes only`, `write-persistent-file: "session handoff state or repo-local CONTEXT.md only; never task artifacts`
 
 ## Capabilities
 
@@ -44,9 +44,51 @@ Run the context compaction discipline for long agent sessions: summarize the wor
 
 ## Inputs
 
-- `a session nearing its context window limit, or a session whose signal-to-noise ratio has degraded`
-- `the durable artifacts already produced (spec, tickets, PR bodies, review plans)`
-- `the active task and its declared budget`
+```yaml
+type: object
+name: ContextCompactionInput
+properties:
+  session:
+    type: object
+    properties:
+      id: { type: string }
+      contextPressure: { type: string, enum: [nearing-limit, degraded-signal, handoff-requested] }
+      activeTask: { type: string }
+      budget: { type: object }
+    required: [id, contextPressure, activeTask, budget]
+  summary:
+    type: object
+    properties:
+      task: { type: string }
+      decisions: { type: array, items: { type: string } }
+      openQuestions: { type: array, items: { type: string } }
+      nextConsumer: { type: string }
+    required: [task, decisions, openQuestions, nextConsumer]
+  durableState:
+    type: object
+    properties:
+      destination: { type: string }
+      content: { type: string }
+      artifactized: { type: boolean }
+    required: [destination, content, artifactized]
+  artifactReferences:
+    type: array
+    items:
+      type: object
+      properties:
+        id: { type: string }
+        locator: { type: string }
+        kind: { type: string, enum: [spec, ticket, pr-body, review-plan, handoff, context, other] }
+      required: [id, locator, kind]
+  continuationCursor:
+    type: object
+    properties:
+      token: { type: string }
+      nextWindow: { type: string }
+      remainingBudget: { type: object }
+    required: [token, nextWindow, remainingBudget]
+required: [session, summary, durableState, artifactReferences, continuationCursor]
+```
 
 ## Outputs
 
@@ -54,14 +96,17 @@ Run the context compaction discipline for long agent sessions: summarize the wor
 - type: object
   name: CompactionReport
   properties:
-    status: { type: string, enum: [compacted, handed-off, deferred] }
-    summary: { type: string }
-    preservedArtifacts: { type: "array", items: { type: "string" } }
-    droppedContext: { type: "array", items: { type: "string" } }
-    reDerivable: { type: "array", items: { type: "string" } }
-    nextConsumer: { type: "string" }
-    riskRemaining: { type: "string" }
-  required: [status, summary, nextConsumer]
+    status: { type: string, enum: [compacted, handed-off, deferred, blocked] }
+    summary: { type: object }
+    durableState: { type: object }
+    artifactReferences: { type: array, items: { type: object } }
+    continuationCursor: { type: object }
+    droppedContext: { type: array, items: { type: string } }
+    reDerivable: { type: array, items: { type: string } }
+    provenance: { type: object }
+    blocker: { type: object, nullable: true }
+    riskRemaining: { type: array, items: { type: string } }
+  required: [status, summary, durableState, artifactReferences, continuationCursor, droppedContext, reDerivable, provenance, riskRemaining]
 ```
 
 ## Fixtures
@@ -81,7 +126,7 @@ Run the context compaction discipline for long agent sessions: summarize the wor
 - **Default agent**: `general`
 - **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
-- **Guardrail side effects**: `write-temp-file`
+- **Guardrail side effects**: `write-temp-file: "ephemeral staging and discarded tool-result indexes only`, `write-persistent-file: "session handoff state or repo-local CONTEXT.md only; never task artifacts`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`

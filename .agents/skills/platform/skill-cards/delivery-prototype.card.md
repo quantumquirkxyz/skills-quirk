@@ -26,9 +26,9 @@ Build a throwaway prototype to answer a design question. Use when the user wants
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Artifact type**: `pull-request`
-- **Approval required**: `no`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval required**: `yes`
+- **Approval for**: `write-files`
+- **Side effects**: `write-files`
 
 ## Capabilities
 
@@ -60,12 +60,12 @@ None declared. Artifact type: `pull-request`.
 - **File**: [../manifests/delivery-prototype.runtime.json](../manifests/delivery-prototype.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
-- **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`, `Bash`, `WebFetch`, `WebSearch`
+- **Default agent**: `general`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Bash`, `Edit`, `Write`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`
 - **Verification commands**: `node .agents/skills/platform/check-all.mjs`
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`

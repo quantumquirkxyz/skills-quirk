@@ -26,9 +26,9 @@ Manage dynamic context for agent execution using retrieval-augmented generation 
 - **Max iterations**: `5`
 - **Prompt version**: `2.0`
 - **Artifact type**: `foundation`
-- **Approval required**: `no`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval required**: `yes`
+- **Approval for**: `write-files`
+- **Side effects**: `write-files`
 
 ## Capabilities
 
@@ -42,11 +42,51 @@ Manage dynamic context for agent execution using retrieval-augmented generation 
 
 ## Inputs
 
-None declared.
+```yaml
+type: object
+name: ContextEngineInput
+properties:
+  query: { type: string, description: "Question or task that determines context selection" }
+  sources:
+    type: array
+    items:
+      type: object
+      properties:
+        id: { type: string }
+        locator: { type: string }
+        kind: { type: string, enum: [file, issue, pull-request, document, trace] }
+      required: [id, locator, kind]
+  freshnessPolicy:
+    type: object
+    properties:
+      maxAgeSeconds: { type: integer, minimum: 0 }
+      requireValidation: { type: boolean }
+    required: [requireValidation]
+  contextBudget:
+    type: object
+    properties:
+      maxSources: { type: integer, minimum: 1 }
+      maxTokens: { type: integer, minimum: 1 }
+      maxIterations: { type: integer, minimum: 1 }
+    required: [maxSources, maxTokens]
+required: [query, sources, freshnessPolicy, contextBudget]
+```
 
 ## Outputs
 
-None declared. Artifact type: `foundation`.
+```yaml
+- type: object
+  name: ContextEngineArtifact
+  properties:
+    contextPack: { type: object }
+    selectedSources: { type: array, items: { type: string } }
+    excludedSources: { type: array, items: { type: string } }
+    provenance: { type: object }
+    freshness: { type: object }
+    blockers: { type: array, items: { type: string } }
+    validation: { type: object }
+  required: [contextPack, selectedSources, excludedSources, provenance, freshness, blockers, validation]
+```
 
 ## Fixtures
 
@@ -60,19 +100,21 @@ None declared. Artifact type: `foundation`.
 - **File**: [../manifests/foundation-context-engine.runtime.json](../manifests/foundation-context-engine.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `5`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies
 
-None declared.
+- [context-pack](routing-context-pack.card.md)
+- [agent-memory](foundation-agent-memory.card.md)
+- [agent-observability](foundation-agent-observability.card.md)
 
 ## Compatible skills
 

@@ -26,8 +26,8 @@ Maintain external agent memory: structured notes persisted outside the context w
 - **Max iterations**: `5`
 - **Prompt version**: `1.0`
 - **Artifact type**: `memory-state`
-- **Approval required**: `no`
-- **Approval for**: none declared
+- **Approval required**: `yes`
+- **Approval for**: `write-files`
 - **Side effects**: `write-files`
 
 ## Capabilities

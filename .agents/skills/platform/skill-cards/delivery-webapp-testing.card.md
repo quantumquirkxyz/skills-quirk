@@ -46,14 +46,22 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `test-strategy`.
+```yaml
+- type: object
+  name: WebappTestingArtifact
+  properties:
+    result:
+      type: object
+      description: "Recommended test seam, verification plan, and coverage boundaries for the web app behavior under test"
+    required: [result]
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `evals/behavioral/webapp-testing.json`
 
 ## Runtime manifest
 

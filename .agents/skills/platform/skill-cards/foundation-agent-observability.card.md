@@ -42,18 +42,42 @@ Capture redacted execution records, traces, and quality signals for skill runs w
 
 ## Inputs
 
-None declared.
+```yaml
+{
+  "type": "object",
+  "properties": {
+    "skillName": { "type": "string", "description": "Name of the quirk Skill being observed" },
+    "skillVersion": { "type": "string", "description": "Version of the Skill" },
+    "contextPack": { "type": "object", "description": "Skill execution context pack (AGENTS.md vocabulary terms applied)" },
+    "toolsInvoked": { "type": "array", "items": { "type": "string" }, "description": "List of tools invoked during the Skill run" },
+    "inputsProvided": { "type": "object", "description": "Inputs provided to the Skill" },
+    "triggeringContext": { "type": "string", "description": "User request or originating spec/issue that triggered the run" },
+    "timestamp": { "type": "string", "format": "date-time", "description": "Execution start timestamp" },
+    "durationMs": { "type": "number", "description": "Execution duration in milliseconds" },
+    "computeResources": { "type": "object", "description": "Compute resources used during execution" }
+  },
+  "required": ["skillName", "skillVersion", "triggeringContext", "timestamp"]
+}
+```
 
 ## Outputs
 
-None declared. Artifact type: `agent`.
+```yaml
+- type: object
+  name: AgentObservabilityArtifact
+  properties:
+    result:
+      type: object
+      description: "Redacted execution record, structured analysis data, traceability links, redaction evidence, and risk assessment"
+    required: [result]
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `evals/behavioral/agent-observability.json`
 
 ## Runtime manifest
 

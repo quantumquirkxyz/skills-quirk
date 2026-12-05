@@ -16,7 +16,7 @@ of the bundle. Regenerate every card with:
 
 ## Description
 
-Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use w
+Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when you need to investigate a question against primary sources and document findings.
 
 ## Risk and execution
 
@@ -84,7 +84,7 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo.
+- In scope: you need to investigate a question against primary sources and document findings.
 - Out of scope: requests that do not match that declared trigger.
 - This card is documentation; the contract lives in the skill body.
 

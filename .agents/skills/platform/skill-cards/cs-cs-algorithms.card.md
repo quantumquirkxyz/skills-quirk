@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `cs`
 - **Category**: `cs`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../cs/cs-algorithms/SKILL.md)
@@ -53,7 +53,7 @@ None declared. Artifact type: `cs`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-auxiliary-cms-compilers-cs-db.test.mjs`
 
 ## Runtime manifest
 
@@ -76,7 +76,9 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [cs-complexity-analysis](cs-cs-complexity-analysis.card.md)
+- [cs-data-structures](cs-cs-data-structures.card.md)
+- [cs-computability](cs-cs-computability.card.md)
 
 ## Agent card
 
@@ -86,6 +88,7 @@ None declared.
 
 - In scope: Design and analyse algorithms — correctness proof, complexity analysis (time and space), and stability — with explicit proof of invariants and termination.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `cs-complexity-analysis`, `cs-data-structures`, `cs-computability`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `foundation`
 - **Category**: `foundation`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../foundation/subagent-swarm/SKILL.md)
@@ -28,8 +28,8 @@ Coordinate multiple agent sub-roles (architect, implementer, reviewer, tester) i
 - **Reload policy**: `on-trigger`
 - **Artifact type**: `agent`
 - **Approval required**: `yes`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval for**: `write-files`
+- **Side effects**: `write-files (orchestrator-owned swarm artifact only)`, `write-temp-file (bounded role-result references, when needed)`, `write-ledger (intent, lease, checkpoint, approval, and kill-switch records; bounded and orchestrator-owned)`, `emit-telemetry (trace-linked, redacted, bounded role lifecycle events)`
 
 ## Capabilities
 
@@ -43,11 +43,40 @@ Coordinate multiple agent sub-roles (architect, implementer, reviewer, tester) i
 
 ## Inputs
 
-None declared.
+```yaml
+- type: object
+  name: SwarmInputs
+  properties:
+    mode: { type: string, enum: [parallel, sequential] }
+    roles: { type: array, items: RoleSpec }
+    taskSpec: { type: TaskSpec }
+    handoffContract: { type: HandoffContract }
+    effortBudget: { type: EffortBudget }
+    authorityPolicy: { type: AuthorityPolicy }
+    capabilityMatrix: { type: CapabilityAuthorityMatrix }
+    tracePolicy: { type: TracePolicy }
+    recoveryPolicy: { type: RecoveryPolicy }
+  required: [mode, roles, taskSpec, handoffContract, effortBudget, authorityPolicy]
+```
 
 ## Outputs
 
-None declared. Artifact type: `agent`.
+```yaml
+- type: object
+  name: SubagentSwarmArtifact
+  properties:
+    swarmPlan: { type: object }
+    roleResults: { type: array }
+    evidence: { type: array }
+    conflicts: { type: array }
+    mergedOutput: { type: object }
+    validation: { type: object }
+    traceId: { type: string }
+    attestations: { type: array }
+    typedHandoffs: { type: array }
+    status: { type: string, enum: [planned, leased, running, awaiting-approval, verifying, succeeded, completed, failed, blocked, cancelled, crashed, resumable, expired, needs-approval, validation-failed, budget-exceeded, outcome-unknown] }
+  required: [swarmPlan, roleResults, evidence, conflicts, mergedOutput, validation, status]
+```
 
 ## Fixtures
 
@@ -66,14 +95,15 @@ None declared. Artifact type: `agent`.
 - **Default agent**: `general`
 - **Tools allow**: `Read`, `Grep`, `Glob`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files (orchestrator-owned swarm artifact only)`, `write-temp-file (bounded role-result references, when needed)`, `write-ledger (intent, lease, checkpoint, approval, and kill-switch records; bounded and orchestrator-owned)`, `emit-telemetry (trace-linked, redacted, bounded role lifecycle events)`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies
 
-None declared.
+- [verify-delegation](foundation-verify-delegation.card.md)
+- [agent-observability](foundation-agent-observability.card.md)
 
 ## Compatible skills
 
@@ -88,6 +118,9 @@ None declared.
 - **SUBAGENT-SWARM-1**: Never merge role outputs without validating the evidence, and stop instead of fabricating completion when evidence is missing. - check: [evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-1](../../../../evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-1)
 - **SUBAGENT-SWARM-2**: Keep each subagent inside its declared role boundary; crossing a boundary requires an explicit handoff. - check: [evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-2](../../../../evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-2)
 - **SUBAGENT-SWARM-3**: When outputs conflict, preserve both claims plus the evidence used to choose between them, and assign one owner for final integration. - check: [evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-3](../../../../evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-3)
+- **SUBAGENT-SWARM-4**: Grant least agency through an explicit capability/authority matrix, require approval for each side effect, and deduplicate retries with an intent ledger. - check: [evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-4](../../../../evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-4)
+- **SUBAGENT-SWARM-5**: Accept critical claims only after independent verification with signed, hashed, trace-linked output; quarantine poisoned or correlated output. - check: [evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-5](../../../../evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-5)
+- **SUBAGENT-SWARM-6**: Contain crashes and resume from a committed checkpoint without replaying an effect whose outcome is unknown. - check: [evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-6](../../../../evals/behavioral/subagent-swarm.json#SUBAGENT-SWARM-6)
 
 ## Non-goals / when not to use
 

@@ -8,71 +8,50 @@ of the bundle. Regenerate every card with:
 - **Skill**: `foundation/verify-delegation`
 - **Domain**: `foundation`
 - **Category**: `foundation`
-- **Maturity**: `experimental`
-- **Version**: `1`
+- **Maturity**: `stable`
+- **Version**: `2`
 - **License**: `MIT`
-- **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../foundation/verify-delegation/SKILL.md)
 
 ## Description
 
-Blackbox-verify a delegated worker's claim before it is accepted, using the artifact, the declared success criteria, and the tools needed to re-check them - never the worker's implementation narrative.
+Black-box verify a delegated worker claim from the artifact, fixed-point inputs, success criteria, and independently reproducible read-only checks; never trust the worker narrative.
 
 ## Risk and execution
 
-- **Risk**: `low`
-- **Trust tier**: `2`
+- **Risk**: `medium`
+- **Trust tier**: `3`
 - **Model tier**: `reasoning`
-- **Max iterations**: `3`
-- **Prompt version**: `2.0`
+- **Max iterations**: `6`
 - **Artifact type**: `agent`
-- **Approval required**: `yes`
-- **Approval for**: `write-temp-file`
-- **Side effects**: `write-temp-file`
+- **Approval required**: `no`
+- **Approval for**: none declared
+- **Side effects**: none declared
 
 ## Capabilities
 
-- `verify a delegated artifact against its success criteria without implementation context`
-- `return a bounded DelegationVerdict with evidence, negative tests, and suite status`
-- `trace verify delegation decisions across inputs, constraints, and failure paths`
-- `validate foundation outcomes with evidence, assumptions, and explicit next steps`
+- `independently reproduce a delegated claim`
+- `reject unverifiable, stale, or partial evidence`
+- `emit a bounded verification verdict with evidence`
 
 ## Tags
 
-`foundation`, `delegation`, `verification`, `subagent`
+None declared.
 
 ## Inputs
 
-- `delegation brief (objective, outputFormat, toolGuidance, boundaries, stopCondition, effortBudget)`
-- `artifact or claim produced by the delegated worker`
-- `success criteria for the delegated objective`
-- `read-only tool access for re-running the applicable checks`
+None declared.
 
 ## Outputs
 
-```yaml
-- type: object
-  name: DelegationVerdict
-  properties:
-    briefId: { type: string }
-    status: { type: string, enum: [pass, fail, blocked] }
-    criteria: { type: array }
-    negativeTestsRun: { type: integer }
-    fullSuiteRun: { type: boolean }
-    artifactMutating: { type: boolean }
-    summary: { type: string }
-    artifactRef: { type: string }
-    tokensUsed: { type: integer }
-    durationMs: { type: integer }
-  required: [briefId, status, criteria, negativeTestsRun, fullSuiteRun, artifactMutating, summary]
-```
+None declared. Artifact type: `agent`.
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `evals/behavioral/verify-delegation.json`
 
 ## Runtime manifest
 
@@ -80,23 +59,24 @@ Blackbox-verify a delegated worker's claim before it is accepted, using the arti
 - **Status**: present and fresh
 - **Role**: `workflow`
 - **Isolation**: `none`
-- **Max turns**: `3`
+- **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
+- **Tools allow**: `Read`, `Grep`, `Glob`
 - **Tools deny**: none declared
-- **Guardrail side effects**: `write-temp-file`
+- **Guardrail side effects**: none declared
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies
 
-- [subagent-swarm](foundation-subagent-swarm.card.md)
+None declared.
 
 ## Compatible skills
 
-- `foundation/subagent-swarm`
-- `delivery/code-review`
+- [subagent-swarm](foundation-subagent-swarm.card.md)
+- [agent-observability](foundation-agent-observability.card.md)
+- [skill-testing-framework](skill-dev-skill-testing-framework.card.md)
 
 ## Agent card
 
@@ -104,9 +84,9 @@ Blackbox-verify a delegated worker's claim before it is accepted, using the arti
 
 ## Non-goals / when not to use
 
-- In scope: Blackbox-verify a delegated worker's claim before it is accepted, using the artifact, the declared success criteria, and the tools needed to re-check them - never the worker's implementation narrative.
+- In scope: Black-box verify a delegated worker claim from the artifact, fixed-point inputs, success criteria, and independently reproducible read-only checks; never trust the worker narrative.
 - Out of scope: requests that do not match that declared trigger.
-- When the request belongs to `foundation/subagent-swarm`, `delivery/code-review`, hand off there instead of widening this skill's scope.
+- When the request belongs to `subagent-swarm`, `agent-observability`, `skill-testing-framework`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

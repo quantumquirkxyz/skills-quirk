@@ -42,18 +42,51 @@ Generate a focused tutorial with goals, exercise inputs, expected outputs, and c
 
 ## Inputs
 
-None declared.
+```yaml
+type: object
+properties:
+  skillName:
+    type: string
+    description: "The name of the quirk Skill to teach."
+  learnerContext:
+    type: object
+    properties:
+      role:
+        type: string
+        description: "The learner's role (e.g. agent, maintainer, contributor)."
+      experienceLevel:
+        type: string
+        enum: ["novice", "competent", "expert"]
+        description: "Assumed prior familiarity with quirk Skills and the quirk Method."
+      priorSkills:
+        type: array
+        items:
+          type: string
+        description: "Skills the learner has already completed."
+      goal:
+        type: string
+        description: "What the learner wants to achieve with this Skill."
+required: ["skillName", "learnerContext"]
+```
 
 ## Outputs
 
-None declared. Artifact type: `auxiliary`.
+```yaml
+- type: object
+  name: InteractiveTutorialBuilderArtifact
+  properties:
+    result:
+      type: object
+      description: "Learning goals, exercise scenario/input/expected output, checkpoint, and response space derived from the target Skill contract"
+    required: [result]
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-auxiliary-cms-compilers-cs-db.test.mjs`
 
 ## Runtime manifest
 

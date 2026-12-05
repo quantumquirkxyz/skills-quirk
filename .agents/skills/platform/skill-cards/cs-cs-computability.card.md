@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `cs`
 - **Category**: `cs`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../cs/cs-computability/SKILL.md)
@@ -53,7 +53,7 @@ None declared. Artifact type: `cs`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-auxiliary-cms-compilers-cs-db.test.mjs`
 
 ## Runtime manifest
 
@@ -76,7 +76,8 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [cs-algorithms](cs-cs-algorithms.card.md)
+- [math-formal-proof](math-math-formal-proof.card.md)
 
 ## Agent card
 
@@ -86,6 +87,7 @@ None declared.
 
 - In scope: Analyze computability questions — decidability, reductions, recognizability, and undecidability proofs — with formal problem transformations.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `cs-algorithms`, `math-formal-proof`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

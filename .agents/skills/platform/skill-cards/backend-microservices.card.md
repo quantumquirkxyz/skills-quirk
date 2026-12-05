@@ -59,7 +59,7 @@ Design microservice architectures — service decomposition, inter-service commu
 - **Behavioral fixture**: [../fixtures/behavioral/microservices.json](../fixtures/behavioral/microservices.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/microservices.json`
 
 ## Runtime manifest
 
