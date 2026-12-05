@@ -1,6 +1,6 @@
 ---
 name: qslp-autopilot
-description: "Run a bounded, vendor-neutral QSLP campaign over every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and pos..."
+description: "Invoke the vendor-neutral QSLP protocol for every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and post-rel..."
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 model: sonnet
 ---
