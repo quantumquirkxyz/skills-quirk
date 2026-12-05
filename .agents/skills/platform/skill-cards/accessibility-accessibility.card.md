@@ -53,7 +53,7 @@ None declared. Artifact type: `accessibility`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-accessibility-graphic-os-platform-xr.test.mjs`
 
 ## Runtime manifest
 

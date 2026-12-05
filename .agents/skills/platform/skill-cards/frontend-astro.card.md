@@ -82,7 +82,11 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- `islands`
+- `ssr-ssg-hybrid`
+- `streaming`
+- `view-transitions`
+- `browser-fallbacks`
 
 ## Agent card
 
@@ -92,6 +96,7 @@ None declared.
 
 - In scope: Astro framework (islands architecture, content-focused sites, SSR/SSG, view transitions).
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `islands`, `ssr-ssg-hybrid`, `streaming`, `view-transitions`, `browser-fallbacks`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

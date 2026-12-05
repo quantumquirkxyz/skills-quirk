@@ -27,8 +27,8 @@ Design authentication and authorization as a small, explicit seam — with OAuth
 - **Prompt version**: `2.0`
 - **Artifact type**: `authentication`
 - **Approval required**: `yes`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval for**: `scope-widening`, `impersonation`, `account-recovery`, `break-glass`, `key-rotation`, `production-policy-change`
+- **Side effects**: `write-artifact`
 
 ## Capabilities
 
@@ -65,7 +65,7 @@ None declared. Artifact type: `authentication`.
 - **Default agent**: `general`
 - **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-artifact`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`

@@ -82,7 +82,11 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- `modern-css`
+- `design-tokens`
+- `forced-colors`
+- `reduced-motion`
+- `browser-fallbacks`
 
 ## Agent card
 
@@ -92,6 +96,7 @@ None declared.
 
 - In scope: Modern CSS (Tailwind v4, Panda CSS, CSS modules, CVA, design tokens).
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `modern-css`, `design-tokens`, `forced-colors`, `reduced-motion`, `browser-fallbacks`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

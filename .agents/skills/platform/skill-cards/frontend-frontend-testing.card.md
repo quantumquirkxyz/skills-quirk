@@ -42,11 +42,17 @@ Frontend testing (Vitest, Testing Library, Playwright, visual testing, Storybook
 
 ## Inputs
 
-None declared.
+```yaml
+- type: object
+  description: Component library, user flows, server/client/cache seams, auth/CSRF rules, browser/device targets, CI environment, deterministic data, and quality requirements.
+```
 
 ## Outputs
 
-None declared. Artifact type: `test-strategy`.
+```yaml
+- type: object
+  description: Test strategy with unit/integration/E2E/visual/a11y tiers, browser matrix, deterministic fixtures, budgets, coverage targets, and stop conditions.
+```
 
 ## Fixtures
 
@@ -76,7 +82,11 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- `vitest-or-jest`
+- `testing-library`
+- `playwright-or-equivalent`
+- `visual-regression`
+- `accessibility-automation`
 
 ## Agent card
 
@@ -86,6 +96,7 @@ None declared.
 
 - In scope: Frontend testing (Vitest, Testing Library, Playwright, visual testing, Storybook).
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `vitest-or-jest`, `testing-library`, `playwright-or-equivalent`, `visual-regression`, `accessibility-automation`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

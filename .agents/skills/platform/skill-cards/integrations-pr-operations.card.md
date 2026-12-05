@@ -27,8 +27,8 @@ Manage pull request operations with branch, diff, validation, reviewer, label, c
 - **Prompt version**: `2.0`
 - **Artifact type**: `pull-request`
 - **Approval required**: `yes`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval for**: `create-pull-request`, `update-pull-request`, `post-pr-comment`, `request-review`, `update-labels`
+- **Side effects**: `create-pull-request`, `update-pull-request`, `post-pr-comment`, `request-review`, `update-labels`
 
 ## Capabilities
 
@@ -60,12 +60,12 @@ None declared. Artifact type: `pull-request`.
 - **File**: [../manifests/integrations-pr-operations.runtime.json](../manifests/integrations-pr-operations.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Bash`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `create-pull-request`, `update-pull-request`, `post-pr-comment`, `request-review`, `update-labels`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`

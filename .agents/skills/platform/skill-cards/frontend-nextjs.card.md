@@ -82,7 +82,11 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- `app-router-or-equivalent`
+- `rsc`
+- `streaming`
+- `server-actions`
+- `browser-fallbacks`
 
 ## Agent card
 
@@ -92,6 +96,7 @@ None declared.
 
 - In scope: Shape Next.js projects around routes, server/client seams, and data flow that stay deep rather than tangled.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `app-router-or-equivalent`, `rsc`, `streaming`, `server-actions`, `browser-fallbacks`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

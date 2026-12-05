@@ -27,8 +27,8 @@ Design payment flows as a high-trust seam with explicit failure, reconciliation,
 - **Prompt version**: `2.0`
 - **Artifact type**: `payment`
 - **Approval required**: `yes`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval for**: `refund`, `payout`, `dispute-response`, `provider-credential-change`, `production-migration`, `fraud-policy-exception`, `manual-ledger-adjustment`
+- **Side effects**: `write-artifact`
 
 ## Capabilities
 
@@ -65,7 +65,7 @@ None declared. Artifact type: `payment`.
 - **Default agent**: `general`
 - **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-artifact`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`

@@ -53,7 +53,7 @@ None declared. Artifact type: `plan`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-accessibility-graphic-os-platform-xr.test.mjs`
 
 ## Runtime manifest
 
@@ -63,7 +63,7 @@ None declared. Artifact type: `plan`.
 - **Isolation**: `none`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
 - **Guardrail side effects**: none declared
 - **Verification commands**: none declared

@@ -8,8 +8,8 @@ of the bundle. Regenerate every card with:
 - **Skill**: `graphic-design/graphic-design-motion`
 - **Domain**: `graphic-design`
 - **Category**: `graphic-design`
-- **Maturity**: `not declared`
-- **Version**: `not declared`
+- **Maturity**: `stable`
+- **Version**: `1`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../graphic-design/graphic-design-motion/SKILL.md)
@@ -53,7 +53,7 @@ None declared. Artifact type: `plan`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-accessibility-graphic-os-platform-xr.test.mjs`
 
 ## Runtime manifest
 

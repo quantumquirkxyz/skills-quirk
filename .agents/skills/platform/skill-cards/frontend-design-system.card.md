@@ -44,14 +44,14 @@ Define and evolve reusable UI tokens, components, and usage rules as a coherent 
 
 ```yaml
 - type: object
-  description: UI requirements, component inventory, brand context, and accessibility constraints.
+  description: UI requirements, component inventory, target platforms, brand context, accessibility/privacy constraints, deterministic fixtures, and performance budgets.
 ```
 
 ## Outputs
 
 ```yaml
 - type: object
-  description: Token definitions, component guidance, and usage rules.
+  description: Token definitions, component contracts, usage rules, browser/accessibility fixture matrix, and performance/privacy guardrails.
 ```
 
 ## Fixtures
@@ -82,7 +82,11 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- `design-tokens`
+- `web-components-or-react`
+- `browser-matrix`
+- `a11y`
+- `privacy-manifest`
 
 ## Agent card
 
@@ -92,6 +96,7 @@ None declared.
 
 - In scope: Define and evolve reusable UI tokens, components, and usage rules as a coherent system.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `design-tokens`, `web-components-or-react`, `browser-matrix`, `a11y`, `privacy-manifest`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

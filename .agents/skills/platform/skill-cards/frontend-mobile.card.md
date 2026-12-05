@@ -76,7 +76,12 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- `native-or-cross-platform`
+- `offline-sync`
+- `passkeys`
+- `privacy-manifest`
+- `ota-rollback`
+- `browser-fallbacks`
 
 ## Agent card
 
@@ -86,6 +91,7 @@ None declared.
 
 - In scope: Shape mobile projects around device constraints, platform seams, offline behavior, and push notifications — with explicit performance and resilience boundaries for React Native, Expo, and Capacitor.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `native-or-cross-platform`, `offline-sync`, `passkeys`, `privacy-manifest`, `ota-rollback`, `browser-fallbacks`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

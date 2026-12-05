@@ -76,7 +76,11 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- `server-state-cache`
+- `optimistic-updates`
+- `offline-sync`
+- `external-stores`
+- `browser-fallbacks`
 
 ## Agent card
 
@@ -86,6 +90,7 @@ None declared.
 
 - In scope: Modern state management (Zustand, Jotai, signals, Redux Toolkit, server state).
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `server-state-cache`, `optimistic-updates`, `offline-sync`, `external-stores`, `browser-fallbacks`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

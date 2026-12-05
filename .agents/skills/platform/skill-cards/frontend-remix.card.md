@@ -82,7 +82,11 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- `nested-routes`
+- `loaders-actions`
+- `streaming`
+- `progressive-enhancement`
+- `browser-fallbacks`
 
 ## Agent card
 
@@ -92,6 +96,7 @@ None declared.
 
 - In scope: Remix framework (loaders, actions, nested routes, progressive enhancement).
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `nested-routes`, `loaders-actions`, `streaming`, `progressive-enhancement`, `browser-fallbacks`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

@@ -82,7 +82,11 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- `concurrent-rendering`
+- `suspense`
+- `streaming`
+- `rsc-boundaries`
+- `browser-fallbacks`
 
 ## Agent card
 
@@ -92,6 +96,7 @@ None declared.
 
 - In scope: Design React component structure and state seams — with composability, testability, and clear data flow.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `concurrent-rendering`, `suspense`, `streaming`, `rsc-boundaries`, `browser-fallbacks`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration
