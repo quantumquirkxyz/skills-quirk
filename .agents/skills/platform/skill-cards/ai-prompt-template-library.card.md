@@ -50,10 +50,10 @@ None declared. Artifact type: `pull-request`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/prompt-template-library.json](../fixtures/behavioral/prompt-template-library.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/prompt-template-library.json`
 
 ## Runtime manifest
 

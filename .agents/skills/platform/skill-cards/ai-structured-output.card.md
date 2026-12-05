@@ -50,10 +50,10 @@ None declared. Artifact type: `ai`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/structured-output.json](../fixtures/behavioral/structured-output.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/structured-output.json`
 
 ## Runtime manifest
 

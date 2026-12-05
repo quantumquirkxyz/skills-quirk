@@ -50,10 +50,10 @@ None declared. Artifact type: `pull-request`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/multimodal-prompting.json](../fixtures/behavioral/multimodal-prompting.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/multimodal-prompting.json`
 
 ## Runtime manifest
 
