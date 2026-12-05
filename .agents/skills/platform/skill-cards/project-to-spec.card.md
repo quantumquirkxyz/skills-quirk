@@ -26,7 +26,7 @@ Turn the current conversation into a spec and publish it to the project issue tr
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Reload policy**: `on-trigger`
-- **Artifact type**: `spec`
+- **Artifact type**: `RequirementsArtifact`
 - **Approval required**: `yes`
 - **Approval for**: `create-issue`
 - **Side effects**: `create-issue`
@@ -122,11 +122,11 @@ Turn the current conversation into a spec and publish it to the project issue tr
 - **Isolation**: `none`
 - **Max turns**: `6`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Bash`
 - **Tools deny**: none declared
 - **Guardrail side effects**: `create-issue`
 - **Verification commands**: none declared
-- **Artifact schema**: `.agents/skills/platform/schemas/spec-schema.json`
+- **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies
@@ -137,6 +137,11 @@ None declared.
 
 - [to-tickets](project-to-tickets.card.md)
 - [grill-with-docs](routing-grill-with-docs.card.md)
+- [architecture-evaluation](engineering-architecture-evaluation.card.md)
+- [codebase-design](foundation-codebase-design.card.md)
+- [qa-automation](qa-qa-automation.card.md)
+- [engineering-governance](engineering-engineering-governance.card.md)
+- `release-management`
 
 ## Agent card
 
@@ -152,7 +157,7 @@ None declared.
 
 - In scope: Turn the current conversation into a spec and publish it to the project issue tracker - no interview, just synthesis of what is already known.
 - Out of scope: requests that do not match that declared trigger.
-- When the request belongs to `to-tickets`, `grill-with-docs`, hand off there instead of widening this skill's scope.
+- When the request belongs to `to-tickets`, `grill-with-docs`, `architecture-evaluation`, `codebase-design`, `qa-automation`, `engineering-governance`, `release-management`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

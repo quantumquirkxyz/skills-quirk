@@ -50,10 +50,10 @@ None declared. Artifact type: `research-report`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/github-project-analysis.json](../fixtures/behavioral/github-project-analysis.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: `.agents/skills/research/github-project-analysis/behavioral-fixtures`
+- **Declared fixturesPath**: `tests/skill-output-migration-research.test.mjs`
 
 ## Runtime manifest
 

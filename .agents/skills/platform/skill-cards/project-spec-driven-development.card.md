@@ -25,9 +25,9 @@ Run spec-driven development (SDD): a constitution for repo-local rules, then spe
 - **Model tier**: `reasoning`
 - **Max iterations**: `12`
 - **Prompt version**: `1.0`
-- **Artifact type**: `spec-driven-artifacts`
-- **Approval required**: `no`
-- **Approval for**: none declared
+- **Artifact type**: `SpecDrivenArtifact`
+- **Approval required**: `yes`
+- **Approval for**: `write-docs`, `write-files`
 - **Side effects**: `write-docs`, `write-files`
 
 ## Capabilities
@@ -90,18 +90,22 @@ Run spec-driven development (SDD): a constitution for repo-local rules, then spe
 
 ## Dependencies
 
-- [to-spec](project-to-spec.card.md)
-- [to-tickets](project-to-tickets.card.md)
-- [grill-with-docs](routing-grill-with-docs.card.md)
-- [implement](delivery-implement.card.md)
-- [analyze-artifacts](project-analyze-artifacts.card.md)
-- [docs-adrs](docs-docs-adrs.card.md)
+None declared.
 
 ## Compatible skills
 
 - `claude-code`
 - `codex`
 - `opencode`
+- [engineering-preflight](engineering-engineering-preflight.card.md)
+- [requirements-engineering](project-requirements-engineering.card.md)
+- [architecture-evaluation](engineering-architecture-evaluation.card.md)
+- [codebase-design](foundation-codebase-design.card.md)
+- [testing](delivery-testing.card.md)
+- [qa-automation](qa-qa-automation.card.md)
+- [engineering-governance](engineering-engineering-governance.card.md)
+- `release-management`
+- `sre`
 
 ## Agent card
 
@@ -111,7 +115,7 @@ Run spec-driven development (SDD): a constitution for repo-local rules, then spe
 
 - In scope: Run spec-driven development (SDD): a constitution for repo-local rules, then specify, plan, and tasks as durable artifacts, then implement against them - compatible with GitHub Spec Kit's /specify, /plan, /tasks workflow.
 - Out of scope: requests that do not match that declared trigger.
-- When the request belongs to `claude-code`, `codex`, `opencode`, hand off there instead of widening this skill's scope.
+- When the request belongs to `claude-code`, `codex`, `opencode`, `engineering-preflight`, `requirements-engineering`, `architecture-evaluation`, `codebase-design`, `testing`, `qa-automation`, `engineering-governance`, `release-management`, `sre`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

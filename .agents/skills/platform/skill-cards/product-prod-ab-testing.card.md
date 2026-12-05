@@ -25,10 +25,10 @@ Design A/B tests — hypothesis, control/treatment, randomization, metrics, stat
 - **Model tier**: `reasoning`
 - **Max iterations**: `5`
 - **Prompt version**: `2.0`
-- **Artifact type**: `pull-request`
+- **Artifact type**: `ExperimentArtifact`
 - **Approval required**: `yes`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval for**: `write-files`, `expose-experiment`
+- **Side effects**: `write-files`
 
 ## Capabilities
 
@@ -46,7 +46,7 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `pull-request`.
+None declared. Artifact type: `ExperimentArtifact`.
 
 ## Fixtures
 
@@ -60,12 +60,12 @@ None declared. Artifact type: `pull-request`.
 - **File**: [../manifests/product-prod-ab-testing.runtime.json](../manifests/product-prod-ab-testing.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `5`
 - **Default agent**: `general`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
@@ -76,7 +76,15 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [requirements-engineering](project-requirements-engineering.card.md)
+- [architecture-evaluation](engineering-architecture-evaluation.card.md)
+- [codebase-design](foundation-codebase-design.card.md)
+- [testing](delivery-testing.card.md)
+- [qa-automation](qa-qa-automation.card.md)
+- [observability](foundation-observability.card.md)
+- [engineering-governance](engineering-engineering-governance.card.md)
+- `release-management`
+- `sre`
 
 ## Agent card
 
@@ -86,6 +94,7 @@ None declared.
 
 - In scope: Design A/B tests — hypothesis, control/treatment, randomization, metrics, statistical power, duration — with valid inference and rollback rules.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `requirements-engineering`, `architecture-evaluation`, `codebase-design`, `testing`, `qa-automation`, `observability`, `engineering-governance`, `release-management`, `sre`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

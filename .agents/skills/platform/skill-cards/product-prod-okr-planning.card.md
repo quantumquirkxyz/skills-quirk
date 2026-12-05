@@ -25,10 +25,10 @@ Design OKR cycles — Objectives, Key Results, initiatives — with measurable o
 - **Model tier**: `reasoning`
 - **Max iterations**: `4`
 - **Prompt version**: `2.0`
-- **Artifact type**: `plan`
-- **Approval required**: `no`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Artifact type**: `OkrArtifact`
+- **Approval required**: `yes`
+- **Approval for**: `write-files`, `release-plan`
+- **Side effects**: `write-files`
 
 ## Capabilities
 
@@ -46,26 +46,26 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `plan`.
+None declared. Artifact type: `OkrArtifact`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/prod-okr-planning.json](../fixtures/behavioral/prod-okr-planning.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/prod-okr-planning.json`
 
 ## Runtime manifest
 
 - **File**: [../manifests/product-prod-okr-planning.runtime.json](../manifests/product-prod-okr-planning.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `4`
-- **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Default agent**: `general`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
@@ -76,7 +76,13 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [requirements-engineering](project-requirements-engineering.card.md)
+- [professional-project-management](professional-professional-project-management.card.md)
+- [architecture-evaluation](engineering-architecture-evaluation.card.md)
+- [testing](delivery-testing.card.md)
+- [observability](foundation-observability.card.md)
+- `release-management`
+- `sre`
 
 ## Agent card
 
@@ -86,6 +92,7 @@ None declared.
 
 - In scope: Design OKR cycles — Objectives, Key Results, initiatives — with measurable outcomes, quarterly cadences, and team alignment.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `requirements-engineering`, `professional-project-management`, `architecture-evaluation`, `testing`, `observability`, `release-management`, `sre`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

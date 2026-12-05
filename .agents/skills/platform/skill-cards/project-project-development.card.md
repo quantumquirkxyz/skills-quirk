@@ -25,7 +25,7 @@ Evaluate a project's shape, agent fit, and architectural starting point — befo
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `pull-request`
+- **Artifact type**: `ProjectAssessmentArtifact`
 - **Approval required**: `no`
 - **Approval for**: none declared
 - **Side effects**: none declared
@@ -46,14 +46,35 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `pull-request`.
+```yaml
+type: object
+properties:
+  projectFitAssessment:
+    type: string
+    description: "Assessment of whether and how quirk Skills apply to this project"
+  projectShapeClassification:
+    type: string
+    enum: ["interactive app", "batch pipeline", "agentic system", "library", "backend service", "hybrid"]
+    description: "Classification of the project's dominant shape"
+  flowRecommendation:
+    type: string
+    description: "Recommended next workflow skill with rationale"
+  thinnestSafePath:
+    type: string
+    description: "The minimal first step that stays within declared scope"
+required:
+  - projectFitAssessment
+  - projectShapeClassification
+  - flowRecommendation
+  - thinnestSafePath
+```
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/project-development.json](../fixtures/behavioral/project-development.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/project-development.json`
 
 ## Runtime manifest
 
@@ -76,7 +97,14 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [requirements-engineering](project-requirements-engineering.card.md)
+- [architecture-evaluation](engineering-architecture-evaluation.card.md)
+- [codebase-design](foundation-codebase-design.card.md)
+- [testing](delivery-testing.card.md)
+- [qa-automation](qa-qa-automation.card.md)
+- [engineering-governance](engineering-engineering-governance.card.md)
+- `release-management`
+- [project-viability](project-project-viability.card.md)
 
 ## Agent card
 
@@ -86,6 +114,7 @@ None declared.
 
 - In scope: Evaluate a project's shape, agent fit, and architectural starting point — before the main workflow begins.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `requirements-engineering`, `architecture-evaluation`, `codebase-design`, `testing`, `qa-automation`, `engineering-governance`, `release-management`, `project-viability`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

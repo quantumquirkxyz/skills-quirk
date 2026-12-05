@@ -9,14 +9,14 @@ of the bundle. Regenerate every card with:
 - **Domain**: `qa`
 - **Category**: `qa`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../qa/qa-security-testing/SKILL.md)
 
 ## Description
 
-Test security posture — auth flows, authorization boundaries, injection paths, session handling, and misconfiguration checks — with adversarial scenarios.
+Run reproducible security tests for authorization drift, adversarial tool and prompt injection, secret exfiltration, session abuse, and configuration exposure with safe evidence.
 
 ## Risk and execution
 
@@ -24,8 +24,8 @@ Test security posture — auth flows, authorization boundaries, injection paths,
 - **Trust tier**: `1`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
-- **Prompt version**: `2.0`
-- **Artifact type**: `test-strategy`
+- **Prompt version**: `3.0`
+- **Artifact type**: `TestStrategyArtifact`
 - **Approval required**: `no`
 - **Approval for**: none declared
 - **Side effects**: none declared
@@ -46,14 +46,14 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `test-strategy`.
+None declared. Artifact type: `TestStrategyArtifact`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/qa-security-testing.json](../fixtures/behavioral/qa-security-testing.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/qa-security-testing.json`
 
 ## Runtime manifest
 
@@ -84,7 +84,7 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Test security posture — auth flows, authorization boundaries, injection paths, session handling, and misconfiguration checks — with adversarial scenarios.
+- In scope: Run reproducible security tests for authorization drift, adversarial tool and prompt injection, secret exfiltration, session abuse, and configuration exposure with safe evidence.
 - Out of scope: requests that do not match that declared trigger.
 - This card is documentation; the contract lives in the skill body.
 

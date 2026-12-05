@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `research`
 - **Category**: `research`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../research/scientific-hypothesis/SKILL.md)
@@ -50,10 +50,10 @@ None declared. Artifact type: `research`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/scientific-hypothesis.json](../fixtures/behavioral/scientific-hypothesis.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-research.test.mjs`
 
 ## Runtime manifest
 
@@ -76,7 +76,9 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [math-pure-proofs](math-math-pure-proofs.card.md)
+- [math-probability-models](math-math-probability-models.card.md)
+- [research-literature-review](research-research-literature-review.card.md)
 
 ## Agent card
 
@@ -86,6 +88,7 @@ None declared.
 
 - In scope: Formulate testable scientific hypotheses — null/alternative, variables, controls, falsifiability — with explicit variables and statistical plan.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `math-pure-proofs`, `math-probability-models`, `research-literature-review`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

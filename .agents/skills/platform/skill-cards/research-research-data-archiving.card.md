@@ -20,15 +20,15 @@ Archive research data — metadata, storage, preservation, provenance, and reuse
 
 ## Risk and execution
 
-- **Risk**: `low`
-- **Trust tier**: `1`
+- **Risk**: `high`
+- **Trust tier**: `4`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `research`
-- **Approval required**: `no`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Artifact type**: `ResearchDataArchivingArtifact`
+- **Approval required**: `yes`
+- **Approval for**: `write-files`, `archive-data`, `release`
+- **Side effects**: `write-files`
 
 ## Capabilities
 
@@ -46,26 +46,26 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `research`.
+None declared. Artifact type: `ResearchDataArchivingArtifact`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/research-data-archiving.json](../fixtures/behavioral/research-data-archiving.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-research.test.mjs`
 
 ## Runtime manifest
 
 - **File**: [../manifests/research-research-data-archiving.runtime.json](../manifests/research-research-data-archiving.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
-- **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
+- **Default agent**: `general`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
@@ -76,7 +76,7 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- `mcp-not-exposed`
 
 ## Agent card
 
@@ -86,6 +86,7 @@ None declared.
 
 - In scope: Archive research data — metadata, storage, preservation, provenance, and reuse planning — with reproducibility and access controls.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `mcp-not-exposed`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

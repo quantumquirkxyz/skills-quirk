@@ -25,7 +25,7 @@ Facilitate structured, inclusive brainstorming that turns an ambiguous problem i
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `product-discovery`
+- **Artifact type**: `BrainstormingArtifact`
 - **Approval required**: `no`
 - **Approval for**: none declared
 - **Side effects**: none declared
@@ -46,14 +46,14 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `product-discovery`.
+None declared. Artifact type: `BrainstormingArtifact`.
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/project-product-routing-contracts.test.mjs`
 
 ## Runtime manifest
 
@@ -76,7 +76,11 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [requirements-engineering](project-requirements-engineering.card.md)
+- [prod-prd-writing](product-prod-prd-writing.card.md)
+- [architecture-evaluation](engineering-architecture-evaluation.card.md)
+- [testing](delivery-testing.card.md)
+- [prod-ab-testing](product-prod-ab-testing.card.md)
 
 ## Agent card
 
@@ -86,6 +90,7 @@ None declared.
 
 - In scope: Facilitate structured, inclusive brainstorming that turns an ambiguous problem into prioritized, testable ideas.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `requirements-engineering`, `prod-prd-writing`, `architecture-evaluation`, `testing`, `prod-ab-testing`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

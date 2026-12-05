@@ -25,7 +25,7 @@ Perform manual test sessions — exploratory checks, edge cases, accessibility, 
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `test-strategy`
+- **Artifact type**: `TestStrategyArtifact`
 - **Approval required**: `no`
 - **Approval for**: none declared
 - **Side effects**: none declared
@@ -46,14 +46,14 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `test-strategy`.
+None declared. Artifact type: `TestStrategyArtifact`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/qa-manual-testing.json](../fixtures/behavioral/qa-manual-testing.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/qa-manual-testing.json`
 
 ## Runtime manifest
 

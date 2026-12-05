@@ -25,7 +25,7 @@ Use when the user wants a new board in GitHub Projects, or another skill needs o
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `pull-request`
+- **Artifact type**: `MakeProjectArtifact`
 - **Approval required**: `yes`
 - **Approval for**: `create-project`, `create-project-fields`, `link-repositories`
 - **Side effects**: `create-project`, `create-project-fields`, `link-repositories`
@@ -42,11 +42,28 @@ Use when the user wants a new board in GitHub Projects, or another skill needs o
 
 ## Inputs
 
-None declared.
+```yaml
+- owner, title, and explicit board scope
+- operationId or idempotencyKey: optional retry identity
+- fixedPoint: optional tracker snapshot revision
+- dryRun: optional boolean
+- approval: separate decisions for each declared side effect
+```
 
 ## Outputs
 
-None declared. Artifact type: `pull-request`.
+```yaml
+- type: object
+  name: MakeProjectArtifact
+  properties:
+    status: { type: string, enum: [planned, completed, blocked, needs-approval, outcome-unknown, rolled-back] }
+    operationId: { type: string }
+    checkpoint: { type: object }
+    reconciliationEvidence: { type: array }
+    commandEvidence: { type: array }
+    projectUrl: { type: string }
+  required: [status, operationId, checkpoint]
+```
 
 ## Fixtures
 
@@ -76,7 +93,11 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [professional-project-management](professional-professional-project-management.card.md)
+- [requirements-engineering](project-requirements-engineering.card.md)
+- [spec-driven-development](project-spec-driven-development.card.md)
+- [to-spec](project-to-spec.card.md)
+- [to-tickets](project-to-tickets.card.md)
 
 ## Agent card
 
@@ -86,6 +107,7 @@ None declared.
 
 - In scope: the user wants a new board in GitHub Projects, or another skill needs one — create the project, wire its fields, and preserve tracker semantics.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `professional-project-management`, `requirements-engineering`, `spec-driven-development`, `to-spec`, `to-tickets`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

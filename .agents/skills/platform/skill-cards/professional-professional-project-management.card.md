@@ -25,7 +25,7 @@ Manage professional projects — scope, milestones, risks, dependencies, and sta
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `pull-request`
+- **Artifact type**: `ProjectPlanArtifact`
 - **Approval required**: `no`
 - **Approval for**: none declared
 - **Side effects**: none declared
@@ -46,14 +46,14 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `pull-request`.
+None declared. Artifact type: `ProjectPlanArtifact`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/professional-project-management.json](../fixtures/behavioral/professional-project-management.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/professional-project-management.json`
 
 ## Runtime manifest
 
@@ -76,7 +76,12 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [make-project](project-make-project.card.md)
+- [requirements-engineering](project-requirements-engineering.card.md)
+- [to-spec](project-to-spec.card.md)
+- [to-tickets](project-to-tickets.card.md)
+- [engineering-governance](engineering-engineering-governance.card.md)
+- `release-management`
 
 ## Agent card
 
@@ -86,6 +91,7 @@ None declared.
 
 - In scope: Manage professional projects — scope, milestones, risks, dependencies, and stakeholder alignment — with explicit planning and tracking artifacts.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `make-project`, `requirements-engineering`, `to-spec`, `to-tickets`, `engineering-governance`, `release-management`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

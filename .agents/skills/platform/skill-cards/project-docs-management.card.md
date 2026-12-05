@@ -25,7 +25,7 @@ Keep repository documentation, ADRs, and durable context aligned with the curren
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `adr`
+- **Artifact type**: `DocumentationGuidanceArtifact`
 - **Approval required**: `no`
 - **Approval for**: none declared
 - **Side effects**: none declared
@@ -46,14 +46,14 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `adr`.
+None declared. Artifact type: `DocumentationGuidanceArtifact`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/docs-management.json](../fixtures/behavioral/docs-management.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/docs-management.json`
 
 ## Runtime manifest
 
@@ -67,7 +67,7 @@ None declared. Artifact type: `adr`.
 - **Tools deny**: none declared
 - **Guardrail side effects**: none declared
 - **Verification commands**: none declared
-- **Artifact schema**: `.agents/skills/platform/schemas/adr-schema.json`
+- **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies
@@ -76,7 +76,13 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [docs-adrs](docs-docs-adrs.card.md)
+- [requirements-engineering](project-requirements-engineering.card.md)
+- [architecture-evaluation](engineering-architecture-evaluation.card.md)
+- [codebase-design](foundation-codebase-design.card.md)
+- [testing](delivery-testing.card.md)
+- [engineering-governance](engineering-engineering-governance.card.md)
+- `release-management`
 
 ## Agent card
 
@@ -86,6 +92,7 @@ None declared.
 
 - In scope: Keep repository documentation, ADRs, and durable context aligned with the current project shape — with explicit consumer rules.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `docs-adrs`, `requirements-engineering`, `architecture-evaluation`, `codebase-design`, `testing`, `engineering-governance`, `release-management`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

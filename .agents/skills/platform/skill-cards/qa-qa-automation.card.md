@@ -25,7 +25,7 @@ Design and implement automated test suites — unit, integration, e2e — with p
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `qa`
+- **Artifact type**: `QaArtifact`
 - **Approval required**: `no`
 - **Approval for**: none declared
 - **Side effects**: none declared
@@ -47,14 +47,14 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `qa`.
+None declared. Artifact type: `QaArtifact`.
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/qa-automation.json](../fixtures/behavioral/qa-automation.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/qa-automation.json`
 
 ## Runtime manifest
 

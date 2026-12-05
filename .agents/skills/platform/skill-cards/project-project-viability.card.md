@@ -8,8 +8,8 @@ of the bundle. Regenerate every card with:
 - **Skill**: `project/project-viability`
 - **Domain**: `project`
 - **Category**: `project`
-- **Maturity**: `not declared`
-- **Version**: `not declared`
+- **Maturity**: `stable`
+- **Version**: `1`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../project/project-viability/SKILL.md)
@@ -25,7 +25,7 @@ Evaluate whether a project is viable, functional, and scalable by analyzing its 
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `pull-request`
+- **Artifact type**: `ViabilityArtifact`
 - **Approval required**: `no`
 - **Approval for**: none declared
 - **Side effects**: none declared
@@ -47,14 +47,26 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `pull-request`.
+```yaml
+- type: object
+  name: ProjectViabilityArtifact
+  properties:
+    assessment: { type: object }
+    score: { type: object }
+    evidence: { type: array, items: { type: object } }
+    confidence: { type: string }
+    risks: { type: array, items: { type: object } }
+    recommendations: { type: array, items: { type: object } }
+    reportPaths: { type: array, items: { type: string } }
+  required: [assessment, score, evidence, confidence, risks, recommendations, reportPaths]
+```
 
 ## Fixtures
 
 - **Behavioral fixture**: [../fixtures/behavioral/project-viability.json](../fixtures/behavioral/project-viability.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/project-viability.json`
 
 ## Runtime manifest
 
@@ -79,6 +91,12 @@ None declared.
 
 - [code-review](delivery-code-review.card.md)
 - [improve-codebase-architecture](engineering-improve-codebase-architecture.card.md)
+- [requirements-engineering](project-requirements-engineering.card.md)
+- [architecture-evaluation](engineering-architecture-evaluation.card.md)
+- [codebase-design](foundation-codebase-design.card.md)
+- [testing](delivery-testing.card.md)
+- [qa-automation](qa-qa-automation.card.md)
+- [engineering-governance](engineering-engineering-governance.card.md)
 
 ## Agent card
 
@@ -88,7 +106,7 @@ None declared.
 
 - In scope: the user wants a structured assessment of project health, architectural soundness, and growth boundaries before committing to further work.
 - Out of scope: requests that do not match that declared trigger.
-- When the request belongs to `code-review`, `improve-codebase-architecture`, hand off there instead of widening this skill's scope.
+- When the request belongs to `code-review`, `improve-codebase-architecture`, `requirements-engineering`, `architecture-evaluation`, `codebase-design`, `testing`, `qa-automation`, `engineering-governance`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

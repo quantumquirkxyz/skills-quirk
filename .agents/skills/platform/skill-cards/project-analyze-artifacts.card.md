@@ -26,7 +26,7 @@ Analyze the spec, plan, and ticket artifacts of one work item for consistency: c
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Reload policy**: `on-trigger`
-- **Artifact type**: `project`
+- **Artifact type**: `ArtifactAnalysisReport`
 - **Approval required**: `no`
 - **Approval for**: none declared
 - **Side effects**: none declared
@@ -90,10 +90,10 @@ Analyze the spec, plan, and ticket artifacts of one work item for consistency: c
 
 ## Fixtures
 
-- **Behavioral fixture**: not present
+- **Behavioral fixture**: [../fixtures/behavioral/analyze-artifacts.json](../fixtures/behavioral/analyze-artifacts.json)
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `.agents/skills/platform/fixtures/behavioral/analyze-artifacts.json`
 
 ## Runtime manifest
 

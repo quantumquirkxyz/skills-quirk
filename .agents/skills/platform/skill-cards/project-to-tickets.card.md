@@ -26,7 +26,7 @@ Break a plan, spec, or the current conversation into a set of tracer-bullet tick
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Reload policy**: `on-trigger`
-- **Artifact type**: `ticket`
+- **Artifact type**: `TicketArtifact`
 - **Approval required**: `yes`
 - **Approval for**: `create-issues`, `write-files`
 - **Side effects**: `create-issues`, `write-files`
@@ -47,6 +47,8 @@ Break a plan, spec, or the current conversation into a set of tracer-bullet tick
 - `a plan`
 - `a spec`
 - `conversation context`
+- `operationId or idempotencyKey (optional for backward compatibility)`
+- `baseRevision (optional; required when publishing against a mutable remote)`
 
 ## Outputs
 
@@ -70,6 +72,16 @@ Break a plan, spec, or the current conversation into a set of tracer-bullet tick
         type: string
       completionCriteriaMet:
         type: boolean
+      checkpoint:
+        type: object
+      operationId:
+        type: string
+      recoveryStatus:
+        type: string
+        enum: [completed, blocked, needs-approval, stale-input, validation-failed, superseded]
+      reconciliationEvidence:
+        type: array
+        items: { type: object }
 ```
 
 ## Fixtures
@@ -91,7 +103,7 @@ Break a plan, spec, or the current conversation into a set of tracer-bullet tick
 - **Tools deny**: none declared
 - **Guardrail side effects**: `create-issues`, `write-files`
 - **Verification commands**: none declared
-- **Artifact schema**: `.agents/skills/platform/schemas/ticket-schema.json`
+- **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
 
 ## Dependencies
@@ -100,8 +112,13 @@ None declared.
 
 ## Compatible skills
 
+- [architecture-evaluation](engineering-architecture-evaluation.card.md)
+- [codebase-design](foundation-codebase-design.card.md)
 - [implement](delivery-implement.card.md)
 - [to-spec](project-to-spec.card.md)
+- [qa-automation](qa-qa-automation.card.md)
+- [engineering-governance](engineering-engineering-governance.card.md)
+- `release-management`
 
 ## Agent card
 
@@ -118,7 +135,7 @@ None declared.
 
 - In scope: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, and publish the smallest claimable slices.
 - Out of scope: requests that do not match that declared trigger.
-- When the request belongs to `implement`, `to-spec`, hand off there instead of widening this skill's scope.
+- When the request belongs to `architecture-evaluation`, `codebase-design`, `implement`, `to-spec`, `qa-automation`, `engineering-governance`, `release-management`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration
