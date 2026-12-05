@@ -10,7 +10,7 @@
     "protocol": { "const": "QSLP" },
     "schemas": {
       "type": "array",
-      "minItems": 25,
+      "minItems": 29,
       "uniqueItems": true,
       "items": {
         "enum": [
@@ -22,7 +22,7 @@
           "adapter-conformance-artifact.schema.json", "attempt-artifact.schema.json", "blocker-artifact.schema.json",
           "cadence-artifact.schema.json", "metrics-artifact.schema.json", "preflight-artifact.schema.json",
           "prioritization-artifact.schema.json", "publication-plan.schema.json", "reconciliation-artifact.schema.json",
-          "remote-effect-artifact.schema.json", "version-ledger.schema.json"
+          "remote-effect-artifact.schema.json", "version-ledger.schema.json", "routing.schema.json", "composition.schema.json", "invocation-handoff.schema.json", "loop-verdict.schema.json"
         ]
       }
     }
