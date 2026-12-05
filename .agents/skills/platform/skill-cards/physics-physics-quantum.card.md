@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `physics`
 - **Category**: `physics`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../physics/physics-quantum/SKILL.md)
@@ -33,7 +33,7 @@ Model quantum systems (states, operators, measurement, entanglement) and perform
 ## Capabilities
 
 - `apply physics quantum methods within explicit physics boundaries`
-- `analyze model quantum systems (states, operators, measurement, entanglement) and perform calculations using dirac notation, with checks against limits and known results with assumptions, constraints, and failure modes`
+- `analyze model quantum systems (states, operators, measurement, entanglement) and perform calculations using dirac notation, with assumptions, constraints, and failure modes`
 - `produce and validate a physics artifact with evidence, decisions, and next steps`
 
 ## Tags
@@ -53,7 +53,7 @@ None declared. Artifact type: `physics`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-physics.test.mjs`
 
 ## Runtime manifest
 
@@ -76,7 +76,8 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [physics-classical](physics-physics-classical.card.md)
+- [math-linear-algebra](math-math-linear-algebra.card.md)
 
 ## Agent card
 
@@ -86,6 +87,7 @@ None declared.
 
 - In scope: Model quantum systems (states, operators, measurement, entanglement) and perform calculations using Dirac notation, with checks against limits and known results.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `physics-classical`, `math-linear-algebra`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

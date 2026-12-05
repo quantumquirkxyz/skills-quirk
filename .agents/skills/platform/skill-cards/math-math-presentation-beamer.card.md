@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `math`
 - **Category**: `math`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../math/math-presentation-beamer/SKILL.md)
@@ -53,7 +53,7 @@ None declared. Artifact type: `pull-request`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `evals/behavioral/math-presentation-beamer.json`
 
 ## Runtime manifest
 

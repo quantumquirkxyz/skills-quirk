@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `physics`
 - **Category**: `physics`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../physics/physics-astro/SKILL.md)
@@ -53,7 +53,7 @@ None declared. Artifact type: `physics`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-physics.test.mjs`
 
 ## Runtime manifest
 
@@ -63,7 +63,7 @@ None declared. Artifact type: `physics`.
 - **Isolation**: `none`
 - **Max turns**: `6`
 - **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
 - **Guardrail side effects**: none declared
 - **Verification commands**: none declared
@@ -76,7 +76,8 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [physics-literature-search](physics-physics-literature-search.card.md)
+- [physics-reproducibility-archive](physics-physics-reproducibility-archive.card.md)
 
 ## Agent card
 
@@ -86,6 +87,7 @@ None declared.
 
 - In scope: Model astrophysical systems — stellar structure, orbital dynamics, cosmology, gravitational waves — with physical scales, order-of-magnitude estimates, and scaling laws.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `physics-literature-search`, `physics-reproducibility-archive`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

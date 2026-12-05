@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `physics`
 - **Category**: `physics`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../physics/physics-literature-search/SKILL.md)
@@ -53,7 +53,7 @@ None declared. Artifact type: `physics`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-physics.test.mjs`
 
 ## Runtime manifest
 
@@ -76,7 +76,8 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [physics-astro](physics-physics-astro.card.md)
+- [physics-quantum](physics-physics-quantum.card.md)
 
 ## Agent card
 
@@ -86,6 +87,7 @@ None declared.
 
 - In scope: Track physics literature — arXiv (hep-th, cond-mat, astro-ph, gr-qc, quant-ph, nucl-th, physics.*), INSPIRE-HEP, NASA ADS, Web of Science, citation alerts — with domain filters.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `physics-astro`, `physics-quantum`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

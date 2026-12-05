@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `physics`
 - **Category**: `physics`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../physics/physics-reproducibility-archive/SKILL.md)
@@ -53,7 +53,7 @@ None declared. Artifact type: `pull-request`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-physics.test.mjs`
 
 ## Runtime manifest
 
@@ -76,7 +76,9 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [physics-simulation-setup](physics-physics-simulation-setup.card.md)
+- [physics-data-analysis-root](physics-physics-data-analysis-root.card.md)
+- [physics-writing-revtex](physics-physics-writing-revtex.card.md)
 
 ## Agent card
 
@@ -86,6 +88,7 @@ None declared.
 
 - In scope: Make physics research reproducible and archive it — Zenodo DOI, GitHub + container (Docker/Apptainer), data preservation, code review, and open-science compliance for journals and funders.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `physics-simulation-setup`, `physics-data-analysis-root`, `physics-writing-revtex`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

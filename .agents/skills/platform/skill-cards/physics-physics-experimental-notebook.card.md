@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `physics`
 - **Category**: `physics`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../physics/physics-experimental-notebook/SKILL.md)
@@ -20,15 +20,15 @@ Maintain experimental physics lab notebooks — measurements, calibration, error
 
 ## Risk and execution
 
-- **Risk**: `low`
-- **Trust tier**: `1`
+- **Risk**: `medium`
+- **Trust tier**: `3`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
-- **Artifact type**: `physics`
-- **Approval required**: `no`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Artifact type**: `PhysicsExperimentalNotebookArtifact`
+- **Approval required**: `yes`
+- **Approval for**: `write-files`, `archive-data`, `release`
+- **Side effects**: `write-files`
 
 ## Capabilities
 
@@ -46,26 +46,26 @@ None declared.
 
 ## Outputs
 
-None declared. Artifact type: `physics`.
+None declared. Artifact type: `PhysicsExperimentalNotebookArtifact`.
 
 ## Fixtures
 
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-physics.test.mjs`
 
 ## Runtime manifest
 
 - **File**: [../manifests/physics-physics-experimental-notebook.runtime.json](../manifests/physics-physics-experimental-notebook.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
-- **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Default agent**: `general`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
@@ -76,7 +76,8 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [physics-data-analysis-root](physics-physics-data-analysis-root.card.md)
+- [physics-reproducibility-archive](physics-physics-reproducibility-archive.card.md)
 
 ## Agent card
 
@@ -86,6 +87,7 @@ None declared.
 
 - In scope: Maintain experimental physics lab notebooks — measurements, calibration, error analysis, FAIR data principles, reproducibility — with digital and physical structure.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `physics-data-analysis-root`, `physics-reproducibility-archive`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

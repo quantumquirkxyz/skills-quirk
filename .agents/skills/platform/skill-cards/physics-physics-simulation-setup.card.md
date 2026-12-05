@@ -9,26 +9,26 @@ of the bundle. Regenerate every card with:
 - **Domain**: `physics`
 - **Category**: `physics`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../physics/physics-simulation-setup/SKILL.md)
 
 ## Description
 
-Set up reproducible physics simulations — Monte Carlo (GEANT4), molecular dynamics (LAMMPS), DFT (VASP, Quantum ESPRESSO), quantum dynamics (QuTiP) — with containers, parameter files, and verification.
+Set up reproducible physics simulations — Monte Carlo (GEANT4 11.2.x), molecular dynamics (LAMMPS), DFT (VASP commercial, Quantum ESPRESSO 7.x), quantum dynamics (QuTiP 5.x) — with pinned containers, parameter files, convergence verification, and regression benchmarks.
 
 ## Risk and execution
 
-- **Risk**: `low`
-- **Trust tier**: `1`
+- **Risk**: `medium`
+- **Trust tier**: `3`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Artifact type**: `physics`
-- **Approval required**: `no`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval required**: `yes`
+- **Approval for**: `write-files`
+- **Side effects**: `write-files`
 
 ## Capabilities
 
@@ -53,19 +53,19 @@ None declared. Artifact type: `physics`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-physics.test.mjs`
 
 ## Runtime manifest
 
 - **File**: [../manifests/physics-physics-simulation-setup.runtime.json](../manifests/physics-physics-simulation-setup.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
-- **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
+- **Default agent**: `general`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
@@ -76,7 +76,9 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [physics-classical](physics-physics-classical.card.md)
+- [physics-quantum](physics-physics-quantum.card.md)
+- [physics-thermo](physics-physics-thermo.card.md)
 
 ## Agent card
 
@@ -84,8 +86,9 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Set up reproducible physics simulations — Monte Carlo (GEANT4), molecular dynamics (LAMMPS), DFT (VASP, Quantum ESPRESSO), quantum dynamics (QuTiP) — with containers, parameter files, and verification.
+- In scope: Set up reproducible physics simulations — Monte Carlo (GEANT4 11.2.x), molecular dynamics (LAMMPS), DFT (VASP commercial, Quantum ESPRESSO 7.x), quantum dynamics (QuTiP 5.x) — with pinned containers, parameter files, convergence verification, and regression benchmarks.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `physics-classical`, `physics-quantum`, `physics-thermo`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `math`
 - **Category**: `math`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../math/math-computational/SKILL.md)
@@ -53,7 +53,7 @@ None declared. Artifact type: `math`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `evals/behavioral/math-computational.json`
 
 ## Runtime manifest
 
@@ -76,7 +76,9 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [math-linear-algebra](math-math-linear-algebra.card.md)
+- [math-optimization](math-math-optimization.card.md)
+- [math-probability-models](math-math-probability-models.card.md)
 
 ## Agent card
 
@@ -86,6 +88,7 @@ None declared.
 
 - In scope: Solve numerical and symbolic math problems (root finding, integration, ODEs, symbolic manipulation) with stable algorithms and explicit error analysis.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `math-linear-algebra`, `math-optimization`, `math-probability-models`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

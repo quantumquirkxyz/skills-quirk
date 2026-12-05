@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `physics`
 - **Category**: `physics`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../physics/physics-data-analysis-root/SKILL.md)
@@ -20,8 +20,8 @@ Analyse experimental physics data with ROOT, pandas, uproot, NumPy — calibrati
 
 ## Risk and execution
 
-- **Risk**: `low`
-- **Trust tier**: `1`
+- **Risk**: `medium`
+- **Trust tier**: `3`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
@@ -53,7 +53,7 @@ None declared. Artifact type: `data`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-physics.test.mjs`
 
 ## Runtime manifest
 
@@ -62,7 +62,7 @@ None declared. Artifact type: `data`.
 - **Role**: `workflow`
 - **Isolation**: `none`
 - **Max turns**: `6`
-- **Default agent**: `explore`
+- **Default agent**: `general`
 - **Tools allow**: `Read`, `Grep`, `Glob`
 - **Tools deny**: none declared
 - **Guardrail side effects**: none declared
@@ -76,7 +76,8 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [physics-experimental-notebook](physics-physics-experimental-notebook.card.md)
+- [physics-reproducibility-archive](physics-physics-reproducibility-archive.card.md)
 
 ## Agent card
 
@@ -86,6 +87,7 @@ None declared.
 
 - In scope: Analyse experimental physics data with ROOT, pandas, uproot, NumPy — calibration, systematic errors, statistical inference, result archival — with reproducible scripts.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `physics-experimental-notebook`, `physics-reproducibility-archive`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

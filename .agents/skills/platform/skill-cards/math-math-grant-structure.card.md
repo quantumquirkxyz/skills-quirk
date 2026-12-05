@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `math`
 - **Category**: `math`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../math/math-grant-structure/SKILL.md)
@@ -53,7 +53,7 @@ None declared. Artifact type: `math`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `evals/behavioral/math-grant-structure.json`
 
 ## Runtime manifest
 

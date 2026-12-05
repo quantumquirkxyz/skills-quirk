@@ -9,14 +9,14 @@ of the bundle. Regenerate every card with:
 - **Domain**: `math`
 - **Category**: `math`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../math/math-pure-proofs/SKILL.md)
 
 ## Description
 
-Write and verify pure-math proofs (number theory, algebra, analysis, combinatorics) with rigorous step-by-step reasoning and explicit proof strategies.
+Write and verify pure-math proofs (number theory, algebra, analysis, combinatorics) with conjecture falsification, counterexample search, verified algebraic proof checkers, and explicit proof strategies.
 
 ## Risk and execution
 
@@ -53,7 +53,7 @@ None declared. Artifact type: `pull-request`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `evals/behavioral/math-pure-proofs.json`
 
 ## Runtime manifest
 
@@ -63,7 +63,7 @@ None declared. Artifact type: `pull-request`.
 - **Isolation**: `none`
 - **Max turns**: `5`
 - **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
 - **Guardrail side effects**: none declared
 - **Verification commands**: none declared
@@ -76,16 +76,23 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [math-formal-proof](math-math-formal-proof.card.md)
+- [cs-computability](cs-cs-computability.card.md)
 
 ## Agent card
 
 [../agent-cards/math-math-pure-proofs.json](../agent-cards/math-math-pure-proofs.json)
 
+## Clauses
+
+- **PURE-PROOFS-1**: Search for counterexamples before attempting a proof and stop when a candidate is verified. - check: [evals/behavioral/math-pure-proofs.json#PURE-PROOFS-1](../../../../evals/behavioral/math-pure-proofs.json#PURE-PROOFS-1)
+- **PURE-PROOFS-2**: Formally verify LLM-proposed counterexamples before treating them as refutations. - check: [evals/behavioral/math-pure-proofs.json#PURE-PROOFS-2](../../../../evals/behavioral/math-pure-proofs.json#PURE-PROOFS-2)
+
 ## Non-goals / when not to use
 
-- In scope: Write and verify pure-math proofs (number theory, algebra, analysis, combinatorics) with rigorous step-by-step reasoning and explicit proof strategies.
+- In scope: Write and verify pure-math proofs (number theory, algebra, analysis, combinatorics) with conjecture falsification, counterexample search, verified algebraic proof checkers, and explicit proof strategies.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `math-formal-proof`, `cs-computability`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

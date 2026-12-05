@@ -9,25 +9,25 @@ of the bundle. Regenerate every card with:
 - **Domain**: `math`
 - **Category**: `math`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../math/math-cryptography/SKILL.md)
 
 ## Description
 
-Analyse cryptographic constructions — symmetric, asymmetric, hashing, MACs, zero-knowledge — with security reductions, hardness assumptions, and attack analysis.
+Analyse cryptographic constructions — symmetric, asymmetric, hashing, MACs, zero-knowledge — with NIST post-quantum standards (FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA), formally verified implementations, constant-time discipline, side-channel countermeasures, machine-checked security reductions (EasyCrypt/F*), and KAT vectors.
 
 ## Risk and execution
 
-- **Risk**: `low`
-- **Trust tier**: `1`
+- **Risk**: `medium`
+- **Trust tier**: `3`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Artifact type**: `math`
-- **Approval required**: `no`
-- **Approval for**: none declared
+- **Approval required**: `yes`
+- **Approval for**: `write-files`
 - **Side effects**: none declared
 
 ## Capabilities
@@ -53,7 +53,7 @@ None declared. Artifact type: `math`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `evals/behavioral/math-cryptography.json`
 
 ## Runtime manifest
 
@@ -62,7 +62,7 @@ None declared. Artifact type: `math`.
 - **Role**: `workflow`
 - **Isolation**: `none`
 - **Max turns**: `6`
-- **Default agent**: `explore`
+- **Default agent**: `general`
 - **Tools allow**: `Read`, `Grep`, `Glob`
 - **Tools deny**: none declared
 - **Guardrail side effects**: none declared
@@ -76,7 +76,8 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [sec-cryptography-applied](sec-sec-cryptography-applied.card.md)
+- `integrations/auth`
 
 ## Agent card
 
@@ -84,8 +85,9 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Analyse cryptographic constructions — symmetric, asymmetric, hashing, MACs, zero-knowledge — with security reductions, hardness assumptions, and attack analysis.
+- In scope: Analyse cryptographic constructions — symmetric, asymmetric, hashing, MACs, zero-knowledge — with NIST post-quantum standards (FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA), formally verified implementations, constant-time discipline, side-channel countermeasures, machine-checked security reductions (EasyCrypt/F*), and KAT vectors.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `sec-cryptography-applied`, `integrations/auth`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

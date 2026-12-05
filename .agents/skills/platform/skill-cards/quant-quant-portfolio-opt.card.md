@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `quant`
 - **Category**: `quant`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../quant/quant-portfolio-opt/SKILL.md)
@@ -20,20 +20,20 @@ Construct and optimise portfolios — mean-variance, Black-Litterman, risk-parit
 
 ## Risk and execution
 
-- **Risk**: `low`
-- **Trust tier**: `1`
+- **Risk**: `medium`
+- **Trust tier**: `3`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
 - **Prompt version**: `2.0`
 - **Artifact type**: `quant`
-- **Approval required**: `no`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval required**: `yes`
+- **Approval for**: `write-files`
+- **Side effects**: `write-files`
 
 ## Capabilities
 
 - `apply quant portfolio opt methods within explicit quant boundaries`
-- `analyze construct and optimise portfolios — mean-variance, black-litterman, risk-parity, factor — with explicit objectives, constraints, and robustness checks with assumptions, constraints, and failure modes`
+- `analyze construct and optimise portfolios — mean-variance, black-litterman, risk-parity, factor — with explicit objectives, constraints, and failure modes`
 - `produce and validate a quant artifact with evidence, decisions, and next steps`
 
 ## Tags
@@ -53,19 +53,19 @@ None declared. Artifact type: `quant`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-quant.test.mjs`
 
 ## Runtime manifest
 
 - **File**: [../manifests/quant-quant-portfolio-opt.runtime.json](../manifests/quant-quant-portfolio-opt.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
-- **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Default agent**: `general`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
@@ -76,7 +76,9 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [quant-backtest](quant-quant-backtest.card.md)
+- [quant-risk-modeling](quant-quant-risk-modeling.card.md)
+- [quant-factors](quant-quant-factors.card.md)
 
 ## Agent card
 
@@ -86,6 +88,7 @@ None declared.
 
 - In scope: Construct and optimise portfolios — mean-variance, Black-Litterman, risk-parity, factor — with explicit objectives, constraints, and robustness checks.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `quant-backtest`, `quant-risk-modeling`, `quant-factors`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

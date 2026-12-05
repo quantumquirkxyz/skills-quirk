@@ -9,7 +9,7 @@ of the bundle. Regenerate every card with:
 - **Domain**: `physics`
 - **Category**: `physics`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `2`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../physics/physics-talk-design/SKILL.md)
@@ -53,7 +53,7 @@ None declared. Artifact type: `plan`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-physics.test.mjs`
 
 ## Runtime manifest
 
@@ -76,7 +76,8 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [physics-writing-revtex](physics-physics-writing-revtex.card.md)
+- `physics-paper-collaboration`
 
 ## Agent card
 
@@ -86,6 +87,7 @@ None declared.
 
 - In scope: Design physics talks — seminars, conference presentations, posters, public outreach — with audience-level adjustments, timing, visual conventions, and accessibility.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `physics-writing-revtex`, `physics-paper-collaboration`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

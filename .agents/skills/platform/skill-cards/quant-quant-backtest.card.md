@@ -9,32 +9,32 @@ of the bundle. Regenerate every card with:
 - **Domain**: `quant`
 - **Category**: `quant`
 - **Maturity**: `stable`
-- **Version**: `1`
+- **Version**: `4`
 - **License**: `MIT`
 - **Diataxis**: `how-to`
 - **Source**: [SKILL.md](../../quant/quant-backtest/SKILL.md)
 
 ## Description
 
-Run a backtest with full audit hygiene — biases, costs, out-of-sample, regime splits — and produce a verdict on whether a strategy is robust.
+Run a reproducible, leakage-resistant backtest with point-in-time data, purged and embargoed validation, combinatorial purged cross-validation, walk-forward evaluation, DSR/PSR, deterministic replay, FRTB alignment, multiple-testing correction, cost/impact realism, generated-code audit, failure fixtures, and an explicit PASS/FAIL/BLOCKED/NOT-RUN verdict.
 
 ## Risk and execution
 
-- **Risk**: `low`
-- **Trust tier**: `1`
+- **Risk**: `high`
+- **Trust tier**: `4`
 - **Model tier**: `reasoning`
 - **Max iterations**: `6`
-- **Prompt version**: `2.0`
+- **Prompt version**: `4.0`
 - **Artifact type**: `test-strategy`
-- **Approval required**: `no`
-- **Approval for**: none declared
-- **Side effects**: none declared
+- **Approval required**: `yes`
+- **Approval for**: `write-files`
+- **Side effects**: `write-files`
 
 ## Capabilities
 
 - `apply quant backtest methods within explicit quant boundaries`
-- `analyze run a backtest with full audit hygiene — biases, costs, out-of-sample, regime splits — and produce a verdict on whether a strategy is robust with assumptions, constraints, and failure modes`
-- `produce and validate a quant artifact with evidence, decisions, and next steps`
+- `audit data, code, configuration, validation, costs, execution assumptions, and failure modes`
+- `produce and validate a quant artifact with evidence, provenance, hashes, and a bounded verdict`
 
 ## Tags
 
@@ -53,19 +53,19 @@ None declared. Artifact type: `test-strategy`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `tests/skill-output-migration-quant.test.mjs`
 
 ## Runtime manifest
 
 - **File**: [../manifests/quant-quant-backtest.runtime.json](../manifests/quant-quant-backtest.runtime.json)
 - **Status**: present and fresh
 - **Role**: `workflow`
-- **Isolation**: `none`
+- **Isolation**: `worktree`
 - **Max turns**: `6`
-- **Default agent**: `explore`
-- **Tools allow**: `Read`, `Grep`, `Glob`
+- **Default agent**: `general`
+- **Tools allow**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `WebFetch`, `WebSearch`
 - **Tools deny**: none declared
-- **Guardrail side effects**: none declared
+- **Guardrail side effects**: `write-files`
 - **Verification commands**: none declared
 - **Artifact schema**: none
 - **Trace events**: `skill.route`, `skill.execute`, `skill.verify`
@@ -76,7 +76,9 @@ None declared.
 
 ## Compatible skills
 
-None declared.
+- [quant-factors](quant-quant-factors.card.md)
+- [quant-portfolio-opt](quant-quant-portfolio-opt.card.md)
+- [quant-risk-modeling](quant-quant-risk-modeling.card.md)
 
 ## Agent card
 
@@ -84,8 +86,9 @@ None declared.
 
 ## Non-goals / when not to use
 
-- In scope: Run a backtest with full audit hygiene — biases, costs, out-of-sample, regime splits — and produce a verdict on whether a strategy is robust.
+- In scope: Run a reproducible, leakage-resistant backtest with point-in-time data, purged and embargoed validation, combinatorial purged cross-validation, walk-forward evaluation, DSR/PSR, deterministic replay, FRTB alignment, multiple-testing correction, cost/impact realism, generated-code audit, failure fixtures, and an explicit PASS/FAIL/BLOCKED/NOT-RUN verdict.
 - Out of scope: requests that do not match that declared trigger.
+- When the request belongs to `quant-factors`, `quant-portfolio-opt`, `quant-risk-modeling`, hand off there instead of widening this skill's scope.
 - This card is documentation; the contract lives in the skill body.
 
 ## Regeneration

@@ -53,7 +53,7 @@ None declared. Artifact type: `pull-request`.
 - **Behavioral fixture**: not present
 - **Regression fixture**: not present
 - **Routing fixture**: not present
-- **Declared fixturesPath**: not declared
+- **Declared fixturesPath**: `evals/behavioral/math-computation-reproducible.json`
 
 ## Runtime manifest
 
