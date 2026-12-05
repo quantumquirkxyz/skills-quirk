@@ -1,9 +1,9 @@
 ---
 name: qslp-autopilot
-description: "Run a bounded, vendor-neutral QSLP campaign over every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and post-release artifacts without assuming a particular agent runtime."
+description: "Invoke the vendor-neutral QSLP protocol for every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and post-release artifacts without assuming a particular agent runtime."
 category: routing
-maturity: experimental
-version: 3
+maturity: stable
+version: 4
 license: MIT
 capabilities:
   - activate an all-canonical-skills QSLP campaign
@@ -16,7 +16,7 @@ inputs:
   - exact trigger: QSLP or Activate QSLP
   - universal CLI: node scripts/qslp-autopilot.mjs run-all
   - repository context, policy, host capabilities, and prior QSLP campaign artifacts
-  - optional campaign mode: evaluate-all or modify-all, never a narrowed target
+  - optional campaign objective: evaluate-all or modify-all; the protocol always governs the complete canonical inventory
 outputs:
   - type: object
     name: QslpCampaignArtifact
@@ -91,7 +91,7 @@ reloadPolicy: always
 
 ## Purpose
 
-QSLP Autopilot is the vendor-neutral campaign protocol for evaluating and, when separately authorized, improving the complete canonical Skills bundle. Its scope is fixed to every `.agents/skills/**/SKILL.md` below the repository's canonical `.agents/skills/` tree. It does not accept an arbitrary target, skill name, path, or objective to narrow scope. `.claude/skills/` and other generated views are projections, not canonical sources.
+QSLP Autopilot is the canonical invocation of the vendor-neutral QSLP protocol for evaluating and, when separately authorized, improving the complete canonical Skills bundle. Its scope is fixed to every `.agents/skills/**/SKILL.md` below the repository's canonical `.agents/skills/` tree. It does not accept an arbitrary target, skill name, or path to narrow scope. `.claude/skills/` and other generated views are projections, not canonical sources.
 
 The host supplies models, tools, repository access, credentials, network policy, and execution authority. This skill supplies campaign routing, state transitions, fixed-point fencing, typed artifacts, evidence classification, approvals, recovery, and completion rules. It is not an MCP server, CI runner, tracker client, web-research executor, release system, or agent-specific API.
 
@@ -102,6 +102,7 @@ MCP exposure: This trustTier 4 skill is not exposed over MCP.
 - **Input:** all-skills QSLP invocation/campaign context, including repository state, policy, host capabilities, and prior campaign artifacts.
 - **Output:** schema-valid QSLP campaign/artifact envelopes and handoffs, with fixed-point, provenance, evidence, approval, and residual-unknown state.
 - **Scope:** all canonical skills only, with no arbitrary product/code target; generated views are projections and never substitute for canonical inventory.
+- **Protocol:** read and apply `docs/reference/agents/qslp-autopilot-protocol.md` before routing or executing any campaign phase; the CLI is an adapter for that protocol, not a replacement for it.
 - **Rule:** inventory must be complete for every canonical Skill before work is decided; every Skill receives an explicit disposition.
 - **Rule:** no Skill, phase, artifact, evidence record, blocker, or unknown may be silently omitted; omissions are explicit partial, blocked, stale, or outcome-unknown states.
 - **Rule:** routing, artifacts, handoffs, and authority remain vendor-neutral and do not assume a particular agent runtime, provider, model, or tool.
@@ -110,7 +111,7 @@ MCP exposure: This trustTier 4 skill is not exposed over MCP.
 
 ## Invocation
 
-The only triggers are:
+The canonical QSLP triggers are:
 
 ```text
 QSLP
@@ -123,13 +124,17 @@ The universal CLI planning entrypoint is:
 node scripts/qslp-autopilot.mjs run-all
 ```
 
-The current runner contract also exposes read-only `inventory` and campaign `status`/`resume` operations. These commands create or inspect bounded local QSLP records; they do not execute Skills, web research, issue-tracker actions, remote Git actions, release actions, or post-release observation. Any future planning command must emit the same schemas and gates, and must not be described as implemented until the host provides evidence.
+The current runner contract also exposes read-only `inventory`, campaign `status`/`resume`, and `route-all` operations. `route-all` emits a runtime-agnostic, fixed-point-bound composition plan plus invocation handoff and loop verdict. It accepts only typed capability requests, bounded depth/retry/time/cost limits, declared adapters, and explicit authority; it never executes or interprets `SKILL.md`. Missing capability, adapter, dependency, authority, fixed point, verifier, or limit is `BLOCKED`; ambiguous outcomes are `OUTCOME_UNKNOWN`. These commands create or inspect bounded local QSLP records; they do not execute Skills, web research, issue-tracker actions, remote Git actions, release actions, or post-release observation. Any future planning command must emit the same schemas and gates, and must not be described as implemented until the host provides evidence.
 
 ## Scope And Modes
 
-Every campaign MUST inventory every canonical Skill before deciding work. `evaluate-all` gives every row an assessment and disposition; it does not imply that every Skill changes. `modify-all` permits issue-backed change planning for any rows that independently pass prioritization, authority, design, dependency, implementation, and validation gates; it does not authorize a bulk edit, one mega-issue, or one commit.
+The campaign MUST inventory every canonical Skill before deciding work. `evaluate-all` gives every row an assessment and disposition; it does not imply that every Skill changes. `modify-all` permits issue-backed change planning for any rows that independently pass prioritization, authority, design, dependency, implementation, and validation gates; it does not authorize a bulk edit, one mega-issue, or one commit. The all-skills scope is immutable.
 
 Each Skill operation MUST end with exactly one explicit decision: `adopt`, `improve`, `defer`, `reject`, `investigate`, `no-change`, or `blocked`. A decision is not execution evidence. A Skill with no approved change remains inventoried and assessed.
+
+## Dynamic Composition
+
+Composition is a typed handoff, not nested prompt execution. A plan names canonical `skillId` values, capability intent, dependencies, adapter identity, authority, and bounded loop limits. Cycles, unknown skills, missing adapters, authority mismatches, stale fixed points, and invalid limits fail closed. Handoffs explicitly forbid `execute-skill-md`, scope expansion, authority inheritance, and remote mutation. An `unknown` attempt ends the loop at reconciliation; retries are never implicit.
 
 ## Identity Model
 
