@@ -39,14 +39,12 @@ function assertTypedBlockers(blockers) {
   assert.ok(Array.isArray(blockers));
   assert.ok(blockers.length > 0);
   for (const blocker of blockers) {
-    assert.equal(typeof blocker.code, 'string');
-    assert.ok(blocker.code.length > 0);
-    assert.equal(typeof blocker.message, 'string');
-    assert.ok(blocker.message.length > 0);
-    assert.ok(Array.isArray(blocker.evidence));
-    assert.ok(blocker.nextAction && typeof blocker.nextAction === 'object');
-    assert.equal(typeof blocker.nextAction.type, 'string');
-    assert.equal(typeof blocker.nextAction.instruction, 'string');
+    assert.equal(typeof blocker.blockerId, 'string');
+    assert.ok(blocker.blockerId.length > 0);
+    assert.equal(typeof blocker.reason, 'string');
+    assert.ok(blocker.reason.length > 0);
+    assert.ok(Array.isArray(blocker.evidenceRefs));
+    assert.equal(typeof blocker.nextAction, 'string');
   }
   return blockers;
 }
@@ -141,8 +139,8 @@ function assertBlocked(result) {
   if (blocked.state === 'BLOCKED') {
     assert.ok(Array.isArray(blocked.prerequisiteEvidence));
   } else {
-    assert.ok(blockers.every(blocker => blocker.code === 'STALE_FIXED_POINT'));
-    assert.ok(blockers.some(blocker => /inventory[- ]digest|fixed[- ]point/i.test(blocker.message)));
+    assert.ok(blockers.every(blocker => blocker.blockerId === 'STALE_FIXED_POINT'));
+    assert.ok(blockers.some(blocker => /inventory[- ]digest|fixed[- ]point/i.test(blocker.reason)));
     assert.equal(blocked.nextAction.type, 'reinventory');
   }
   return blocked;
@@ -317,9 +315,9 @@ test('stale fixed points block planning without advancing state', t => serialize
   const stale = json(result);
   assert.equal(stale.state, 'STALE');
   const blockers = assertTypedBlockers(stale.blockers);
-  assert.ok(blockers.every(blocker => blocker.code === 'STALE_FIXED_POINT'));
-  assert.ok(blockers.some(blocker => /inventory[- ]digest/i.test(blocker.message)));
-  assert.ok(blockers.some(blocker => /fixed[- ]point/i.test(blocker.message)));
+  assert.ok(blockers.every(blocker => blocker.blockerId === 'STALE_FIXED_POINT'));
+  assert.ok(blockers.some(blocker => /inventory[- ]digest/i.test(blocker.reason)));
+  assert.ok(blockers.some(blocker => /fixed[- ]point/i.test(blocker.reason)));
   assert.equal(stale.nextAction.instruction, 'Re-run run-all to create a new fixed-point inventory.');
   assert.deepEqual(filesUnder(directory).sort(), before);
 }));
@@ -476,8 +474,8 @@ test('Wave 3 command prerequisites and stale fixed points remain fail-closed', t
   const stale = json(result);
   assert.equal(stale.state, 'STALE');
   const blockers = assertTypedBlockers(stale.blockers);
-  assert.ok(blockers.every(blocker => blocker.code === 'STALE_FIXED_POINT'));
-  assert.ok(blockers.some(blocker => /fixed[- ]point/i.test(blocker.message)));
+  assert.ok(blockers.every(blocker => blocker.blockerId === 'STALE_FIXED_POINT'));
+  assert.ok(blockers.some(blocker => /fixed[- ]point/i.test(blocker.reason)));
   assert.deepEqual(filesUnder(campaignDirectory(campaign.campaignId)).sort(), before);
 }));
 
