@@ -10,6 +10,13 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Reserved for changes after the 4.3.1 release.
+
+## [4.3.1] - 2026-12-06
+
+- Fixed release metadata validation for documentation commits after a versioned change and hardened `RELEASE_METADATA_BASE` regression coverage.
+- Aligned GitHub Release title validation and creation with the `quirk Skills v<version>` convention.
+
 - Prepared QSLP protocol 4.0.0: the lifecycle contract now governs a fixed all-canonical-skills campaign rather than an arbitrary single target. Consumers must migrate to `run-all` and treat unsupported remote, release, and post-release actions as explicit handoffs.
 
 - Fixed implementation validator branch isolation for detached and pull request CI runs.
