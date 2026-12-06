@@ -1,1 +1,21 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://skills-quirk.dev/schemas/qslp/routing.schema.json","title":"QSLP capability routing","type":"object","additionalProperties":false,"required":["protocol","schemaVersion","scope","capabilityRequests","fixedPoint","status"],"properties":{"protocol":{"const":"QSLP"},"schemaVersion":{"const":"1.0"},"scope":{"type":"object","required":["kind","skillIds","scopeDigest"]},"capabilityRequests":{"type":"array","minItems":1,"items":{"$ref":"composition.schema.json#/$defs/request"}},"fixedPoint":{"type":"object","required":["workingTreeDigest","policyDigest"]},"status":{"enum":["READY","BLOCKED","OUTCOME_UNKNOWN"]}}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/routing.schema.json",
+  "title": "QSLP capability routing",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["protocol","schemaVersion","scope","capabilityRequests","fixedPoint","status","artifactType"],
+      "properties": {
+        "artifactType": { "const": "routing" },
+        "protocol": { "const": "QSLP" },
+        "schemaVersion": { "const": "1.0" },
+        "scope": { "type": "object", "required": ["kind","skillIds","scopeDigest"] },
+        "capabilityRequests": { "type": "array", "minItems": 1, "items": { "$ref": "composition.schema.json#/$defs/request" } },
+        "fixedPoint": { "type": "object", "required": ["workingTreeDigest","policyDigest"] },
+        "status": { "enum": ["READY","BLOCKED","OUTCOME_UNKNOWN"] }
+      }
+    }
+  ]
+}

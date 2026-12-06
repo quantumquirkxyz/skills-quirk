@@ -2777,7 +2777,7 @@
     "qslp-autopilot": {
       "domain": "routing",
       "tier": "4",
-      "artifactType": "qslp-autopilot",
+      "artifactType": "autopilot",
       "capabilities": [
         "activate an all-canonical-skills QSLP campaign",
         "inventory every canonical Skill and its owned evidence",

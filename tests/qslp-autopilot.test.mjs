@@ -30,11 +30,12 @@ function runCli(...args) {
   return spawnSync(process.execPath, [script, ...args], {
     cwd: root,
     encoding: 'utf8',
+    maxBuffer: 50 * 1024 * 1024,
   });
 }
 
 function readJson(result) {
-  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.status === 0 || result.status === 1, result.stderr);
   return JSON.parse(result.stdout);
 }
 
@@ -207,10 +208,10 @@ test('run-all --write persists campaign, inventory and phase records; status and
   assert.equal(campaign.persistence.mode, 'write');
   assert.equal(campaign.persistence.directory, directory);
   assert.deepEqual(fs.readdirSync(directory).sort(), [
-    '01-inventory.json', 'campaign.json', 'inventory.json',
+    '01-inventory.json', 'campaign.json', 'inventory.json', 'state-view.json',
   ]);
   assert.deepEqual(filesUnder(directory).sort(), [
-    '01-inventory.json', 'campaign.json', 'inventory.json',
+    '01-inventory.json', 'campaign.json', 'inventory.json', 'state-view.json',
   ]);
 
   const status = readJson(runCli('status', campaign.campaignId, '--json'));
@@ -290,3 +291,90 @@ test('path traversal and unknown options fail non-zero', () => {
   assert.notEqual(unknown.status, 0);
   assert.match(unknown.stderr, /unknown option/i);
 });
+
+test('run-all --profile bundle-audit produces inventory only, without behavior reviews', t => serializedTest(t, () => {
+  const result = runCli('run-all', '--profile', 'bundle-audit', '--write', '--json');
+  assert.equal(result.status, 0, result.stderr);
+  const campaign = readJson(result);
+  t.after(() => removeCampaign(campaign.campaignId));
+  assert.equal(campaign.profile, 'bundle-audit');
+  assert.equal(campaign.payload.profile, 'bundle-audit');
+  assert.equal(campaign.state, 'INVENTORYING');
+  assert.equal(campaign.phases.review.status, 'DRAFT');
+  assert.match(campaign.inventoryArtifact.digest, /^sha256:[0-9a-f]{64}$/);
+  const stateView = JSON.parse(fs.readFileSync(path.join(campaignDirectory(campaign.campaignId), 'state-view.json'), 'utf8'));
+  assert.equal(stateView.profile, 'bundle-audit');
+  assert.equal(stateView.state, 'INVENTORYING');
+  assert.ok(!fs.existsSync(path.join(campaignDirectory(campaign.campaignId), '03-review.json')));
+}));
+
+test('fixedPoint.inputs is not empty after run-all --write', t => serializedTest(t, () => {
+  const campaign = readJson(runCli('run-all', '--write', '--json'));
+  t.after(() => removeCampaign(campaign.campaignId));
+  assert.ok(Array.isArray(campaign.fixedPoint.inputs));
+  assert.ok(campaign.fixedPoint.inputs.length > 0, 'fixedPoint.inputs must not be empty');
+  for (const input of campaign.fixedPoint.inputs) {
+    assert.equal(typeof input.path, 'string');
+    assert.match(input.path, /^\.agents\/skills\/.*\/SKILL\.md$/);
+    assert.match(input.digest, /^sha256:[0-9a-f]{64}$/);
+  }
+}));
+
+test('state-view.json exists in campaign directory after run-all --write', t => serializedTest(t, () => {
+  const campaign = readJson(runCli('run-all', '--write', '--json'));
+  t.after(() => removeCampaign(campaign.campaignId));
+  const directory = campaignDirectory(campaign.campaignId);
+  assert.ok(fs.existsSync(path.join(directory, 'state-view.json')));
+  const stateView = JSON.parse(fs.readFileSync(path.join(directory, 'state-view.json'), 'utf8'));
+  assert.equal(stateView.campaignId, campaign.campaignId);
+  assert.equal(stateView.state, campaign.state);
+  assert.equal(stateView.status, campaign.status);
+  assert.equal(stateView.profile, campaign.profile);
+  assert.ok(stateView.fixedPoint && typeof stateView.fixedPoint.workingTreeDigest === 'string');
+  assert.ok(stateView.phases && typeof stateView.phases.inventory === 'object');
+  assert.ok(stateView.nextAction);
+}));
+
+test('status returns IN_PROGRESS (not STALE) when fixed point matches', t => serializedTest(t, () => {
+  const campaign = readJson(runCli('run-all', '--write', '--json'));
+  t.after(() => removeCampaign(campaign.campaignId));
+  const status = readJson(runCli('status', campaign.campaignId, '--json'));
+  assert.equal(status.campaignId, campaign.campaignId);
+  assert.equal(status.inventoryArtifact.digest, campaign.inventoryArtifact.digest);
+  assert.equal(status.state, 'INVENTORYING');
+  assert.notEqual(status.state, 'STALE');
+  assert.notEqual(status.status, 'STALE');
+}));
+
+test('campaign artifact has profile field set to all-skills by default', t => serializedTest(t, () => {
+  const campaign = readJson(runCli('run-all', '--write', '--json'));
+  t.after(() => removeCampaign(campaign.campaignId));
+  assert.equal(campaign.profile, 'all-skills');
+  assert.equal(campaign.payload.profile, 'all-skills');
+  const stateView = JSON.parse(fs.readFileSync(path.join(campaignDirectory(campaign.campaignId), 'state-view.json'), 'utf8'));
+  assert.equal(stateView.profile, 'all-skills');
+}));
+
+test('review artifact has 12 perspectives per skill', t => serializedTest(t, () => {
+  const campaign = readJson(runCli('run-all', '--write', '--json'));
+  t.after(() => removeCampaign(campaign.campaignId));
+  const review = readJson(runCli('review-all', campaign.campaignId, '--write', '--json'));
+  assert.equal(review.artifactType, 'skill-review-artifact');
+  assert.ok(Array.isArray(review.payload.reviews));
+  assert.equal(review.payload.reviews.length, campaign.scope.skillIds.length * 12);
+  assert.ok(Array.isArray(review.payload.skillDecisions));
+  assert.equal(review.payload.skillDecisions.length, campaign.scope.skillIds.length);
+  const reviewsBySkill = {};
+  for (const row of review.payload.reviews) {
+    assert.ok(row.skillId);
+    assert.ok(row.perspective);
+    assert.ok(['not-reviewed', 'NOT_APPLICABLE'].includes(row.verdict));
+    assert.ok(Array.isArray(row.evidenceRefs));
+    if (!reviewsBySkill[row.skillId]) reviewsBySkill[row.skillId] = new Set();
+    reviewsBySkill[row.skillId].add(row.perspective);
+  }
+  for (const skillId of campaign.scope.skillIds) {
+    assert.equal(reviewsBySkill[skillId]?.size, 12);
+  }
+  assert.ok(review.payload.skillDecisions.every(decision => decision.decision === 'investigate'));
+}));

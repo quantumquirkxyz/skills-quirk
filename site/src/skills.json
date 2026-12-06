@@ -3136,7 +3136,7 @@
       "name": "qslp-autopilot",
       "category": "routing",
       "description": "Invoke the vendor-neutral QSLP protocol for every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and post-release artifacts without assuming a particular agent runtime.",
-      "version": "4",
+      "version": "5",
       "maturity": "stable",
       "risk": "high",
       "trustTier": "4",

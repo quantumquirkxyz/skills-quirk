@@ -1,1 +1,23 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://skills-quirk.dev/schemas/qslp/loop-verdict.schema.json","title":"QSLP bounded loop verdict","type":"object","additionalProperties":false,"required":["protocol","schemaVersion","campaignId","fixedPoint","attempts","retryBudget","termination","status"],"properties":{"protocol":{"const":"QSLP"},"schemaVersion":{"const":"1.0"},"campaignId":{"type":"string"},"fixedPoint":{"type":"object"},"attempts":{"type":"array"},"retryBudget":{"type":"integer","minimum":0},"termination":{"enum":["fail-closed","reconcile-before-retry","await-handoff"]},"status":{"enum":["READY","BLOCKED","OUTCOME_UNKNOWN"]}}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/loop-verdict.schema.json",
+  "title": "QSLP bounded loop verdict",
+  "allOf": [
+    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
+    {
+      "type": "object",
+      "required": ["protocol","schemaVersion","campaignId","fixedPoint","attempts","retryBudget","termination","status","artifactType"],
+      "properties": {
+        "artifactType": { "const": "loop-verdict" },
+        "protocol": { "const": "QSLP" },
+        "schemaVersion": { "const": "1.0" },
+        "campaignId": { "type": "string" },
+        "fixedPoint": { "type": "object" },
+        "attempts": { "type": "array" },
+        "retryBudget": { "type": "integer", "minimum": 0 },
+        "termination": { "enum": ["fail-closed","reconcile-before-retry","await-handoff"] },
+        "status": { "enum": ["READY","BLOCKED","OUTCOME_UNKNOWN"] }
+      }
+    }
+  ]
+}

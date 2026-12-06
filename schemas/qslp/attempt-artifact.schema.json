@@ -17,7 +17,7 @@
     "payload": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["campaignId", "attemptId", "parentAttemptId", "phase", "state", "reason", "status", "evidence", "limitations"],
+      "required": ["campaignId", "attemptId", "parentAttemptId", "phase", "state", "reason", "evidence", "limitations"],
       "properties": {
         "campaignId": { "$ref": "qslp-common.schema.json#/$defs/id" },
         "attemptId": { "$ref": "qslp-common.schema.json#/$defs/id" },
@@ -25,7 +25,6 @@
         "phase": { "type": "string", "minLength": 1 },
         "state": { "$ref": "qslp-common.schema.json#/$defs/state" },
         "reason": { "type": "string", "minLength": 1 },
-        "status": { "$ref": "qslp-common.schema.json#/$defs/status" },
         "evidence": { "type": "array", "items": { "$ref": "qslp-common.schema.json#/$defs/evidence" } },
         "limitations": { "type": "array", "items": { "type": "string" } }
       }

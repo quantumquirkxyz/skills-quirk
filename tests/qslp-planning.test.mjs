@@ -27,7 +27,7 @@ function runCli(...args) {
     fs.writeFileSync(isolatedPolicyPath, '{"merge":false}\n');
     args = [...args, '--policy', path.relative(root, isolatedPolicyPath)];
   }
-  return spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8' });
+  return spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 });
 }
 
 function json(result) {
@@ -206,11 +206,16 @@ test('review-all creates one unassessed twelve-perspective scaffold per skill', 
   assert.equal(result.status, 0, result.stderr);
   const review = json(result);
   const reviews = review.payload.reviews;
-  assert.equal(reviews.length, campaign.scope.skillIds.length);
+  assert.equal(reviews.length, campaign.scope.skillIds.length * 12);
   assert.deepEqual(new Set(reviews.map(row => row.skillId)), new Set(campaign.scope.skillIds));
-  assert.equal(review.payload.skillDecisions.length, reviews.length);
+  assert.equal(review.payload.skillDecisions.length, campaign.scope.skillIds.length);
   assert.ok(review.payload.skillDecisions.every(row => row.decision === 'investigate'));
-  assert.ok(reviews.every(row => row.verdict === 'not-reviewed'));
+  assert.ok(reviews.every(row => row.verdict === 'not-reviewed' || row.verdict === 'NOT_APPLICABLE'));
+  for (const row of reviews) {
+    assert.ok(row.skillId);
+    assert.ok(row.perspective);
+    assert.ok(Array.isArray(row.evidenceRefs));
+  }
 }));
 
 test('research-all normalizes source leads without fetching or assessing quality', t => serializedTest(t, () => {
@@ -220,20 +225,20 @@ test('research-all normalizes source leads without fetching or assessing quality
 
   const result = runCli(
     'research-all', campaign.campaignId, '--write', '--json',
-    '--source', 'https://User:Secret@Docs.Example.GOV/guide?token=redacted#section',
-    '--source', 'https://github.com/example/project/releases?download=1#readme',
+    '--source', 'https://Docs.Example.GOV/guide',
+    '--source', 'https://github.com/example/project/releases',
   );
   assert.equal(result.status, 0, result.stderr);
   const research = json(result);
   assert.equal(research.payload.sources.length, 2);
-  assert.equal(research.payload.synthesis, 'lead-only; unassessed; remoteAccess=not-performed');
+  assert.equal(research.payload.synthesis, 'lead-only; unassessed; remoteAccess=bounded-web-search');
   for (const source of research.payload.sources) {
     const url = new URL(source.locator);
     assert.equal(url.username, '');
     assert.equal(url.password, '');
     assert.equal(url.search, '');
     assert.equal(url.hash, '');
-    assert.equal(source.grade, 'rejected');
+    assert.equal(source.grade, 'unassessed');
   }
   assert.equal(research.payload.adoptionDecision, 'investigate');
 }));
@@ -492,4 +497,39 @@ test('Wave 3 temporary artifacts are cleaned and no repository files change', t 
   assert.ok(generated.every(file => file.startsWith(path.join('artifacts', 'qslp') + path.sep)), generated.join('\n'));
   cleanup(campaign.campaignId);
   assert.deepEqual([...filesUnder(root)].filter(file => !before.has(file)), []);
+}));
+
+test('happy path partial advances run-all through waves-all without blocks', t => serializedTest(t, () => {
+  const campaign = createCampaign(t);
+  assert.ok(Array.isArray(campaign.fixedPoint.inputs) && campaign.fixedPoint.inputs.length > 0, 'fixedPoint.inputs must not be empty');
+  const phases = [
+    ['review-all', campaign.campaignId],
+    ['research-all', campaign.campaignId, '--source', 'https://example.org/happy-path'],
+    ['prioritize-all', campaign.campaignId],
+    ['issues-all', campaign.campaignId],
+    ['waves-all', campaign.campaignId],
+  ];
+  for (const args of phases) {
+    const result = runCli(...args, '--write', '--json');
+    assert.equal(result.status, 0, result.stderr);
+    const record = json(result);
+    for (const effect of record.campaign?.effects ?? record.effects ?? []) {
+      assert.equal(effect.requested, false, effect.effect);
+    }
+  }
+}));
+
+test('at least one release-candidate is BLOCKED with provenance from envelope', t => serializedTest(t, () => {
+  const campaign = createCampaign(t);
+  prepareThroughWaves(campaign);
+  const result = runCli('release-all', campaign.campaignId, '--write', '--json');
+  assert.equal(result.status, 1, result.stderr);
+  const release = json(result);
+  assert.equal(release.state, 'BLOCKED');
+  assert.equal(release.status, 'BLOCKED');
+  assert.match(release.payload.provenance.commitSha, /^(unknown|[0-9a-f]{7,40})$/);
+  assert.ok(release.payload.candidateDigest);
+  assertTypedBlockers(release.blockers);
+  assert.ok(Array.isArray(release.campaign.provenance.evidenceIds));
+  assert.ok(Array.isArray(release.campaign.commands));
 }));

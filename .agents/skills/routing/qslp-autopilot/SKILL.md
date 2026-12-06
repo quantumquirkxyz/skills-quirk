@@ -3,7 +3,7 @@ name: qslp-autopilot
 description: "Invoke the vendor-neutral QSLP protocol for every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and post-release artifacts without assuming a particular agent runtime."
 category: routing
 maturity: stable
-version: 4
+version: 5
 license: MIT
 capabilities:
   - activate an all-canonical-skills QSLP campaign
@@ -60,8 +60,27 @@ risk: high
 trustTier: "4"
 maxIterations: 12
 promptVersion: "2.0"
-artifactType: qslp-autopilot
+artifactType: autopilot
 modelTier: router
+campaignProfiles:
+  - all-skills
+  - bundle-audit
+  - skill-change
+  - incident-hotfix
+  - release
+perspectives:
+  - technical/contract
+  - security/authority
+  - agentic routing
+  - compatibility/integration
+  - documentation/UX
+  - performance/cost/reliability
+  - maintainability/evolution
+  - community/adoption
+  - integrity/generated-view
+  - accessibility
+  - operational/release
+  - test/evaluation quality
 evaluators:
   - behavioral
   - regression
@@ -102,12 +121,20 @@ MCP exposure: This trustTier 4 skill is not exposed over MCP.
 - **Input:** all-skills QSLP invocation/campaign context, including repository state, policy, host capabilities, and prior campaign artifacts.
 - **Output:** schema-valid QSLP campaign/artifact envelopes and handoffs, with fixed-point, provenance, evidence, approval, and residual-unknown state.
 - **Scope:** all canonical skills only, with no arbitrary product/code target; generated views are projections and never substitute for canonical inventory.
-- **Protocol:** read and apply `docs/reference/agents/qslp-autopilot-protocol.md` before routing or executing any campaign phase; the CLI is an adapter for that protocol, not a replacement for it.
+- **Protocol:** read and apply `docs/reference/agents/qslp-unified-protocol.md` before routing or executing any campaign phase; the CLI is an adapter for that protocol, not a replacement for it.
 - **Rule:** inventory must be complete for every canonical Skill before work is decided; every Skill receives an explicit disposition.
 - **Rule:** no Skill, phase, artifact, evidence record, blocker, or unknown may be silently omitted; omissions are explicit partial, blocked, stale, or outcome-unknown states.
 - **Rule:** routing, artifacts, handoffs, and authority remain vendor-neutral and do not assume a particular agent runtime, provider, model, or tool.
 - **Rule:** scaffolded, unassessed, skipped, unavailable, failed, contradictory, stale, or unknown evidence is never represented as a false pass.
 - **Rule:** every remote effect requires explicit, effect-specific approval and reconciliation; no plan, invocation, adapter, or local approval implies remote-effect authority.
+
+## Unified Protocol Reference
+
+This skill implements the vendor-neutral **QSLP Unified Protocol**, defined at `docs/reference/agents/qslp-unified-protocol.md` (schema version `1.0`). That document is the single source of truth for QSLP campaign rules, the 21-state campaign state machine, the 12 perspectives of review, the 7 skill decisions, the 5 campaign profiles, risk-tiered review requirements, the fixed-point and evidence models, the remote effect machine, privacy and retention policy, the authority matrix, and acceptance criteria.
+
+The original protocol documents `docs/reference/agents/qslp-autopilot-protocol.md` and `docs/reference/agents/skill-lifecycle-protocol.md` are DEPRECATED and retained for historical reference only; they must not be used for new work.
+
+Before routing or executing any campaign phase, read and apply `docs/reference/agents/qslp-unified-protocol.md`. The CLI is an adapter for that protocol, not a replacement for it.
 
 ## Invocation
 
@@ -158,7 +185,11 @@ INTAKE -> INVENTORYING -> REVIEWING -> RESEARCHING -> PRIORITIZING
        -> COMPLETED
 ```
 
-Canonical states are `INTAKE`, `INVENTORYING`, `REVIEWING`, `RESEARCHING`, `PRIORITIZING`, `ISSUE_SLICING`, `DEPENDENCY_WAVES`, `IMPLEMENTING`, `VALIDATING`, `VERSIONING`, `RELEASE_READY`, `PUBLISHING`, `POST_RELEASE_VERIFYING`, `COMPLETED`, `BLOCKED`, `VALIDATION_FAILED`, `OUTCOME_UNKNOWN`, `STALE`, `ABORTED`, and `ROLLED_BACK`. Every transition records predecessor, actor, timestamp, reason, fixed-point digest, evidence IDs, and next consumer. `BLOCKED` is resumable only after the blocker is resolved, the fixed point is revalidated, and a new attempt is linked. A stale campaign must re-inventory rather than merge evidence across revisions.
+Canonical states (21): `INTAKE`, `INVENTORYING`, `REVIEWING`, `RESEARCHING`, `PRIORITIZING`, `ISSUE_SLICING`, `DEPENDENCY_WAVES`, `IMPLEMENTING`, `VALIDATING`, `VERSIONING`, `RELEASE_READY`, `PUBLISHING`, `POST_RELEASE_VERIFYING`, `COMPLETED`, `BLOCKED`, `VALIDATION_FAILED`, `OUTCOME_UNKNOWN`, `STALE`, `ABORTED`, `ROLLED_BACK`, `CAPABILITY_ROUTING`.
+
+Terminales: `COMPLETED`, `VALIDATION_FAILED`, `OUTCOME_UNKNOWN`, `STALE`, `ABORTED`, `ROLLED_BACK`. `BLOCKED` es resumable, no terminal: se reanuda solo tras resolver el bloqueador, revalidar el punto fijo y vincular un nuevo intento. `COMPLETED` unifica `COMPLETED` con `COMPLETE`. `ROLLED_BACK` puede abrir un nuevo `INTAKE`; nunca reescribe historial.
+
+Every transition records predecessor, actor, timestamp, reason, fixed-point digest, evidence IDs, and next consumer. Invalid transitions fail closed.
 
 ## Waves And Gates
 

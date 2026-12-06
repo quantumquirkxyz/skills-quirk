@@ -15,7 +15,7 @@ const artifactsRoot = path.join(root, 'artifacts', 'qslp');
 process.once('exit', () => fs.rmSync(root, { recursive: true, force: true }));
 
 function run(...args) {
-  return spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8' });
+  return spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 });
 }
 
 function json(result) {
@@ -109,10 +109,10 @@ test('reconcile creates an outcome-unknown plan, preserves identity, refuses ret
   assert.equal(effect.effectId, 'effect-wave4');
   assert.equal(effect.operationId, record.campaignId);
   assert.equal(effect.attemptId, 'attempt-wave4');
-  assert.equal(effect.state, 'OUTCOME_UNKNOWN');
+  assert.equal(effect.state, 'INTENT');
   assert.equal(effect.retry, 'forbidden');
   assert.match(reconciliation.payload.nextSafeActions[0].instruction, /do not retry or mutate/i);
-  assert.equal(reconciliation.payload.observations[0].outcome, 'OUTCOME_UNKNOWN');
+  assert.equal(reconciliation.payload.observations[0].outcome, 'INTENT');
   const added = filesUnder(root).filter(file => !before.includes(file));
   assert.deepEqual(added.filter(file => !file.startsWith(path.join('artifacts', 'qslp') + path.sep)), []);
   assert.ok(fs.existsSync(path.join(campaignDir(record.campaignId), '15-reconcile.json')));

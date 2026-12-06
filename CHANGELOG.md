@@ -8,6 +8,10 @@ This project follows semantic versioning once releases are cut:
 - `MINOR` for new skills, new validators, new scenarios, or compatible workflow extensions.
 - `PATCH` for documentation fixes, template clarifications, and non-breaking validator fixes.
 
+## [4.2.0] - 2026-12-06
+
+- Unified the vendor-neutral QSLP protocol across lifecycle, routing, implementation, release, remote-effect, risk-review, and campaign workflows, with expanded schemas, manifests, documentation, and end-to-end validation coverage.
+
 ## [4.1.1] - 2026-12-05
 
 - Synchronized release metadata across VERSION, package.json, registry.yaml, skills.json, Claude plugin manifests, README badge, and generated projections following skill-card refreshes.

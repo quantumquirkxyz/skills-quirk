@@ -11,7 +11,7 @@ When to use: Invoke the vendor-neutral QSLP protocol for every canonical Skill, 
 
 ## Deliverables
 
-- qslp-autopilot artifact
+- autopilot artifact
 
 ## Guardrails
 

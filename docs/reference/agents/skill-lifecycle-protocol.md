@@ -1,3 +1,7 @@
+# DEPRECATED — This document is replaced by docs/reference/agents/qslp-unified-protocol.md
+
+This document is DEPRECATED. All protocol rules, states, perspectives, and artifact schemas are now defined in the unified protocol at `docs/reference/agents/qslp-unified-protocol.md`. This file is retained for historical reference only. Do not use for new work.
+
 # QSLP — Quirk Skills Lifecycle Protocol
 
 **Status:** Official repository protocol

@@ -27,7 +27,7 @@ function runCli(...args) {
     ensureIsolatedPolicy();
     argv.push('--policy', path.relative(root, policyPath));
   }
-  return spawnSync(process.execPath, [script, ...argv], { cwd: root, encoding: 'utf8' });
+  return spawnSync(process.execPath, [script, ...argv], { cwd: root, encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 });
 }
 
 function runArtifact(...args) {
@@ -371,7 +371,7 @@ test('no remote effects: implement-all outcome-unknown retry forbidden; publish/
     assertEnvelope(effect);
     assert.equal(typeof effect.effectId, 'string');
     assert.ok(typeof effect.artifactType === 'string' && effect.artifactType.length > 0);
-    assert.equal(effect.payload.state, 'outcome-unknown');
+    assert.equal(effect.payload.state, 'INTENT');
     assert.equal(effect.payload.retry, 'forbidden');
     assert.ok(['createIssue','commit','push','createPR','merge','release','closeIssue'].includes(effect.payload.effectType));
     assert.equal(effect.payload.approval, null);
