@@ -22,7 +22,7 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Superseded the stray v5.0.0 line; the canonical release line remains `main` / v4.2.0.
+- Superseded the stray v5.0.0 line; the canonical release line remains `main` / v4.3.0.
 
 - Prepared QSLP protocol 4.0.0: the lifecycle contract now governs a fixed all-canonical-skills campaign rather than an arbitrary single target. Consumers must migrate to `run-all` and treat unsupported remote, release, and post-release actions as explicit handoffs.
 
@@ -33,6 +33,10 @@ This project follows semantic versioning once releases are cut:
 - Added the governed QSLP skill lifecycle protocol, read-only lifecycle CLI, and lifecycle workflow tests.
 
 - Added vendor-neutral QSLP Autopilot invocation with bounded planning, typed handoffs, safety boundaries, and recovery state.
+
+## [4.3.0] - 2026-12-06
+
+- Added adapter-bound QSLP composition execution with bounded DAG traversal, cancellation, outcome-unknown handling, research handoffs, and generated projection/lockfile synchronization.
 
 ## [3.2.2] - 2026-11-27
 
