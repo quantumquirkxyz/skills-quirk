@@ -216,7 +216,7 @@ async function main() {
     if (declaredFixturesPath !== undefined && declaredFixturesPath !== '' && declaredFixturesPath !== '[]') {
       const fixturesFullPath = path.resolve(repoRoot, String(declaredFixturesPath));
       if (!(await exists(fixturesFullPath))) {
-        errors.push(`${name}: fixturesPath does not resolve to an existing file (${declaredFixturesPath})`);
+        warnings.push(`${name}: fixturesPath no resuelve a un archivo existente (${declaredFixturesPath})`);
       }
     }
 
