@@ -257,7 +257,7 @@ test('todos los artifacts de waves 7, 8 y 9 pasan validateArtifact', () => {
 });
 
 // Versionado semver (semverBump, classifyChange y version-ledger)
-test('semverBump major via version-all: 4.1.0 -> 5.0.0 (schemas/registry surface)', () => {
+test('semverBump major via version-all: 4.3.0 -> 5.0.0 (schemas/registry surface)', () => {
   const root = makeRoot('qslp-semver-major-', true);
   fs.appendFileSync(path.join(root, 'registry.yaml'), '\n# semver major surface check\n');
   execSync('git -c user.name="qslp test" -c user.email="qslp@test" add registry.yaml', { cwd: root, stdio: 'ignore' });
@@ -267,7 +267,7 @@ test('semverBump major via version-all: 4.1.0 -> 5.0.0 (schemas/registry surface
   assert.equal(result.status, 1, `version-all expected BLOCKED exit: ${result.stderr}`);
   const ledger = out(result);
   assert.equal(ledger.artifactType, 'version-ledger');
-  assert.equal(ledger.payload.recommendation.current, '4.2.0');
+  assert.equal(ledger.payload.recommendation.current, '4.3.0');
   assert.equal(ledger.payload.recommendation.next, '5.0.0');
   assert.equal(ledger.payload.recommendation.bump, 'major');
   assert.equal(ledger.payload.recommendation.changeType, 'major');
@@ -275,7 +275,7 @@ test('semverBump major via version-all: 4.1.0 -> 5.0.0 (schemas/registry surface
   assertEnvelope(ledger);
 });
 
-test('semverBump minor via version-all: 4.1.0 -> 4.2.0 (scripts/scenarios surface)', () => {
+test('semverBump minor via version-all: 4.3.0 -> 4.4.0 (scripts/scenarios surface)', () => {
   const root = makeRoot('qslp-semver-minor-', true);
   fs.mkdirSync(path.join(root, 'scenarios'), { recursive: true });
   fs.writeFileSync(path.join(root, 'scenarios', 'ephemeral.md'), '# escenario efimero\n');
@@ -294,7 +294,7 @@ test('semverBump minor via version-all: 4.1.0 -> 4.2.0 (scripts/scenarios surfac
   assertEnvelope(ledger);
 });
 
-test('semverBump patch via version-all: 4.1.0 -> 4.1.1 (docs/tests surface)', () => {
+test('semverBump patch via version-all: 4.3.0 -> 4.3.1 (docs/tests surface)', () => {
   const root = makeRoot('qslp-semver-patch-', true);
   fs.mkdirSync(path.join(root, 'tests'), { recursive: true });
   fs.writeFileSync(path.join(root, 'tests', 'ephemeral.test.mjs'), 'import { test } from "node:test";\ntest("ephemeral", () => {});\n');
