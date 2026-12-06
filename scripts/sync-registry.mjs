@@ -4,6 +4,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { buildLockfilePlan, writeLockfilePlan } from './sync-lockfile.mjs';
 
 const repoRoot = process.cwd();
 const registryPath = path.join(repoRoot, 'registry.yaml');
@@ -61,7 +62,7 @@ async function exists(p) { try { await fs.access(p); return true; } catch { retu
 
 async function createAgentStandardAliases(skills) {
   const names = new Set();
-  let created = 0;
+  let changed = 0;
   for (const skill of skills) {
     if (names.has(skill.name)) throw new Error(`duplicate flat skill name cannot be exposed to generic agents: ${skill.name}`);
     names.add(skill.name);
@@ -75,14 +76,17 @@ async function createAgentStandardAliases(skills) {
     let current;
     try { current = await fs.lstat(linkPath); } catch (error) { if (error.code !== 'ENOENT') throw error; }
     if (!current) {
-      if (write) { await fs.symlink(target, linkPath); created++; }
+      if (write) await fs.symlink(target, linkPath);
+      changed++;
       continue;
     }
-    if (!current.isSymbolicLink() || await fs.readlink(linkPath) !== target) {
-      throw new Error(`refusing to replace non-canonical generic-agent alias: .agents/skills/${aliasName}`);
+    if (!current.isSymbolicLink()) throw new Error(`refusing to replace non-symlink generic-agent alias: .agents/skills/${aliasName}`);
+    if (await fs.readlink(linkPath) !== target) {
+      if (write) { await fs.unlink(linkPath); await fs.symlink(target, linkPath); }
+      changed++;
     }
   }
-  return created;
+  return changed;
 }
 
 const categoryMismatches = [];
@@ -130,6 +134,7 @@ async function main() {
   const registry = parseYaml(registryText);
 
   const skills = await collectSkills(agentsSkillsDir);
+  const lockPlan = await buildLockfilePlan(repoRoot);
   console.log(`[sync-registry] Discovered ${skills.length} skills`);
   if (categoryMismatches.length) {
     console.log(`[sync-registry] Category mismatches (frontmatter vs domain folder): ${categoryMismatches.length}`);
@@ -139,7 +144,7 @@ async function main() {
   }
 
   const genericAgentAliases = await createAgentStandardAliases(skills);
-  console.log(`[sync-registry] Generic-agent aliases: ${genericAgentAliases} would be created`);
+  console.log(`[sync-registry] Generic-agent aliases changed: ${genericAgentAliases}`);
 
   // Group by category
   const byCategory = {};
@@ -191,12 +196,16 @@ async function main() {
     console.log(`[sync-registry] Would write ${marketplacePath}`);
   }
 
+  const projectionPlan = [];
+  const planFile = (filePath, content) => projectionPlan.push({ path: path.relative(repoRoot, filePath), changed: true, before: null, after: content });
+  planFile(marketplacePath, JSON.stringify(marketplace, null, 2) + '\n');
+
   // Generate CATALOG.md
   const catalogLines = [
     '# Quirk Skills Catalog',
     '',
     `> Generated from ${registry.name} v${registry.bundleVersion || registry.version}`,
-    `> ${skills.length} skills across ${Object.keys(byCategory).length} categories`,
+    `> Skill count is generated dynamically from .agents/skills/**/SKILL.md across ${Object.keys(byCategory).length} categories`,
     '',
     '## Skills by Category',
     '',
@@ -222,20 +231,24 @@ async function main() {
     console.log(`[sync-registry] Would write ${catalogPath}`);
   }
 
-  // Regenerate .claude/skills/ symlinks if missing
+  projectionPlan.push({ path: 'CATALOG.md', changed: true, before: null, after: catalogLines.join('\n') + '\n' });
+
+  // Regenerate .claude/skills/ symlinks and repair drift safely.
   let symlinksCreated = 0;
   for (const skill of skills) {
     const linkPath = path.join(claudeSkillsDir, skill.name);
-    if (!(await exists(linkPath))) {
-      if (write) {
-        await fs.symlink(
-          path.relative(claudeSkillsDir, path.join(repoRoot, skill.path)),
-          linkPath
-        );
-        console.log(`[sync-registry] Created symlink .claude/skills/${skill.name} -> ${skill.path}`);
-      } else {
-        console.log(`[sync-registry] Would create symlink .claude/skills/${skill.name} -> ${skill.path}`);
-      }
+    const target = path.relative(claudeSkillsDir, path.join(repoRoot, skill.path));
+    let current;
+    try { current = await fs.lstat(linkPath); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    if (!current) {
+      if (write) await fs.symlink(target, linkPath);
+      console.log(`[sync-registry] ${write ? 'Created' : 'Would create'} symlink .claude/skills/${skill.name} -> ${skill.path}`);
+      symlinksCreated++;
+    } else if (!current.isSymbolicLink()) {
+      throw new Error(`refusing to replace non-symlink projection: .claude/skills/${skill.name}`);
+    } else if (await fs.readlink(linkPath) !== target) {
+      if (write) { await fs.unlink(linkPath); await fs.symlink(target, linkPath); }
+      console.log(`[sync-registry] ${write ? 'Repaired' : 'Would repair'} symlink .claude/skills/${skill.name} -> ${skill.path}`);
       symlinksCreated++;
     }
   }
@@ -271,6 +284,7 @@ async function main() {
   }
 
   const llmsPath = path.join(repoRoot, 'llms.txt');
+  projectionPlan.push({ path: 'llms.txt', changed: true, before: null, after: llmsLines.join('\n') + '\n' });
   if (write) {
     await fs.writeFile(llmsPath, llmsLines.join('\n') + '\n');
     console.log(`[sync-registry] Wrote ${llmsPath}`);
@@ -278,9 +292,10 @@ async function main() {
     console.log(`[sync-registry] Would write ${llmsPath}`);
   }
 
-  if (dryRun) {
-    console.log('\n[sync-registry] Dry-run complete. Re-run with --write to apply changes.');
-  }
+  if (write) await writeLockfilePlan(repoRoot, lockPlan);
+  const plan = { mode: write ? 'write' : 'dry-run', lockfile: { path: lockPlan.path, changed: lockPlan.changedFile, added: lockPlan.added, updated: lockPlan.updated, removed: lockPlan.removed }, symlinks: symlinksCreated, projections: projectionPlan.map(item => item.path), remoteEffects: false };
+  console.log(`[sync-registry] PLAN ${JSON.stringify(plan)}`);
+  if (dryRun) console.log('\n[sync-registry] Dry-run complete. Re-run with --write to apply changes.');
 }
 
 main().catch(err => {

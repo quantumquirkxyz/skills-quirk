@@ -155,7 +155,9 @@ test('inventory --json inventories all canonical skills with unique identities',
 
   const skills = inventory.payload.skills;
   assert.ok(skills.length > 0);
-  assert.equal(inventory.payload.counts.canonical, skills.length);
+  assert.equal(inventory.payload.inventory.count, skills.length);
+  assert.equal(inventory.payload.inventory.source, '.agents/skills/**/SKILL.md');
+  assert.equal(inventory.payload.counts.canonical, inventory.payload.inventory.count);
   assert.equal(new Set(skills.map(skill => skill.canonicalPath)).size, skills.length);
   for (const skill of skills) {
     assert.equal(typeof skill.canonicalPath, 'string');

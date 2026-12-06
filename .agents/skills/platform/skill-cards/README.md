@@ -1,6 +1,6 @@
 # Skill cards (generated)
 
-One Markdown card per bundle skill: 273 cards in this directory.
+One Markdown card per bundle skill; the card count is the dynamic inventory of `.agents/skills/**/SKILL.md`.
 These files and this index are GENERATED. Do not edit them by hand; regenerate with:
 
     node .agents/skills/platform/scripts/build-skill-dashboard.mjs --write
@@ -297,12 +297,12 @@ and the non-goals derived from the declared trigger.
 
 ## Totals
 
-- Skills: 273 across 37 domains.
+- Skills: dynamic count from `.agents/skills/**/SKILL.md` across 37 domains.
 - Risk: low 161, medium 101, high 11.
 - Trust tiers: 136 / 25 / 101 / 11 for tiers 1 to 4.
 - Skills with a declared side effect: 67; requiring approval: 118.
-- Behavioral fixture: 118 of 273; regression fixture: 12 of 273; routing negative controls: 13 of 273.
-- Runtime manifests: 273 present, 0 missing, 1 stale.
+- Behavioral, regression, and routing fixture coverage is reported against the dynamic inventory count.
+- Runtime manifests: coverage is reported against the dynamic inventory count.
 
 Legend - fixtures: `beh` behavioral, `reg` regression, `neg` routing negative controls, `-` none.
 Manifest: `ok` fresh, `stale` behind its `SKILL.md` frontmatter hash, `missing` not generated.

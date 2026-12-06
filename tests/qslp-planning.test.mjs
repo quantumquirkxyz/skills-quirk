@@ -231,7 +231,7 @@ test('research-all normalizes source leads without fetching or assessing quality
   assert.equal(result.status, 0, result.stderr);
   const research = json(result);
   assert.equal(research.payload.sources.length, 2);
-  assert.equal(research.payload.synthesis, 'lead-only; unassessed; remoteAccess=bounded-web-search');
+  assert.equal(research.payload.synthesis, 'lead-only; unassessed; remoteAccess=not-performed');
   for (const source of research.payload.sources) {
     const url = new URL(source.locator);
     assert.equal(url.username, '');
@@ -239,6 +239,8 @@ test('research-all normalizes source leads without fetching or assessing quality
     assert.equal(url.search, '');
     assert.equal(url.hash, '');
     assert.equal(source.grade, 'unassessed');
+    assert.equal(source.fetched, false);
+    assert.equal(source.remoteAccess, 'not-performed');
   }
   assert.equal(research.payload.adoptionDecision, 'investigate');
 }));

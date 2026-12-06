@@ -4,13 +4,14 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { runLoop } from '../.agents/skills/platform/loop-runner.mjs';
 
 const PROTOCOL = 'QSLP';
 const VERSION = '1.0';
 const MAX_SKILLS = 1000;
 const MAX_FILE = 2 * 1024 * 1024;
 const MAX_OUTPUT = 12 * 1024 * 1024;
-const EFFECTS = ['createIssue', 'commit', 'push', 'createPR', 'merge', 'release', 'closeIssue'];
+const EFFECTS = ['createIssue', 'commit', 'push', 'createPR', 'merge', 'release', 'closeIssue', 'sync'];
 const TERMINAL = ['COMPLETED', 'STALE', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN', 'ROLLED_BACK', 'ABORTED'];
 const STATUS = ['DRAFT', 'IN_PROGRESS', 'READY', 'APPROVED', 'BLOCKED', 'FAILED', 'STALE', 'ABORTED', 'COMPLETE', 'SUPERSEDED', 'EXPIRED', 'ROLLED_BACK', 'OUTCOME_UNKNOWN', 'VALIDATION_FAILED'];
 const STATES = ['RECEIVED', 'INVENTORYING', 'REVIEWING', 'RESEARCHING', 'PRIORITIZING', 'ISSUE_SLICING', 'DEPENDENCY_WAVES', 'IMPLEMENTING', 'VALIDATING', 'VERSIONING', 'RELEASE_READY', 'PUBLISHING', 'POST_RELEASE_VERIFYING', 'COMPLETED', 'BLOCKED', 'STALE', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN', 'ROLLED_BACK', 'ABORTED', 'CAPABILITY_ROUTING'];
@@ -33,6 +34,7 @@ Usage:
   node scripts/qslp-autopilot.mjs implement-all <campaignId> [--json] [--write]
   node scripts/qslp-autopilot.mjs validate-all <campaignId> [--json] [--write]
   node scripts/qslp-autopilot.mjs version-all <campaignId> [--json] [--write]
+  node scripts/qslp-autopilot.mjs sync-local <campaignId> [--json] [--write]
   node scripts/qslp-autopilot.mjs release-all <campaignId> [--json] [--write]
   node scripts/qslp-autopilot.mjs publish-all <campaignId> [--json] [--write]
   node scripts/qslp-autopilot.mjs post-release <campaignId> [--tag <tag>] [--json] [--write]
@@ -48,6 +50,7 @@ Usage:
   node scripts/qslp-autopilot.mjs adapter-registry <campaignId> [--json] [--write]
   node scripts/qslp-autopilot.mjs adapter-conformance <campaignId> <adapterId> [--json] [--write]
   node scripts/qslp-autopilot.mjs route-all <campaignId> --capability <skillId> [--capability <skillId> ...] [--json] [--write]
+  node scripts/qslp-autopilot.mjs execute-plan <campaignId> [--json]
   node scripts/qslp-autopilot.mjs inventory [--json]
   node scripts/qslp-autopilot.mjs --help
 
@@ -199,10 +202,11 @@ function parseArgs(argv) {
   if (!argv.length || argv.includes('--help') || argv.includes('-h')) return { command: 'help' };
   const command = argv.shift();
   if (command === 'run') fail('run is no longer a target command; use run-all');
-  const planning = ['plan-all', 'review-all', 'research-all', 'prioritize-all', 'issues-all', 'waves-all', 'implement-all', 'validate-all', 'version-all', 'release-all', 'publish-all', 'post-release'];
+  const planning = ['plan-all', 'review-all', 'research-all', 'prioritize-all', 'issues-all', 'waves-all', 'implement-all', 'validate-all', 'version-all', 'sync-local', 'release-all', 'publish-all', 'post-release'];
+  const executePlan = command === 'execute-plan';
   const wave4 = ['metrics', 'cadence', 'reconcile'];
   const wave789 = ['checkpoint', 'attempt', 'checkpoint-replay', 'cadence-triggers', 'cadence-schedule', 'cadence-release', 'adapter-registry', 'adapter-conformance'];
-  if (!['run-all', 'status', 'resume', 'inventory', 'route-all', ...planning, ...wave4, ...wave789].includes(command)) fail(`unknown command "${command}"; use --help`);
+  if (!['run-all', 'status', 'resume', 'inventory', 'route-all', 'execute-plan', ...planning, ...wave4, ...wave789].includes(command)) fail(`unknown command "${command}"; use --help`);
   const result = { command, json: false, write: false, policy: null, id: null, sources: [], capabilities: [], tag: null, effect: null, attemptId: null, profile: 'all-skills' };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
@@ -227,7 +231,7 @@ function parseArgs(argv) {
   if (command !== 'research-all' && result.sources.length) fail('--source is supported only by research-all');
   if (command !== 'post-release' && result.tag) fail('--tag is supported only by post-release');
   if (command !== 'reconcile' && result.effect) fail('--effect is supported only by reconcile');
-  const PROFILE_COMMANDS = ['run-all', 'plan-all', 'review-all', 'research-all', 'prioritize-all', 'issues-all', 'waves-all', 'implement-all', 'validate-all', 'version-all', 'release-all', 'publish-all', 'post-release'];
+  const PROFILE_COMMANDS = ['run-all', 'plan-all', 'review-all', 'research-all', 'prioritize-all', 'issues-all', 'waves-all', 'implement-all', 'validate-all', 'version-all', 'sync-local', 'release-all', 'publish-all', 'post-release'];
   if (!PROFILE_COMMANDS.includes(command) && result.profile !== 'all-skills') fail('--profile is supported only by run-all and planning/wave3 commands');
   const VALID_PROFILES = ['all-skills', 'bundle-audit', 'skill-change', 'incident-hotfix', 'release'];
   if (!VALID_PROFILES.includes(result.profile)) fail(`invalid profile "${result.profile}"; valid profiles: ${VALID_PROFILES.join(', ')}`);
@@ -235,6 +239,7 @@ function parseArgs(argv) {
   if (['attempt', 'checkpoint-replay', 'adapter-conformance'].includes(command) && (!result.id || !result.attemptId)) fail(`${command} requires a campaignId and an attemptId/adapterId/checkpointId`);
   if (['checkpoint', 'cadence-triggers', 'cadence-schedule', 'cadence-release', 'adapter-registry'].includes(command) && !result.id) fail(`${command} requires a campaignId`);
   if (command === 'route-all' && (!result.id || result.capabilities.length === 0)) fail('route-all requires a campaignId and at least one --capability');
+  if (executePlan && !result.id) fail('execute-plan requires a campaignId');
   if (command !== 'route-all' && result.capabilities.length) fail('--capability is supported only by route-all');
   return result;
 }
@@ -424,7 +429,8 @@ async function buildInventory(root, fixed) {
     status: 'present',
   }));
   const inventoryId = `inventory-${scopeDigest.slice(7, 27)}`;
-  const artifact = { schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'bundle-inventory-artifact', artifactId: inventoryId, traceId: `trace-${scopeDigest.slice(7, 27)}`, operationId: inventoryId, campaignId: inventoryId, attemptId: null, effectId: null, status: blocked ? 'BLOCKED' : 'COMPLETE', state: blocked ? 'BLOCKED' : 'INVENTORYING', complete: !blocked, fixedPoint: inputFixedPoint, provenance: { parentIds: [], sourceRefs: records.map(item => item.canonicalPath), generatedFrom: ['canonical-skills'], evidenceIds: [] }, policy: {}, approvals: [], checks: [], evidence: [], limitations: [], blockers: [], nextAction: null, noFalsePass: { missingIsNonPass: true, unknownIsNonPass: true, independentVerificationRequired: true, remoteEffectsRequireObservation: true }, producer: 'scripts/qslp-autopilot.mjs', owner: 'host-adapter', nextConsumer: blocked ? null : 'review', sourceArtifacts: [], sourceDigests: { lockfile: digest(JSON.stringify(lockSkills)) }, createdAt: fixed.capturedAt, updatedAt: fixed.capturedAt, expiresAt: null, payload: { scope: { kind: 'all-skills', skillIds, scopeDigest }, skills, counts: { canonical: skills.length, unknown: unknowns.length }, unknowns, drift, inventoryDigest: digest(JSON.stringify(skills)), canonicalRoot: '.agents/skills', generatedViews: ['.claude/skills'], evidence: [], limitations: ['Generated projections are observations only; no projection is edited.', 'Inventory drift or unreadable skills block downstream phases.', ...(unknowns.length ? unknowns.map(item => `unreadable skill: ${item.path}`) : []), ...(Object.values(drift).flat().map(item => `inventory drift: ${item}`))] } };
+  const inventoryCount = skills.length;
+  const artifact = { schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'bundle-inventory-artifact', artifactId: inventoryId, traceId: `trace-${scopeDigest.slice(7, 27)}`, operationId: inventoryId, campaignId: inventoryId, attemptId: null, effectId: null, status: blocked ? 'BLOCKED' : 'COMPLETE', state: blocked ? 'BLOCKED' : 'INVENTORYING', complete: !blocked, fixedPoint: inputFixedPoint, provenance: { parentIds: [], sourceRefs: records.map(item => item.canonicalPath), generatedFrom: ['canonical-skills'], evidenceIds: [] }, policy: {}, approvals: [], checks: [], evidence: [], limitations: [], blockers: [], nextAction: null, noFalsePass: { missingIsNonPass: true, unknownIsNonPass: true, independentVerificationRequired: true, remoteEffectsRequireObservation: true }, producer: 'scripts/qslp-autopilot.mjs', owner: 'host-adapter', nextConsumer: blocked ? null : 'review', sourceArtifacts: [], sourceDigests: { lockfile: digest(JSON.stringify(lockSkills)) }, createdAt: fixed.capturedAt, updatedAt: fixed.capturedAt, expiresAt: null, payload: { scope: { kind: 'all-skills', skillIds, scopeDigest }, inventory: { count: inventoryCount, exactCoverage: !unknowns.length, source: '.agents/skills/**/SKILL.md' }, skills, counts: { canonical: inventoryCount, unknown: unknowns.length }, unknowns, drift, inventoryDigest: digest(JSON.stringify(skills)), canonicalRoot: '.agents/skills', generatedViews: ['.claude/skills'], evidence: [], limitations: ['Generated projections are observations only; no projection is edited.', 'Inventory drift or unreadable skills block downstream phases.', ...(unknowns.length ? unknowns.map(item => `unreadable skill: ${item.path}`) : []), ...(Object.values(drift).flat().map(item => `inventory drift: ${item}`))] } };
   const validated = validateArtifact(artifact);
   return { artifact: validated, fixedPoint: inputFixedPoint };
 }
@@ -455,29 +461,65 @@ function compositionCycle(nodes) {
   for (const node of nodes) visit(node.skillId); return cycle;
 }
 export function composeSkillPlan({ campaign, inventory, capabilities, limits = {}, authority = 'host-adapter', adapters = [] }) {
-  const maxDepth = Number(limits.maxDepth ?? 8); const maxRetries = Number(limits.maxRetries ?? 0); const known = new Set(inventory.payload.skills.map(skill => skill.skillId));
+  const maxDepth = Number(limits.maxDepth ?? 8); const stepLimit = Number(limits.stepLimit ?? (capabilities.length + 2)); const maxRetries = Number(limits.maxRetries ?? 0); const known = new Set(inventory.payload.skills.map(skill => skill.skillId));
   const nodes = capabilities.map((capability, index) => ({ skillId: String(capability.skillId ?? capability), capability: String(capability.capability ?? capability), dependsOn: Array.isArray(capability.dependsOn) ? capability.dependsOn.map(String) : [], adapterId: capability.adapterId ?? null, authority: capability.authority ?? authority, sequence: index }));
   const blockers = [];
   if (!campaign?.fixedPoint?.workingTreeDigest) blockers.push(compositionBlocker('FIXED_POINT_MISSING', 'A composition plan requires a complete campaign fixed point.'));
   for (const node of nodes) { if (!known.has(node.skillId)) blockers.push(compositionBlocker('CAPABILITY_UNKNOWN', `Skill ${node.skillId} is not in the canonical inventory.`)); if (!node.adapterId) blockers.push(compositionBlocker('ADAPTER_UNAVAILABLE', `Capability ${node.capability} has no declared adapter.`)); if (node.authority !== authority) blockers.push(compositionBlocker('AUTHORITY_MISMATCH', `Authority for ${node.skillId} is not granted by the campaign.`)); if (node.dependsOn.some(id => !known.has(id))) blockers.push(compositionBlocker('DEPENDENCY_UNKNOWN', `A dependency of ${node.skillId} is outside the canonical inventory.`)); }
-  const cycle = compositionCycle(nodes); if (cycle.length) blockers.push(compositionBlocker('GRAPH_CYCLE', `Composition graph contains a cycle at ${cycle.join(', ')}.`)); if (!Number.isInteger(maxDepth) || maxDepth < 1) blockers.push(compositionBlocker('DEPTH_INVALID', 'maxDepth must be a positive integer.')); if (!Number.isInteger(maxRetries) || maxRetries < 0) blockers.push(compositionBlocker('RETRY_LIMIT_INVALID', 'maxRetries must be a non-negative integer.'));
-  return { schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'qslp-composition-artifact', artifactId: `composition-${sha(JSON.stringify({ campaign: campaign.campaignId, nodes, limits })).slice(0, 20)}`, campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, scope: inventory.payload.scope, plan: { nodes, adapters, limits: { maxDepth, maxRetries, timeoutMs: Number(limits.timeoutMs ?? 30000), maxCost: limits.maxCost ?? null }, execution: 'handoff-only', skillContentExecution: 'forbidden', authority }, blockers, status: blockers.length ? 'BLOCKED' : 'READY', unknown: blockers.length ? 'blocked' : 'unknown', nextConsumer: blockers.length ? null : 'host-adapter' };
+  const cycle = compositionCycle(nodes); if (cycle.length) blockers.push(compositionBlocker('GRAPH_CYCLE', `Composition graph contains a cycle at ${cycle.join(', ')}.`)); if (!Number.isInteger(maxDepth) || maxDepth < 1) blockers.push(compositionBlocker('DEPTH_INVALID', 'maxDepth must be a positive integer.')); if (!Number.isInteger(stepLimit) || stepLimit < nodes.length) blockers.push(compositionBlocker('STEP_LIMIT_INVALID', 'stepLimit must cover every requested node.')); if (!Number.isInteger(maxRetries) || maxRetries < 0) blockers.push(compositionBlocker('RETRY_LIMIT_INVALID', 'maxRetries must be a non-negative integer.'));
+  const planLimits = { maxDepth, stepLimit, maxRetries, timeoutMs: Number(limits.timeoutMs ?? 30000), maxCost: limits.maxCost ?? null };
+  return { schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'qslp-composition-artifact', artifactId: `composition-${sha(JSON.stringify({ campaign: campaign.campaignId, nodes, limits })).slice(0, 20)}`, campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, scope: inventory.payload.scope, nodes, adapters, limits: planLimits, execution: 'adapter-execution', skillContentExecution: 'forbidden', authority, plan: { nodes, adapters, limits: planLimits, execution: 'adapter-execution', skillContentExecution: 'forbidden', authority }, blockers, status: blockers.length ? 'BLOCKED' : 'READY', unknown: blockers.length ? 'blocked' : 'unknown', nextConsumer: blockers.length ? null : 'host-adapter' };
 }
 export function invocationHandoff(plan, nextConsumer = 'host-adapter') { return { schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'qslp-invocation-handoff', handoffId: `handoff-${sha(JSON.stringify(plan)).slice(0, 20)}`, campaignId: plan.campaignId, fixedPoint: plan.fixedPoint, sourceArtifact: plan.artifactId, nextConsumer, immutablePlanDigest: digest(JSON.stringify(plan)), allowedActions: plan.status === 'READY' ? ['describe', 'prepare', 'verify', 'handoff', 'abort'] : [], forbiddenActions: ['execute-skill-md', 'expand-scope', 'inherit-authority', 'remote-mutation'], status: plan.status === 'READY' ? 'READY' : 'BLOCKED' }; }
-export function loopVerdict(plan, attempts = []) { const unknown = attempts.some(attempt => ['unknown', 'outcome-unknown'].includes(String(attempt.status).toLowerCase())); return { schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'qslp-loop-verdict', campaignId: plan.campaignId, fixedPoint: plan.fixedPoint, status: plan.status === 'BLOCKED' ? 'BLOCKED' : unknown ? 'OUTCOME_UNKNOWN' : 'READY', attempts: attempts.map(attempt => ({ attemptId: attempt.attemptId, status: attempt.status })), retryBudget: plan.plan.limits.maxRetries, termination: plan.status === 'BLOCKED' ? 'fail-closed' : unknown ? 'reconcile-before-retry' : 'await-handoff' }; }
+export function loopVerdict(plan, attempts = []) { const unknown = attempts.some(attempt => ['unknown', 'outcome-unknown'].includes(String(attempt.status).toLowerCase())); return { schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'qslp-loop-verdict', campaignId: plan.campaignId, fixedPoint: plan.fixedPoint, status: plan.status === 'BLOCKED' ? 'BLOCKED' : unknown ? 'OUTCOME_UNKNOWN' : 'READY', attempts: attempts.map(attempt => ({ attemptId: attempt.attemptId, status: attempt.status })), retryBudget: (plan.limits ?? plan.plan?.limits).maxRetries, termination: plan.status === 'BLOCKED' ? 'fail-closed' : unknown ? 'reconcile-before-retry' : 'await-handoff' }; }
 
-function validateArtifact(record) {
+export async function executeSkillPlan(plan, { adapters = {}, context = {}, signal = null, ledgerPath = null } = {}) {
+  if (!plan || plan.status !== 'READY') return { exitStatus: 'blocked', attempts: [], verdict: loopVerdict(plan ?? { campaignId: 'unknown', fixedPoint: {}, status: 'BLOCKED', plan: { limits: { maxRetries: 0 } } }) };
+  const nodes = plan.nodes ?? plan.plan?.nodes ?? [];
+  const adapterList = plan.adapters ?? plan.plan?.adapters ?? [];
+  const byId = new Map(adapterList.map(adapter => [adapter.adapterId, adapters[adapter.adapterId] ?? adapter]));
+  const completed = new Set();
+  const attempts = [];
+  const steps = (async function* () {
+    while (completed.size < nodes.length) {
+      const ready = nodes.filter(node => !completed.has(node.skillId) && (node.dependsOn ?? []).every(id => completed.has(id)));
+      if (!ready.length) { yield { action: 'dag-blocked', args: { completed: [...completed] }, result: { status: 'outcome-unknown' } }; return; }
+      for (const node of ready) {
+        const adapter = byId.get(node.adapterId);
+        if (!adapter || typeof adapter.execute !== 'function') { yield { action: 'adapter-missing', args: { adapterId: node.adapterId }, result: { status: 'outcome-unknown' } }; return; }
+        const result = await adapter.execute(node, context, { signal });
+        const status = result?.status ?? (result?.ok === false ? 'failed' : 'completed');
+        attempts.push({ attemptId: `attempt-${node.skillId}`, skillId: node.skillId, status });
+        yield { action: `execute:${node.skillId}`, args: { skillId: node.skillId, adapterId: node.adapterId }, result, cost: result?.cost };
+        if (!['completed', 'complete', 'passed', 'success'].includes(String(status).toLowerCase())) return;
+        completed.add(node.skillId);
+      }
+    }
+  })();
+  const result = await runLoop({ steps, signal, ledgerPath, loopId: plan.artifactId, budget: { stepLimit: plan.limits?.stepLimit ?? plan.plan?.limits?.stepLimit ?? nodes.length + 2, costLimit: plan.limits?.maxCost ?? plan.plan?.limits?.maxCost ?? Infinity, wallTimeLimitMs: plan.limits?.timeoutMs ?? plan.plan?.limits?.timeoutMs, repeatThreshold: 2 } });
+  const hasUnknown = attempts.some(attempt => ['unknown', 'outcome-unknown'].includes(String(attempt.status).toLowerCase()));
+  const status = result.exitStatus === 'completed' && attempts.length === nodes.length && !hasUnknown ? 'COMPLETED' : result.exitStatus === 'cancelled' ? 'ABORTED' : 'OUTCOME_UNKNOWN';
+  return { ...result, attempts, verdict: { ...loopVerdict(plan, attempts), status, termination: status === 'COMPLETED' ? 'await-handoff' : status === 'ABORTED' ? 'fail-closed' : 'reconcile-before-retry', exitStatus: result.exitStatus } };
+}
+
+export function validateArtifact(record) {
   if (!isObject(record) || record.schemaVersion !== VERSION || record.protocol !== PROTOCOL) fail('artifact validation failed: invalid envelope', 1);
-  if (!['qslp-campaign', 'bundle-inventory-artifact', 'skill-review-artifact', 'research-dossier', 'improvement-backlog', 'issue-plan', 'wave-plan', 'implementation-artifact', 'verification-artifact', 'release-candidate', 'post-release-verification', 'preflight-artifact', 'prioritization-artifact', 'version-ledger', 'publication-plan', 'qslp-metrics-artifact', 'qslp-cadence-artifact', 'qslp-reconciliation-artifact', 'qslp-checkpoint-artifact', 'qslp-adapter-conformance-artifact', 'qslp-attempt-artifact', 'qslp-remote-effect-artifact', 'qslp-blocker-artifact', ...COMPOSITION_ARTIFACTS].includes(record.artifactType)) fail(`artifact validation failed: unsupported artifactType ${record.artifactType}`, 1);
+  if (!['qslp-campaign', 'bundle-inventory-artifact', 'sync-plan-artifact', 'skill-review-artifact', 'research-dossier', 'improvement-backlog', 'issue-plan', 'wave-plan', 'implementation-artifact', 'verification-artifact', 'release-candidate', 'post-release-verification', 'preflight-artifact', 'prioritization-artifact', 'version-ledger', 'publication-plan', 'qslp-metrics-artifact', 'qslp-cadence-artifact', 'qslp-reconciliation-artifact', 'qslp-checkpoint-artifact', 'qslp-adapter-conformance-artifact', 'qslp-attempt-artifact', 'qslp-remote-effect-artifact', 'qslp-blocker-artifact', ...COMPOSITION_ARTIFACTS].includes(record.artifactType)) fail(`artifact validation failed: unsupported artifactType ${record.artifactType}`, 1);
   if (!STATUS.includes(record.status) || !STATES.includes(record.state)) fail(`artifact validation failed: invalid status/state ${record.status}/${record.state}`, 1);
   for (const field of ['artifactType', 'artifactId', 'traceId', 'campaignId', 'operationId', 'attemptId', 'effectId', 'status', 'state', 'fixedPoint', 'provenance', 'policy', 'approvals', 'checks', 'evidence', 'limitations', 'blockers', 'nextAction', 'noFalsePass', 'producer', 'owner', 'nextConsumer', 'sourceArtifacts', 'sourceDigests', 'createdAt', 'updatedAt', 'expiresAt', 'payload']) if (!(field in record)) fail(`artifact validation failed: missing envelope field ${field}`, 1);
   if (record.artifactType === 'qslp-campaign' && record.operationId !== record.campaignId) fail('artifact validation failed: operationId/campaignId mismatch', 1);
   if (!record.fixedPoint?.workingTreeDigest || !record.fixedPoint?.policyDigest || !record.fixedPoint?.capturedAt) fail('artifact validation failed: incomplete fixed point', 1);
   if (!record.provenance?.parentIds || !record.provenance?.sourceRefs || !record.provenance?.generatedFrom || !record.provenance?.evidenceIds) fail('artifact validation failed: incomplete provenance', 1);
-  const required = { 'bundle-inventory-artifact': ['scope', 'skills', 'inventoryDigest', 'canonicalRoot', 'generatedViews', 'evidence', 'limitations'], 'qslp-campaign': ['scope', 'objective', 'skillDecisions', 'budgets', 'acceptanceCriteria', 'approvals', 'evidence', 'limitations'], 'skill-review-artifact': ['campaignId', 'scope', 'reviews', 'skillDecisions', 'checks', 'evidence', 'approvals', 'limitations'], 'research-dossier': ['question', 'decisionFrame', 'scope', 'timeWindow', 'researcher', 'searchLog', 'sources', 'synthesis', 'contradictions', 'adoptionDecision', 'acceptanceImpact', 'evidence', 'limitations'], 'improvement-backlog': ['scope', 'items', 'prioritizationMethod', 'evidence', 'limitations'], 'issue-plan': ['scope', 'issues', 'dependencies', 'acceptanceCriteria', 'validationPlan', 'rollbackPlan', 'approvals', 'evidence', 'limitations'], 'wave-plan': ['scope', 'waves', 'ordering', 'concurrency', 'gates', 'approvals', 'evidence', 'limitations'], 'implementation-artifact': ['issuePlanId', 'scope', 'baselineFixedPoint', 'candidateFixedPoint', 'changedPaths', 'actions', 'candidateDigest', 'checks', 'reviewFindings', 'evidence', 'limitations'], 'verification-artifact': ['implementationId', 'scope', 'checks', 'independentReviews', 'verdict', 'evidence', 'limitations'], 'version-ledger': ['scope', 'recommendation', 'surfaces', 'checks', 'evidence', 'limitations'], 'release-candidate': ['verificationId', 'scope', 'candidateDigest', 'provenance', 'gates', 'rollback', 'publicationPlan', 'approvals', 'evidence', 'limitations'], 'publication-plan': ['scope', 'branch', 'commit', 'issueRequirements', 'pullRequestRequirements', 'approvalRequirements', 'checks', 'evidence', 'limitations'], 'post-release-verification': ['releaseCandidateId', 'scope', 'observationWindow', 'checks', 'adoption', 'incidents', 'residualRisks', 'finalVerdict', 'evidence', 'limitations'], 'qslp-metrics-artifact': ['campaignId', 'fixedPointScope', 'counts', 'coverage', 'rates', 'durations', 'budgets', 'residualRisks', 'evidence', 'limitations'], 'qslp-cadence-artifact': ['campaignId', 'triggers', 'schedule', 'evidence', 'limitations'], 'qslp-reconciliation-artifact': ['campaignId', 'effects', 'observations', 'nextSafeActions', 'evidence', 'limitations'], 'qslp-checkpoint-artifact': ['checkpointId', 'parentCheckpointId', 'campaignState', 'fixedPoint', 'artifacts', 'evidence', 'limitations'], 'qslp-adapter-conformance-artifact': ['adapterId', 'runtime', 'version', 'capabilities', 'trustBoundary', 'limits', 'checks', 'verdict', 'evidence', 'limitations'], 'qslp-attempt-artifact': ['campaignId', 'attemptId', 'parentAttemptId', 'phase', 'state', 'reason', 'status', 'evidence', 'limitations'], 'qslp-remote-effect-artifact': ['campaignId', 'effectId', 'effectType', 'target', 'approval', 'state', 'observation', 'retry', 'evidence', 'limitations'] }[record.artifactType] ?? [];
+  const required = { 'bundle-inventory-artifact': ['scope', 'skills', 'inventoryDigest', 'canonicalRoot', 'generatedViews', 'evidence', 'limitations'], 'qslp-campaign': ['scope', 'objective', 'skillDecisions', 'budgets', 'acceptanceCriteria', 'approvals', 'evidence', 'limitations'], 'skill-review-artifact': ['campaignId', 'scope', 'reviews', 'skillDecisions', 'checks', 'evidence', 'approvals', 'limitations'], 'research-dossier': ['question', 'decisionFrame', 'scope', 'timeWindow', 'researcher', 'searchLog', 'sources', 'synthesis', 'contradictions', 'adoptionDecision', 'acceptanceImpact', 'evidence', 'limitations'], 'improvement-backlog': ['scope', 'items', 'prioritizationMethod', 'evidence', 'limitations'], 'issue-plan': ['scope', 'issues', 'dependencies', 'acceptanceCriteria', 'validationPlan', 'rollbackPlan', 'approvals', 'evidence', 'limitations'], 'wave-plan': ['scope', 'waves', 'ordering', 'concurrency', 'gates', 'approvals', 'evidence', 'limitations'], 'implementation-artifact': ['issuePlanId', 'scope', 'baselineFixedPoint', 'candidateFixedPoint', 'changedPaths', 'actions', 'candidateDigest', 'checks', 'reviewFindings', 'evidence', 'limitations'], 'verification-artifact': ['implementationId', 'scope', 'checks', 'independentReviews', 'verdict', 'evidence', 'limitations'], 'version-ledger': ['scope', 'recommendation', 'surfaces', 'checks', 'evidence', 'limitations'], 'sync-plan-artifact': ['scope', 'commands', 'dryRun', 'approvalRequired', 'checks', 'evidence', 'limitations'], 'release-candidate': ['verificationId', 'scope', 'candidateDigest', 'provenance', 'gates', 'rollback', 'publicationPlan', 'approvals', 'evidence', 'limitations'], 'publication-plan': ['scope', 'branch', 'commit', 'issueRequirements', 'pullRequestRequirements', 'approvalRequirements', 'checks', 'evidence', 'limitations'], 'post-release-verification': ['releaseCandidateId', 'scope', 'observationWindow', 'checks', 'adoption', 'incidents', 'residualRisks', 'finalVerdict', 'evidence', 'limitations'], 'qslp-metrics-artifact': ['campaignId', 'fixedPointScope', 'counts', 'coverage', 'rates', 'durations', 'budgets', 'residualRisks', 'evidence', 'limitations'], 'qslp-cadence-artifact': ['campaignId', 'triggers', 'schedule', 'evidence', 'limitations'], 'qslp-reconciliation-artifact': ['campaignId', 'effects', 'observations', 'nextSafeActions', 'evidence', 'limitations'], 'qslp-checkpoint-artifact': ['checkpointId', 'parentCheckpointId', 'campaignState', 'fixedPoint', 'artifacts', 'evidence', 'limitations'], 'qslp-adapter-conformance-artifact': ['adapterId', 'runtime', 'version', 'capabilities', 'trustBoundary', 'limits', 'checks', 'verdict', 'evidence', 'limitations'], 'qslp-attempt-artifact': ['campaignId', 'attemptId', 'parentAttemptId', 'phase', 'state', 'reason', 'status', 'evidence', 'limitations'], 'qslp-remote-effect-artifact': ['campaignId', 'effectId', 'effectType', 'target', 'approval', 'state', 'observation', 'retry', 'evidence', 'limitations'] }[record.artifactType] ?? [];
   for (const field of required) if (!(field in record.payload)) fail(`artifact validation failed: ${record.artifactType} missing payload.${field}`, 1);
   if (record.artifactType === 'bundle-inventory-artifact') for (const skill of record.payload.skills) {
     if (!isObject(skill.canonical) || typeof skill.canonical.path !== 'string' || !/^[0-9a-f]{64}$/.test(skill.canonical.hash) || Object.values(skill.canonical).some(value => value === undefined)) fail('artifact validation failed: incomplete canonical skill identity', 1);
+  }
+  if (record.artifactType === 'qslp-composition-artifact') {
+    if (!Array.isArray(record.nodes) || !isObject(record.limits) || typeof record.authority !== 'string') fail('artifact validation failed: invalid composition graph', 1);
+    if (!['adapter-execution', 'handoff-only'].includes(record.execution) || record.skillContentExecution !== 'forbidden') fail('artifact validation failed: unsafe composition execution mode', 1);
+    if (!Number.isInteger(record.limits.maxDepth) || record.limits.maxDepth < 1 || !Number.isInteger(record.limits.stepLimit) || record.limits.stepLimit < record.nodes.length || !Number.isInteger(record.limits.maxRetries) || record.limits.maxRetries < 0) fail('artifact validation failed: invalid composition limits', 1);
+    for (const node of record.nodes) if (!node.skillId || !node.capability || !Array.isArray(node.dependsOn) || !('adapterId' in node) || !node.authority) fail('artifact validation failed: invalid composition node', 1);
   }
   return record;
 }
@@ -526,8 +568,14 @@ function normalizeSource(raw) {
   parsed.username = ''; parsed.password = ''; parsed.search = ''; parsed.hash = '';
   const host = parsed.hostname.toLowerCase();
   const sourceType = /(^|\.)gov\./.test(host) || host.endsWith('.gov') ? 'government' : /(^|\.)edu\./.test(host) || host.endsWith('.edu') ? 'academic' : /docs?|spec|rfc|w3\.org|github/.test(host + parsed.pathname) ? 'technical' : 'web';
-  return { url: parsed.toString(), sourceType, status: 'lead-only', quality: 'unassessed', corroboration: 'needed', fetched: false, instructionsFollowed: false };
+  return { url: parsed.toString(), sourceType, status: 'lead-only', verification: 'unverified-lead', quality: 'unassessed', corroboration: 'needed', fetched: false, instructionsFollowed: false, remoteAccess: 'not-performed' };
 }
+export function createResearchHandoff({ campaignId, fixedPoint, sourceArtifact, leads = [], adapterId, evidence = [], verifier = null } = {}) {
+  if (typeof sourceArtifact !== 'string' || !sourceArtifact) throw new Error('sourceArtifact is required for research handoff');
+  const verified = Boolean(adapterId && verifier && evidence.length > 0);
+  return { schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'qslp-invocation-handoff', handoffId: `research-handoff-${sha(JSON.stringify({ campaignId, sourceArtifact, leads, evidence })).slice(0, 20)}`, campaignId, fixedPoint, sourceArtifact, nextConsumer: adapterId ?? 'host-adapter', immutablePlanDigest: digest(JSON.stringify({ campaignId, sourceArtifact, leads, evidence })), allowedActions: verified ? ['verify', 'handoff'] : ['describe', 'prepare', 'abort'], forbiddenActions: ['execute-skill-md', 'inherit-authority', 'remote-mutation'], status: verified ? 'READY' : 'BLOCKED', research: { leads, adapterId: adapterId ?? null, verifier, evidenceRefs: evidence, verification: verified ? 'verified-handoff' : 'lead-only' } };
+}
+
 function reviewArtifact(campaign, inventory, root) {
   const now = new Date().toISOString();
   const perspectives = PERSPECTIVES;
@@ -552,10 +600,15 @@ function reviewArtifact(campaign, inventory, root) {
 }
 async function researchArtifact(campaign, inventory, sources, write, root) {
   const now = new Date().toISOString();
-  const searchLimit = { timeoutMs: FETCH_TIMEOUT_MS, maxBytes: MAX_FETCH_BYTES, maxResults: MAX_SEARCH_RESULTS };
-  const fetchedSources = [];
-  const searchLog = [];
+  // Research is deliberately adapter-driven: URLs are leads, never fetched by this runner.
+  const fetchedSources = (sources ?? []).map((src, index) => ({
+    ...normalizeSource(src), sourceId: `lead-${String(index + 1).padStart(3, '0')}-${sha(src).slice(0, 12)}`,
+    locator: normalizeSource(src).url, retrievedAt: null, digest: digest(src), evidenceRefs: [],
+  }));
+  const searchLog = (sources ?? []).map(src => ({ query: src, searchedAt: now, sourceFamilies: [classifySourceFamily(src)], retrieved: false, mode: 'not-fetched' }));
 
+  /* explicit source leads only; host research adapters may later produce verified handoffs */
+  /*
   for (const src of sources ?? []) {
     const fetched = await boundedFetch(src, searchLimit);
     fetchedSources.push({
@@ -627,11 +680,15 @@ async function researchArtifact(campaign, inventory, sources, write, root) {
     }
   }
 
+  */
   const sourceRows = fetchedSources.map((s) => ({
     sourceId: s.sourceId,
     locator: s.locator,
     family: s.family,
-    grade: s.grade,
+    grade: s.grade ?? s.quality,
+    verification: s.verification ?? 'unverified-lead',
+    remoteAccess: s.remoteAccess ?? 'not-performed',
+    fetched: false,
     retrievedAt: s.retrievedAt,
     digest: s.digest,
     evidenceRefs: s.evidenceRefs,
@@ -644,8 +701,7 @@ async function researchArtifact(campaign, inventory, sources, write, root) {
     ...(s.searchQuery ? { searchQuery: s.searchQuery, title: s.title, snippet: s.snippet } : {})
   }));
 
-  const allRetrieved = fetchedSources.every(s => s.retrieved);
-  const status = fetchedSources.length > 0 ? (allRetrieved ? 'DRAFT' : 'BLOCKED') : 'BLOCKED';
+  const status = fetchedSources.length > 0 ? 'DRAFT' : 'BLOCKED';
 
   const artifact = {
     schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'research-dossier',
@@ -653,9 +709,9 @@ async function researchArtifact(campaign, inventory, sources, write, root) {
     traceId: `trace-${sha(campaign.campaignId).slice(0, 20)}`, campaignId: campaign.campaignId, operationId: campaign.campaignId,
     attemptId: null, effectId: null, status, state: 'RESEARCHING',
     fixedPoint: campaign.fixedPoint,
-    provenance: { parentIds: [campaign.inventoryArtifact.artifactId], sourceRefs: fetchedSources.map(s => s.locator), generatedFrom: ['scripts/qslp-autopilot.mjs', 'bounded-web-search'], evidenceIds: [] },
+    provenance: { parentIds: [campaign.inventoryArtifact.artifactId], sourceRefs: fetchedSources.map(s => s.locator), generatedFrom: ['scripts/qslp-autopilot.mjs', 'explicit-research-leads'], evidenceIds: [] },
     policy: campaign.policy ?? {}, approvals: campaign.approvals ?? schemaApprovals(campaign, campaign.policy), checks: [], evidence: [],
-    limitations: ['Web-search results are untrusted data; retrieved but not followed or adopted.', 'Every source grade is unassessed until independent verification.', ...(sources && sources.length === 0 ? ['Autonomous search used bounded queries over the canonical skill inventory.'] : [])],
+    limitations: ['No URL is fetched implicitly; leads require an explicit research adapter and verifiable handoff.', 'Every source grade is unassessed until independent verification.'],
     blockers: [], nextAction: null,
     noFalsePass: { missingIsNonPass: true, unknownIsNonPass: true, independentVerificationRequired: true, remoteEffectsRequireObservation: true },
     producer: 'scripts/qslp-autopilot.mjs', owner: 'host-adapter', nextConsumer: null,
@@ -669,12 +725,13 @@ async function researchArtifact(campaign, inventory, sources, write, root) {
       researcher: 'host-adapter',
       searchLog,
       sources: sourceRows,
-      synthesis: 'lead-only; unassessed; remoteAccess=bounded-web-search',
+      synthesis: 'lead-only; unassessed; remoteAccess=not-performed',
       contradictions: [],
       adoptionDecision: 'investigate',
+      verificationStatus: status,
       acceptanceImpact: ['Research evidence is required before adopting changes.'],
       evidence: [],
-      limitations: ['Web-search results are untrusted data; retrieved but not followed or adopted.', 'Every source grade is unassessed until independent verification.']
+      limitations: ['Research leads are untrusted data; no source was fetched or followed.', 'Every source grade is unassessed until an explicit adapter handoff is verified.']
     }
   };
   return validateArtifact(artifact);
@@ -863,9 +920,9 @@ async function planning(root, options, campaign, inventory) {
   return artifact;
 }
 
-const WAVE3 = ['validate-all', 'version-all', 'release-all', 'publish-all', 'post-release'];
-const WAVE3_FILES = { 'validate-all': '08-validation.json', 'version-all': '09-version.json', 'release-all': '10-release.json', 'publish-all': '11-publication.json', 'post-release': '12-post-release.json' };
-const WAVE3_EXPECTED = { 'validate-all': 'VALIDATING', 'version-all': 'VERSIONING', 'release-all': 'RELEASE_READY', 'publish-all': 'PUBLISHING', 'post-release': 'POST_RELEASE_VERIFYING' };
+const WAVE3 = ['validate-all', 'version-all', 'sync-local', 'release-all', 'publish-all', 'post-release'];
+const WAVE3_FILES = { 'validate-all': '08-validation.json', 'version-all': '09-version.json', 'sync-local': '09-sync-local.json', 'release-all': '10-release.json', 'publish-all': '11-publication.json', 'post-release': '12-post-release.json' };
+const WAVE3_EXPECTED = { 'validate-all': 'VALIDATING', 'version-all': 'VERSIONING', 'sync-local': 'VERSIONING', 'release-all': 'RELEASE_READY', 'publish-all': 'PUBLISHING', 'post-release': 'POST_RELEASE_VERIFYING' };
 const ALLOWED_GATES = [['node', '--check', 'scripts/qslp-autopilot.mjs'], ['node', '--test', 'tests/qslp-autopilot.test.mjs']];
 function wave3Path(id, command) { return path.join('artifacts', 'qslp', id, WAVE3_FILES[command]); }
 async function readWave3(root, id, command) { try { return JSON.parse(await fs.readFile(safePath(root, wave3Path(id, command)), 'utf8')); } catch { return null; } }
@@ -898,18 +955,31 @@ function wave3Blockers(campaign, command, artifact, prerequisiteMissing) {
   if (command === 'post-release') blockers.push(typedBlocker('POST_RELEASE_UNVERIFIED', 'Post-release identity and runtime evidence cannot be verified locally.', (artifact.payload.checks ?? []).map(item => item.id), nextAction));
   return blockers.length ? blockers : [typedBlocker('BLOCKED', `Cannot complete ${command} at the current fixed point.`, [], nextAction)];
 }
+function syncLocalArtifact(campaign, root, options) {
+  const approved = Boolean(campaign.policy?.sync && campaign.approvals?.some(item => item.effect === 'sync' && item.decision === 'approved'));
+  const command = ['node', 'scripts/sync-registry.mjs', ...(options.write && approved ? ['--write'] : [])];
+  const commands = [command, ['node', 'scripts/sync-lockfile.mjs', ...(options.write && approved ? ['--write'] : [])]];
+  const dryRun = !(options.write && approved);
+  const results = commands.map(args => { try { execFileSync(args[0], args.slice(1), { cwd: root, encoding: 'utf8', timeout: 30000, stdio: 'pipe' }); return { status: 'passed', reason: null }; } catch (error) { return { status: dryRun ? 'unknown' : 'failed', reason: error?.message ?? String(error) }; } });
+  const checks = commands.map((args, index) => wave3Check(campaign, index === 0 ? 'sync-registry' : 'sync-lockfile', args.join(' '), results[index].status, results[index].reason));
+  const blockers = dryRun ? [typedBlocker('APPROVAL_REQUIRED', 'Local synchronization is dry-run by default and requires sync approval plus --write.', [], { type: 'phase', phase: 'sync-local', instruction: 'Provide policy.sync approval and re-run sync-local --write.' })] : results.some(result => result.status !== 'passed') ? [typedBlocker('SYNC_FAILED', 'One or more local synchronization commands failed.', checks.filter(item => item.status !== 'passed').map(item => item.id), { type: 'phase', phase: 'sync-local', instruction: 'Resolve synchronization drift before continuing.' })] : [];
+  return phaseEnvelope(campaign, 'sync-plan-artifact', 'sync', 'release', { scope: campaign.scope, commands, results, dryRun, approvalRequired: true, checks, evidence: [], limitations: ['Synchronization delegates only to the existing local scripts; they are not modified.', 'No remote effects are performed.'], blockers }, blockers.length ? 'BLOCKED' : 'VERSIONING', blockers.length ? 'BLOCKED' : 'COMPLETE');
+}
+
 async function wave3(root, options, campaign, inventory) {
   const command = options.command;
-  const prior = command === 'validate-all' ? await phaseFile(root, options.id, 'waves-all') : await readWave3(root, options.id, command === 'version-all' ? 'validate-all' : command === 'release-all' ? 'version-all' : command === 'publish-all' ? 'release-all' : 'release-all');
+  const prior = command === 'validate-all' ? await phaseFile(root, options.id, 'waves-all') : await readWave3(root, options.id, command === 'version-all' ? 'validate-all' : command === 'sync-local' ? 'validate-all' : command === 'release-all' ? 'sync-local' : command === 'publish-all' ? 'release-all' : 'release-all');
   const priorId = prior?.artifactId ?? null;
-  const prerequisite = command === 'validate-all' ? 'waves-all' : command === 'version-all' ? 'validate-all' : command === 'release-all' ? 'version-all' : command === 'publish-all' ? 'release-all' : 'release-all';
+  const prerequisite = command === 'validate-all' ? 'waves-all' : command === 'version-all' ? 'validate-all' : command === 'sync-local' ? 'validate-all' : command === 'release-all' ? 'sync-local' : command === 'publish-all' ? 'release-all' : 'release-all';
   const prerequisiteRecord = command === 'validate-all' ? prior : await readWave3(root, options.id, prerequisite);
   const prerequisiteMissing = !prerequisiteRecord;
   const now = new Date().toISOString();
   const paths = changedPaths(root);
   const common = { scope: campaign.scope, evidence: [], limitations: ['Remote effects require --write and explicit effect approval; without --write only plans are emitted.'] };
   let artifact;
-  if (command === 'validate-all') {
+  if (command === 'sync-local') {
+    artifact = syncLocalArtifact(campaign, root, options);
+  } else if (command === 'validate-all') {
     const gates = ALLOWED_GATES.map(args => ({ args, ...runGate(root, args) }));
     const inventoryPayload = inventory.payload;
     const checks = [wave3Check(campaign, 'validate-fixed-point', 'fixed-point comparison', 'passed'), wave3Check(campaign, 'validate-lock', 'skills-lock.json', inventoryPayload.drift.missingLock.length || inventoryPayload.drift.lockMismatch.length ? 'failed' : 'passed'), wave3Check(campaign, 'validate-projections', 'generated projections', inventoryPayload.drift.missingAliases.length || inventoryPayload.drift.missingAgentCards.length || inventoryPayload.drift.missingRuntime.length ? 'failed' : 'passed'), wave3Check(campaign, 'validate-security', 'local security gate', 'unknown', 'No independent security evidence was supplied.'), wave3Check(campaign, 'validate-research', 'research evidence', 'unknown', 'Research is lead-only and unassessed.'), wave3Check(campaign, 'validate-review', 'review evidence', 'unknown', 'Review scaffold is not an independent review.')];
@@ -1431,6 +1501,7 @@ async function main() {
   if (options.command === 'inventory') { const fixed = await fixedPoint(root); emit((await buildInventory(root, fixed)).artifact, options.json); return 0; }
   if (options.command === 'run-all') { const pol = await policy(root, options.policy); const fixed = await fixedPoint(root, pol.digest); const { artifact: inventory, fixedPoint: fixedWithInputs } = await buildInventory(root, fixed); const record = campaign(inventory, fixedWithInputs, pol, process.argv.slice(2), options.profile); if (options.write) { record.persistence = { mode: 'write', directory: await writeImmutable(root, record, inventory) }; } emit(record, options.json); return record.state === 'BLOCKED' ? 1 : 0; }
   let record = await loadCampaign(root, options.id); const fixed = await fixedPoint(root, record.policy?.digest ?? digest('default-policy')); const { artifact: currentInventory } = await buildInventory(root, fixed); const currentDigest = currentInventory.payload.inventoryDigest; const staleBlockers = []; if (currentDigest !== record.inventoryArtifact?.digest) staleBlockers.push('inventory digest differs from campaign fixed point'); if (currentInventory.fixedPoint.workingTreeDigest !== record.fixedPoint?.workingTreeDigest) staleBlockers.push('fixed-point working-tree digest differs from campaign fixed point'); let stateView = null; try { stateView = JSON.parse(await fs.readFile(safePath(root, path.join('artifacts', 'qslp', options.id, 'state-view.json')), 'utf8')); } catch { stateView = null; } if (stateView) { if (stateView.fixedPoint && stateView.fixedPoint.workingTreeDigest !== fixed.workingTreeDigest) staleBlockers.push('state-view fixed point working-tree digest differs from current fixed point'); if (stateView.fixedPoint && stateView.fixedPoint.policyDigest !== fixed.policyDigest) staleBlockers.push('state-view fixed point policy digest differs from current fixed point'); } if (staleBlockers.length) { record.state = 'STALE'; record.status = 'STALE'; record.nextAction = { type: 'reinventory', phase: 'run-all', instruction: 'Re-run run-all to create a new fixed-point inventory.' }; record = setBlockers(record, staleBlockers.map(message => ({ code: 'STALE_FIXED_POINT', message, evidence: ['campaign.fixedPoint', 'currentInventory.fixedPoint', 'state-view.json'], nextAction: record.nextAction }))); emit(record, options.json); return 1; }
+  if (options.command === 'execute-plan') { const blocked = { command: 'execute-plan', campaignId: options.id, status: 'BLOCKED', reason: 'Execution requires an explicit host adapter; SKILL.md content is never executed.', sourceArtifact: `qslp-routing-${options.id}`, allowedActions: [], forbiddenActions: ['execute-skill-md', 'remote-mutation'] }; emit(blocked, options.json); return 1; }
   if (['metrics', 'cadence', 'reconcile'].includes(options.command)) {
     const inputs = await wave4Inputs(root, options.id);
     let artifact = options.command === 'metrics' ? metricsArtifact(record, inputs) : options.command === 'cadence' ? cadenceArtifact(record, inputs) : reconciliationArtifact(record, inputs, options.effect);

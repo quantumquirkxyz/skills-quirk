@@ -265,7 +265,11 @@ test('tools/call search_skills, validate_skill, explain_routing and policy work 
 
     const registry = await server.rpc('tools/call', { name: 'get_registry_info', arguments: {} });
     const registryPayload = JSON.parse(registry.result.content[0].text);
-    assert.equal(registryPayload.skills.bundle, 273);
+    const canonicalSkillCount = fs.readdirSync(path.join(REPO_ROOT, '.agents', 'skills'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && entry.name !== 'platform')
+      .reduce((total, domain) => total + fs.readdirSync(path.join(REPO_ROOT, '.agents', 'skills', domain.name), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(REPO_ROOT, '.agents', 'skills', domain.name, entry.name, 'SKILL.md'))).length, 0);
+    assert.equal(registryPayload.skills.bundle, canonicalSkillCount);
     assert.ok(registryPayload.compatibleAgents.length >= 1);
     assert.equal(registryPayload.server.name, 'skill-lab');
   } catch (err) {

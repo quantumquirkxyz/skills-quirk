@@ -373,7 +373,7 @@ test('no remote effects: implement-all outcome-unknown retry forbidden; publish/
     assert.ok(typeof effect.artifactType === 'string' && effect.artifactType.length > 0);
     assert.equal(effect.payload.state, 'INTENT');
     assert.equal(effect.payload.retry, 'forbidden');
-    assert.ok(['createIssue','commit','push','createPR','merge','release','closeIssue'].includes(effect.payload.effectType));
+    assert.ok(['createIssue','commit','push','createPR','merge','release','closeIssue','sync'].includes(effect.payload.effectType));
     assert.equal(effect.payload.approval, null);
   }
   const attempts = files.filter(file => file.startsWith('attempt-') && file.endsWith('.json'));

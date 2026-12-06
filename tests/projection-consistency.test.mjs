@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -125,7 +126,35 @@ test('delivery agent cards have trustTier aligned to source', () => {
   }
 });
 
-// ── Invariant 5: bundle content excludes .agents/skills/platform/** ─────────
+// ── Invariant 5: lockfile and projection plan are deterministic and local ────
+test('lockfile hashes canonical SKILL.md and dry-run emits a local plan', () => {
+  const lock = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'skills-lock.json'), 'utf8'));
+  for (const [name, entry] of Object.entries(lock.skills)) {
+    const candidates = [];
+    const walk = (dir) => {
+      for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (item.isSymbolicLink()) continue;
+        const full = path.join(dir, item.name);
+        if (item.isDirectory()) walk(full);
+        else if (item.name === 'SKILL.md' && fs.readFileSync(full, 'utf8').match(new RegExp(`^name:\\s*[\\"']?${name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}[\\"']?\\s*$`,'m'))) candidates.push(full);
+      }
+    };
+    walk(path.join(REPO_ROOT, '.agents', 'skills'));
+    assert.equal(candidates.length, 1, `${name} must have one canonical SKILL.md`);
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(candidates[0])).digest('hex');
+    assert.equal(entry.hash, hash, `${name} lock hash must match canonical content`);
+    assert.ok(entry.revision && entry.sourceType, `${name} must preserve provenance`);
+  }
+  const result = spawnSync('node', ['scripts/sync-registry.mjs', '--dry-run'], { encoding: 'utf8', cwd: REPO_ROOT });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const line = result.stdout.split('\n').find((value) => value.includes('[sync-registry] PLAN '));
+  assert.ok(line, 'dry-run must emit a machine-readable plan');
+  const plan = JSON.parse(line.slice(line.indexOf('{')));
+  assert.equal(plan.remoteEffects, false);
+  assert.equal(plan.mode, 'dry-run');
+});
+
+// ── Invariant 6: bundle content excludes .agents/skills/platform/** ─────────
 test('bundle projection excludes platform infrastructure as skill content', () => {
   const result = spawnSync('node', ['.agents/skills/platform/validate-skills.mjs'], {
     encoding: 'utf8',

@@ -2,28 +2,35 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://skills-quirk.dev/schemas/qslp/composition.schema.json",
   "title": "QSLP typed Skill composition",
+  "type": "object",
+  "properties": {
+    "_contract": { "const": "composition" }
+  },
   "allOf": [
-    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
     {
       "type": "object",
-      "required": ["protocol","schemaVersion","execution","skillContentExecution","nodes","limits","authority","blockers","status","artifactType"],
+      "required": ["protocol","schemaVersion","artifactType","artifactId","campaignId","fixedPoint","nodes","adapters","limits","execution","skillContentExecution","authority","blockers","status","nextConsumer"],
       "properties": {
-        "artifactType": { "const": "composition" },
+        "artifactType": { "const": "qslp-composition-artifact" },
+        "artifactId": { "type": "string", "minLength": 1 },
+        "campaignId": { "type": "string", "minLength": 1 },
+        "fixedPoint": { "type": "object" },
         "protocol": { "const": "QSLP" },
         "schemaVersion": { "const": "1.0" },
-        "execution": { "const": "handoff-only" },
+        "execution": { "const": "adapter-execution" },
         "skillContentExecution": { "const": "forbidden" },
         "nodes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/request" } },
-        "adapters": { "type": "array" },
+        "adapters": { "type": "array", "items": { "type": "object" } },
         "limits": { "$ref": "#/$defs/limits" },
         "authority": { "type": "string", "minLength": 1 },
         "blockers": { "type": "array" },
-        "status": { "enum": ["READY","BLOCKED","OUTCOME_UNKNOWN"] }
+        "status": { "enum": ["READY","BLOCKED","OUTCOME_UNKNOWN"] },
+        "nextConsumer": { "type": ["string", "null"] }
       }
     }
   ],
   "$defs": {
     "request": { "type": "object", "additionalProperties": false, "required": ["skillId","capability","adapterId","authority"], "properties": { "skillId": { "type": "string", "minLength": 1 }, "capability": { "type": "string", "minLength": 1 }, "adapterId": { "type": ["string","null"] }, "authority": { "type": "string", "minLength": 1 }, "dependsOn": { "type": "array", "items": { "type": "string" } } } },
-    "limits": { "type": "object", "additionalProperties": false, "required": ["maxDepth","maxRetries","timeoutMs"], "properties": { "maxDepth": { "type": "integer", "minimum": 1 }, "maxRetries": { "type": "integer", "minimum": 0 }, "timeoutMs": { "type": "integer", "minimum": 1 }, "maxCost": {} } }
+    "limits": { "type": "object", "additionalProperties": false, "required": ["maxDepth","stepLimit","maxRetries","timeoutMs"], "properties": { "maxDepth": { "type": "integer", "minimum": 1 }, "stepLimit": { "type": "integer", "minimum": 1 }, "maxRetries": { "type": "integer", "minimum": 0 }, "timeoutMs": { "type": "integer", "minimum": 1 }, "maxCost": {} } }
   }
 }

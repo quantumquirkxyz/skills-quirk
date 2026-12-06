@@ -22,7 +22,7 @@ function runCli(...args) {
     fs.writeFileSync(isolatedPolicyPath, '{"merge":false}\n');
     args = [...args, '--policy', path.relative(root, isolatedPolicyPath)];
   }
-  return spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8' });
+  return spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 });
 }
 
 function json(result) {

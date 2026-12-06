@@ -2,13 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://skills-quirk.dev/schemas/qslp/invocation-handoff.schema.json",
   "title": "QSLP invocation handoff",
+  "type": "object",
   "allOf": [
-    { "$ref": "qslp-common.schema.json#/$defs/envelope" },
     {
       "type": "object",
       "required": ["protocol","schemaVersion","campaignId","fixedPoint","sourceArtifact","immutablePlanDigest","nextConsumer","allowedActions","forbiddenActions","status","artifactType"],
       "properties": {
-        "artifactType": { "const": "invocation-handoff" },
+        "artifactType": { "const": "qslp-invocation-handoff" },
         "protocol": { "const": "QSLP" },
         "schemaVersion": { "const": "1.0" },
         "campaignId": { "type": "string" },

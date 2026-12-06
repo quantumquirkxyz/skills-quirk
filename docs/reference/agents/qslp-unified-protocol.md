@@ -182,7 +182,7 @@ residual_unknowns: []
 
 The fixed point MUST include repository identity, commit or working-tree digest, all relevant canonical Skill hashes, lockfile and generated-view status, fixtures/evals, tool versions, adapter identity, policy, and environment constraints. Each interpretation MUST distinguish `observed`, `derived`, `inferred`, `unavailable`, and `unknown`.
 
-`fixedPoint.inputs` MUST never be empty; at least one `{path, sha256}` per canonical skill in scope is required.
+`fixedPoint.inputs` MUST never be empty; it MUST contain exactly one `{path, sha256}` per dynamically enumerated `.agents/skills/**/SKILL.md` in scope. The inventory artifact MUST expose `inventory.count`, equal the number of enumerated rows, and mark exact coverage false when any canonical path is unreadable or omitted.
 
 ## 6. Campaign Profiles
 
