@@ -8,21 +8,7 @@ This project follows semantic versioning once releases are cut:
 - `MINOR` for new skills, new validators, new scenarios, or compatible workflow extensions.
 - `PATCH` for documentation fixes, template clarifications, and non-breaking validator fixes.
 
-## [4.2.0] - 2026-12-06
-
-- Unified the vendor-neutral QSLP protocol across lifecycle, routing, implementation, release, remote-effect, risk-review, and campaign workflows, with expanded schemas, manifests, documentation, and end-to-end validation coverage.
-
-## [4.1.1] - 2026-12-05
-
-- Synchronized release metadata across VERSION, package.json, registry.yaml, skills.json, Claude plugin manifests, README badge, and generated projections following skill-card refreshes.
-
-## [4.1.0] - 2026-12-01
-
-- Complete QSLP all-skills campaign protocol: implement-all command with attempt and remote-effect artifacts, state/status unification, schema validation enforcement, and end-to-end campaign tests. Minor version bump for new non-breaking capabilities (implement-all, new schemas, tests) from v4.0.0.
-
 ## [Unreleased]
-
-- Superseded the stray v5.0.0 line; the canonical release line remains `main` / v4.3.0.
 
 - Prepared QSLP protocol 4.0.0: the lifecycle contract now governs a fixed all-canonical-skills campaign rather than an arbitrary single target. Consumers must migrate to `run-all` and treat unsupported remote, release, and post-release actions as explicit handoffs.
 
@@ -36,7 +22,20 @@ This project follows semantic versioning once releases are cut:
 
 ## [4.3.0] - 2026-12-06
 
-- Added adapter-bound QSLP composition execution with bounded DAG traversal, cancellation, outcome-unknown handling, research handoffs, and generated projection/lockfile synchronization.
+- Added adapter-bound QSLP composition execution with bounded DAG traversal, cancellation, outcome-unknown handling, and research handoffs.
+- Synchronized generated adapter projections, lockfile metadata, release metadata, and SemVer regression coverage for the 4.3.0 bundle release.
+
+## [4.2.0] - 2026-12-06
+
+- Unified the vendor-neutral QSLP protocol across lifecycle, routing, implementation, release, remote-effect, risk-review, and campaign workflows, with expanded schemas, manifests, documentation, and end-to-end validation coverage.
+
+## [4.1.1] - 2026-12-05
+
+- Synchronized release metadata across VERSION, package.json, registry.yaml, skills.json, Claude plugin manifests, README badge, and generated projections following skill-card refreshes.
+
+## [4.1.0] - 2026-12-01
+
+- Complete QSLP all-skills campaign protocol: implement-all command with attempt and remote-effect artifacts, state/status unification, schema validation enforcement, and end-to-end campaign tests. Minor version bump for new non-breaking capabilities (implement-all, new schemas, tests) from v4.0.0.
 
 ## [3.2.2] - 2026-11-27
 
