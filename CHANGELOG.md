@@ -16,6 +16,7 @@ This project follows semantic versioning once releases are cut:
 
 - Fixed release metadata validation for documentation commits after a versioned change and hardened `RELEASE_METADATA_BASE` regression coverage.
 - Aligned GitHub Release title validation and creation with the `quirk Skills v<version>` convention.
+- Made QSLP semver fixtures derive their current version from `VERSION` so future patch releases do not stale the suite.
 
 - Prepared QSLP protocol 4.0.0: the lifecycle contract now governs a fixed all-canonical-skills campaign rather than an arbitrary single target. Consumers must migrate to `run-all` and treat unsupported remote, release, and post-release actions as explicit handoffs.
 
