@@ -6,6 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 
 const sourceRoot = path.resolve(new URL('..', import.meta.url).pathname);
+const CURRENT_VERSION = fs.readFileSync(path.join(sourceRoot, 'VERSION'), 'utf8').trim();
 const BASE_COPIES = ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'skills-lock.json', 'package.json', 'VERSION'];
 const PROTOCOL = 'QSLP';
 const SCHEMA_VERSION = '1.0';
@@ -257,7 +258,7 @@ test('todos los artifacts de waves 7, 8 y 9 pasan validateArtifact', () => {
 });
 
 // Versionado semver (semverBump, classifyChange y version-ledger)
-test('semverBump major via version-all: 4.3.0 -> 5.0.0 (schemas/registry surface)', () => {
+test('semverBump major via version-all (schemas/registry surface)', () => {
   const root = makeRoot('qslp-semver-major-', true);
   fs.appendFileSync(path.join(root, 'registry.yaml'), '\n# semver major surface check\n');
   execSync('git -c user.name="qslp test" -c user.email="qslp@test" add registry.yaml', { cwd: root, stdio: 'ignore' });
@@ -267,7 +268,7 @@ test('semverBump major via version-all: 4.3.0 -> 5.0.0 (schemas/registry surface
   assert.equal(result.status, 1, `version-all expected BLOCKED exit: ${result.stderr}`);
   const ledger = out(result);
   assert.equal(ledger.artifactType, 'version-ledger');
-  assert.equal(ledger.payload.recommendation.current, '4.3.0');
+  assert.equal(ledger.payload.recommendation.current, CURRENT_VERSION);
   assert.equal(ledger.payload.recommendation.next, '5.0.0');
   assert.equal(ledger.payload.recommendation.bump, 'major');
   assert.equal(ledger.payload.recommendation.changeType, 'major');
@@ -275,7 +276,7 @@ test('semverBump major via version-all: 4.3.0 -> 5.0.0 (schemas/registry surface
   assertEnvelope(ledger);
 });
 
-test('semverBump minor via version-all: 4.3.0 -> 4.4.0 (scripts/scenarios surface)', () => {
+test('semverBump minor via version-all (scripts/scenarios surface)', () => {
   const root = makeRoot('qslp-semver-minor-', true);
   fs.mkdirSync(path.join(root, 'scenarios'), { recursive: true });
   fs.writeFileSync(path.join(root, 'scenarios', 'ephemeral.md'), '# escenario efimero\n');
@@ -286,7 +287,7 @@ test('semverBump minor via version-all: 4.3.0 -> 4.4.0 (scripts/scenarios surfac
   assert.equal(result.status, 1, `version-all expected BLOCKED exit: ${result.stderr}`);
   const ledger = out(result);
   assert.equal(ledger.artifactType, 'version-ledger');
-  assert.equal(ledger.payload.recommendation.current, '4.3.0');
+  assert.equal(ledger.payload.recommendation.current, CURRENT_VERSION);
   assert.equal(ledger.payload.recommendation.next, '4.4.0');
   assert.equal(ledger.payload.recommendation.bump, 'minor');
   assert.equal(ledger.payload.recommendation.changeType, 'minor');
@@ -294,7 +295,7 @@ test('semverBump minor via version-all: 4.3.0 -> 4.4.0 (scripts/scenarios surfac
   assertEnvelope(ledger);
 });
 
-test('semverBump patch via version-all: 4.3.0 -> 4.3.1 (docs/tests surface)', () => {
+test('semverBump patch via version-all (docs/tests surface)', () => {
   const root = makeRoot('qslp-semver-patch-', true);
   fs.mkdirSync(path.join(root, 'tests'), { recursive: true });
   fs.writeFileSync(path.join(root, 'tests', 'ephemeral.test.mjs'), 'import { test } from "node:test";\ntest("ephemeral", () => {});\n');
@@ -305,8 +306,8 @@ test('semverBump patch via version-all: 4.3.0 -> 4.3.1 (docs/tests surface)', ()
   assert.equal(result.status, 1, `version-all expected BLOCKED exit: ${result.stderr}`);
   const ledger = out(result);
   assert.equal(ledger.artifactType, 'version-ledger');
-  assert.equal(ledger.payload.recommendation.current, '4.3.0');
-  assert.equal(ledger.payload.recommendation.next, '4.3.1');
+  assert.equal(ledger.payload.recommendation.current, CURRENT_VERSION);
+  assert.equal(ledger.payload.recommendation.next, '4.3.2');
   assert.equal(ledger.payload.recommendation.bump, 'patch');
   assert.equal(ledger.payload.recommendation.changeType, 'patch');
   assert.ok(typeof ledger.payload.recommendation.rationale === 'string' && ledger.payload.recommendation.rationale.length > 0);
@@ -321,7 +322,7 @@ test('version-all produce version-ledger con current, next, bump y rationale', (
   const ledger = out(result);
   assert.equal(ledger.artifactType, 'version-ledger');
   const recommendation = ledger.payload.recommendation;
-  assert.equal(recommendation.current, '4.3.0');
+  assert.equal(recommendation.current, CURRENT_VERSION);
   assert.ok(typeof recommendation.next === 'string');
   assert.ok(typeof recommendation.bump === 'string');
   assert.ok(typeof recommendation.rationale === 'string' && recommendation.rationale.length > 0);
