@@ -22,6 +22,8 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Superseded the stray v5.0.0 line; the canonical release line remains `main` / v4.2.0.
+
 - Prepared QSLP protocol 4.0.0: the lifecycle contract now governs a fixed all-canonical-skills campaign rather than an arbitrary single target. Consumers must migrate to `run-all` and treat unsupported remote, release, and post-release actions as explicit handoffs.
 
 - Fixed implementation validator branch isolation for detached and pull request CI runs.
