@@ -127,7 +127,7 @@ jobs:
                 const release = JSON.parse(input);
                 const expected = {
                   tag_name: process.env.RELEASE_TAG,
-                  name: `quirk Skills ${process.env.RELEASE_TAG}`,
+                  name: `quirk Skills ${process.env.RELEASE_TAG.replace(/^v/, '')}`,
                   draft: false,
                   prerelease: false,
                 };
@@ -151,7 +151,8 @@ jobs:
             rm -f "$release_error"
             case "$release_status" in
               *"HTTP 404"*)
-                gh release create "$tag" --verify-tag --generate-notes --title "quirk Skills $tag"
+                release_title="quirk Skills ${tag#v}"
+                gh release create "$tag" --verify-tag --generate-notes --title "$release_title"
                 echo "Release created successfully for $tag"
                 ;;
               *)

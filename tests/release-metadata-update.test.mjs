@@ -30,12 +30,39 @@ function fixture() {
   return cwd;
 }
 
+const removeFixture = (cwd) => fs.rmSync(cwd, { recursive: true, force: true });
+
 test('release metadata gate evaluates the current merge-base diff safely', () => {
   const cwd = fixture();
   const result = run(cwd, { RELEASE_METADATA_BASE: 'HEAD^' });
-  fs.rmSync(cwd, { recursive: true, force: true });
+  removeFixture(cwd);
   assert.equal(result.status, 0);
   assert.match(result.output, /required update present/);
+});
+
+test('documentation commits after a release metadata commit do not require another VERSION bump', () => {
+  const cwd = fixture();
+  fs.writeFileSync(path.join(cwd, 'README.md'), 'post-release documentation\n');
+  execFileSync('git', ['add', 'README.md'], { cwd });
+  execFileSync('git', ['commit', '-m', 'docs: clarify installation'], { cwd, stdio: 'ignore' });
+  const result = run(cwd);
+  removeFixture(cwd);
+  assert.equal(result.status, 0);
+  assert.match(result.output, /documentation-only changes accepted/);
+});
+
+test('shipping changes without VERSION fail even after a documentation commit', () => {
+  const cwd = fixture();
+  fs.writeFileSync(path.join(cwd, 'README.md'), 'post-release documentation\n');
+  execFileSync('git', ['add', 'README.md'], { cwd });
+  execFileSync('git', ['commit', '-m', 'docs: clarify installation'], { cwd, stdio: 'ignore' });
+  fs.writeFileSync(path.join(cwd, 'app.js'), 'shipping change\n');
+  execFileSync('git', ['add', 'app.js'], { cwd });
+  execFileSync('git', ['commit', '-m', 'feat: shipping change'], { cwd, stdio: 'ignore' });
+  const result = run(cwd, { RELEASE_METADATA_BASE: 'HEAD^^' });
+  removeFixture(cwd);
+  assert.equal(result.status, 1);
+  assert.match(result.output, /shipping changes must update VERSION/);
 });
 
 test('release metadata exemptions are explicit and bounded', () => {
@@ -45,5 +72,5 @@ test('release metadata exemptions are explicit and bounded', () => {
   assert.equal(run(cwd, { ...env, RELEASE_METADATA_EXEMPTION: 'emergency-maintenance' }).status, 1);
   assert.equal(run(cwd, { ...env, RELEASE_METADATA_EXEMPTION: 'emergency-maintenance', RELEASE_METADATA_EXEMPTION_REASON: 'incident fix' }).status, 0);
   assert.equal(run(cwd, { ...env, RELEASE_METADATA_EXEMPTION: 'nope' }).status, 1);
-  fs.rmSync(cwd, { recursive: true, force: true });
+  removeFixture(cwd);
 });

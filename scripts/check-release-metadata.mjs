@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 const root = process.cwd();
 const semver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 const generatedOnly = /^(CATALOG\.md|llms\.txt|site\/src\/skills\.json|\.claude\/skills(?:\/|$)|\.claude-plugin\/marketplace\.json)$/;
+const documentationOnly = /^(?:README\.md|CHANGELOG\.md|docs\/|[^/]+\.md$)/;
 
 function git(...args) { return execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim(); }
 function changedFiles() {
@@ -39,8 +40,13 @@ if (exemption) fail(`unknown exemption "${exemption}"`);
 
 const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
 if (!semver.test(version)) fail(`VERSION is not valid semver: ${version}`);
-if (!files.includes('VERSION')) fail('shipping changes must update VERSION');
-if (!files.includes('CHANGELOG.md')) fail('shipping changes must update CHANGELOG.md');
+const documentationCommit = files.every((file) => documentationOnly.test(file));
+if (!documentationCommit && !files.includes('VERSION')) fail('shipping changes must update VERSION');
+if (!documentationCommit && !files.includes('CHANGELOG.md')) fail('shipping changes must update CHANGELOG.md');
+if (documentationCommit) {
+  console.log(`release metadata: documentation-only changes accepted for ${files.length} changed paths`);
+  process.exit(process.exitCode ? 1 : 0);
+}
 const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
 const unreleased = changelog.match(/^## \[Unreleased\]\s*\n([\s\S]*?)(?=^## \[)/m)?.[1] ?? '';
 if (!/^[ \t]*[-*][ \t]+\S/m.test(unreleased)) fail('CHANGELOG.md Unreleased section must contain a bullet entry');
