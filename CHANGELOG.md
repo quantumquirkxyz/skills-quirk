@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.1 release.
+- Reserved for changes after the 4.3.2 release.
+
+## [4.3.2] - 2026-12-06
+
+- Fixed release workflow environment propagation so existing release metadata is validated correctly.
 
 ## [4.3.1] - 2026-12-06
 

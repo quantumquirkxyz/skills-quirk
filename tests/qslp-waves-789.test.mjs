@@ -7,6 +7,7 @@ import os from 'node:os';
 
 const sourceRoot = path.resolve(new URL('..', import.meta.url).pathname);
 const CURRENT_VERSION = fs.readFileSync(path.join(sourceRoot, 'VERSION'), 'utf8').trim();
+const NEXT_PATCH = CURRENT_VERSION.replace(/(\d+)$/, (match) => String(Number(match) + 1));
 const BASE_COPIES = ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'skills-lock.json', 'package.json', 'VERSION'];
 const PROTOCOL = 'QSLP';
 const SCHEMA_VERSION = '1.0';
@@ -307,7 +308,7 @@ test('semverBump patch via version-all (docs/tests surface)', () => {
   const ledger = out(result);
   assert.equal(ledger.artifactType, 'version-ledger');
   assert.equal(ledger.payload.recommendation.current, CURRENT_VERSION);
-  assert.equal(ledger.payload.recommendation.next, '4.3.2');
+  assert.equal(ledger.payload.recommendation.next, NEXT_PATCH);
   assert.equal(ledger.payload.recommendation.bump, 'patch');
   assert.equal(ledger.payload.recommendation.changeType, 'patch');
   assert.ok(typeof ledger.payload.recommendation.rationale === 'string' && ledger.payload.recommendation.rationale.length > 0);
