@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { appendLedgerEvent } from './qslp-ledger.mjs';
 
 const root = process.cwd();
 const protocol = 'QSLP';
@@ -83,6 +84,8 @@ async function main(argv) {
     await fs.mkdir(dir, { recursive: true });
     await fs.writeFile(path.join(dir, 'preflight.json'), json({ ...campaign, artifactType: 'preflight-artifact' }));
     await fs.writeFile(path.join(dir, 'graph-plan.json'), json(campaign));
+    await fs.writeFile(path.join(dir, 'skill-evolution-proposals.json'), json(campaign.inventory.skills.map(skill => ({ artifactType: 'skill-evolution-proposal', proposalId: `proposal-${hash(`${campaign.campaignId}:${skill.skillId}`).slice(0, 20)}`, campaignId: campaign.campaignId, skillId: skill.skillId, baselineDigest: skill.digest ?? null, status: 'unassessed', decision: 'investigate', evidence: [], limitations: ['No research or implementation evidence has been supplied yet.'] }))));
+    await appendLedgerEvent(path.join(dir, 'events.jsonl'), { campaignId: campaign.campaignId, operationId: campaign.campaignId, predecessor: 'INTAKE', successor: campaign.state, fixedPointDigest: campaign.fixedPoint.workingTreeDigest, reason: 'evolution preflight persisted', nextConsumer: campaign.nextAction.owner });
   }
   process.stdout.write(json(campaign));
   return campaign.status === 'BLOCKED' ? 1 : 0;

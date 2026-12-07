@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.6 release.
+- Reserved for changes after the 4.3.7 release.
+
+## [4.3.7] - 2026-12-07
+
+- Added append-only QSLP ledger replay and per-skill evolution proposal artifacts.
 
 ## [4.3.6] - 2026-12-07
 
