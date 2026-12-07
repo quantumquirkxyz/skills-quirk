@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.19 release.
+- Reserved for changes after the 4.3.20 release.
+
+## [4.3.20] - 2026-12-07
+
+- Added bounded QSLP evolution loops with typed verdicts and repeat detection.
 
 ## [4.3.19] - 2026-12-07
 
