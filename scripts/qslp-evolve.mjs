@@ -45,6 +45,9 @@ function synthesize(skill, analysis, research) {
   const blocked = analysis.status !== 'verified' || research.status !== 'verified';
   return { itemId: `backlog-${hash(skill.skillId).slice(0, 20)}`, skillId: skill.skillId, decision: blocked ? 'investigate' : 'improve', priority: blocked ? 'medium' : 'low', confidence: blocked ? 'low' : 'medium', rationale: blocked ? 'Contract or research evidence is incomplete.' : 'Evidence supports a bounded improvement candidate.', evidenceRefs: [analysis.analysisId, research.researchId], affectedPaths: [skill.canonicalPath], estimatedCost: 'bounded', status: blocked ? 'blocked' : 'planned', nextAction: blocked ? 'retrieve and corroborate research; complete contract review' : 'create issue-sized implementation proposal' };
 }
+function implementationPlan(item, campaign) {
+  return { nodeId: `implementation-${item.skillId}`, itemId: item.itemId, skillId: item.skillId, campaignId: campaign.campaignId, fixedPointDigest: campaign.fixedPoint.workingTreeDigest, scope: { paths: item.affectedPaths, forbidden: ['.claude/skills', 'remote-effects'] }, prerequisites: [item.itemId], approvalRequired: true, status: 'blocked', candidateDigest: null, validation: ['skill-contract', 'security', 'routing', 'behavioral', 'generated-projections', 'lockfile'], rollback: { required: true, baselineFixedPoint: campaign.fixedPoint.workingTreeDigest, verified: false }, nextAction: 'obtain independent review and explicit implementation approval' };
+}
 
 async function fixedPoint(skills) {
   const inputs = [];
@@ -71,6 +74,7 @@ export async function buildEvolutionCampaign({ mode = 'audit_only', write = fals
   const analyses = skills.map(analyzeSkill).map(analysis => ({ ...analysis, fixedPointDigest: fixed.workingTreeDigest }));
   const research = skills.map(skill => ({ researchId: `research-${hash(skill.skillId).slice(0, 20)}`, skillId: skill.skillId, status: 'lead-only', sources: [{ url: `https://github.com/quantumquirkxyz/skills-quirk/tree/main/${skill.canonicalPath}`, classification: 'repository-primary', status: 'lead-only', digest: null, retrievedAt: null }], corroboration: [], contradictions: [], limitations: ['No external source was retrieved or independently corroborated in this local run.'] }));
   const backlog = skills.map((skill, index) => synthesize(skill, analyses[index], research[index]));
+  const implementationPlanNodes = backlog.map(item => implementationPlan(item, { campaignId, fixedPoint }));
   const graphs = [
     { graphId: 'inventory-graph', objective: 'authoritative canonical skill inventory', nodes: [node('repository-preflight', 'repository-preflight'), node('canonical-skill-discovery', 'canonical-skill-discovery', ['repository-preflight']), node('projection-integrity', 'generated-projection-integrity', ['canonical-skill-discovery']), node('lockfile-integrity', 'lockfile-integrity', ['canonical-skill-discovery'])] },
     { graphId: 'skill-analysis-graph', objective: 'per-skill contract and quality analysis', nodes: [node('contract-analysis', 'skill-contract-analysis', ['canonical-skill-discovery']), node('security-analysis', 'security-authority-analysis', ['canonical-skill-discovery']), node('routing-analysis', 'agent-routing-analysis', ['canonical-skill-discovery']), node('evaluation-analysis', 'evaluation-quality-analysis', ['canonical-skill-discovery'])] },
@@ -82,7 +86,7 @@ export async function buildEvolutionCampaign({ mode = 'audit_only', write = fals
   return {
     schemaVersion, protocol, artifactType: 'skill-evolution-campaign', campaignId, mode, status: unavailable.length ? 'BLOCKED' : 'PLANNED', state: unavailable.length ? 'BLOCKED' : 'PREFLIGHT', createdAt, updatedAt: createdAt,
     fixedPoint: fixed, scope: { kind: 'all-skills', canonicalRoot: '.agents/skills', skillCount: skills.length, skillIds: skills.map(skill => skill.skillId), scopeDigest: fixed.scopeDigest },
-    inventory: { count: skills.length, exactCoverage: unavailable.length === 0, skills }, analyses, research, backlog, graphs,
+    inventory: { count: skills.length, exactCoverage: unavailable.length === 0, skills }, analyses, research, backlog, implementationPlan: { graphId: 'implementation-graph', nodes: implementationPlanNodes, status: 'blocked' }, graphs,
     policy: { allowedEffects: ['read-local', 'write-qslp-artifacts'], remoteEffects: 'blocked', canonicalMutation: mode === 'managed_update' ? 'requires-explicit-approval' : 'blocked' },
     blockers: unavailable.map(skill => ({ code: 'SKILL_UNAVAILABLE', message: `${skill.canonicalPath} could not be read`, owner: 'qslp-coordinator', nextAction: 'repair inventory and rerun preflight' })),
     limitations: ['This first orchestration wave plans graphs and persists evidence; it does not execute SKILL.md content, mutate canonical skills, or perform remote effects.', 'Research nodes remain unverified until a research adapter returns retrieved, digested, and corroborated sources.'],
@@ -109,6 +113,7 @@ async function main(argv) {
     await fs.writeFile(path.join(dir, 'skill-analysis.json'), json(campaign.analyses));
     await fs.writeFile(path.join(dir, 'research-dossier.json'), json({ artifactType: 'research-dossier', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'lead-only', sources: campaign.research, limitations: ['Research leads are non-success until retrieved and corroborated.'] }));
     await fs.writeFile(path.join(dir, 'improvement-backlog.json'), json({ artifactType: 'improvement-backlog', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'blocked', items: campaign.backlog, limitations: ['Backlog decisions remain non-success while evidence is incomplete.'] }));
+    await fs.writeFile(path.join(dir, 'implementation-plan.json'), json({ artifactType: 'implementation-plan', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'blocked', ...campaign.implementationPlan }));
     await fs.writeFile(path.join(dir, 'skill-evolution-proposals.json'), json(campaign.inventory.skills.map(skill => ({ artifactType: 'skill-evolution-proposal', proposalId: `proposal-${hash(`${campaign.campaignId}:${skill.skillId}`).slice(0, 20)}`, campaignId: campaign.campaignId, skillId: skill.skillId, baselineDigest: skill.digest ?? null, status: 'unassessed', decision: 'investigate', evidence: [], limitations: ['No research or implementation evidence has been supplied yet.'] }))));
     await appendLedgerEvent(path.join(dir, 'events.jsonl'), { campaignId: campaign.campaignId, operationId: campaign.campaignId, predecessor: 'INTAKE', successor: campaign.state, fixedPointDigest: campaign.fixedPoint.workingTreeDigest, reason: 'evolution preflight persisted', nextConsumer: campaign.nextAction.owner });
   }

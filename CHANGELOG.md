@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.11 release.
+- Reserved for changes after the 4.3.12 release.
+
+## [4.3.12] - 2026-12-07
+
+- Added approval-gated implementation graph plans with baseline and rollback bindings.
 
 ## [4.3.11] - 2026-12-07
 
