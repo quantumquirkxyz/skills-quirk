@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.22 release.
+- Reserved for changes after the 4.3.23 release.
+
+## [4.3.23] - 2026-12-07
+
+- Added formal QSLP JSON Schema validation for strict artifact gates.
 
 ## [4.3.22] - 2026-12-07
 
