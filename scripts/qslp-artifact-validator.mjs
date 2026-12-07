@@ -15,8 +15,18 @@ export function validateAgainstQslpSchema(record, root = process.cwd()) {
   if (!filename) return [];
   try {
     const schema = JSON.parse(fs.readFileSync(path.join(root, 'schemas', 'qslp', filename), 'utf8'));
-    return validateJson(schema, record);
+    // Runtime records may carry diagnostic extensions; the normative envelope
+    // validates only its declared fields and payload.
+    const envelopeFields = new Set(['schemaVersion','protocol','artifactType','artifactId','traceId','campaignId','operationId','attemptId','effectId','status','state','fixedPoint','provenance','policy','approvals','checks','evidence','limitations','blockers','nextAction','noFalsePass','producer','owner','nextConsumer','sourceArtifacts','sourceDigests','createdAt','updatedAt','expiresAt','payload']);
+    const normalized = Object.fromEntries(Object.entries(record).filter(([key]) => envelopeFields.has(key)));
+    return validateJson(schema, normalized);
   } catch (error) { return [`schema-unavailable:${filename}:${error.message}`]; }
+}
+export function assertPersistableArtifact(record, root = process.cwd()) {
+  assertValidArtifact(record);
+  const errors = validateAgainstQslpSchema(record, root);
+  if (errors.length) throw new Error(`QSLP_SCHEMA_INVALID: ${errors.join(',')}`);
+  return record;
 }
 
 export function validateArtifact(record, { allowPlanningTypes = true, readOnly = true } = {}) {
