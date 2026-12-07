@@ -751,17 +751,19 @@ async function implementArtifact(campaign, inventory, waves, root, write) {
   const baselineFixedPoint = campaign.fixedPoint;
   const candidateFixedPoint = (inventory && inventory.fixedPoint) ? inventory.fixedPoint : campaign.fixedPoint;
   const rawPaths = root ? changedPaths(root) : [];
-  const changedPathsArr = rawPaths.map(file => {
+  const changedPathsArr = await Promise.all(rawPaths.map(async file => {
     let classification = 'generated';
     if (file.startsWith('.agents/skills/') && file.endsWith('SKILL.md')) classification = 'canonical';
     else if (file.startsWith('.claude/skills/')) classification = 'generated';
-    return { path: file, classification, digest: digest(`changed:${classification}:${file}`) };
-  });
+    let contentDigest = null;
+    try { contentDigest = digest(await fs.readFile(safePath(root, file))); } catch { contentDigest = digest(`unavailable:${file}`); }
+    return { path: file, classification, digest: contentDigest };
+  }));
   const candidateDigest = digest(JSON.stringify({ campaign: campaign.campaignId, issuePlanId, changedPaths: changedPathsArr, candidateFixedPoint }));
   const actions = [{ actionId: `action-${sha(`${campaign.campaignId}:implement-all`).slice(0, 16)}`, capability: 'implement-all', scope: 'all-skills', status: 'skipped', evidenceRefs: [] }];
   const checks = [check(campaign, 'implement-prerequisite-waves', 'implement-all', wavesComplete ? 'passed' : 'failed', [], wavesComplete ? null : 'waves-all must be complete before implement-all')];
   const limitations = ['No host adapter is available to execute implementation effects.', 'Implementation is blocked until a host adapter is assigned and effect approvals are granted.', 'No remote issue, commit, push, PR, merge, release, or closeIssue effect is executed.'];
-  const implementation = phaseEnvelope(campaign, 'implementation-artifact', 'implement', null, { issuePlanId, scope: campaign.scope, baselineFixedPoint, candidateFixedPoint, changedPaths: changedPathsArr, actions, candidateDigest, checks, reviewFindings: [], evidence: [], limitations }, 'BLOCKED', 'BLOCKED');
+  const implementation = phaseEnvelope(campaign, 'implementation-artifact', 'implement', null, { issuePlanId, scope: campaign.scope, baselineFixedPoint, candidateFixedPoint, changedPaths: changedPathsArr, actions, candidateDigest, checkpoint: { checkpointId: `checkpoint-${sha(`${campaign.campaignId}:implement-baseline`).slice(0, 20)}`, baselineDigest: baselineFixedPoint.workingTreeDigest, created: true, rollback: { status: 'available', targetFixedPoint: baselineFixedPoint.workingTreeDigest, verified: false } }, checks, reviewFindings: [], evidence: [], limitations }, 'BLOCKED', 'BLOCKED');
   implementation.command = 'implement-all';
   implementation.campaign = campaign;
   implementation.updatedAt = now;
