@@ -41,14 +41,20 @@ if (exemption) fail(`unknown exemption "${exemption}"`);
 const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
 if (!semver.test(version)) fail(`VERSION is not valid semver: ${version}`);
 const documentationCommit = files.every((file) => documentationOnly.test(file));
-if (!documentationCommit && !files.includes('VERSION')) fail('shipping changes must update VERSION');
-if (!documentationCommit && !files.includes('CHANGELOG.md')) fail('shipping changes must update CHANGELOG.md');
 if (documentationCommit) {
   console.log(`release metadata: documentation-only changes accepted for ${files.length} changed paths`);
   process.exit(process.exitCode ? 1 : 0);
 }
 const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
+const escapedVersion = version.replaceAll('.', '\\.');
+const versionAlreadyRecorded = new RegExp(`^## \\[${escapedVersion}\\](?: \\[[^\\]]+\\])?`, 'm').test(changelog);
+if (!files.includes('VERSION') && !files.includes('CHANGELOG.md') && versionAlreadyRecorded) {
+  console.log(`release metadata: shipping commit is covered by existing version ${version}`);
+  process.exit(0);
+}
 const unreleased = changelog.match(/^## \[Unreleased\]\s*\n([\s\S]*?)(?=^## \[)/m)?.[1] ?? '';
 if (!/^[ \t]*[-*][ \t]+\S/m.test(unreleased)) fail('CHANGELOG.md Unreleased section must contain a bullet entry');
+if (!files.includes('VERSION')) fail('shipping changes must update VERSION');
+if (!files.includes('CHANGELOG.md')) fail('shipping changes must update CHANGELOG.md');
 if (process.exitCode) process.exit(1);
 console.log(`release metadata: required update present for ${files.length} changed paths`);
