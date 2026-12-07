@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.3 release.
+- Reserved for changes after the 4.3.4 release.
+
+## [4.3.4] - 2026-12-07
+
+- Aligned release metadata across all published bundle surfaces.
 
 ## [4.3.3] - 2026-12-07
 
