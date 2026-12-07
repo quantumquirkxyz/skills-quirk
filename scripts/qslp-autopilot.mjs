@@ -5,7 +5,6 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { runLoop } from '../.agents/skills/platform/loop-runner.mjs';
-
 const PROTOCOL = 'QSLP';
 const VERSION = '1.0';
 const MAX_SKILLS = 1000;
@@ -17,6 +16,8 @@ const STATUS = ['DRAFT', 'IN_PROGRESS', 'READY', 'APPROVED', 'BLOCKED', 'FAILED'
 const STATES = ['RECEIVED', 'INVENTORYING', 'REVIEWING', 'RESEARCHING', 'PRIORITIZING', 'ISSUE_SLICING', 'DEPENDENCY_WAVES', 'IMPLEMENTING', 'VALIDATING', 'VERSIONING', 'RELEASE_READY', 'PUBLISHING', 'POST_RELEASE_VERIFYING', 'COMPLETED', 'BLOCKED', 'STALE', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN', 'ROLLED_BACK', 'ABORTED', 'CAPABILITY_ROUTING'];
 const RECONCILE_STATES = ['INTENT', 'APPROVED', 'SUBMITTED', 'OBSERVED', 'RECONCILED', 'UNKNOWN', 'CONFLICT'];
 const COMPOSITION_ARTIFACTS = ['qslp-routing-artifact', 'qslp-composition-artifact', 'qslp-invocation-handoff', 'qslp-loop-verdict'];
+const ARTIFACT_TYPES = new Set(['campaign','bundle-inventory-artifact','skill-review-artifact','research-dossier','improvement-backlog','issue-plan','wave-plan','implementation-artifact','verification-artifact','release-candidate','post-release-verification','preflight-artifact','prioritization-artifact','version-ledger','publication-plan','metrics','cadence','reconciliation','adapter-conformance','attempt','remote-effect','blocker','composition','routing','loop-verdict','invocation-handoff','checkpoint']);
+const digestBytes = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 const SAFE_ID = /^qslp-[a-z0-9-]{10,127}$/
 
 const usage = () => `QSLP vendor-neutral all-skills campaign runner
@@ -283,7 +284,12 @@ function git(root, args) { try { return execFileSync('git', ['-C', root, ...args
 async function fixedPoint(root, policyDigest = digest('default-policy'), inputs = []) {
   const rawStatus = git(root, ['status', '--porcelain=v1', '--untracked-files=all']);
   const status = rawStatus?.split('\n').filter(line => !line.endsWith('artifacts/qslp') && !line.includes(' artifacts/qslp/')).join('\n') ?? rawStatus;
-  return { repository: path.basename(root), repositoryRevision: git(root, ['rev-parse', 'HEAD']), workingTreeDigest: digest(status ?? 'git-unavailable'), inputs, toolProfile: 'qslp-autopilot-wave1', policyDigest, capturedAt: new Date().toISOString(), workingTreeClean: status === '' };
+  const manifest = [];
+  const listed = git(root, ['ls-files', '-co', '--exclude-standard']) ?? '';
+  for (const rel of listed.split('\n').filter(Boolean).sort()) {
+    try { manifest.push({ path: rel.replaceAll('\\', '/'), digest: digestBytes(await fs.readFile(safePath(root, rel))) }); } catch { /* represented by manifest omission and non-clean status */ }
+  }
+  return { repository: path.basename(root), repositoryRevision: git(root, ['rev-parse', 'HEAD']), workingTreeDigest: digest(JSON.stringify(manifest)), inputs: [...manifest, ...inputs].sort((a, b) => a.path.localeCompare(b.path)), toolProfile: 'qslp-autopilot-wave1', environment: { node: process.versions.node }, policyDigest, capturedAt: new Date().toISOString(), workingTreeClean: status === '' };
 }
 
 const FETCH_TIMEOUT_MS = 15000;
