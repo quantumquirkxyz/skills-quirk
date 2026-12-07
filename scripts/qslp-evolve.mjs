@@ -4,6 +4,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendLedgerEvent } from './qslp-ledger.mjs';
+import { retrieveSource, verifyRetrievedSource } from './qslp-research-adapter.mjs';
 
 const root = process.cwd();
 const protocol = 'QSLP';
@@ -88,6 +89,13 @@ async function main(argv) {
   const mode = argv.find(arg => arg.startsWith('--mode='))?.slice(7) ?? 'audit_only';
   if (!['audit_only', 'plan_only', 'managed_update', 'full_lifecycle'].includes(mode)) throw new Error(`invalid mode: ${mode}`);
   const campaign = await buildEvolutionCampaign({ mode, write: argv.includes('--write') });
+  if (argv.includes('--verify-research')) {
+    for (const item of campaign.research) for (const source of item.sources) {
+      const retrieved = await retrieveSource(source.url);
+      source.observation = verifyRetrievedSource(retrieved);
+      if (source.observation.status === 'verified') item.status = 'verified';
+    }
+  }
   if (argv.includes('--write')) {
     const dir = path.join(root, 'artifacts', 'qslp-evolution', campaign.campaignId);
     await fs.mkdir(dir, { recursive: true });
