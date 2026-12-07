@@ -3,6 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { assertValidArtifact } from './qslp-artifact-validator.mjs';
 
 const PROTOCOL = 'QSLP';
 const VERSION = '1.0';
@@ -160,7 +161,8 @@ export function researchArtifact(campaignId, sources, write) {
     const url = parseUrl(raw);
     return { url, locator: stripUrl(url) };
   });
-  return validateArtifact(buildArtifact(campaignId, prepared));
+  const artifact = validateArtifact(buildArtifact(campaignId, prepared));
+  return assertValidArtifact(artifact, { readOnly: false });
 }
 
 function validateArtifact(record) {
@@ -244,6 +246,7 @@ async function main(argv) {
   });
 
   const artifact = validateArtifact(buildArtifact(campaignId, prepared));
+  assertValidArtifact(artifact, { readOnly: false });
 
   if (asJson) process.stdout.write(outJson(artifact));
   else process.stdout.write(`QSLP research-dossier ${campaignId}\n${prepared.length} source(s), adoption: ${artifact.payload.adoptionDecision}\n`);

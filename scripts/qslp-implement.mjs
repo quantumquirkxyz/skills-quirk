@@ -3,6 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { assertValidArtifact } from './qslp-artifact-validator.mjs';
 
 const PROTOCOL = 'QSLP';
 const VERSION = '1.0';
@@ -367,6 +368,7 @@ async function buildArtifact(root, campaign, review, reviewFile, prioritization)
     },
   };
   validateArtifact(artifact);
+  assertValidArtifact(artifact, { readOnly: false });
   return { artifact, changedSkills, baselineDigest, candidateDigest };
 }
 
@@ -395,6 +397,7 @@ export async function implementArtifact(campaign, inventory, waves, root, write)
     payload: { issuePlanId, scope: campaign.scope, baselineFixedPoint, candidateFixedPoint, changedPaths: changedPathsArr, actions, candidateDigest, reviewFindings: [], evidence: [], limitations },
   };
   validateArtifact(artifact);
+  assertValidArtifact(artifact, { readOnly: false });
   return artifact;
 }
 

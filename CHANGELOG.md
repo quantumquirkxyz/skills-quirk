@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.14 release.
+- Reserved for changes after the 4.3.15 release.
+
+## [4.3.15] - 2026-12-07
+
+- Enforced central artifact validation in research and implementation producers.
 
 ## [4.3.14] - 2026-12-07
 
