@@ -61,6 +61,24 @@ function researchPayload(campaign) {
   const timestamp = campaign.createdAt;
   return { question: 'How can each canonical skill be improved safely and compatibly?', decisionFrame: 'Determine whether repository and external evidence supports an actionable change.', scope: campaign.scope, timeWindow: { from: timestamp, to: timestamp }, researcher: 'qslp-evolve', searchLog: [{ query: 'canonical skill contract and lifecycle improvements', searchedAt: timestamp, sourceFamilies: ['repository-primary'], retrieved: false, mode: 'lead-only' }], sources: campaign.research.flatMap(item => item.sources.map(source => ({ sourceId: source.url, locator: source.url, family: source.classification, grade: 'unassessed', retrievedAt: null, digest: digest(source.url), evidenceRefs: [], status: source.status }))), synthesis: 'Research remains lead-only until sources are retrieved and corroborated.', contradictions: [], adoptionDecision: 'investigate', acceptanceImpact: ['Verified research is required before research-dependent implementation.'], evidence: [], limitations: ['No external source was retrieved or independently corroborated in this local run.'] };
 }
+function preflightPayload(campaign) {
+  return { scope: campaign.scope, repository: { name: campaign.fixedPoint.repository, branch: campaign.fixedPoint.branch, commit: campaign.fixedPoint.repositoryRevision }, fixedPoint: campaign.fixedPoint, toolProfile: campaign.fixedPoint.toolProfile, policyDigest: campaign.fixedPoint.policyDigest, capabilities: ['read-local', 'write-qslp-artifacts'], drift: [], blocks: campaign.blockers, evidence: [], limitations: ['Preflight captures repository facts only; generated plans are not execution evidence.'] };
+}
+function verificationPayload(campaign) {
+  return { implementationId: campaign.campaignId, scope: campaign.scope, checks: campaign.verifications.flatMap(item => item.checks), independentReviews: [], verdict: 'blocked', evidence: [], limitations: ['Verification is planned only; no independent execution is claimed.'] };
+}
+export function reviewVerdict(review) {
+  if (!review || !review.reviewer || !review.rationale || !Array.isArray(review.evidenceRefs) || review.evidenceRefs.length === 0) return 'unassessed';
+  if (!['passed', 'failed', 'not_applicable'].includes(review.verdict)) return 'unassessed';
+  if (review.verdict === 'not_applicable' && !review.signoff) return 'unassessed';
+  return review.verdict;
+}
+export function researchStatus(item) {
+  const sources = item?.sources ?? [];
+  const verified = sources.filter(source => source.observation?.status === 'verified' && source.observation?.digest);
+  const corroborated = Array.isArray(item?.corroboration) && item.corroboration.length > 0;
+  return verified.length >= 2 && corroborated ? 'verified' : 'lead-only';
+}
 
 async function fixedPoint(skills) {
   const inputs = [];
@@ -155,7 +173,7 @@ async function main(argv) {
     for (const item of campaign.research) for (const source of item.sources) {
       const retrieved = await retrieveSource(source.url);
       source.observation = verifyRetrievedSource(retrieved);
-      if (source.observation.status === 'verified') item.status = 'verified';
+      item.status = researchStatus(item);
     }
   }
   let graphResults = null;
@@ -163,13 +181,16 @@ async function main(argv) {
   if (argv.includes('--write')) {
     const dir = path.join(root, 'artifacts', 'qslp-evolution', campaign.campaignId);
     await fs.mkdir(dir, { recursive: true });
-    assertValidArtifact({ ...campaign, artifactType: 'preflight-artifact' });
-    await fs.writeFile(path.join(dir, 'preflight.json'), json({ ...campaign, artifactType: 'preflight-artifact' }));
+    const preflight = { ...campaign, artifactType: 'preflight-artifact', artifactId: `${campaign.campaignId}:preflight`, payload: preflightPayload(campaign) };
+    assertValidArtifact(preflight);
+    await fs.writeFile(path.join(dir, 'preflight.json'), json(preflight));
     await fs.writeFile(path.join(dir, 'graph-plan.json'), json(campaign));
     if (graphResults) await fs.writeFile(path.join(dir, 'graph-results.json'), json(graphResults));
     await fs.writeFile(path.join(dir, 'skill-analysis.json'), json(campaign.analyses));
     await fs.writeFile(path.join(dir, 'skill-review-matrix.json'), json({ ...campaign, artifactType: 'skill-review-artifact', artifactId: `${campaign.campaignId}:skill-review`, status: 'BLOCKED', state: 'REVIEWING', payload: reviewPayload(campaign) }));
-    await fs.writeFile(path.join(dir, 'verification.json'), json({ artifactType: 'verification-artifact', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'BLOCKED', verifier: null, independent: false, verifications: campaign.verifications, limitations: ['Verification is planned only; no independent execution is claimed.'] }));
+    const verification = { ...campaign, artifactType: 'verification-artifact', artifactId: `${campaign.campaignId}:verification`, status: 'BLOCKED', state: 'VALIDATING', payload: verificationPayload(campaign) };
+    assertValidArtifact(verification);
+    await fs.writeFile(path.join(dir, 'verification.json'), json(verification));
     await fs.writeFile(path.join(dir, 'research-dossier.json'), json({ ...campaign, artifactType: 'research-dossier', artifactId: `${campaign.campaignId}:research`, status: 'BLOCKED', state: 'RESEARCHING', payload: researchPayload(campaign) }));
     await fs.writeFile(path.join(dir, 'improvement-backlog.json'), json({ ...campaign, artifactType: 'improvement-backlog', artifactId: `${campaign.campaignId}:improvement-backlog`, status: 'BLOCKED', state: 'PRIORITIZING', payload: backlogPayload(campaign) }));
     await fs.writeFile(path.join(dir, 'implementation-plan.json'), json({ artifactType: 'implementation-plan', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'blocked', ...campaign.implementationPlan }));

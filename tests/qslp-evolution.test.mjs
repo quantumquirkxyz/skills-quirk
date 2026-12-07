@@ -1,6 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEvolutionCampaign, validateGraphs } from '../scripts/qslp-evolve.mjs';
+import { buildEvolutionCampaign, validateGraphs, reviewVerdict, researchStatus } from '../scripts/qslp-evolve.mjs';
+
+test('review scaffolds cannot become pass without reviewer evidence and signoff', () => {
+  assert.equal(reviewVerdict({ verdict: 'passed', reviewer: null, rationale: 'x', evidenceRefs: ['e'] }), 'unassessed');
+  assert.equal(reviewVerdict({ verdict: 'not_applicable', reviewer: 'r', rationale: 'x', evidenceRefs: ['e'] }), 'unassessed');
+  assert.equal(reviewVerdict({ verdict: 'passed', reviewer: 'r', rationale: 'x', evidenceRefs: ['e'] }), 'passed');
+});
+test('research remains lead-only until two verified sources are corroborated', () => {
+  const source = { observation: { status: 'verified', digest: 'sha256:x' } };
+  assert.equal(researchStatus({ sources: [source, source], corroboration: [] }), 'lead-only');
+  assert.equal(researchStatus({ sources: [source, source], corroboration: ['c'] }), 'verified');
+});
 
 test('evolution campaign builds bounded dynamic graphs from the canonical inventory', async () => {
   const campaign = await buildEvolutionCampaign({ mode: 'audit_only' });
