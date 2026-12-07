@@ -1,6 +1,6 @@
 # Quirk Skills Catalog
 
-> Generated from quirk-skills v4.3.7
+> Generated from quirk-skills v4.3.8
 > Skill count is generated dynamically from .agents/skills/**/SKILL.md across 37 categories
 
 ## Skills by Category

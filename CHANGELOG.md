@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.7 release.
+- Reserved for changes after the 4.3.8 release.
+
+## [4.3.8] - 2026-12-07
+
+- Added fixed-point-bound per-skill contract analysis results to QSLP evolution campaigns.
 
 ## [4.3.7] - 2026-12-07
 
