@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.27 release.
+- Reserved for changes after the 4.3.28 release.
+
+## [4.3.28] - 2026-12-07
+
+- Added fail-closed post-release learning records for unresolved adoption and incident observations.
 
 ## [4.3.27] - 2026-12-07
 
