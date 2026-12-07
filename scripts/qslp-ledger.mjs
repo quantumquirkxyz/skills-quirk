@@ -16,17 +16,33 @@ export function verifyLedger(events) {
   return { valid: true, length: events.length, digest: previous };
 }
 export async function appendLedgerEvent(file, event) {
-  const events = await readLedger(file);
-  const integrity = verifyLedger(events);
-  if (!integrity.valid) throw new Error(`QSLP_LEDGER_INVALID: ${integrity.reason}`);
-  const unsigned = { sequence: events.length + 1, previousDigest: integrity.digest ?? null, ...event };
-  const record = { ...unsigned, digest: digest(unsigned) };
+  const lock = `${file}.lock`;
   await fs.mkdir(new URL('.', `file://${file}`).pathname, { recursive: true });
-  await fs.appendFile(file, `${JSON.stringify(record)}\n`, { flag: 'a' });
-  return record;
+  try { await fs.mkdir(lock); } catch { throw new Error('QSLP_LEDGER_LOCKED: concurrent mutation rejected'); }
+  try {
+    const events = await readLedger(file);
+    const integrity = verifyLedger(events);
+    if (!integrity.valid) throw new Error(`QSLP_LEDGER_INVALID: ${integrity.reason}`);
+    const unsigned = { sequence: events.length + 1, previousDigest: integrity.digest ?? null, ...event };
+    const record = { ...unsigned, digest: digest(unsigned) };
+    await fs.appendFile(file, `${JSON.stringify(record)}\n`, { flag: 'a' });
+    return record;
+  } finally { await fs.rm(lock, { recursive: true, force: true }); }
 }
 export function foldLedger(events) {
   const state = { state: 'INTAKE', transitions: [] };
   for (const event of events) { if (event.predecessor && event.predecessor !== state.state) throw new Error(`QSLP_LEDGER_FORK: expected ${state.state}, got ${event.predecessor}`); state.state = event.successor ?? state.state; state.transitions.push(event); }
+  return state;
+}
+export function replayLedger(events, initialState = { state: 'INTAKE', transitions: [] }) {
+  const integrity = verifyLedger(events);
+  if (!integrity.valid) throw new Error(`QSLP_LEDGER_INVALID: ${integrity.reason}`);
+  const state = { ...initialState, transitions: [...(initialState.transitions ?? [])] };
+  for (const event of events) {
+    if (event.predecessor && event.predecessor !== state.state) throw new Error(`QSLP_LEDGER_FORK: expected ${state.state}, got ${event.predecessor}`);
+    state.state = event.successor ?? state.state;
+    state.lastEvent = event;
+    state.transitions.push(event);
+  }
   return state;
 }
