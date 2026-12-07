@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.4 release.
+- Reserved for changes after the 4.3.5 release.
+
+## [4.3.5] - 2026-12-07
+
+- Aligned the QSLP state registry with the normative schema by adding `CAPABILITY_ROUTING` and `INTAKE`.
 
 ## [4.3.4] - 2026-12-07
 

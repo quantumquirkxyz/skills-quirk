@@ -12,4 +12,5 @@ test('QSLP registry is the schema artifact vocabulary', () => {
   for (const type of declared) assert.ok(index.properties.schemas.items.enum.includes(`${type}.schema.json`), `${type} missing from schema index`);
   assert.equal(canonicalArtifactType('qslp-campaign'), 'campaign');
   assert.ok(ARTIFACT_TYPES.has('campaign'));
+  assert.deepEqual(CONTRACT.campaignStates, ["INTAKE", "INVENTORYING", "REVIEWING", "RESEARCHING", "PRIORITIZING", "ISSUE_SLICING", "DEPENDENCY_WAVES", "CAPABILITY_ROUTING", "IMPLEMENTING", "VALIDATING", "VERSIONING", "RELEASE_READY", "PUBLISHING", "POST_RELEASE_VERIFYING", "COMPLETED", "BLOCKED", "VALIDATION_FAILED", "OUTCOME_UNKNOWN", "STALE", "ABORTED", "ROLLED_BACK"]);
 });
