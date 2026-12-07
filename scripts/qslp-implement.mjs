@@ -73,7 +73,8 @@ frontmatter changes to canonical SKILL.md files. High-risk findings are
 recorded as limitations requiring manual intervention.
 
 --json  emit the implementation artifact as JSON on stdout
---write persist the implementation artifact and modified SKILL.md files
+  --write persist the implementation artifact and modified SKILL.md files (requires --approve)
+  --approve authorize the local managed-update effect for this campaign
 
 Preview is read-only; --write only mutates canonical SKILL.md files under
 .agents/skills and writes artifacts/qslp/<campaignId>/implementation.json.
@@ -90,11 +91,12 @@ function parseArgs(argv) {
   if (!argv.length || argv.includes('--help') || argv.includes('-h')) { console.log(usage); process.exit(0); }
   const campaignId = argv.shift();
   if (!campaignId || campaignId.startsWith('--')) fail('campaignId is required');
-  const result = { campaignId, json: false, write: false };
+  const result = { campaignId, json: false, write: false, approve: false };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === '--json') result.json = true;
     else if (token === '--write') result.write = true;
+    else if (token === '--approve') result.approve = true;
     else fail(`unknown option "${token}"`);
   }
   if (!/^[A-Za-z0-9][A-Za-z0-9._:/-]*$/.test(result.campaignId)) fail('invalid campaignId', 1);
@@ -428,6 +430,8 @@ async function main() {
   const { dir, campaign, review, reviewFile, prioritization } = await loadCampaignArtifacts(root, args.campaignId);
   const { artifact, changedSkills, baselineDigest, candidateDigest } = await buildArtifact(root, campaign, review, reviewFile, prioritization);
 
+  if (args.write && !args.approve) fail('managed update requires explicit --approve; preview remains read-only', 1);
+
   if (args.json) process.stdout.write(outJson(artifact));
   else {
     const fixedCount = artifact.payload.reviewFindings.filter(r => r.status === 'fixed').length;
@@ -450,6 +454,8 @@ async function main() {
   }
 
   if (args.write) {
+    const checkpoint = { artifactType: 'checkpoint', checkpointId: `checkpoint-${sha(`${campaign.campaignId}:${baselineDigest}`).slice(0, 20)}`, campaignId: campaign.campaignId, baselineDigest, candidateDigest, fixedPoint: campaign.fixedPoint, changedPaths: artifact.payload.changedPaths, rollback: { targetDigest: baselineDigest, verified: false }, createdAt: now(), limitations: ['Checkpoint metadata is persisted before canonical mutation; rollback verification remains required.'] };
+    await fs.writeFile(path.join(dir, `checkpoint-${checkpoint.checkpointId}.json`), outJson(checkpoint), { flag: 'wx' });
     for (const { canonicalPath, newText } of changedSkills) {
       await fs.writeFile(safePath(root, canonicalPath), newText, 'utf8');
     }
