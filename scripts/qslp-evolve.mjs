@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendLedgerEvent } from './qslp-ledger.mjs';
 import { retrieveSource, verifyRetrievedSource } from './qslp-research-adapter.mjs';
+import { assertValidArtifact } from './qslp-artifact-validator.mjs';
 
 const root = process.cwd();
 const protocol = 'QSLP';
@@ -98,6 +99,7 @@ async function main(argv) {
   const mode = argv.find(arg => arg.startsWith('--mode='))?.slice(7) ?? 'audit_only';
   if (!['audit_only', 'plan_only', 'managed_update', 'full_lifecycle'].includes(mode)) throw new Error(`invalid mode: ${mode}`);
   const campaign = await buildEvolutionCampaign({ mode, write: argv.includes('--write') });
+  assertValidArtifact(campaign);
   if (argv.includes('--verify-research')) {
     for (const item of campaign.research) for (const source of item.sources) {
       const retrieved = await retrieveSource(source.url);
@@ -108,6 +110,7 @@ async function main(argv) {
   if (argv.includes('--write')) {
     const dir = path.join(root, 'artifacts', 'qslp-evolution', campaign.campaignId);
     await fs.mkdir(dir, { recursive: true });
+    assertValidArtifact({ ...campaign, artifactType: 'preflight-artifact' });
     await fs.writeFile(path.join(dir, 'preflight.json'), json({ ...campaign, artifactType: 'preflight-artifact' }));
     await fs.writeFile(path.join(dir, 'graph-plan.json'), json(campaign));
     await fs.writeFile(path.join(dir, 'skill-analysis.json'), json(campaign.analyses));

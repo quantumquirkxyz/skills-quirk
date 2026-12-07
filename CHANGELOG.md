@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.12 release.
+- Reserved for changes after the 4.3.13 release.
+
+## [4.3.13] - 2026-12-07
+
+- Added central fail-closed QSLP artifact validation before persistence.
 
 ## [4.3.12] - 2026-12-07
 
