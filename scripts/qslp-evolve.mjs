@@ -54,6 +54,13 @@ function implementationPlan(item, campaign) {
 function backlogPayload(campaign) {
   return { scope: campaign.scope, items: campaign.backlog.map(item => ({ itemId: item.itemId, skillId: item.skillId, title: `Improve ${item.skillId}`, problem: item.rationale, decision: item.decision, priority: item.priority, acceptanceCriteria: ['Complete evidence-backed review', 'Validate canonical and generated projections'], dependencies: [], evidenceRefs: item.evidenceRefs })), prioritizationMethod: 'fail-closed evidence completeness and bounded risk ordering', evidence: [], limitations: ['Items remain blocked until review and research evidence are independently verified.'] };
 }
+function reviewPayload(campaign) {
+  return { campaignId: campaign.campaignId, scope: campaign.scope, reviews: campaign.reviews, skillDecisions: campaign.backlog.map(item => ({ skillId: item.skillId, decision: item.decision, rationale: item.rationale })), checks: [], evidence: [], approvals: [], limitations: ['Review perspectives are unassessed scaffolds and cannot satisfy review gates.'] };
+}
+function researchPayload(campaign) {
+  const timestamp = campaign.createdAt;
+  return { question: 'How can each canonical skill be improved safely and compatibly?', decisionFrame: 'Determine whether repository and external evidence supports an actionable change.', scope: campaign.scope, timeWindow: { from: timestamp, to: timestamp }, researcher: 'qslp-evolve', searchLog: [{ query: 'canonical skill contract and lifecycle improvements', searchedAt: timestamp, sourceFamilies: ['repository-primary'], retrieved: false, mode: 'lead-only' }], sources: campaign.research.flatMap(item => item.sources.map(source => ({ sourceId: source.url, locator: source.url, family: source.classification, grade: 'unassessed', retrievedAt: null, digest: digest(source.url), evidenceRefs: [], status: source.status }))), synthesis: 'Research remains lead-only until sources are retrieved and corroborated.', contradictions: [], adoptionDecision: 'investigate', acceptanceImpact: ['Verified research is required before research-dependent implementation.'], evidence: [], limitations: ['No external source was retrieved or independently corroborated in this local run.'] };
+}
 
 async function fixedPoint(skills) {
   const inputs = [];
@@ -161,9 +168,9 @@ async function main(argv) {
     await fs.writeFile(path.join(dir, 'graph-plan.json'), json(campaign));
     if (graphResults) await fs.writeFile(path.join(dir, 'graph-results.json'), json(graphResults));
     await fs.writeFile(path.join(dir, 'skill-analysis.json'), json(campaign.analyses));
-    await fs.writeFile(path.join(dir, 'skill-review-matrix.json'), json({ artifactType: 'skill-review-artifact', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'BLOCKED', reviews: campaign.reviews, limitations: ['Review rows are scaffolds and cannot satisfy review gates.'] }));
+    await fs.writeFile(path.join(dir, 'skill-review-matrix.json'), json({ ...campaign, artifactType: 'skill-review-artifact', artifactId: `${campaign.campaignId}:skill-review`, status: 'BLOCKED', state: 'REVIEWING', payload: reviewPayload(campaign) }));
     await fs.writeFile(path.join(dir, 'verification.json'), json({ artifactType: 'verification-artifact', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'BLOCKED', verifier: null, independent: false, verifications: campaign.verifications, limitations: ['Verification is planned only; no independent execution is claimed.'] }));
-    await fs.writeFile(path.join(dir, 'research-dossier.json'), json({ artifactType: 'research-dossier', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'lead-only', sources: campaign.research, limitations: ['Research leads are non-success until retrieved and corroborated.'] }));
+    await fs.writeFile(path.join(dir, 'research-dossier.json'), json({ ...campaign, artifactType: 'research-dossier', artifactId: `${campaign.campaignId}:research`, status: 'BLOCKED', state: 'RESEARCHING', payload: researchPayload(campaign) }));
     await fs.writeFile(path.join(dir, 'improvement-backlog.json'), json({ ...campaign, artifactType: 'improvement-backlog', artifactId: `${campaign.campaignId}:improvement-backlog`, status: 'BLOCKED', state: 'PRIORITIZING', payload: backlogPayload(campaign) }));
     await fs.writeFile(path.join(dir, 'implementation-plan.json'), json({ artifactType: 'implementation-plan', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'blocked', ...campaign.implementationPlan }));
     await fs.writeFile(path.join(dir, 'skill-evolution-proposals.json'), json(campaign.inventory.skills.map(skill => ({ artifactType: 'skill-evolution-proposal', proposalId: `proposal-${hash(`${campaign.campaignId}:${skill.skillId}`).slice(0, 20)}`, campaignId: campaign.campaignId, skillId: skill.skillId, baselineDigest: skill.digest ?? null, status: 'unassessed', decision: 'investigate', evidence: [], limitations: ['No research or implementation evidence has been supplied yet.'] }))));

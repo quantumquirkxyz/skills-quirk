@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.25 release.
+- Reserved for changes after the 4.3.26 release.
+
+## [4.3.26] - 2026-12-07
+
+- Added schema-shaped research dossier and review matrix payload generation.
 
 ## [4.3.25] - 2026-12-07
 
