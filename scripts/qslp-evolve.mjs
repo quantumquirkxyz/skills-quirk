@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { appendLedgerEvent } from './qslp-ledger.mjs';
 import { retrieveSource, verifyRetrievedSource } from './qslp-research-adapter.mjs';
 import { assertValidArtifact } from './qslp-artifact-validator.mjs';
+import { runGraph } from './qslp-graph-runner.mjs';
 
 const root = process.cwd();
 const protocol = 'QSLP';
@@ -101,14 +102,38 @@ export async function buildEvolutionCampaign({ mode = 'audit_only', write = fals
   ];
   const graphValidation = validateGraphs(graphs);
   return {
-    schemaVersion, protocol, artifactType: 'skill-evolution-campaign', campaignId, mode, status: unavailable.length ? 'BLOCKED' : 'PLANNED', state: unavailable.length ? 'BLOCKED' : 'PREFLIGHT', createdAt, updatedAt: createdAt,
+    schemaVersion, protocol, artifactType: 'skill-evolution-campaign', artifactId: campaignId, traceId: campaignId, campaignId, operationId: campaignId, attemptId: `${campaignId}:attempt-1`, effectId: null, mode, status: unavailable.length ? 'BLOCKED' : 'PLANNED', state: unavailable.length ? 'BLOCKED' : 'PREFLIGHT', createdAt, updatedAt: createdAt, expiresAt: null,
     fixedPoint: fixed, scope: { kind: 'all-skills', canonicalRoot: '.agents/skills', skillCount: skills.length, skillIds: skills.map(skill => skill.skillId), scopeDigest: fixed.scopeDigest },
     inventory: { count: skills.length, exactCoverage: unavailable.length === 0, skills }, analyses, reviews, research, verifications, backlog, implementationPlan: { graphId: 'implementation-graph', nodes: implementationPlanNodes, status: 'blocked' }, graphs, graphValidation,
-    policy: { allowedEffects: ['read-local', 'write-qslp-artifacts'], remoteEffects: 'blocked', canonicalMutation: mode === 'managed_update' ? 'requires-explicit-approval' : 'blocked' },
-    blockers: unavailable.map(skill => ({ code: 'SKILL_UNAVAILABLE', message: `${skill.canonicalPath} could not be read`, owner: 'qslp-coordinator', nextAction: 'repair inventory and rerun preflight' })),
-    limitations: ['This first orchestration wave plans graphs and persists evidence; it does not execute SKILL.md content, mutate canonical skills, or perform remote effects.', 'Research nodes remain unverified until a research adapter returns retrieved, digested, and corroborated sources.'],
-    nextAction: { kind: unavailable.length ? 'repair-inventory' : 'execute-graph-wave', owner: 'qslp-coordinator', instruction: unavailable.length ? 'Resolve inventory blockers before continuing.' : 'Run graph nodes through approved adapters; dependent mutation nodes remain blocked without approval.' }
+    provenance: { producer: 'qslp-evolve', source: 'repository-preflight' }, policy: { allowedEffects: ['read-local', 'write-qslp-artifacts'], remoteEffects: 'blocked', canonicalMutation: mode === 'managed_update' ? 'requires-explicit-approval' : 'blocked' }, approvals: [], checks: [], evidence: [], limitations: ['This campaign is an orchestration record; planned nodes are not execution evidence.'], blockers: unavailable.map(skill => ({ code: 'SKILL_UNAVAILABLE', message: `${skill.canonicalPath} could not be read`, owner: 'qslp-coordinator', nextAction: 'repair inventory and rerun preflight' })), nextAction: { kind: unavailable.length ? 'repair-inventory' : 'execute-graph-wave', owner: 'qslp-coordinator', instruction: unavailable.length ? 'Resolve inventory blockers before continuing.' : 'Run graph nodes through approved adapters; dependent mutation nodes remain blocked without approval.' }, noFalsePass: { missingIsNonPass: true, unknownIsNonPass: true }, producer: 'qslp-evolve', owner: 'qslp-coordinator', nextConsumer: 'qslp-graph-runner', sourceArtifacts: [], sourceDigests: [], payload: { mode },
+    limitations: ['This first orchestration wave plans graphs and persists evidence; it does not execute SKILL.md content, mutate canonical skills, or perform remote effects.', 'Research nodes remain unverified until a research adapter returns retrieved, digested, and corroborated sources.']
   };
+}
+
+export async function executeReadOnlyGraphs(campaign, { concurrency = 2 } = {}) {
+  const handlers = {
+    'repository-preflight': async () => ({ evidenceStatus: 'executed', fixedPointDigest: campaign.fixedPoint.workingTreeDigest }),
+    'canonical-skill-discovery': async () => ({ evidenceStatus: 'executed', skillCount: campaign.inventory.count }),
+    'generated-projection-integrity': async () => ({ evidenceStatus: 'unknown', limitation: 'Projection comparison requires the generator validation adapter.' }),
+    'lockfile-integrity': async () => ({ evidenceStatus: 'unknown', limitation: 'Lockfile comparison requires the lockfile integrity adapter.' }),
+    'skill-contract-analysis': async () => ({ evidenceStatus: 'executed', analysisCount: campaign.analyses.length }),
+    'security-authority-analysis': async () => ({ evidenceStatus: 'unknown', limitation: 'Independent security review is required.' }),
+    'agent-routing-analysis': async () => ({ evidenceStatus: 'unknown', limitation: 'Routing adapter execution is required.' }),
+    'evaluation-quality-analysis': async () => ({ evidenceStatus: 'unknown', limitation: 'Independent evaluator execution is required.' }),
+    'source-discovery': async () => ({ evidenceStatus: 'lead-only', limitation: 'Discovery leads are not verified research.' }),
+    'source-verification': async () => ({ evidenceStatus: 'unknown', limitation: 'Source retrieval and corroboration are not implicit.' }),
+    'research-synthesis': async () => ({ evidenceStatus: 'blocked', limitation: 'Synthesis requires verified sources.' }),
+    'repository-research-contrast': async () => ({ evidenceStatus: 'blocked', limitation: 'Contrast requires verified research.' }),
+    'improvement-backlog': async () => ({ evidenceStatus: 'executed', backlogCount: campaign.backlog.length }),
+    'dependency-aware-implementation-plan': async () => ({ evidenceStatus: 'executed', nodeCount: campaign.implementationPlan.nodes.length }),
+    'approved-local-implementation': async () => { throw new Error('MUTATION_REQUIRES_APPROVAL'); },
+    'schema-validation': async () => ({ evidenceStatus: 'unknown', limitation: 'Independent schema validator adapter is required.' }),
+    'repository-validation': async () => ({ evidenceStatus: 'unknown', limitation: 'Full repository validation is not inferred from planning.' }),
+    'independent-review': async () => ({ evidenceStatus: 'blocked', limitation: 'Independent reviewer evidence is required.' })
+  };
+  const executions = [];
+  for (const graph of campaign.graphs) executions.push(await runGraph(graph, handlers, { concurrency }));
+  return { campaignId: campaign.campaignId, fixedPointDigest: campaign.fixedPoint.workingTreeDigest, status: executions.every(item => item.status === 'completed') ? 'completed' : 'blocked', executions };
 }
 
 async function main(argv) {
@@ -123,12 +148,15 @@ async function main(argv) {
       if (source.observation.status === 'verified') item.status = 'verified';
     }
   }
+  let graphResults = null;
+  if (argv.includes('--execute-graphs')) graphResults = await executeReadOnlyGraphs(campaign, { concurrency: Number(argv.find(arg => arg.startsWith('--concurrency='))?.slice(14) ?? 2) });
   if (argv.includes('--write')) {
     const dir = path.join(root, 'artifacts', 'qslp-evolution', campaign.campaignId);
     await fs.mkdir(dir, { recursive: true });
     assertValidArtifact({ ...campaign, artifactType: 'preflight-artifact' });
     await fs.writeFile(path.join(dir, 'preflight.json'), json({ ...campaign, artifactType: 'preflight-artifact' }));
     await fs.writeFile(path.join(dir, 'graph-plan.json'), json(campaign));
+    if (graphResults) await fs.writeFile(path.join(dir, 'graph-results.json'), json(graphResults));
     await fs.writeFile(path.join(dir, 'skill-analysis.json'), json(campaign.analyses));
     await fs.writeFile(path.join(dir, 'skill-review-matrix.json'), json({ artifactType: 'skill-review-artifact', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'BLOCKED', reviews: campaign.reviews, limitations: ['Review rows are scaffolds and cannot satisfy review gates.'] }));
     await fs.writeFile(path.join(dir, 'verification.json'), json({ artifactType: 'verification-artifact', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'BLOCKED', verifier: null, independent: false, verifications: campaign.verifications, limitations: ['Verification is planned only; no independent execution is claimed.'] }));
