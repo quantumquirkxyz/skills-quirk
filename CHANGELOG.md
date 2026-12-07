@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.28 release.
+- Reserved for changes after the 4.3.29 release.
+
+## [4.3.29] - 2026-12-07
+
+- Added strict persistence validation for normalized QSLP preflight and verification artifacts.
 
 ## [4.3.28] - 2026-12-07
 
