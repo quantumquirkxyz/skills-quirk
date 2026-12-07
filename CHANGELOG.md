@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.13 release.
+- Reserved for changes after the 4.3.14 release.
+
+## [4.3.14] - 2026-12-07
+
+- Connected persisted QSLP artifact auditing with legacy read-only compatibility.
 
 ## [4.3.13] - 2026-12-07
 
