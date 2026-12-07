@@ -274,6 +274,19 @@ function emit(value, json) {
   process.stdout.write(text);
 }
 
+export async function runOperationalConformance(adapter, { operationId = 'qslp-operational-check', fixedPoint = null, timeoutMs = 30000 } = {}) {
+  const required = ['describe', 'prepare', 'verify'];
+  const checks = [];
+  for (const method of required) {
+    if (typeof adapter?.[method] !== 'function') { checks.push({ method, status: 'unavailable', limitation: 'Adapter method is not executable in this host.' }); continue; }
+    try {
+      const value = await Promise.race([Promise.resolve(adapter[method]({ operationId, fixedPoint, dryRun: true })), new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), timeoutMs))]);
+      checks.push({ method, status: 'executed', resultDigest: digest(stableJson(value ?? null)) });
+    } catch (error) { checks.push({ method, status: 'failed', limitation: error.message }); }
+  }
+  return { operationId, fixedPoint, executed: true, status: checks.every(check => check.status === 'executed') ? 'verified' : 'blocked', checks, limitations: ['Operational conformance verifies bounded dry-run methods only; remote mutations are never inferred or executed.'] };
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.command === 'help') { process.stdout.write(usage()); return 0; }
