@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.23 release.
+- Reserved for changes after the 4.3.24 release.
+
+## [4.3.24] - 2026-12-07
+
+- Added strict persisted-artifact schema audit mode with explicit incompatibility findings.
 
 ## [4.3.23] - 2026-12-07
 
