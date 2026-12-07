@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.15 release.
+- Reserved for changes after the 4.3.16 release.
+
+## [4.3.16] - 2026-12-07
+
+- Expanded adapter conformance artifacts with complete QSLP envelope identity and safety fields.
 
 ## [4.3.15] - 2026-12-07
 
