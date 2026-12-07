@@ -7,7 +7,7 @@
     "verification-artifact", "release-candidate", "post-release-verification",
     "preflight-artifact", "prioritization-artifact", "version-ledger", "publication-plan",
     "metrics", "cadence", "reconciliation", "adapter-conformance", "attempt", "remote-effect",
-    "blocker", "composition", "routing", "loop-verdict", "invocation-handoff", "checkpoint"
+    "blocker", "composition", "routing", "loop-verdict", "invocation-handoff", "checkpoint", "skill-evolution-campaign"
   ],
   "legacyAliases": {
     "qslp-campaign": "campaign",

@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.5 release.
+- Reserved for changes after the 4.3.6 release.
+
+## [4.3.6] - 2026-12-07
+
+- Added the first autonomous QSLP evolution orchestrator with bounded dynamic graphs and preflight artifacts.
 
 ## [4.3.5] - 2026-12-07
 

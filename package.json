@@ -1,11 +1,12 @@
 {
   "name": "@quantumquirkxyz/skills-quirk",
-  "version": "4.3.5",
+  "version": "4.3.6",
   "type": "module",
   "description": "Quirk Skills — portable, validated skills bundle for AI coding agents",
   "scripts": {
     "test": "node --test .agents/skills/platform/tests/*.test.mjs tests/*.test.mjs",
     "test:qslp-autopilot": "node --test tests/qslp-autopilot.test.mjs",
+    "qslp:evolve": "node scripts/qslp-evolve.mjs --mode=audit_only --write",
     "test:lifecycle": "node --test tests/skill-lifecycle.test.mjs",
     "inventory": "node scripts/skill-inventory.mjs",
     "baseline": "node scripts/baseline-report.mjs",

@@ -151,6 +151,18 @@ The universal CLI planning entrypoint is:
 node scripts/qslp-autopilot.mjs run-all
 ```
 
+The single-invocation laboratory evolution entrypoint is:
+
+```bash
+node scripts/qslp-evolve.mjs --mode=audit_only --write
+```
+
+This creates a fixed-point-bound preflight and dynamic graph plan for inventory,
+skill analysis, research, contrast, implementation planning, and validation.
+It does not execute `SKILL.md`, modify canonical skills, or perform remote
+effects. `managed_update` and `full_lifecycle` modes remain approval-gated and
+must not be interpreted as authorization by the mode name alone.
+
 The current runner contract also exposes read-only `inventory`, campaign `status`/`resume`, and `route-all` operations. `route-all` emits a runtime-agnostic, fixed-point-bound composition plan plus invocation handoff and loop verdict. It accepts only typed capability requests, bounded depth/retry/time/cost limits, declared adapters, and explicit authority; it never executes or interprets `SKILL.md`. Missing capability, adapter, dependency, authority, fixed point, verifier, or limit is `BLOCKED`; ambiguous outcomes are `OUTCOME_UNKNOWN`. These commands create or inspect bounded local QSLP records; they do not execute Skills, web research, issue-tracker actions, remote Git actions, release actions, or post-release observation. Any future planning command must emit the same schemas and gates, and must not be described as implemented until the host provides evidence.
 
 ## Scope And Modes

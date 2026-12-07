@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+
+const root = process.cwd();
+const protocol = 'QSLP';
+const schemaVersion = '1.0';
+const hash = value => createHash('sha256').update(value).digest('hex');
+const digest = value => `sha256:${hash(typeof value === 'string' ? value : JSON.stringify(value))}`;
+const git = (...args) => { try { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
+const now = () => new Date().toISOString();
+const json = value => `${JSON.stringify(value, null, 2)}\n`;
+const safeRead = async rel => fs.readFile(path.join(root, rel), 'utf8');
+
+async function canonicalSkills() {
+  const base = path.join(root, '.agents', 'skills');
+  const domains = await fs.readdir(base, { withFileTypes: true });
+  const rows = [];
+  for (const domain of domains.filter(item => item.isDirectory() && !item.isSymbolicLink())) {
+    const skills = await fs.readdir(path.join(base, domain.name), { withFileTypes: true });
+    for (const skill of skills.filter(item => item.isDirectory() && !item.isSymbolicLink())) {
+      const rel = `.agents/skills/${domain.name}/${skill.name}/SKILL.md`;
+      try {
+        const bytes = await fs.readFile(path.join(root, rel));
+        const text = bytes.toString('utf8');
+        const name = text.match(/^name:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? skill.name;
+        rows.push({ skillId: name, canonicalPath: rel, digest: digest(bytes), bytes: bytes.byteLength, domain: domain.name, status: 'present' });
+      } catch (error) { rows.push({ skillId: skill.name, canonicalPath: rel, status: 'unavailable', error: error.message }); }
+    }
+  }
+  return rows.sort((a, b) => a.canonicalPath.localeCompare(b.canonicalPath));
+}
+
+async function fixedPoint(skills) {
+  const inputs = [];
+  const tracked = (git('ls-files', '-co', '--exclude-standard') ?? '').split('\n').filter(Boolean).sort();
+  for (const rel of tracked) {
+    if (rel.startsWith('artifacts/qslp-evolution/')) continue;
+    try { inputs.push({ path: rel, digest: digest(await fs.readFile(path.join(root, rel))) }); } catch { /* unavailable files remain represented by status */ }
+  }
+  const repositoryRevision = git('rev-parse', 'HEAD');
+  const manifest = { repository: path.basename(root), repositoryRevision, inputs };
+  return { repository: path.basename(root), branch: git('branch', '--show-current'), repositoryRevision, workingTreeDigest: digest(JSON.stringify(manifest)), inputs, toolProfile: `qslp-evolve-node-${process.versions.node}`, policyDigest: digest('default-safe-local-policy'), capturedAt: now(), scopeDigest: digest(skills.map(skill => skill.canonicalPath)) };
+}
+
+function node(id, capability, dependencies = []) {
+  return { nodeId: id, capability, owner: 'qslp-coordinator', adapter: 'local-readonly', dependencies, authority: { effects: ['read-local', 'write-qslp-artifacts'] }, limits: { maxAttempts: 1, timeoutMs: 300000 }, retryPolicy: 'no-implicit-retry', stopCondition: 'success-or-explicit-blocker' };
+}
+
+export async function buildEvolutionCampaign({ mode = 'audit_only', write = false } = {}) {
+  const createdAt = now();
+  const skills = await canonicalSkills();
+  const fixed = await fixedPoint(skills);
+  const campaignId = `qslp-evolution-${hash(`${fixed.workingTreeDigest}:${mode}`).slice(0, 20)}`;
+  const unavailable = skills.filter(skill => skill.status !== 'present');
+  const graphs = [
+    { graphId: 'inventory-graph', objective: 'authoritative canonical skill inventory', nodes: [node('repository-preflight', 'repository-preflight'), node('canonical-skill-discovery', 'canonical-skill-discovery', ['repository-preflight']), node('projection-integrity', 'generated-projection-integrity', ['canonical-skill-discovery']), node('lockfile-integrity', 'lockfile-integrity', ['canonical-skill-discovery'])] },
+    { graphId: 'skill-analysis-graph', objective: 'per-skill contract and quality analysis', nodes: [node('contract-analysis', 'skill-contract-analysis', ['canonical-skill-discovery']), node('security-analysis', 'security-authority-analysis', ['canonical-skill-discovery']), node('routing-analysis', 'agent-routing-analysis', ['canonical-skill-discovery']), node('evaluation-analysis', 'evaluation-quality-analysis', ['canonical-skill-discovery'])] },
+    { graphId: 'research-graph', objective: 'verified external research', nodes: [node('source-discovery', 'source-discovery', ['contract-analysis']), node('source-verification', 'source-verification', ['source-discovery']), node('research-synthesis', 'research-synthesis', ['source-verification'])] },
+    { graphId: 'contrast-and-synthesis-graph', objective: 'contrast repository evidence with research', nodes: [node('contrast', 'repository-research-contrast', ['evaluation-analysis', 'research-synthesis']), node('backlog', 'improvement-backlog', ['contrast'])] },
+    { graphId: 'implementation-graph', objective: 'approved bounded implementation', nodes: [node('implementation-plan', 'dependency-aware-implementation-plan', ['backlog']), node('implementation', 'approved-local-implementation', ['implementation-plan'])] },
+    { graphId: 'validation-graph', objective: 'independent verification', nodes: [node('schema-validation', 'schema-validation', ['implementation']), node('full-validation', 'repository-validation', ['schema-validation']), node('independent-review', 'independent-review', ['full-validation'])] }
+  ];
+  return {
+    schemaVersion, protocol, artifactType: 'skill-evolution-campaign', campaignId, mode, status: unavailable.length ? 'BLOCKED' : 'PLANNED', state: unavailable.length ? 'BLOCKED' : 'PREFLIGHT', createdAt, updatedAt: createdAt,
+    fixedPoint: fixed, scope: { kind: 'all-skills', canonicalRoot: '.agents/skills', skillCount: skills.length, skillIds: skills.map(skill => skill.skillId), scopeDigest: fixed.scopeDigest },
+    inventory: { count: skills.length, exactCoverage: unavailable.length === 0, skills }, graphs,
+    policy: { allowedEffects: ['read-local', 'write-qslp-artifacts'], remoteEffects: 'blocked', canonicalMutation: mode === 'managed_update' ? 'requires-explicit-approval' : 'blocked' },
+    blockers: unavailable.map(skill => ({ code: 'SKILL_UNAVAILABLE', message: `${skill.canonicalPath} could not be read`, owner: 'qslp-coordinator', nextAction: 'repair inventory and rerun preflight' })),
+    limitations: ['This first orchestration wave plans graphs and persists evidence; it does not execute SKILL.md content, mutate canonical skills, or perform remote effects.', 'Research nodes remain unverified until a research adapter returns retrieved, digested, and corroborated sources.'],
+    nextAction: { kind: unavailable.length ? 'repair-inventory' : 'execute-graph-wave', owner: 'qslp-coordinator', instruction: unavailable.length ? 'Resolve inventory blockers before continuing.' : 'Run graph nodes through approved adapters; dependent mutation nodes remain blocked without approval.' }
+  };
+}
+
+async function main(argv) {
+  const mode = argv.find(arg => arg.startsWith('--mode='))?.slice(7) ?? 'audit_only';
+  if (!['audit_only', 'plan_only', 'managed_update', 'full_lifecycle'].includes(mode)) throw new Error(`invalid mode: ${mode}`);
+  const campaign = await buildEvolutionCampaign({ mode, write: argv.includes('--write') });
+  if (argv.includes('--write')) {
+    const dir = path.join(root, 'artifacts', 'qslp-evolution', campaign.campaignId);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'preflight.json'), json({ ...campaign, artifactType: 'preflight-artifact' }));
+    await fs.writeFile(path.join(dir, 'graph-plan.json'), json(campaign));
+  }
+  process.stdout.write(json(campaign));
+  return campaign.status === 'BLOCKED' ? 1 : 0;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2)).then(code => { process.exitCode = code; }).catch(error => { console.error(`QSLP_EVOLUTION_ERROR: ${error.message}`); process.exitCode = 2; });
