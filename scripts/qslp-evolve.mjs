@@ -10,6 +10,7 @@ import { assertValidArtifact } from './qslp-artifact-validator.mjs';
 const root = process.cwd();
 const protocol = 'QSLP';
 const schemaVersion = '1.0';
+const perspectives = ['technical/contract','security/authority','agentic routing','compatibility/integration','documentation/UX','performance/cost/reliability','maintainability/evolution','community/adoption','integrity/generated-view','accessibility','operational/release','test/evaluation quality'];
 const hash = value => createHash('sha256').update(value).digest('hex');
 const digest = value => `sha256:${hash(typeof value === 'string' ? value : JSON.stringify(value))}`;
 const git = (...args) => { try { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
@@ -85,6 +86,7 @@ export async function buildEvolutionCampaign({ mode = 'audit_only', write = fals
   const campaignId = `qslp-evolution-${hash(`${fixed.workingTreeDigest}:${mode}`).slice(0, 20)}`;
   const unavailable = skills.filter(skill => skill.status !== 'present');
   const analyses = skills.map(analyzeSkill).map(analysis => ({ ...analysis, fixedPointDigest: fixed.workingTreeDigest }));
+  const reviews = skills.flatMap(skill => perspectives.map(perspective => ({ reviewId: `review-${hash(`${skill.skillId}:${perspective}`).slice(0, 20)}`, skillId: skill.skillId, perspective, verdict: 'unassessed', reviewer: null, rationale: 'Independent review evidence has not been supplied.', evidenceRefs: [], fixedPointDigest: fixed.workingTreeDigest, requiredEvidence: [`${perspective}:executed-review`, `${perspective}:independent-verifier`] })));
   const research = skills.map(skill => ({ researchId: `research-${hash(skill.skillId).slice(0, 20)}`, skillId: skill.skillId, status: 'lead-only', sources: [{ url: `https://github.com/quantumquirkxyz/skills-quirk/tree/main/${skill.canonicalPath}`, classification: 'repository-primary', status: 'lead-only', digest: null, retrievedAt: null }], corroboration: [], contradictions: [], limitations: ['No external source was retrieved or independently corroborated in this local run.'] }));
   const backlog = skills.map((skill, index) => synthesize(skill, analyses[index], research[index]));
   const implementationPlanNodes = backlog.map(item => implementationPlan(item, { campaignId, fixedPoint }));
@@ -100,7 +102,7 @@ export async function buildEvolutionCampaign({ mode = 'audit_only', write = fals
   return {
     schemaVersion, protocol, artifactType: 'skill-evolution-campaign', campaignId, mode, status: unavailable.length ? 'BLOCKED' : 'PLANNED', state: unavailable.length ? 'BLOCKED' : 'PREFLIGHT', createdAt, updatedAt: createdAt,
     fixedPoint: fixed, scope: { kind: 'all-skills', canonicalRoot: '.agents/skills', skillCount: skills.length, skillIds: skills.map(skill => skill.skillId), scopeDigest: fixed.scopeDigest },
-    inventory: { count: skills.length, exactCoverage: unavailable.length === 0, skills }, analyses, research, backlog, implementationPlan: { graphId: 'implementation-graph', nodes: implementationPlanNodes, status: 'blocked' }, graphs, graphValidation,
+    inventory: { count: skills.length, exactCoverage: unavailable.length === 0, skills }, analyses, reviews, research, backlog, implementationPlan: { graphId: 'implementation-graph', nodes: implementationPlanNodes, status: 'blocked' }, graphs, graphValidation,
     policy: { allowedEffects: ['read-local', 'write-qslp-artifacts'], remoteEffects: 'blocked', canonicalMutation: mode === 'managed_update' ? 'requires-explicit-approval' : 'blocked' },
     blockers: unavailable.map(skill => ({ code: 'SKILL_UNAVAILABLE', message: `${skill.canonicalPath} could not be read`, owner: 'qslp-coordinator', nextAction: 'repair inventory and rerun preflight' })),
     limitations: ['This first orchestration wave plans graphs and persists evidence; it does not execute SKILL.md content, mutate canonical skills, or perform remote effects.', 'Research nodes remain unverified until a research adapter returns retrieved, digested, and corroborated sources.'],
@@ -127,6 +129,7 @@ async function main(argv) {
     await fs.writeFile(path.join(dir, 'preflight.json'), json({ ...campaign, artifactType: 'preflight-artifact' }));
     await fs.writeFile(path.join(dir, 'graph-plan.json'), json(campaign));
     await fs.writeFile(path.join(dir, 'skill-analysis.json'), json(campaign.analyses));
+    await fs.writeFile(path.join(dir, 'skill-review-matrix.json'), json({ artifactType: 'skill-review-artifact', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'BLOCKED', reviews: campaign.reviews, limitations: ['Review rows are scaffolds and cannot satisfy review gates.'] }));
     await fs.writeFile(path.join(dir, 'research-dossier.json'), json({ artifactType: 'research-dossier', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'lead-only', sources: campaign.research, limitations: ['Research leads are non-success until retrieved and corroborated.'] }));
     await fs.writeFile(path.join(dir, 'improvement-backlog.json'), json({ artifactType: 'improvement-backlog', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'blocked', items: campaign.backlog, limitations: ['Backlog decisions remain non-success while evidence is incomplete.'] }));
     await fs.writeFile(path.join(dir, 'implementation-plan.json'), json({ artifactType: 'implementation-plan', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'blocked', ...campaign.implementationPlan }));

@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.17 release.
+- Reserved for changes after the 4.3.18 release.
+
+## [4.3.18] - 2026-12-07
+
+- Added a complete explicit twelve-perspective review matrix per canonical skill.
 
 ## [4.3.17] - 2026-12-07
 
