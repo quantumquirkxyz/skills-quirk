@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.24 release.
+- Reserved for changes after the 4.3.25 release.
+
+## [4.3.25] - 2026-12-07
+
+- Normalized generated improvement backlogs to the QSLP envelope payload contract.
 
 ## [4.3.24] - 2026-12-07
 
