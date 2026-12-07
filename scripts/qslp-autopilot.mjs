@@ -23,7 +23,7 @@ const SAFE_ID = /^qslp-[a-z0-9-]{10,127}$/
 const usage = () => `QSLP vendor-neutral all-skills campaign runner
 
 Usage:
-  node scripts/qslp-autopilot.mjs run-all [--json] [--write] [--policy <path>]
+  node scripts/qslp-autopilot.mjs run-all [--json] [--write] [--mode <mode>] [--policy <path>]
   node scripts/qslp-autopilot.mjs status <campaignId> [--json]
   node scripts/qslp-autopilot.mjs resume <campaignId> [--json] [--write]
   node scripts/qslp-autopilot.mjs plan-all <campaignId> [--json] [--write]
@@ -208,12 +208,13 @@ function parseArgs(argv) {
   const wave4 = ['metrics', 'cadence', 'reconcile'];
   const wave789 = ['checkpoint', 'attempt', 'checkpoint-replay', 'cadence-triggers', 'cadence-schedule', 'cadence-release', 'adapter-registry', 'adapter-conformance'];
   if (!['run-all', 'status', 'resume', 'inventory', 'route-all', 'execute-plan', ...planning, ...wave4, ...wave789].includes(command)) fail(`unknown command "${command}"; use --help`);
-  const result = { command, json: false, write: false, policy: null, id: null, sources: [], capabilities: [], tag: null, effect: null, attemptId: null, profile: 'all-skills' };
+  const result = { command, json: false, write: false, policy: null, mode: 'audit_only', id: null, sources: [], capabilities: [], tag: null, effect: null, attemptId: null, profile: 'all-skills' };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === '--json') result.json = true;
     else if (token === '--write') result.write = true;
     else if (token === '--policy') { result.policy = argv[++i]; if (!result.policy || result.policy.startsWith('--')) fail('--policy requires a path'); }
+    else if (token === '--mode') { result.mode = argv[++i]; if (!['audit_only', 'plan_only', 'managed_update', 'full_lifecycle'].includes(result.mode)) fail('--mode must be audit_only, plan_only, managed_update, or full_lifecycle'); }
     else if (token === '--source') { const source = argv[++i]; if (!source || source.startsWith('--')) fail('--source requires a URL'); result.sources.push(source); }
     else if (token === '--capability') { const capability = argv[++i]; if (!capability || capability.startsWith('--')) fail('--capability requires text'); result.capabilities.push(capability); }
     else if (token === '--tag') { result.tag = argv[++i]; if (!result.tag || result.tag.startsWith('--')) fail('--tag requires a tag'); }
@@ -229,6 +230,7 @@ function parseArgs(argv) {
   if (planning.includes(command) && !result.id) fail(`${command} requires a campaignId`);
   if ((command === 'inventory' || command === 'status') && result.write) fail('--write is not supported for this command');
   if (command !== 'run-all' && result.policy) fail('--policy is supported only by run-all');
+  if (command !== 'run-all' && result.mode !== 'audit_only') fail('--mode is supported only by run-all');
   if (command !== 'research-all' && result.sources.length) fail('--source is supported only by research-all');
   if (command !== 'post-release' && result.tag) fail('--tag is supported only by post-release');
   if (command !== 'reconcile' && result.effect) fail('--effect is supported only by reconcile');
@@ -1505,7 +1507,7 @@ async function main() {
   const options = parseArgs(process.argv.slice(2)); if (options.command === 'help') { process.stdout.write(usage()); return 0; }
   const root = await rootOf();
   if (options.command === 'inventory') { const fixed = await fixedPoint(root); emit((await buildInventory(root, fixed)).artifact, options.json); return 0; }
-  if (options.command === 'run-all') { const pol = await policy(root, options.policy); const fixed = await fixedPoint(root, pol.digest); const { artifact: inventory, fixedPoint: fixedWithInputs } = await buildInventory(root, fixed); const record = campaign(inventory, fixedWithInputs, pol, process.argv.slice(2), options.profile); if (options.write) { record.persistence = { mode: 'write', directory: await writeImmutable(root, record, inventory) }; } emit(record, options.json); return record.state === 'BLOCKED' ? 1 : 0; }
+  if (options.command === 'run-all') { const pol = await policy(root, options.policy); const fixed = await fixedPoint(root, pol.digest); const { artifact: inventory, fixedPoint: fixedWithInputs } = await buildInventory(root, fixed); const record = campaign(inventory, fixedWithInputs, pol, process.argv.slice(2), options.profile); let evolution = null; try { await fs.access(path.join(root, 'scripts', 'qslp-evolve.mjs')); const { buildEvolutionCampaign } = await import('./qslp-evolve.mjs'); evolution = await buildEvolutionCampaign({ mode: options.mode, write: false }); record.payload = { ...record.payload, evolution: { artifactType: evolution.artifactType, campaignId: evolution.campaignId, status: evolution.status, state: evolution.state, graphCount: evolution.graphs.length, fixedPointDigest: evolution.fixedPoint.workingTreeDigest } }; record.limitations = [...record.limitations, 'The QSLP evolution orchestrator is invoked internally by run-all; graph execution remains bounded and approval-gated.']; } catch (error) { record.limitations = [...record.limitations, `Evolution orchestrator unavailable in this adapter environment: ${error.message}`]; } if (options.write) { const directory = await writeImmutable(root, record, inventory); if (evolution) await fs.writeFile(path.join(directory, 'evolution-plan.json'), outJson(evolution), { flag: 'wx' }); record.persistence = { mode: 'write', directory }; } emit(record, options.json); return record.state === 'BLOCKED' ? 1 : 0; }
   let record = await loadCampaign(root, options.id); const fixed = await fixedPoint(root, record.policy?.digest ?? digest('default-policy')); const { artifact: currentInventory } = await buildInventory(root, fixed); const currentDigest = currentInventory.payload.inventoryDigest; const staleBlockers = []; if (currentDigest !== record.inventoryArtifact?.digest) staleBlockers.push('inventory digest differs from campaign fixed point'); if (currentInventory.fixedPoint.workingTreeDigest !== record.fixedPoint?.workingTreeDigest) staleBlockers.push('fixed-point working-tree digest differs from campaign fixed point'); let stateView = null; try { stateView = JSON.parse(await fs.readFile(safePath(root, path.join('artifacts', 'qslp', options.id, 'state-view.json')), 'utf8')); } catch { stateView = null; } if (stateView) { if (stateView.fixedPoint && stateView.fixedPoint.workingTreeDigest !== fixed.workingTreeDigest) staleBlockers.push('state-view fixed point working-tree digest differs from current fixed point'); if (stateView.fixedPoint && stateView.fixedPoint.policyDigest !== fixed.policyDigest) staleBlockers.push('state-view fixed point policy digest differs from current fixed point'); } if (staleBlockers.length) { record.state = 'STALE'; record.status = 'STALE'; record.nextAction = { type: 'reinventory', phase: 'run-all', instruction: 'Re-run run-all to create a new fixed-point inventory.' }; record = setBlockers(record, staleBlockers.map(message => ({ code: 'STALE_FIXED_POINT', message, evidence: ['campaign.fixedPoint', 'currentInventory.fixedPoint', 'state-view.json'], nextAction: record.nextAction }))); emit(record, options.json); return 1; }
   if (options.command === 'execute-plan') { const blocked = { command: 'execute-plan', campaignId: options.id, status: 'BLOCKED', reason: 'Execution requires an explicit host adapter; SKILL.md content is never executed.', sourceArtifact: `qslp-routing-${options.id}`, allowedActions: [], forbiddenActions: ['execute-skill-md', 'remote-mutation'] }; emit(blocked, options.json); return 1; }
   if (['metrics', 'cadence', 'reconcile'].includes(options.command)) {

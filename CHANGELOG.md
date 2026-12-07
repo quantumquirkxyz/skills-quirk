@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.21 release.
+- Reserved for changes after the 4.3.22 release.
+
+## [4.3.22] - 2026-12-07
+
+- Unified the QSLP autopilot invocation with the internal evolution orchestrator.
 
 ## [4.3.21] - 2026-12-07
 
