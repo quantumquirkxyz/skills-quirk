@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.8 release.
+- Reserved for changes after the 4.3.9 release.
+
+## [4.3.9] - 2026-12-07
+
+- Added explicit lead-only research records to evolution campaigns.
 
 ## [4.3.8] - 2026-12-07
 
