@@ -10,7 +10,12 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.26 release.
+- Reserved for changes after the 4.3.27 release.
+
+## [4.3.27] - 2026-12-07
+
+- Added operational adapter conformance and remote-effect reconciliation harnesses.
+- Bound implementation candidates to content digests and rollback checkpoints.
 
 ## [4.3.26] - 2026-12-07
 
