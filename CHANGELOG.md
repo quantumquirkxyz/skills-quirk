@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.2 release.
+- Reserved for changes after the 4.3.3 release.
+
+## [4.3.3] - 2026-12-07
+
+- Added the canonical QSLP artifact registry and content-addressed fixed-point hashing.
 
 ## [4.3.2] - 2026-12-06
 
