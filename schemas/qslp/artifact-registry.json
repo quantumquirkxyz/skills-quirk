@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "protocol": "QSLP",
+  "artifactTypes": [
+    "campaign", "bundle-inventory-artifact", "skill-review-artifact", "research-dossier",
+    "improvement-backlog", "issue-plan", "wave-plan", "implementation-artifact",
+    "verification-artifact", "release-candidate", "post-release-verification",
+    "preflight-artifact", "prioritization-artifact", "version-ledger", "publication-plan",
+    "metrics", "cadence", "reconciliation", "adapter-conformance", "attempt", "remote-effect",
+    "blocker", "composition", "routing", "loop-verdict", "invocation-handoff", "checkpoint"
+  ],
+  "legacyAliases": {
+    "qslp-campaign": "campaign",
+    "qslp-composition-artifact": "composition",
+    "qslp-routing-artifact": "routing",
+    "qslp-invocation-handoff": "invocation-handoff",
+    "qslp-loop-verdict": "loop-verdict",
+    "qslp-attempt-artifact": "attempt",
+    "qslp-remote-effect-artifact": "remote-effect",
+    "qslp-reconciliation-artifact": "reconciliation",
+    "qslp-adapter-conformance-artifact": "adapter-conformance",
+    "qslp-checkpoint-artifact": "checkpoint",
+    "qslp-metrics-artifact": "metrics",
+    "qslp-cadence-artifact": "cadence",
+    "qslp-blocker-artifact": "blocker"
+  },
+  "campaignStates": ["INTAKE", "INVENTORYING", "REVIEWING", "RESEARCHING", "PRIORITIZING", "ISSUE_SLICING", "DEPENDENCY_WAVES", "CAPABILITY_ROUTING", "IMPLEMENTING", "VALIDATING", "VERSIONING", "RELEASE_READY", "PUBLISHING", "POST_RELEASE_VERIFYING", "COMPLETED", "BLOCKED", "VALIDATION_FAILED", "OUTCOME_UNKNOWN", "STALE", "ABORTED", "ROLLED_BACK"],
+  "evidenceStates": ["planned", "executed", "verified", "passed", "failed", "skipped", "unavailable", "unknown", "stale"],
+  "remoteEffectStates": ["INTENT", "APPROVED", "SUBMITTED", "OBSERVED", "RECONCILED", "UNKNOWN", "CONFLICT"]
+}
