@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.18 release.
+- Reserved for changes after the 4.3.19 release.
+
+## [4.3.19] - 2026-12-07
+
+- Added independent verification planning artifacts with explicit unknown and blocked states.
 
 ## [4.3.18] - 2026-12-07
 
