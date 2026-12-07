@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.10 release.
+- Reserved for changes after the 4.3.11 release.
+
+## [4.3.11] - 2026-12-07
+
+- Added evidence-bound contrast synthesis and blocked improvement backlogs per skill.
 
 ## [4.3.10] - 2026-12-07
 

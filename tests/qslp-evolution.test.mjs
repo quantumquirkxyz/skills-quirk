@@ -13,6 +13,8 @@ test('evolution campaign builds bounded dynamic graphs from the canonical invent
   assert.ok(campaign.analyses.some(analysis => analysis.status === 'unknown' || analysis.status === 'verified'));
   assert.equal(campaign.research.length, campaign.inventory.count);
   assert.ok(campaign.research.every(item => item.status === 'lead-only'));
+  assert.equal(campaign.backlog.length, campaign.inventory.count);
+  assert.ok(campaign.backlog.every(item => item.decision === 'investigate' && item.status === 'blocked'));
   assert.ok(campaign.fixedPoint.inputs.length > campaign.inventory.count);
   assert.deepEqual(campaign.graphs.map(graph => graph.graphId), ['inventory-graph', 'skill-analysis-graph', 'research-graph', 'contrast-and-synthesis-graph', 'implementation-graph', 'validation-graph']);
   assert.ok(campaign.graphs.flatMap(graph => graph.nodes).every(node => node.limits.maxAttempts === 1));
