@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEvolutionCampaign } from '../scripts/qslp-evolve.mjs';
+import { buildEvolutionCampaign, validateGraphs } from '../scripts/qslp-evolve.mjs';
 
 test('evolution campaign builds bounded dynamic graphs from the canonical inventory', async () => {
   const campaign = await buildEvolutionCampaign({ mode: 'audit_only' });
@@ -20,7 +20,15 @@ test('evolution campaign builds bounded dynamic graphs from the canonical invent
   assert.ok(campaign.fixedPoint.inputs.length > campaign.inventory.count);
   assert.deepEqual(campaign.graphs.map(graph => graph.graphId), ['inventory-graph', 'skill-analysis-graph', 'research-graph', 'contrast-and-synthesis-graph', 'implementation-graph', 'validation-graph']);
   assert.ok(campaign.graphs.flatMap(graph => graph.nodes).every(node => node.limits.maxAttempts === 1));
+  assert.equal(campaign.graphValidation.valid, true);
   assert.equal(campaign.policy.remoteEffects, 'blocked');
+});
+
+test('graph validation rejects missing dependencies and cycles', () => {
+  const result = validateGraphs([{ graphId: 'bad', nodes: [{ nodeId: 'a', dependencies: ['missing'] }, { nodeId: 'b', dependencies: ['b'] }] }]);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.includes('missing')));
+  assert.ok(result.errors.some(error => error.includes('cycle')));
 });
 
 test('managed update mode still blocks remote effects until explicit approval', async () => {

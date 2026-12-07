@@ -65,6 +65,18 @@ async function fixedPoint(skills) {
 function node(id, capability, dependencies = []) {
   return { nodeId: id, capability, owner: 'qslp-coordinator', adapter: 'local-readonly', dependencies, authority: { effects: ['read-local', 'write-qslp-artifacts'] }, limits: { maxAttempts: 1, timeoutMs: 300000 }, retryPolicy: 'no-implicit-retry', stopCondition: 'success-or-explicit-blocker' };
 }
+export function validateGraphs(graphs) {
+  const errors = [];
+  const allNodes = new Set(graphs.flatMap(graph => graph.nodes.map(item => item.nodeId)));
+  for (const graph of graphs) {
+    const nodes = new Map(graph.nodes.map(item => [item.nodeId, item]));
+    for (const item of graph.nodes) for (const dependency of item.dependencies) if (!nodes.has(dependency) && !allNodes.has(dependency)) errors.push(`${graph.graphId}:missing:${dependency}`);
+    const visiting = new Set(); const visited = new Set();
+    const visit = id => { if (visiting.has(id)) { errors.push(`${graph.graphId}:cycle:${id}`); return; } if (visited.has(id) || !nodes.has(id)) return; visiting.add(id); for (const dependency of nodes.get(id).dependencies) visit(dependency); visiting.delete(id); visited.add(id); };
+    for (const item of graph.nodes) visit(item.nodeId);
+  }
+  return { valid: errors.length === 0, errors };
+}
 
 export async function buildEvolutionCampaign({ mode = 'audit_only', write = false } = {}) {
   const createdAt = now();
@@ -84,10 +96,11 @@ export async function buildEvolutionCampaign({ mode = 'audit_only', write = fals
     { graphId: 'implementation-graph', objective: 'approved bounded implementation', nodes: [node('implementation-plan', 'dependency-aware-implementation-plan', ['backlog']), node('implementation', 'approved-local-implementation', ['implementation-plan'])] },
     { graphId: 'validation-graph', objective: 'independent verification', nodes: [node('schema-validation', 'schema-validation', ['implementation']), node('full-validation', 'repository-validation', ['schema-validation']), node('independent-review', 'independent-review', ['full-validation'])] }
   ];
+  const graphValidation = validateGraphs(graphs);
   return {
     schemaVersion, protocol, artifactType: 'skill-evolution-campaign', campaignId, mode, status: unavailable.length ? 'BLOCKED' : 'PLANNED', state: unavailable.length ? 'BLOCKED' : 'PREFLIGHT', createdAt, updatedAt: createdAt,
     fixedPoint: fixed, scope: { kind: 'all-skills', canonicalRoot: '.agents/skills', skillCount: skills.length, skillIds: skills.map(skill => skill.skillId), scopeDigest: fixed.scopeDigest },
-    inventory: { count: skills.length, exactCoverage: unavailable.length === 0, skills }, analyses, research, backlog, implementationPlan: { graphId: 'implementation-graph', nodes: implementationPlanNodes, status: 'blocked' }, graphs,
+    inventory: { count: skills.length, exactCoverage: unavailable.length === 0, skills }, analyses, research, backlog, implementationPlan: { graphId: 'implementation-graph', nodes: implementationPlanNodes, status: 'blocked' }, graphs, graphValidation,
     policy: { allowedEffects: ['read-local', 'write-qslp-artifacts'], remoteEffects: 'blocked', canonicalMutation: mode === 'managed_update' ? 'requires-explicit-approval' : 'blocked' },
     blockers: unavailable.map(skill => ({ code: 'SKILL_UNAVAILABLE', message: `${skill.canonicalPath} could not be read`, owner: 'qslp-coordinator', nextAction: 'repair inventory and rerun preflight' })),
     limitations: ['This first orchestration wave plans graphs and persists evidence; it does not execute SKILL.md content, mutate canonical skills, or perform remote effects.', 'Research nodes remain unverified until a research adapter returns retrieved, digested, and corroborated sources.'],

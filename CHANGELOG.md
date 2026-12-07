@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.16 release.
+- Reserved for changes after the 4.3.17 release.
+
+## [4.3.17] - 2026-12-07
+
+- Added dependency and cycle validation for dynamic QSLP graphs.
 
 ## [4.3.16] - 2026-12-07
 
