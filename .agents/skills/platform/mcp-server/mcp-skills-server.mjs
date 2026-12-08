@@ -10,6 +10,7 @@ const root = process.cwd();
 const skillsRoot = path.join(root, '.agents', 'skills');
 const registryPath = path.join(root, 'registry.yaml');
 const lockPath = path.join(root, 'skills-lock.json');
+const aliasesPath = path.join(root, 'aliases.json');
 const stdio = process.argv.includes('--stdio');
 const port = parseInt(process.argv.includes('--port') ? process.argv[process.argv.indexOf('--port') + 1] : '3000', 10);
 const host = process.argv.includes('--host') ? process.argv[process.argv.indexOf('--host') + 1] : '127.0.0.1';
@@ -75,22 +76,33 @@ async function collectSkills(dir, out = []) {
 
 let skillsCache = [];
 let lockCache = {};
+let aliasCache = {};
 
 async function refreshCache() {
   skillsCache = await collectSkills(skillsRoot);
   if (await exists(lockPath)) {
     lockCache = JSON.parse(await fs.readFile(lockPath, 'utf8')).skills || {};
   }
+  if (await exists(aliasesPath)) {
+    aliasCache = JSON.parse(await fs.readFile(aliasesPath, 'utf8')).aliases || {};
+  }
 }
 
 function searchSkills(query, skills = skillsCache) {
   const q = query.toLowerCase();
-  return skills.filter(s =>
+  const matches = skills.filter(s =>
     s.name.toLowerCase().includes(q) ||
     s.description.toLowerCase().includes(q) ||
     s.capabilities.some(c => c.toLowerCase().includes(q)) ||
     s.category.toLowerCase().includes(q)
-  ).slice(0, 20);
+  );
+  for (const [alias, entry] of Object.entries(aliasCache)) {
+    if (alias.toLowerCase().includes(q) && skills.some((skill) => skill.name === entry.target)) {
+      const canonical = skills.find((skill) => skill.name === entry.target);
+      matches.push({ ...canonical, requestedAlias: alias, deprecated: true });
+    }
+  }
+  return matches.slice(0, 20);
 }
 
 function resolveSkillForTask(taskDescription, skills = skillsCache) {
@@ -218,11 +230,21 @@ const TOOLS = {
     description: 'Get full SKILL.md content for a skill',
     inputSchema: { type: 'object', properties: { name: { type: 'string' }, version: { type: 'string' } }, required: ['name'] },
     handler: async (args) => {
-      const skill = skillsCache.find(s => s.name === args.name);
+      const alias = aliasCache[args.name];
+      const canonicalName = alias?.target || args.name;
+      const skill = skillsCache.find(s => s.name === canonicalName);
       if (!skill) return { error: `Skill not found: ${args.name}` };
       const skillFile = path.join(root, skill.path, 'SKILL.md');
       const content = await fs.readFile(skillFile, 'utf8');
-      return { name: skill.name, path: skill.path, version: args.version || skill.version, content, hash: lockCache[skill.name]?.hash };
+      return {
+        name: skill.name,
+        requestedName: args.name,
+        deprecatedAlias: alias ? { target: canonicalName, status: alias.status, parameters: alias.parameters } : null,
+        path: skill.path,
+        version: args.version || skill.version,
+        content,
+        hash: lockCache[skill.name]?.hash,
+      };
     }
   },
   search_skills: {
@@ -231,7 +253,7 @@ const TOOLS = {
     handler: async (args) => {
       const results = searchSkills(args.query);
       const limit = args.limit || 10;
-      return { query: args.query, results: results.slice(0, limit).map(s => ({ name: s.name, category: s.category, description: s.description, score: s.score })), total: results.length };
+       return { query: args.query, results: results.slice(0, limit).map(s => ({ name: s.name, requestedAlias: s.requestedAlias ?? null, deprecated: s.deprecated ?? false, category: s.category, description: s.description, score: s.score })), total: results.length };
     }
   },
   resolve_skill_for_task: {

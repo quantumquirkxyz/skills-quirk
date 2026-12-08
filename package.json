@@ -1,6 +1,6 @@
 {
   "name": "@quantumquirkxyz/skills-quirk",
-  "version": "4.3.32",
+  "version": "4.4.0",
   "type": "module",
   "description": "Quirk Skills — portable, validated skills bundle for AI coding agents",
   "scripts": {
@@ -23,6 +23,7 @@
     "evals:routing:check": "node evals/run-routing.mjs --check",
     "evals:behavioral:mock": "node evals/run-behavioral.mjs --all",
     "audit:context": "node .agents/skills/platform/context-budget-auditor.mjs",
+    "manifests:quirk": "node .agents/skills/platform/scripts/extract-quirk-manifests.mjs",
     "audit:cost": "node .agents/skills/platform/skill-lab.mjs cost",
     "benchmark": "node .agents/skills/platform/benchmark-harness.mjs",
     "scan:skills": "node .agents/skills/platform/security-scan-skills.mjs",

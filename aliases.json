@@ -1,0 +1,11 @@
+{
+  "$schema": "./schema/aliases.schema.json",
+  "version": 1,
+  "aliases": {
+    "inclusive accessibility": { "target": "accessibility", "status": "deprecated" },
+    "accessible interface design": { "target": "accessibility-design", "status": "deprecated" },
+    "accessibility compliance testing": { "target": "accessibility-testing", "status": "deprecated" },
+    "network infrastructure": { "target": "networking", "status": "deprecated" },
+    "compiler implementation": { "target": "compilers", "status": "deprecated" }
+  }
+}

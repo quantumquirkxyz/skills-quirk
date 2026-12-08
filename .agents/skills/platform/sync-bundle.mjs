@@ -9,13 +9,47 @@ const targetArg = args.find((arg) => !arg.startsWith('--'));
 const write = args.includes('--write');
 const force = args.includes('--force');
 const incremental = args.includes('--incremental');
+const profileArg = args.find((arg) => arg.startsWith('--profile='));
 
 if (!targetArg) {
-  console.error('Usage: node .agents/skills/platform/sync-bundle.mjs <target-repo> [--write] [--incremental] [--force]');
+  console.error('Usage: node .agents/skills/platform/sync-bundle.mjs <target-repo> [--profile=<name>] [--write] [--incremental] [--force]');
   process.exit(2);
 }
 
 const targetRoot = path.resolve(targetArg);
+const profileConfig = await fs.readFile(path.join(repoRoot, '.agents', 'profiles.json'), 'utf8')
+  .then((text) => JSON.parse(text))
+  .catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    // Keep legacy source fixtures and older bundle checkouts installable.
+    return { default: 'all', profiles: { all: [] } };
+  });
+const profileSchemaPath = path.join(repoRoot, '.agents', 'schemas', 'profile.schema.json');
+if (await exists(profileSchemaPath)) {
+  const profileErrors = [];
+  if (!profileConfig || typeof profileConfig !== 'object' || !profileConfig.profiles || typeof profileConfig.profiles !== 'object') {
+    profileErrors.push('profiles must be an object');
+  } else {
+    if (typeof profileConfig.default !== 'string') profileErrors.push('default must be a string');
+    for (const [name, skills] of Object.entries(profileConfig.profiles)) {
+      if (!Array.isArray(skills) || new Set(skills).size !== skills.length) profileErrors.push(`${name} must be a unique array`);
+      for (const skill of skills ?? []) {
+        if (typeof skill !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(skill)) profileErrors.push(`${name} contains invalid skill name`);
+      }
+    }
+  }
+  if (profileErrors.length) {
+    console.error(`Invalid profile configuration: ${profileErrors.join('; ')}`);
+    process.exit(2);
+  }
+}
+const profileName = profileArg ? profileArg.slice('--profile='.length) : profileConfig.default;
+const profileSkills = new Set(profileConfig.profiles[profileName] ?? []);
+const fullProfile = profileName === 'all';
+if (!profileConfig.profiles[profileName]) {
+  console.error(`Unknown installation profile "${profileName}". Available profiles: ${Object.keys(profileConfig.profiles).join(', ')}`);
+  process.exit(2);
+}
 
 function validateInstallationBundle(root) {
   const errors = [];
@@ -42,7 +76,9 @@ function validateInstallationBundle(root) {
     }
   }
   const documentationRoots = [skillsRoot, ...['docs/reference/agents', 'docs/how-to', 'docs/explanation'].map((rel) => path.join(root, rel))];
+  const validateLinks = fullProfile;
   for (const file of documentationRoots.flatMap(walkFiles)) {
+    if (!validateLinks) continue;
     if (!file.endsWith('.md')) continue;
     const text = fsSync.readFileSync(file, 'utf8');
     for (const match of text.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
@@ -82,6 +118,11 @@ async function ensureSafeDestination(destination) {
 const copyEntries = [
   '.agents/AGENTS.md',
   '.agents/skills',
+  '.agents/profiles.json',
+  '.agents/schemas/profile.schema.json',
+  'aliases.json',
+  'schema/aliases.schema.json',
+  'packs',
   'docs/reference/agents',
   'docs/reference/adr/README.md',
   'docs/how-to',
@@ -115,7 +156,12 @@ async function walk(filePath) {
   if (!stat.isDirectory()) return [filePath];
   const out = [];
   for (const entry of await fs.readdir(filePath)) {
-    out.push(...await walk(path.join(filePath, entry)));
+    const child = path.join(filePath, entry);
+    const relative = path.relative(repoRoot, child).split(path.sep).join('/');
+    if (!fullProfile && relative.startsWith('.agents/skills/') && !relative.includes('/platform/')) {
+      if (await exists(path.join(child, 'SKILL.md')) && !profileSkills.has(entry)) continue;
+    }
+    out.push(...await walk(child));
   }
   return out;
 }
@@ -165,6 +211,11 @@ async function copyPath(source, target) {
   if (stat.isDirectory()) {
     await fs.mkdir(target, { recursive: true });
     for (const entry of await fs.readdir(source)) {
+      const sourceRelative = path.relative(repoRoot, path.join(source, entry)).split(path.sep).join('/');
+      if (!fullProfile && sourceRelative.startsWith('.agents/skills/') && !sourceRelative.includes('/platform/')) {
+        const skillFile = path.join(source, entry, 'SKILL.md');
+        if (await exists(skillFile) && !profileSkills.has(entry)) continue;
+      }
       await copyPath(path.join(source, entry), path.join(target, entry));
     }
     return;
@@ -265,6 +316,7 @@ async function collectCanonicalLinks(dir) {
     const child = path.join(dir, entry.name);
     if (await exists(path.join(child, 'SKILL.md'))) {
       const name = entry.name;
+      if (!fullProfile && !profileSkills.has(name) && path.relative(sourceSkillsRoot, child).split(path.sep)[0] !== 'platform') continue;
       const relative = path.relative(path.dirname(path.join(targetClaudeRoot, name)), path.join(targetRoot, path.relative(repoRoot, child)));
       if (sourceLinks.has(name) && sourceLinks.get(name) !== relative) {
         conflicts.push('.claude/skills/' + name + ' (duplicate source skill)');
@@ -323,6 +375,7 @@ if (write) {
     installedAt: new Date().toISOString(),
     managedFiles,
     compatibilityLinks: [...sourceLinks.keys()].sort(),
+    installationProfile: profileName,
   };
   const manifestPath = path.join(targetRoot, '.agents', 'quirk-install.json');
   await ensureSafeDestination(manifestPath);

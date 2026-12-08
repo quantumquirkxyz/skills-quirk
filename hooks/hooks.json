@@ -21,6 +21,39 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/.agents/skills/platform/hooks/verify-artifact.mjs"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"${QUIRK_RUN_FULL_GATE:-0}\" = \"1\" ]; then node ${CLAUDE_PLUGIN_ROOT}/.agents/skills/platform/check-all.mjs; fi"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/.agents/skills/platform/hooks/verify-artifact.mjs"
+          }
+        ]
+      }
     ]
   }
 }

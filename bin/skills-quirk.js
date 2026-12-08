@@ -55,7 +55,7 @@ function resolveCommand(command, commandArgs) {
     'catalog': { script: 'scripts/generate-site-data.mjs' },
     // Legacy install now delegates to the safe, manifest-backed adoption flow.
     // Preview is the default; callers must opt in to writes explicitly.
-    'install': { script: '.agents/skills/platform/sync-bundle.mjs', args: [consumerCwd], cwd: bundleRoot },
+    'install': { script: '.agents/skills/platform/sync-bundle.mjs', args: [consumerCwd, '--profile=all'], cwd: bundleRoot },
     // Safe repository adoption: inspect first, then opt in to --write.
     'adopt': { script: '.agents/skills/platform/sync-bundle.mjs', args: [consumerCwd] },
     'verify-install': { script: 'scripts/manage-adoption.mjs', args: ['verify'], cwd: consumerCwd },
@@ -67,7 +67,7 @@ function resolveCommand(command, commandArgs) {
   if (command === 'add') {
     if (commandArgs[0] !== 'quirk-skills') return null;
     // Preserve the npx alias while delegating to the safe adoption flow.
-    return { script: '.agents/skills/platform/sync-bundle.mjs', args: [consumerCwd], cwd: bundleRoot, skipUserArgs: 1 };
+    return { script: '.agents/skills/platform/sync-bundle.mjs', args: [consumerCwd, '--profile=all'], cwd: bundleRoot, skipUserArgs: 1 };
   }
   return commands[command] || null;
 }
