@@ -1,6 +1,6 @@
 {
   "totalCards": 273,
-  "generatedAt": "2026-12-08T07:05:23.563Z",
+  "generatedAt": "2026-12-08T07:57:37.705Z",
   "cards": [
     {
       "name": "accessibility",
@@ -7103,7 +7103,7 @@
       "name": "qslp-autopilot",
       "description": "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts.",
       "url": "https://github.com/quantumquirkxyz/skills-quirk/blob/main/.agents/skills/routing/qslp-autopilot/SKILL.md",
-      "version": "6",
+      "version": "7",
       "capabilities": {
         "skillInvocation": true,
         "artifactProduction": true,

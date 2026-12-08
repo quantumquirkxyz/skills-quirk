@@ -3136,7 +3136,7 @@
       "name": "qslp-autopilot",
       "category": "routing",
       "description": "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts.",
-      "version": "6",
+      "version": "7",
       "maturity": "stable",
       "risk": "high",
       "trustTier": "4",

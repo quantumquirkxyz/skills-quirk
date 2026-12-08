@@ -10,7 +10,13 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.31 release.
+- Reserved for changes after the 4.3.32 release.
+
+## [4.3.32] - 2026-12-08
+
+- Fixed QSLP-Evolve inventory discovery to exclude non-Skill support directories and share the parent campaign's fixed point.
+- Rejected reduced-scope profiles until exact scoped inventories are supported.
+- Added the `INTAKE` lifecycle state, risk-tiered review perspectives, signed `NOT_APPLICABLE` review rows, expanded validation gates, distinct remote-effect approvers, and idempotent evolution-plan persistence.
 
 ## [4.3.31] - 2026-12-07
 
