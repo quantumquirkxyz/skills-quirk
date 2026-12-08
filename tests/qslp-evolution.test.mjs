@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { buildEvolutionCampaign, validateGraphs, reviewVerdict, researchStatus } from '../scripts/qslp-evolve.mjs';
 
 test('review scaffolds cannot become pass without reviewer evidence and signoff', () => {
@@ -15,9 +16,19 @@ test('research remains lead-only until two verified sources are corroborated', (
 
 test('evolution campaign builds bounded dynamic graphs from the canonical inventory', async () => {
   const campaign = await buildEvolutionCampaign({ mode: 'audit_only' });
+  const inventoryResult = spawnSync(process.execPath, ['scripts/qslp-autopilot.mjs', 'inventory', '--json'], { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 });
+  assert.equal(inventoryResult.status, 0, inventoryResult.stderr);
+  const canonicalInventory = JSON.parse(inventoryResult.stdout);
   assert.equal(campaign.protocol, 'QSLP');
   assert.equal(campaign.mode, 'audit_only');
   assert.ok(campaign.inventory.count > 250);
+  assert.equal(campaign.inventory.exactCoverage, true);
+  assert.deepEqual(campaign.blockers, []);
+  assert.ok(campaign.inventory.skills.every(skill => skill.status === 'present'));
+  assert.deepEqual(
+    campaign.inventory.skills.map(skill => skill.canonicalPath).sort(),
+    canonicalInventory.payload.skills.map(skill => skill.canonicalPath).sort(),
+  );
   assert.equal(campaign.inventory.skills.length, campaign.inventory.count);
   assert.equal(campaign.analyses.length, campaign.inventory.count);
   assert.ok(campaign.analyses.every(analysis => analysis.fixedPointDigest === campaign.fixedPoint.workingTreeDigest));
@@ -37,6 +48,15 @@ test('evolution campaign builds bounded dynamic graphs from the canonical invent
   assert.ok(campaign.graphs.flatMap(graph => graph.nodes).every(node => node.limits.maxAttempts === 1));
   assert.equal(campaign.graphValidation.valid, true);
   assert.equal(campaign.policy.remoteEffects, 'blocked');
+});
+
+test('run-all hands the evolution plan the same fixed point as the parent campaign', () => {
+  const result = spawnSync(process.execPath, ['scripts/qslp-autopilot.mjs', 'run-all', '--json'], { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 });
+  assert.equal(result.status, 0, result.stderr);
+  const campaign = JSON.parse(result.stdout);
+  assert.equal(campaign.state, 'INTAKE');
+  assert.equal(campaign.payload.evolution.status, 'PLANNED');
+  assert.equal(campaign.payload.evolution.fixedPointDigest, campaign.fixedPoint.workingTreeDigest);
 });
 
 test('graph validation rejects missing dependencies and cycles', () => {

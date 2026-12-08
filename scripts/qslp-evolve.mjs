@@ -28,6 +28,14 @@ async function canonicalSkills() {
     for (const skill of skills.filter(item => item.isDirectory() && !item.isSymbolicLink())) {
       const rel = `.agents/skills/${domain.name}/${skill.name}/SKILL.md`;
       try {
+        const stat = await fs.stat(path.join(root, rel));
+        if (!stat.isFile()) continue;
+      } catch (error) {
+        if (error.code === 'ENOENT') continue;
+        rows.push({ skillId: skill.name, canonicalPath: rel, status: 'unavailable', error: error.message });
+        continue;
+      }
+      try {
         const bytes = await fs.readFile(path.join(root, rel));
         const text = bytes.toString('utf8');
         const name = text.match(/^name:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? skill.name;
@@ -109,10 +117,11 @@ export function validateGraphs(graphs) {
   return { valid: errors.length === 0, errors };
 }
 
-export async function buildEvolutionCampaign({ mode = 'audit_only', write = false } = {}) {
+export async function buildEvolutionCampaign({ mode = 'audit_only', write = false, fixedPoint: parentFixedPoint = null } = {}) {
   const createdAt = now();
   const skills = await canonicalSkills();
-  const fixed = await fixedPoint(skills);
+  const fixed = parentFixedPoint ?? await fixedPoint(skills);
+  const scopeDigest = digest(skills.map(skill => skill.canonicalPath));
   const campaignId = `qslp-evolution-${hash(`${fixed.workingTreeDigest}:${mode}`).slice(0, 20)}`;
   const unavailable = skills.filter(skill => skill.status !== 'present');
   const analyses = skills.map(analyzeSkill).map(analysis => ({ ...analysis, fixedPointDigest: fixed.workingTreeDigest }));
@@ -132,7 +141,7 @@ export async function buildEvolutionCampaign({ mode = 'audit_only', write = fals
   const graphValidation = validateGraphs(graphs);
   return {
     schemaVersion, protocol, artifactType: 'skill-evolution-campaign', artifactId: campaignId, traceId: campaignId, campaignId, operationId: campaignId, attemptId: `${campaignId}:attempt-1`, effectId: null, mode, status: unavailable.length ? 'BLOCKED' : 'PLANNED', state: unavailable.length ? 'BLOCKED' : 'PREFLIGHT', createdAt, updatedAt: createdAt, expiresAt: null,
-    fixedPoint: fixed, scope: { kind: 'all-skills', canonicalRoot: '.agents/skills', skillCount: skills.length, skillIds: skills.map(skill => skill.skillId), scopeDigest: fixed.scopeDigest },
+    fixedPoint: fixed, scope: { kind: 'all-skills', canonicalRoot: '.agents/skills', skillCount: skills.length, skillIds: skills.map(skill => skill.skillId), scopeDigest },
     inventory: { count: skills.length, exactCoverage: unavailable.length === 0, skills }, analyses, reviews, research, verifications, backlog, implementationPlan: { graphId: 'implementation-graph', nodes: implementationPlanNodes, status: 'blocked' }, graphs, graphValidation,
     provenance: { producer: 'qslp-evolve', source: 'repository-preflight' }, policy: { allowedEffects: ['read-local', 'write-qslp-artifacts'], remoteEffects: 'blocked', canonicalMutation: mode === 'managed_update' ? 'requires-explicit-approval' : 'blocked' }, approvals: [], checks: [], evidence: [], limitations: ['This campaign is an orchestration record; planned nodes are not execution evidence.'], blockers: unavailable.map(skill => ({ code: 'SKILL_UNAVAILABLE', message: `${skill.canonicalPath} could not be read`, owner: 'qslp-coordinator', nextAction: 'repair inventory and rerun preflight' })), nextAction: { kind: unavailable.length ? 'repair-inventory' : 'execute-graph-wave', owner: 'qslp-coordinator', instruction: unavailable.length ? 'Resolve inventory blockers before continuing.' : 'Run graph nodes through approved adapters; dependent mutation nodes remain blocked without approval.' }, noFalsePass: { missingIsNonPass: true, unknownIsNonPass: true }, producer: 'qslp-evolve', owner: 'qslp-coordinator', nextConsumer: 'qslp-graph-runner', sourceArtifacts: [], sourceDigests: [], payload: { mode },
     limitations: ['This first orchestration wave plans graphs and persists evidence; it does not execute SKILL.md content, mutate canonical skills, or perform remote effects.', 'Research nodes remain unverified until a research adapter returns retrieved, digested, and corroborated sources.']

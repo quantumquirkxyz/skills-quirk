@@ -238,6 +238,7 @@ function parseArgs(argv) {
   if (!PROFILE_COMMANDS.includes(command) && result.profile !== 'all-skills') fail('--profile is supported only by run-all and planning/wave3 commands');
   const VALID_PROFILES = ['all-skills', 'bundle-audit', 'skill-change', 'incident-hotfix', 'release'];
   if (!VALID_PROFILES.includes(result.profile)) fail(`invalid profile "${result.profile}"; valid profiles: ${VALID_PROFILES.join(', ')}`);
+  if (['skill-change', 'incident-hotfix'].includes(result.profile)) fail(`profile "${result.profile}" requires an exact scoped inventory, which this runner does not implement; no campaign was created`);
   if (command === 'metrics' && result.write) fail('--write is not supported for metrics');
   if (['attempt', 'checkpoint-replay', 'adapter-conformance'].includes(command) && (!result.id || !result.attemptId)) fail(`${command} requires a campaignId and an attemptId/adapterId/checkpointId`);
   if (['checkpoint', 'cadence-triggers', 'cadence-schedule', 'cadence-release', 'adapter-registry'].includes(command) && !result.id) fail(`${command} requires a campaignId`);
