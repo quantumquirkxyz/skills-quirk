@@ -13,7 +13,7 @@ const MAX_OUTPUT = 12 * 1024 * 1024;
 const EFFECTS = ['createIssue', 'commit', 'push', 'createPR', 'merge', 'release', 'closeIssue', 'sync'];
 const TERMINAL = ['COMPLETED', 'STALE', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN', 'ROLLED_BACK', 'ABORTED'];
 const STATUS = ['DRAFT', 'IN_PROGRESS', 'READY', 'APPROVED', 'BLOCKED', 'FAILED', 'STALE', 'ABORTED', 'COMPLETE', 'SUPERSEDED', 'EXPIRED', 'ROLLED_BACK', 'OUTCOME_UNKNOWN', 'VALIDATION_FAILED'];
-const STATES = ['RECEIVED', 'INVENTORYING', 'REVIEWING', 'RESEARCHING', 'PRIORITIZING', 'ISSUE_SLICING', 'DEPENDENCY_WAVES', 'IMPLEMENTING', 'VALIDATING', 'VERSIONING', 'RELEASE_READY', 'PUBLISHING', 'POST_RELEASE_VERIFYING', 'COMPLETED', 'BLOCKED', 'STALE', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN', 'ROLLED_BACK', 'ABORTED', 'CAPABILITY_ROUTING'];
+const STATES = ['INTAKE', 'RECEIVED', 'INVENTORYING', 'REVIEWING', 'RESEARCHING', 'PRIORITIZING', 'ISSUE_SLICING', 'DEPENDENCY_WAVES', 'IMPLEMENTING', 'VALIDATING', 'VERSIONING', 'RELEASE_READY', 'PUBLISHING', 'POST_RELEASE_VERIFYING', 'COMPLETED', 'BLOCKED', 'STALE', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN', 'ROLLED_BACK', 'ABORTED', 'CAPABILITY_ROUTING'];
 const RECONCILE_STATES = ['INTENT', 'APPROVED', 'SUBMITTED', 'OBSERVED', 'RECONCILED', 'UNKNOWN', 'CONFLICT'];
 const COMPOSITION_ARTIFACTS = ['qslp-routing-artifact', 'qslp-composition-artifact', 'qslp-invocation-handoff', 'qslp-loop-verdict'];
 const ARTIFACT_TYPES = new Set(['campaign','bundle-inventory-artifact','skill-review-artifact','research-dossier','improvement-backlog','issue-plan','wave-plan','implementation-artifact','verification-artifact','release-candidate','post-release-verification','preflight-artifact','prioritization-artifact','version-ledger','publication-plan','metrics','cadence','reconciliation','adapter-conformance','attempt','remote-effect','blocker','composition','routing','loop-verdict','invocation-handoff','checkpoint']);
@@ -556,7 +556,7 @@ const PERSPECTIVES = [
   'accessibility', 'operational/release', 'test/evaluation quality'
 ];
 const PHASE_FILE = { 'plan-all': '02-plan.json', 'review-all': '03-review.json', 'research-all': '04-research.json', 'prioritize-all': '05-prioritize.json', 'issues-all': '06-issues.json', 'waves-all': '07-waves.json', 'implement-all': '16-implement.json' };
-const TRANSITIONS = { INVENTORYING: ['REVIEWING'], REVIEWING: ['RESEARCHING'], RESEARCHING: ['PRIORITIZING'], PRIORITIZING: ['ISSUE_SLICING'], ISSUE_SLICING: ['DEPENDENCY_WAVES'], DEPENDENCY_WAVES: ['IMPLEMENTING'], IMPLEMENTING: ['VALIDATING'], VALIDATING: ['VERSIONING'], VERSIONING: ['RELEASE_READY'], RELEASE_READY: ['PUBLISHING'], PUBLISHING: ['POST_RELEASE_VERIFYING'], POST_RELEASE_VERIFYING: ['COMPLETED'], COMPLETED: [] };
+const TRANSITIONS = { INTAKE: ['INVENTORYING'], INVENTORYING: ['REVIEWING'], REVIEWING: ['RESEARCHING'], RESEARCHING: ['PRIORITIZING'], PRIORITIZING: ['ISSUE_SLICING'], ISSUE_SLICING: ['DEPENDENCY_WAVES'], DEPENDENCY_WAVES: ['IMPLEMENTING'], IMPLEMENTING: ['VALIDATING'], VALIDATING: ['VERSIONING'], VERSIONING: ['RELEASE_READY'], RELEASE_READY: ['PUBLISHING'], PUBLISHING: ['POST_RELEASE_VERIFYING'], POST_RELEASE_VERIFYING: ['COMPLETED'], COMPLETED: [] };
 
 async function phaseFile(root, id, command) { try { return JSON.parse(await fs.readFile(safePath(root, path.join('artifacts', 'qslp', id, PHASE_FILE[command])), 'utf8')); } catch { return null; } }
 async function writePhase(root, record, inventory) {
