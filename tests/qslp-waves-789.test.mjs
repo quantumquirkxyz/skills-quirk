@@ -20,7 +20,7 @@ const ARTIFACT_TYPES = new Set([
   'qslp-attempt-artifact', 'qslp-remote-effect-artifact', 'qslp-blocker-artifact'
 ]);
 const STATUSES = new Set(['DRAFT', 'IN_PROGRESS', 'READY', 'APPROVED', 'BLOCKED', 'FAILED', 'STALE', 'ABORTED', 'COMPLETE', 'SUPERSEDED', 'EXPIRED', 'ROLLED_BACK', 'OUTCOME_UNKNOWN', 'VALIDATION_FAILED']);
-const STATES = new Set(['RECEIVED', 'INVENTORYING', 'REVIEWING', 'RESEARCHING', 'PRIORITIZING', 'ISSUE_SLICING', 'DEPENDENCY_WAVES', 'IMPLEMENTING', 'VALIDATING', 'VERSIONING', 'RELEASE_READY', 'PUBLISHING', 'POST_RELEASE_VERIFYING', 'COMPLETED', 'BLOCKED', 'STALE', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN', 'ROLLED_BACK', 'ABORTED']);
+const STATES = new Set(['INTAKE', 'RECEIVED', 'INVENTORYING', 'REVIEWING', 'RESEARCHING', 'PRIORITIZING', 'ISSUE_SLICING', 'DEPENDENCY_WAVES', 'IMPLEMENTING', 'VALIDATING', 'VERSIONING', 'RELEASE_READY', 'PUBLISHING', 'POST_RELEASE_VERIFYING', 'COMPLETED', 'BLOCKED', 'STALE', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN', 'ROLLED_BACK', 'ABORTED']);
 const PAYLOAD_REQUIRED = {
   'qslp-checkpoint-artifact': ['checkpointId', 'parentCheckpointId', 'campaignState', 'fixedPoint', 'artifacts', 'evidence', 'limitations'],
   'qslp-attempt-artifact': ['campaignId', 'attemptId', 'parentAttemptId', 'phase', 'state', 'reason', 'status', 'evidence', 'limitations'],
