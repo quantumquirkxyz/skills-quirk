@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.30 release.
+- Reserved for changes after the 4.3.31 release.
+
+## [4.3.31] - 2026-12-07
+
+- Refined QSLP profile scope, runner capability reporting, phase evidence boundaries, and synchronized version-ledger, changelog, lockfile, projection, and release gates.
 
 ## [4.3.30] - 2026-12-07
 

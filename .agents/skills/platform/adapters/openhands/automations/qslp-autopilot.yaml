@@ -1,5 +1,5 @@
 name: qslp-autopilot
-description: "Run vendor-neutral QSLP across every canonical Skill with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable campaign artifacts."
+description: "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts."
 trigger:
   type: webhook
   events: [pull_request.opened, issues.opened]

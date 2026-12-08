@@ -1946,7 +1946,7 @@
       "fixturePath": "tests/skill-output-migration-routing-skill-dev.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "b072f7926b553e934d6cb1936cc0a718d1e79185182b5a54cd6443ec768ed201",
+      "skillSha256": "f872819b110ce3701d31b927cdac2af515a6bd8c1a1dac6033453a9d0d1ab938",
       "fixtureSha256": "1851cb20f691ee9183eac5838da361c26f7b0c51b26863d367110b94c48e9056"
     },
     {

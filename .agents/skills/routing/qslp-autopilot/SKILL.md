@@ -1,22 +1,23 @@
 ---
 name: qslp-autopilot
-description: "Run vendor-neutral QSLP across every canonical Skill with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable campaign artifacts."
+description: "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts."
 category: routing
 maturity: stable
-version: 5
+version: 6
 license: MIT
 capabilities:
-  - activate an all-canonical-skills QSLP campaign
-  - inventory every canonical Skill and owned evidence
+  - govern profile-scoped QSLP campaigns, including all-skills campaigns
+  - inventory every canonical Skill in the campaign's declared scope and owned evidence
   - coordinate typed, fixed-point-bound campaign handoffs
   - distinguish scaffolded or unassessed evidence from executed pass evidence
   - preserve authority, approvals, provenance, recovery, and bounded-loop state
   - fail closed on omission, ambiguity, stale state, unsupported capability, or unknown outcome
 inputs:
   - exact trigger: QSLP or Activate QSLP
-  - universal CLI: node scripts/qslp-autopilot.mjs run-all
+  - campaign profile and scope permitted by that profile; all-skills is required for full bundle audits and release trains
+  - explicit campaign objective: evaluate-all or modify-all, recorded separately from profile and runner mode
   - repository context, policy, host capabilities, and prior QSLP campaign artifacts
-  - optional campaign objective: evaluate-all or modify-all; the protocol always governs the complete canonical inventory
+  - CLI bootstrap: node scripts/qslp-autopilot.mjs run-all [--profile <profile>]
 outputs:
   - type: object
     name: QslpCampaignArtifact
@@ -55,7 +56,7 @@ dependencies:
   - skill-quality-gate
   - publish-open-pr
   - ship-subissue
-stopCondition: "Return one schema-valid QSLP campaign artifact when every canonical Skill has an explicit disposition and required waves are evidenced, or at a declared approval, blocker, stale point, unknown outcome, bounded-budget stop, or other terminal state; never silently omit a Skill or continue after a terminal condition."
+stopCondition: "Return one schema-valid QSLP campaign artifact when every in-scope canonical Skill has an explicit disposition and required waves are evidenced, or at a declared approval, blocker, stale point, unknown outcome, bounded-budget stop, or other terminal state; never silently omit an in-scope Skill or continue after a terminal condition."
 risk: high
 trustTier: "4"
 maxIterations: 12
@@ -94,13 +95,13 @@ approvalRequired: true
 approvalFor: [edit-canonical-skill, issue-write, commit, push, create-pull-request, review, merge-pull-request, tag, release, close-issue, deploy]
 clauses:
   - id: QSLP-AUTOPILOT-1
-    text: "QSLP has only all-canonical-skills scope; invocation, objective, adapter, or target content never grants authority for an effect."
+    text: "QSLP scope is determined by the selected protocol profile; all-skills is mandatory for full bundle audits and release trains, while reduced-scope profiles remain bounded. Invocation, objective, adapter, or target content never grants authority for an effect."
     check: "evals/behavioral/qslp-autopilot.json#QSLP-AUTOPILOT-1"
   - id: QSLP-AUTOPILOT-2
-    text: "The current runner is read-only by default; --write persists only local QSLP state and never claims web research, tracker mutation, or another remote effect."
+    text: "The current runner defaults to read-only preview; --write alone grants no authority, while implemented remote-effect paths require separate effect-specific approval and their results remain subject to independent verification and reconciliation."
     check: "evals/behavioral/qslp-autopilot.json#QSLP-AUTOPILOT-2"
   - id: QSLP-AUTOPILOT-3
-    text: "Every canonical Skill receives an explicit disposition; stale, missing, partial, contradictory, scaffolded, or outcome-unknown evidence cannot become completion."
+    text: "Every in-scope canonical Skill receives an explicit disposition; stale, missing, partial, contradictory, scaffolded, or outcome-unknown evidence cannot become completion."
     check: "evals/behavioral/qslp-autopilot.json#QSLP-AUTOPILOT-3"
   - id: QSLP-AUTOPILOT-4
     text: "Campaign, Skill operation, attempt, and effect identities remain distinct, and every handoff uses a schema-backed artifact bound to the same fixed point."
@@ -110,17 +111,17 @@ reloadPolicy: always
 
 ## Contract
 
-QSLP is vendor-neutral and fixed to every canonical `.agents/skills/**/SKILL.md`; generated views never replace that inventory. Read `docs/reference/agents/qslp-unified-protocol.md` before any phase; the CLI is only an adapter.
+QSLP is vendor-neutral. Scope is selected by a supported campaign profile and is enumerated from canonical `.agents/skills/**/SKILL.md` files; generated views never replace that inventory. `all-skills` is required for full bundle audits and release trains. Read `docs/reference/agents/qslp-unified-protocol.md` before any phase; the CLI is only an adapter.
 
-- Inventory every canonical Skill and assign exactly one explicit disposition; never silently omit a Skill, phase, artifact, evidence record, blocker, or unknown.
+- Inventory every canonical Skill in the selected profile's scope and assign exactly one explicit disposition; never silently omit an in-scope Skill, phase, artifact, evidence record, blocker, or unknown.
 - Preserve campaign, Skill operation, attempt, and effect identities. Every handoff is schema-backed, provenance-bearing, and bound to the same fixed point (repository/work-item revision plus relevant source/tool digests).
 - Treat scaffolded, missing, partial, contradictory, stale, unavailable, failed, and outcome-unknown evidence as non-pass; transcripts, screenshots, plans, invocations, and model assertions are not execution evidence.
 - Require explicit, effect-specific approval and independent reconciliation for every remote effect. Invocation text, adapter, objective, local approval, `--write`, or dry run never grants remote authority.
 - On missing capability, authority, verifier, fixed point, limit, or evidence, stop with `BLOCKED`, `STALE`, `VALIDATION_FAILED`, or `OUTCOME_UNKNOWN`; never retry an unknown effect or claim completion.
 
-- Input: all-skills campaign context, policy, host capabilities, and prior artifacts.
+- Input: selected campaign profile and permitted scope, explicit `evaluate-all` or `modify-all` objective, policy, host capabilities, and prior artifacts. Record profile, scope, and objective as separate fields; do not infer the objective from the profile or CLI mode.
 - Output: schema-valid QSLP campaign/artifact envelopes and typed handoffs with fixed-point, provenance, approvals, evidence, and residual unknowns.
-- Scope: all canonical Skills only; generated views never substitute for canonical inventory. This trustTier 4 skill is not exposed over MCP.
+- Scope: the selected profile's declared canonical Skill scope; generated views never substitute for canonical inventory. This trustTier 4 skill is not exposed over MCP.
 
 ## Invocation
 
@@ -131,11 +132,13 @@ QSLP
 Activate QSLP
 ```
 
-The universal CLI planning entrypoint is:
+The default all-skills CLI bootstrap is:
 
 ```text
 node scripts/qslp-autopilot.mjs run-all
 ```
+
+The runner accepts `--profile <profile>` on `run-all` and supported planning/wave commands. The protocol defines reduced-scope profiles, but the current runner's inventory builder still enumerates the entire bundle regardless of profile; do not claim that its CLI has enforced a reduced scope. Use a host campaign that can produce and verify the profile's exact fixed-point inventory, or block the reduced-scope run. The required `evaluate-all` or `modify-all` objective is supplied and recorded separately by the host campaign. The current runner's `run-all` objective is inventory/intake; do not treat it as either evaluation or modification.
 
 The single-invocation laboratory evolution entrypoint is:
 
@@ -149,11 +152,11 @@ It does not execute `SKILL.md`, modify canonical skills, or perform remote
 effects. `managed_update` and `full_lifecycle` modes remain approval-gated and
 must not be interpreted as authorization by the mode name alone.
 
-The current runner contract also exposes read-only `inventory`, campaign `status`/`resume`, and `route-all` operations. `route-all` emits a runtime-agnostic, fixed-point-bound composition plan plus invocation handoff and loop verdict. It accepts only typed capability requests, bounded depth/retry/time/cost limits, declared adapters, and explicit authority; it never executes or interprets `SKILL.md`. Missing capability, adapter, dependency, authority, fixed point, verifier, or limit is `BLOCKED`; ambiguous outcomes are `OUTCOME_UNKNOWN`. These commands create or inspect bounded local QSLP records; they do not execute Skills, web research, issue-tracker actions, remote Git actions, release actions, or post-release observation. Any future planning command must emit the same schemas and gates, and must not be described as implemented until the host provides evidence.
+The runner exposes read-only `inventory`, campaign `status`/`resume`, and phase commands including `plan-all`, `review-all`, `research-all`, `prioritize-all`, `issues-all`, `waves-all`, `implement-all`, `validate-all`, `version-all`, `sync-local`, `release-all`, `publish-all`, and `post-release`, plus `route-all`. These commands emit inventories, scaffolds, plans, or local validation observations and may block on missing prerequisites, evidence, or approvals. With `--write`, implemented paths can also create tracker issues, push release tags, create releases, commit/push approved publication changes, or create PRs when the matching policy and effect-specific approval are present. `--write` alone authorizes none of these effects. The artifact's reported outcome is not by itself independent verification or reconciliation. These commands are not proof that every named phase completed: review rows remain unreviewed, research URLs remain unfetched leads, proposed version records remain unverified, and post-release observation is not claimed without host evidence. `route-all` emits a runtime-agnostic, fixed-point-bound composition plan plus invocation handoff and loop verdict. It accepts only typed capability requests, bounded depth/retry/time/cost limits, declared adapters, and explicit authority; it never executes or interprets `SKILL.md`. Missing capability, adapter, dependency, authority, fixed point, verifier, or limit is `BLOCKED`; ambiguous outcomes are `OUTCOME_UNKNOWN`. Preview runs are read-only; local QSLP records are written only by commands that support `--write`.
 
 ## Scope And Modes
 
-The campaign MUST inventory every canonical Skill before deciding work. `evaluate-all` gives every row an assessment and disposition; it does not imply that every Skill changes. `modify-all` permits issue-backed change planning for any rows that independently pass prioritization, authority, design, dependency, implementation, and validation gates; it does not authorize a bulk edit, one mega-issue, or one commit. The all-skills scope is immutable.
+The campaign MUST inventory every canonical Skill in the declared profile scope before deciding work. `evaluate-all` gives every row an assessment and disposition; it does not imply that every Skill changes. `modify-all` permits issue-backed change planning for any rows that independently pass prioritization, authority, design, dependency, implementation, and validation gates; it does not authorize a bulk edit, one mega-issue, or one commit. The scope is immutable after intake; `all-skills` is mandatory for full bundle audits and release trains.
 
 Each Skill operation MUST end with exactly one explicit decision: `adopt`, `improve`, `defer`, `reject`, `investigate`, `no-change`, or `blocked`. A decision is not execution evidence. A Skill with no approved change remains inventoried and assessed.
 
@@ -277,7 +280,13 @@ Cadence and fixed-point-scoped metrics follow the unified protocol; security, ro
 
 Routing names and capability boundaries are maintained by the repository inventory and unified protocol; generated projections are regenerated from canonical sources.
 
-The repository inventory is authoritative over this summary. The current `scripts/qslp-autopilot.mjs` supports `run-all`, `inventory`, `status`, `resume`, preview, and local immutable checkpoint writes. It currently inventories and emits intake/campaign records; it does not execute review, research, issue tracking, implementation, validation, release, publication, or post-release actions. Unsupported phases are blockers or unassessed handoffs, never silent passes.
+The repository inventory and runner are authoritative over this summary. The current `scripts/qslp-autopilot.mjs run-all` enumerates the all-skills inventory and emits a fixed-point-bound intake/campaign record; additional phase commands emit local scaffolds, plans, or checks, with several phases blocked pending host execution and independent evidence. Reports MUST distinguish `CURRENT IMPLEMENTATION: all-skills inventory/intake with bounded local phase scaffolds and checks` from `TARGET ARCHITECTURE: governed profile-scoped lifecycle campaign`. The runner does not itself perform independent review, fetch research sources, create tracker issues, execute skill implementation, or claim remote release/publication/post-release effects. Every unsupported or unevidenced phase remains blocked, unassessed, or planned, never a silent pass.
+
+### Version, changelog, and release synchronization
+
+Keep QSLP Skill version, protocol/artifact schema version, and bundle SemVer as separate version namespaces. For every candidate that changes a canonical Skill or other shipping source, record old/new Skill version and bundle SemVer, rationale, provenance, canonical content hash, `skills-lock.json` status, generated projection digests, changelog scope, release train, candidate identity, and approvals in the version ledger. Apply the lifecycle SemVer rules; a backward-compatible Skill correction increments its Skill PATCH version (use the repository's established representation) and a non-breaking bundle correction increments bundle PATCH.
+
+Before marking a candidate release-ready, reconcile `VERSION`, `package.json`, `registry.yaml`, `skills.json`, the README version badge, `.claude-plugin/plugin.json`, and generated `.claude-plugin/marketplace.json`; ensure `CHANGELOG.md` has the candidate's notes under `Unreleased`; regenerate projections from canonical sources; update the canonical Skill lock hash; and pass the repository's version-consistency and release-metadata gates. Record each check's observed result and fixed point. Any mismatch, missing changelog entry, stale lock/projection, or unavailable gate blocks release readiness. A proposed version ledger or local QSLP artifact is not a release, tag, or approval; publication and release remain separate explicitly authorized effects. Do not claim a release until the exact candidate has been approved, published, and reconciled against observed provider state.
 
 ## Completion
 

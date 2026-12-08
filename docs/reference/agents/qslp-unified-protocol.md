@@ -34,17 +34,17 @@ The canonical CLI entrypoint is:
 node scripts/qslp-autopilot.mjs run-all
 ```
 
-The campaign always selects the complete canonical inventory. It never accepts a narrowed target or infers scope from user-provided paths unless a campaign profile explicitly permits reduced scope (see Section 6).
+The `all-skills` profile selects the complete canonical inventory. A campaign may use reduced scope only when its selected profile explicitly permits it (see Section 6); scope is never inferred from arbitrary user-provided paths.
 
 A **canonical Skill** is a directory below `.agents/skills/` containing `SKILL.md`; its owned references, fixtures, evaluation inputs, metadata, and provenance are included when the inventory establishes ownership. `.claude/skills/` is a generated compatibility view and is never a source of truth.
 
 ### 1.1 Evaluate all versus modify all
 
-**Evaluate all** means every inventory row MUST receive an inventory identity, fixed-point digest, applicable review perspectives, risk classification, research disposition, validation status, and residual-unknown disposition. Evaluation does not imply that every Skill changes.
+**Evaluate all** means every in-scope inventory row MUST receive an inventory identity, fixed-point digest, applicable review perspectives, risk classification, research disposition, validation status, and residual-unknown disposition. Evaluation does not imply that every Skill changes.
 
-**Modify all** means the campaign MAY produce an issue-backed change for every canonical Skill only when each Skill independently passes prioritization, scope, authority, design, implementation, and validation gates. It does not mean one bulk edit, one issue, one commit, or one approval. A Skill with no approved change remains evaluated and is recorded `NO_CHANGE`, `DEFERRED`, `REJECTED`, or `BLOCKED`.
+**Modify all** means the campaign MAY produce an issue-backed change for every in-scope canonical Skill only when each Skill independently passes prioritization, scope, authority, design, implementation, and validation gates. It does not mean one bulk edit, one issue, one commit, or one approval. A Skill with no approved change remains evaluated and is recorded `NO_CHANGE`, `DEFERRED`, `REJECTED`, or `BLOCKED`.
 
-The campaign MUST NOT infer "modify all" from "evaluate all". The campaign objective and approval record MUST state which objective is active. Generated views remain projections and are never direct targets. Any request to modify generated views, schemas, runner code, tests, package metadata, lockfiles, or unrelated repository files is out of scope unless a separately approved issue expands the scope. This protocol change does not authorize those edits.
+The campaign MUST NOT infer "modify all" from "evaluate all". The campaign objective and approval record MUST state which objective is active, separately from profile and runner mode. The CLI currently records an inventory objective during `run-all`; a host campaign MUST supply and record `evaluate-all` or `modify-all` before work proceeds beyond intake. Generated views remain projections and are never direct targets. Any request to modify generated views, schemas, runner code, tests, package metadata, lockfiles, or unrelated repository files is out of scope unless a separately approved issue expands the scope. This protocol change does not authorize those edits.
 
 ## 2. 12 Perspectives of Review
 
@@ -206,6 +206,10 @@ The fixed point MUST include repository identity, commit or working-tree digest,
 | Low | Technical + compatibility + integrity | Required | Optional | — |
 | Editorial | Reduced (documentation/UX + integrity) with justification | Optional | No | Justification required |
 
+## 7.1 Version and release synchronization
+
+The version ledger MUST keep Skill semver, bundle semver, and protocol/schema version distinct. It records old/new Skill and bundle versions, rationale, provenance, canonical hashes, lockfile status, generated projection digests, changelog scope, release train, candidate identity, and approvals. Before a candidate is marked release-ready, reconcile the bundle `VERSION` with `package.json`, `registry.yaml`, `skills.json`, the README version badge, `.claude-plugin/plugin.json`, and generated `.claude-plugin/marketplace.json`; require release notes under `CHANGELOG.md`'s `Unreleased` heading; and verify canonical skill locks and generated projections are current. Record the observed version-consistency, release-metadata, lock, and projection gate results at the candidate fixed point. Any missing or mismatched surface, changelog entry, or gate blocks readiness. The release owner also consults the current repository release policy and tests because the surface list can change. A version ledger or candidate artifact is a proposal, not a tag, release, or publication; those remain separate authorized and reconciled effects.
+
 ## 8. Fixed Point
 
 The fixed point is the exact repository state used as the comparison baseline. It MUST include:
@@ -322,7 +326,7 @@ The unified protocol is accepted only when:
 - A full campaign can be independently reproduced from artifacts without conversation history, with no unresolved Critical/High blocker at `COMPLETED`;
 - `docs/reference/agents/qslp-autopilot-protocol.md` and `docs/reference/agents/skill-lifecycle-protocol.md` are marked DEPRECATED and retained for historical reference only.
 
-Until these criteria are met, a runner report MUST say `CURRENT IMPLEMENTATION: bounded single-target intake/checkpoint` and `TARGET ARCHITECTURE: all-skills campaign`, with unsupported phases listed explicitly.
+Until these criteria are met, a runner report MUST distinguish `CURRENT IMPLEMENTATION: all-skills inventory/intake with bounded local phase scaffolds and checks` from `TARGET ARCHITECTURE: governed profile-scoped lifecycle campaign`, and list unsupported or unevidenced phases explicitly. The current `run-all` inventory is always all-skills, even when a reduced-scope `--profile` value is accepted; it does not enforce the reduced profile scope. Such a campaign MUST be blocked unless the host supplies and verifies an exact profile-specific inventory. Profile-scoped support must be claimed only by commands that actually apply and record the selected scope.
 
 ## 15. Conformance and Failure Table
 

@@ -1,8 +1,8 @@
 {
   "name": "qslp-autopilot",
-  "description": "Run vendor-neutral QSLP across every canonical Skill with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable campaign artifacts.",
+  "description": "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts.",
   "url": "https://github.com/quantumquirkxyz/skills-quirk/blob/main/.agents/skills/routing/qslp-autopilot/SKILL.md",
-  "version": "5",
+  "version": "6",
   "capabilities": {
     "skillInvocation": true,
     "artifactProduction": true,
@@ -17,7 +17,7 @@
     {
       "id": "routing/qslp-autopilot",
       "name": "qslp-autopilot",
-      "description": "Run vendor-neutral QSLP across every canonical Skill with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable campaign artifacts.",
+      "description": "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts.",
       "tags": [
         "routing",
         "qslp",

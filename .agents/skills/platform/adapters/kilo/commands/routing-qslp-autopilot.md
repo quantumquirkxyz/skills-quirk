@@ -1,9 +1,9 @@
 ---
-description: "Run vendor-neutral QSLP across every canonical Skill with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable campaign artifacts."
+description: "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts."
 ---
 # qslp-autopilot
 
-When to use: Run vendor-neutral QSLP across every canonical Skill with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable campaign artifacts.
+When to use: Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts.
 
 ## Workflow
 
@@ -19,4 +19,4 @@ When to use: Run vendor-neutral QSLP across every canonical Skill with fixed-poi
 - side effects: delegated-local-repository-effects-only, delegated-remote-effects-only-with-explicit-effect-approval
 - isolation: none; model tier: router
 
-Stop when: Return one schema-valid QSLP campaign artifact when every canonical Skill has an explicit disposition and required waves are evidenced, or at a declared approval, blocker, stale point, unknown outcome, bounded-budget stop, or other terminal state; never silently omit a Skill or continue after a terminal condition.
+Stop when: Return one schema-valid QSLP campaign artifact when every in-scope canonical Skill has an explicit disposition and required waves are evidenced, or at a declared approval, blocker, stale point, unknown outcome, bounded-budget stop, or other terminal state; never silently omit an in-scope Skill or continue after a terminal condition.

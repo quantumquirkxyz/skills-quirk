@@ -3135,17 +3135,17 @@
     {
       "name": "qslp-autopilot",
       "category": "routing",
-      "description": "Run vendor-neutral QSLP across every canonical Skill with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable campaign artifacts.",
-      "version": "5",
+      "description": "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts.",
+      "version": "6",
       "maturity": "stable",
       "risk": "high",
       "trustTier": "4",
       "capabilities": [
-        "activate an all-canonical-skills QSLP campaign",
         "coordinate typed, fixed-point-bound campaign handoffs",
         "distinguish scaffolded or unassessed evidence from executed pass evidence",
         "fail closed on omission, ambiguity, stale state, unsupported capability, or unknown outcome",
-        "inventory every canonical Skill and owned evidence",
+        "govern profile-scoped QSLP campaigns, including all-skills campaigns",
+        "inventory every canonical Skill in the campaign's declared scope and owned evidence",
         "preserve authority, approvals, provenance, recovery, and bounded-loop state"
       ],
       "sideEffects": [
