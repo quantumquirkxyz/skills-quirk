@@ -906,7 +906,7 @@ async function planning(root, options, campaign, inventory) {
   const order = ['review-all', 'research-all', 'prioritize-all', 'issues-all', 'waves-all', 'implement-all'];
   if (options.command === 'plan-all') return prerequisiteBlock(campaign, options.command, 'review-all', campaign.state);
   const index = order.indexOf(options.command);
-  const expectedState = ['INVENTORYING', 'REVIEWING', 'RESEARCHING', 'PRIORITIZING', 'ISSUE_SLICING', 'DEPENDENCY_WAVES'][index];
+  const expectedState = ['INTAKE', 'REVIEWING', 'RESEARCHING', 'PRIORITIZING', 'ISSUE_SLICING', 'DEPENDENCY_WAVES'][index];
   if (campaign.state !== expectedState) return prerequisiteBlock(campaign, options.command, order[index - 1] ?? 'run-all', campaign.state);
   let artifact;
   if (options.command === 'review-all') artifact = await reviewArtifact(campaign, inventory, root);
