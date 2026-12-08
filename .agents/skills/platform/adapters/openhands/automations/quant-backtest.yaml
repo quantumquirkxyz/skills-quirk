@@ -1,5 +1,5 @@
 name: quant-backtest
-description: "Run a reproducible, leakage-resistant backtest with point-in-time data, purged and embargoed validation, combinatorial purged cross-validation, walk-forward evaluation, DSR/PSR, deterministic replay, FRTB alignment, multiple-testing correction, cost/impact realism, generated-code audit, failure fixtures, and an explicit PASS/FAIL/BLOCKED/NOT-RUN verdict."
+description: "Run a reproducible, leakage-resistant backtest with point-in-time, purged/embargoed/CPCV and walk-forward validation, replay, risk and cost evidence, and a bounded PASS/FAIL/BLOCKED/NOT-RUN verdict."
 trigger:
   type: webhook
   events: [pull_request.opened, issues.opened]

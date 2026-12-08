@@ -3610,7 +3610,7 @@
       "skills": [
         {
           "name": "quant-backtest",
-          "description": "Run a reproducible, leakage-resistant backtest with point-in-time data, purged and embargoed validation, combinatorial purged cross-validation, walk-forward evaluation, DSR/PSR, deterministic replay, FRTB alignment, multiple-testing correction, cost/impact realism, generated-code audit, failure fixtures, and an explicit PASS/FAIL/BLOCKED/NOT-RUN verdict.",
+          "description": "Run a reproducible, leakage-resistant backtest with point-in-time, purged/embargoed/CPCV and walk-forward validation, replay, risk and cost evidence, and a bounded PASS/FAIL/BLOCKED/NOT-RUN verdict.",
           "category": "quant",
           "version": "4",
           "maturity": "stable",
@@ -3618,7 +3618,7 @@
           "trustTier": "4",
           "capabilities": [
             "apply quant backtest methods within explicit quant boundaries",
-            "audit data, code, configuration, validation, costs, execution assumptions, and failure modes",
+            "audit data, code, validation, costs, execution assumptions, and failure modes",
             "produce and validate a quant artifact with evidence, provenance, hashes, and a bounded verdict"
           ],
           "sideEffects": [
@@ -3870,7 +3870,7 @@
         },
         {
           "name": "automatic-refinement",
-          "description": "Orchestrate a bounded multi-agent refinement graph that runs after grill-with-docs to update and improve the little things left over from grilling. Agents dynamically invoke any canonical skill they need (search, brainstorming, research, grill-with-docs, grilling, code-review, etc.) based on the context and objective, using graph-skill-routing for discovery and loop-engineering for bounded iteration. Stops at refined-awaiting-review without publishing or implementing.",
+          "description": "Run a bounded, dynamically routed refinement graph after grill-with-docs; preserve typed handoffs, budgets, independent verification, and stop at refined-awaiting-review without implementing or publishing.",
           "category": "routing",
           "version": "3",
           "maturity": "stable",
@@ -3878,7 +3878,7 @@
           "trustTier": "3",
           "capabilities": [
             "plan and execute a dynamic multi-agent refinement graph",
-            "agents invoke canonical skills they need based on context and objective",
+            "dynamically invoke canonical skills from context and objective",
             "route skills dynamically through canonical graph/graph-skill-routing, with no fixed role set",
             "enforce typed handoffs, budgets, convergence, and independent verification via canonical loop/loop-engineering",
             "synthesize a review-ready RefinementArtifact without remote effects"
@@ -4077,7 +4077,7 @@
         },
         {
           "name": "qslp-autopilot",
-          "description": "Invoke the vendor-neutral QSLP protocol for every canonical Skill, producing auditable inventory, review, research, prioritization, issue-slicing, dependency-wave, validation, release, and post-release artifacts without assuming a particular agent runtime.",
+          "description": "Run vendor-neutral QSLP across every canonical Skill with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable campaign artifacts.",
           "category": "routing",
           "version": "5",
           "maturity": "stable",
@@ -4085,7 +4085,7 @@
           "trustTier": "4",
           "capabilities": [
             "activate an all-canonical-skills QSLP campaign",
-            "inventory every canonical Skill and its owned evidence",
+            "inventory every canonical Skill and owned evidence",
             "coordinate typed, fixed-point-bound campaign handoffs",
             "distinguish scaffolded or unassessed evidence from executed pass evidence",
             "preserve authority, approvals, provenance, recovery, and bounded-loop state",

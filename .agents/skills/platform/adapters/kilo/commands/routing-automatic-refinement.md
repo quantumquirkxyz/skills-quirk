@@ -1,9 +1,9 @@
 ---
-description: "Orchestrate a bounded multi-agent refinement graph that runs after grill-with-docs to update and improve the little things left over from grilling. Agents dynamically invoke any canonical skill they need (search, brainstorming, research, grill-with-docs, grilling, code-review, etc.) based on the context and objective, using graph-skill-routing for discovery and loop-engineering for bounded iteration. Stops at refined-awaiting-review without publishing or implementing."
+description: "Run a bounded, dynamically routed refinement graph after grill-with-docs; preserve typed handoffs, budgets, independent verification, and stop at refined-awaiting-review without implementing or publishing."
 ---
 # automatic-refinement
 
-When to use: Orchestrate a bounded multi-agent refinement graph that runs after grill-with-docs to update and improve the little things left over from grilling. Agents dynamically invoke any canonical skill they need (search, brainstorming, research, grill-with-docs, grilling, code-review, etc.) based on the context and objective, using graph-skill-routing for discovery and loop-engineering for bounded iteration. Stops at refined-awaiting-review without publishing or implementing.
+When to use: Run a bounded, dynamically routed refinement graph after grill-with-docs; preserve typed handoffs, budgets, independent verification, and stop at refined-awaiting-review without implementing or publishing.
 
 ## Workflow
 

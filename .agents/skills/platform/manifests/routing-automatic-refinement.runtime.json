@@ -2,7 +2,7 @@
   "skill": "routing/automatic-refinement",
   "version": 1,
   "generatedFrom": "frontmatter",
-  "frontmatterHash": "cf7ea89a89d6b84087f4425c351b01ff6d3c59c8a1e867214bc5ff2dc34ed8e9",
+  "frontmatterHash": "5663c38f5d3220a63169e5599fc6703a289b2a90974fb05d3d1b2f3e7986cf7f",
   "role": "workflow",
   "router": {
     "positive": [],

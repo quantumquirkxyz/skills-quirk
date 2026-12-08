@@ -2,7 +2,7 @@
   "skill": "routing/qslp-autopilot",
   "version": 1,
   "generatedFrom": "frontmatter",
-  "frontmatterHash": "34ca2cb671064113593d6094b1cdd9d34b021edde513b43fa3f974da3d6d1f9e",
+  "frontmatterHash": "c20a9a87a273a1cf6bdb0ad73ed33f7fb0896d20f4cbefa2fac3cc9ed67f246e",
   "role": "workflow",
   "router": {
     "positive": [],

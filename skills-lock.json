@@ -116,7 +116,7 @@
       "sourceType": "local"
     },
     "automatic-refinement": {
-      "hash": "a9c2b9db5f20606fb7913a2258a6fd18bde8b010b1c03defc72be2186c17729f",
+      "hash": "8156d53948bb00a4a0439a20fd56c037f2eed09898182e3b2e29c7b3bb912962",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -416,7 +416,7 @@
       "sourceType": "local"
     },
     "engineering-preflight": {
-      "hash": "df30d900709944c79bc3f248e48071c22a56cd5fd87f56adcf7286624dd77dda",
+      "hash": "76c6bda8e29ea561e0170c7b300f4c6944c9e64fed05adac9ea35781992074e4",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -856,7 +856,7 @@
       "sourceType": "local"
     },
     "physics-experimental-notebook": {
-      "hash": "5738437e2d7c85219fde1370cd4f71e5af6af4028387d106f9c28cbdcabf8fba",
+      "hash": "1e81cd98c11049f510222def9da3ee21863b381bb18b76f9f40212d5d59e1284",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -986,12 +986,12 @@
       "sourceType": "local"
     },
     "qslp-autopilot": {
-      "hash": "74c3e0eccefde2f2902fb688c81e532a0b18284306a6d2714a4d3f673f0b0b2b",
+      "hash": "b072f7926b553e934d6cb1936cc0a718d1e79185182b5a54cd6443ec768ed201",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "quant-backtest": {
-      "hash": "4a0875c9f42ee71331c78b5d860b9ae01848fd24af9ebed8c0a1e5fcd40df647",
+      "hash": "15f42e61726ed78e0aa9956485cd8e21c6f014a74448f4adeebca1c5c02b648f",
       "revision": "working-tree",
       "sourceType": "local"
     },

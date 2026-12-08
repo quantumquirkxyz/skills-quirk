@@ -354,7 +354,7 @@
 
 | Skill | Version | Maturity | Risk | Trust Tier | Description |
 |-------|---------|----------|------|------------|-------------|
-| [quant-backtest](.agents/skills/quant/quant-backtest) | 4 | stable | high | 4 | Run a reproducible, leakage-resistant backtest with point-in-time data, purge... |
+| [quant-backtest](.agents/skills/quant/quant-backtest) | 4 | stable | high | 4 | Run a reproducible, leakage-resistant backtest with point-in-time, purged/emb... |
 | [quant-credit-risk](.agents/skills/quant/quant-credit-risk) | 2 | stable | medium | 3 | Model credit risk — PD, LGD, EAD, expected loss, loss distribution, credit Va... |
 | [quant-derivatives-pricing](.agents/skills/quant/quant-derivatives-pricing) | 2 | stable | medium | 3 | Price and calibrate derivatives (options, exotics, structured products) — Bla... |
 | [quant-factors](.agents/skills/quant/quant-factors) | 2 | stable | medium | 3 | Define, test, and stress-test a quantitative factor (momentum, value, carry, ... |
@@ -378,7 +378,7 @@
 |-------|---------|----------|------|------------|-------------|
 | [artifact-handoff](.agents/skills/routing/artifact-handoff) | 1 | stable | low | 1 | Transfer structured artifacts between Skills and sessions — with explicit pro... |
 | [ask-to](.agents/skills/routing/ask-to) | 1 | stable | low | 1 | Ask which skill or flow fits your situation. A router over the skills in this... |
-| [automatic-refinement](.agents/skills/routing/automatic-refinement) | 3 | stable | medium | 3 | Orchestrate a bounded multi-agent refinement graph that runs after grill-with... |
+| [automatic-refinement](.agents/skills/routing/automatic-refinement) | 3 | stable | medium | 3 | Run a bounded, dynamically routed refinement graph after grill-with-docs; pre... |
 | [capability-router](.agents/skills/routing/capability-router) | 1 | stable | low | 1 | Route work to the best matching Skill using declared capabilities and compati... |
 | [context-pack](.agents/skills/routing/context-pack) | 1 | stable | low | 1 | Build a minimal fresh context pack with ordered reads and provenance — for sc... |
 | [grill](.agents/skills/routing/grill) | 1 | stable | low | 1 | >- |
@@ -389,7 +389,7 @@
 | [knowledge-curator](.agents/skills/routing/knowledge-curator) | 1 | stable | low | 2 | Keep context, ADRs, registry entries, and research coherent over time — with ... |
 | [parallel-issue-fleet](.agents/skills/routing/parallel-issue-fleet) | 2 | experimental | high | 4 | Orchestrate a dependency-aware fleet of issue agents in isolated local worktr... |
 | [publish-open-pr](.agents/skills/routing/publish-open-pr) | 2 | stable | medium | 3 | Use when the user wants to publish a finished subissue as an open GitHub pull... |
-| [qslp-autopilot](.agents/skills/routing/qslp-autopilot) | 5 | stable | high | 4 | Invoke the vendor-neutral QSLP protocol for every canonical Skill, producing ... |
+| [qslp-autopilot](.agents/skills/routing/qslp-autopilot) | 5 | stable | high | 4 | Run vendor-neutral QSLP across every canonical Skill with fixed-point-bound i... |
 | [ship-subissue](.agents/skills/routing/ship-subissue) | 1 | stable | high | 4 | Use when a finished subissue already has a clean PR and you need to merge it,... |
 | [triage](.agents/skills/routing/triage) | 1 | stable | medium | 3 | Move issues and external PRs through a state machine of triage roles — catego... |
 | [wayfinder](.agents/skills/routing/wayfinder) | 1 | stable | low | 1 | Plan a huge chunk of work — more than one agent session can hold — as a map o... |
