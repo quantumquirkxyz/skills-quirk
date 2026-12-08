@@ -1,11 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { PROTOCOL, SCHEMA_VERSION } from './qslp-contract.mjs';
 
 const MAX_FILE = 2 * 1024 * 1024;
 const EFFECTS = ['createIssue', 'commit', 'push', 'createPR', 'merge', 'release', 'closeIssue'];
-const PROTOCOL = 'QSLP';
-const VERSION = '1.0';
 const sha = value => createHash('sha256').update(value).digest('hex');
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 async function readBounded(file) {
@@ -18,9 +17,9 @@ const fieldValue = (lines, field) => { const index = fieldLine(lines, field) - 1
 const frontmatterEnd = (lines) => { for (let i = 1; i < lines.length; i += 1) if (lines[i].trim() === '---') return i; return lines.length; };
 const schemaApprovals = (campaign, pol) => EFFECTS.map(effect => ({ effect, actor: pol[effect] ? (pol.approvals[effect]?.actor ?? 'host-adapter') : 'host-adapter', scope: campaign.scope, fixedPoint: campaign.fixedPoint, timestamp: campaign.updatedAt, expiresAt: null, decision: pol[effect] ? 'approved' : 'rejected' }));
 const check = (campaign, id, command, status = 'unknown', refs = [], reason = null) => ({ id, kind: 'qslp-check', commandOrCapability: command, authority: 'host-adapter', status, startedAt: campaign.updatedAt, endedAt: campaign.updatedAt, fixedPoint: campaign.fixedPoint, evidenceRefs: refs, limitations: ['No remote or runtime evidence was collected.'], ...(reason ? { reason } : {}) });
-const phaseEnvelope = (campaign, artifactType, owner, nextConsumer, payload, state = 'RECEIVED', status = 'DRAFT') => {
+const phaseEnvelope = (campaign, artifactType, owner, nextConsumer, payload, state = 'INTAKE', status = 'DRAFT') => {
   const now = new Date().toISOString();
-  return { schemaVersion: VERSION, protocol: PROTOCOL, artifactType, artifactId: `${artifactType}-${sha(`${campaign.campaignId}:${artifactType}`).slice(0, 20)}`, traceId: campaign.traceId, operationId: campaign.operationId, campaignId: campaign.campaignId, attemptId: null, effectId: null, status, state, fixedPoint: campaign.fixedPoint, provenance: { parentIds: [campaign.inventoryArtifact.artifactId], sourceRefs: [`artifacts/qslp/${campaign.campaignId}/inventory.json`], generatedFrom: ['all-skills-inventory'], evidenceIds: [] }, policy: campaign.policy ?? {}, approvals: schemaApprovals(campaign, campaign.policy), checks: Array.isArray(payload?.checks) ? payload.checks : [], evidence: Array.isArray(payload?.evidence) ? payload.evidence : [], limitations: Array.isArray(payload?.limitations) ? payload.limitations : [], blockers: Array.isArray(payload?.blockers) ? payload.blockers : [], nextAction: payload?.nextAction ?? null, noFalsePass: { missingIsNonPass: true, unknownIsNonPass: true, independentVerificationRequired: true, remoteEffectsRequireObservation: true }, producer: 'scripts/qslp-autopilot.mjs', owner, nextConsumer, sourceArtifacts: [campaign.inventoryArtifact.artifactId], sourceDigests: { inventory: campaign.inventoryArtifact.digest }, createdAt: now, updatedAt: now, expiresAt: null, payload };
+  return { schemaVersion: SCHEMA_VERSION, protocol: PROTOCOL, artifactType, artifactId: `${artifactType}-${sha(`${campaign.campaignId}:${artifactType}`).slice(0, 20)}`, traceId: campaign.traceId, operationId: campaign.operationId, campaignId: campaign.campaignId, attemptId: null, effectId: null, status, state, fixedPoint: campaign.fixedPoint, provenance: { parentIds: [campaign.inventoryArtifact.artifactId], sourceRefs: [`artifacts/qslp/${campaign.campaignId}/inventory.json`], generatedFrom: ['all-skills-inventory'], evidenceIds: [] }, policy: campaign.policy ?? {}, approvals: schemaApprovals(campaign, campaign.policy), checks: Array.isArray(payload?.checks) ? payload.checks : [], evidence: Array.isArray(payload?.evidence) ? payload.evidence : [], limitations: Array.isArray(payload?.limitations) ? payload.limitations : [], blockers: Array.isArray(payload?.blockers) ? payload.blockers : [], nextAction: payload?.nextAction ?? null, noFalsePass: { missingIsNonPass: true, unknownIsNonPass: true, independentVerificationRequired: true, remoteEffectsRequireObservation: true }, producer: 'scripts/qslp-autopilot.mjs', owner, nextConsumer, sourceArtifacts: [campaign.inventoryArtifact.artifactId], sourceDigests: { inventory: campaign.inventoryArtifact.digest }, createdAt: now, updatedAt: now, expiresAt: null, payload };
 };
 async function reviewArtifact(campaign, inventory, root) {
   const now = new Date().toISOString();
