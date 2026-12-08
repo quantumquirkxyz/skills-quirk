@@ -10,7 +10,12 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.32 release.
+- Reserved for changes after the 4.4.0 release.
+
+## [4.4.0] - 2026-12-08
+
+- Added lean installation profiles, optional domain packs, safe deprecated aliases, deterministic quirk manifest extraction, MCP alias discovery, and deterministic artifact hooks.
+- Preserved legacy full-install behavior and validated profile adoption, routing, security, and runtime manifests.
 
 ## [4.3.32] - 2026-12-08
 
