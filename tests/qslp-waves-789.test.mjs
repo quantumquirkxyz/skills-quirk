@@ -289,7 +289,8 @@ test('semverBump minor via version-all (scripts/scenarios surface)', () => {
   const ledger = out(result);
   assert.equal(ledger.artifactType, 'version-ledger');
   assert.equal(ledger.payload.recommendation.current, CURRENT_VERSION);
-  assert.equal(ledger.payload.recommendation.next, '4.4.0');
+  const [major, minor] = CURRENT_VERSION.split('.').map(Number);
+  assert.equal(ledger.payload.recommendation.next, `${major}.${minor + 1}.0`);
   assert.equal(ledger.payload.recommendation.bump, 'minor');
   assert.equal(ledger.payload.recommendation.changeType, 'minor');
   assert.ok(typeof ledger.payload.recommendation.rationale === 'string' && ledger.payload.recommendation.rationale.length > 0);
