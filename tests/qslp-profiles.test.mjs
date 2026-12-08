@@ -113,31 +113,15 @@ test('run-all --profile bundle-audit produces inventory only, without behavior r
   assert.ok(!fs.existsSync(path.join(campaignDirectory(campaign.campaignId), '03-review.json')));
 }));
 
-test('run-all --profile skill-change records the scoped profile', t => serializedTest(t, () => {
-  const result = runCli('run-all', '--profile', 'skill-change', '--write', '--json');
-  assert.equal(result.status, 0, result.stderr);
-  const campaign = json(result);
-  t.after(() => cleanup(campaign.campaignId));
-  assertCampaignShape(campaign, 'skill-change');
-  assert.equal(campaign.state, 'INVENTORYING');
-  assert.ok(campaign.scope.skillIds.length > 0);
-  const stateView = JSON.parse(fs.readFileSync(path.join(campaignDirectory(campaign.campaignId), 'state-view.json'), 'utf8'));
-  assert.equal(stateView.profile, 'skill-change');
-}));
-
-test('run-all --profile incident-hotfix requires rollback and security posture', t => serializedTest(t, () => {
-  const result = runCli('run-all', '--profile', 'incident-hotfix', '--write', '--json');
-  assert.equal(result.status, 0, result.stderr);
-  const campaign = json(result);
-  t.after(() => cleanup(campaign.campaignId));
-  assertCampaignShape(campaign, 'incident-hotfix');
-  assert.equal(campaign.state, 'INVENTORYING');
-  assert.ok(Array.isArray(campaign.limitations));
-  const joined = campaign.limitations.join(' ');
-  assert.ok(/rollback|security|incident/i.test(joined) || campaign.profile === 'incident-hotfix');
-  const stateView = JSON.parse(fs.readFileSync(path.join(campaignDirectory(campaign.campaignId), 'state-view.json'), 'utf8'));
-  assert.equal(stateView.profile, 'incident-hotfix');
-}));
+for (const profile of ['skill-change', 'incident-hotfix']) {
+  test(`run-all --profile ${profile} fails closed without creating artifacts`, t => serializedTest(t, () => {
+    const result = runCli('run-all', '--profile', profile, '--write', '--json');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /exact scoped inventory.*does not implement/i);
+    assert.equal(result.stdout, '');
+    assert.deepEqual(campaignIds(), []);
+  }));
+}
 
 test('run-all --profile release requires candidate, version, publication, post-release gates', t => serializedTest(t, () => {
   const result = runCli('run-all', '--profile', 'release', '--write', '--json');

@@ -3,7 +3,7 @@ name: qslp-autopilot
 description: "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts."
 category: routing
 maturity: stable
-version: 6
+version: 7
 license: MIT
 capabilities:
   - govern profile-scoped QSLP campaigns, including all-skills campaigns
@@ -138,7 +138,7 @@ The default all-skills CLI bootstrap is:
 node scripts/qslp-autopilot.mjs run-all
 ```
 
-The runner accepts `--profile <profile>` on `run-all` and supported planning/wave commands. The protocol defines reduced-scope profiles, but the current runner's inventory builder still enumerates the entire bundle regardless of profile; do not claim that its CLI has enforced a reduced scope. Use a host campaign that can produce and verify the profile's exact fixed-point inventory, or block the reduced-scope run. The required `evaluate-all` or `modify-all` objective is supplied and recorded separately by the host campaign. The current runner's `run-all` objective is inventory/intake; do not treat it as either evaluation or modification.
+The runner accepts `--profile <profile>` on `run-all` and supported planning/wave commands. It fails closed for `skill-change` and `incident-hotfix` because it cannot yet produce their required exact scoped inventories; no campaign artifact is created for these profiles. Use a host campaign that can produce and verify the profile's exact fixed-point inventory, or block the reduced-scope run. The required `evaluate-all` or `modify-all` objective is supplied and recorded separately by the host campaign. The current runner's `run-all` objective is inventory/intake; do not treat it as either evaluation or modification.
 
 The single-invocation laboratory evolution entrypoint is:
 
@@ -280,7 +280,7 @@ Cadence and fixed-point-scoped metrics follow the unified protocol; security, ro
 
 Routing names and capability boundaries are maintained by the repository inventory and unified protocol; generated projections are regenerated from canonical sources.
 
-The repository inventory and runner are authoritative over this summary. The current `scripts/qslp-autopilot.mjs run-all` enumerates the all-skills inventory and emits a fixed-point-bound intake/campaign record; additional phase commands emit local scaffolds, plans, or checks, with several phases blocked pending host execution and independent evidence. Reports MUST distinguish `CURRENT IMPLEMENTATION: all-skills inventory/intake with bounded local phase scaffolds and checks` from `TARGET ARCHITECTURE: governed profile-scoped lifecycle campaign`. The runner does not itself perform independent review, fetch research sources, create tracker issues, execute skill implementation, or claim remote release/publication/post-release effects. Every unsupported or unevidenced phase remains blocked, unassessed, or planned, never a silent pass.
+The repository inventory and runner are authoritative over this summary. The current `scripts/qslp-autopilot.mjs run-all` enumerates the all-skills inventory and emits a fixed-point-bound intake/campaign record; it rejects `skill-change` and `incident-hotfix` until exact scoped inventories are implemented. Additional phase commands emit local scaffolds, plans, or checks, with several phases blocked pending host execution and independent evidence. Reports MUST distinguish `CURRENT IMPLEMENTATION: all-skills inventory/intake with bounded local phase scaffolds and checks` from `TARGET ARCHITECTURE: governed profile-scoped lifecycle campaign`. The runner does not itself perform independent review, fetch research sources, create tracker issues, execute skill implementation, or claim remote release/publication/post-release effects. Every unsupported or unevidenced phase remains blocked, unassessed, or planned, never a silent pass.
 
 ### Version, changelog, and release synchronization
 
