@@ -460,6 +460,7 @@ function scopeOf(inventory) { return inventory.payload.scope; }
 function evidence(campaign, id, kind, status = 'unknown', refs = []) { return { id, kind, authority: 'host-adapter', status, fixedPoint: campaign.fixedPoint, scope: 'all-skills', evidenceRefs: refs, limitations: ['No remote or runtime evidence was collected.'], observedAt: campaign.updatedAt }; }
 function check(campaign, id, command, status = 'unknown', refs = [], reason = null) { return { id, kind: 'qslp-check', commandOrCapability: command, authority: 'host-adapter', status, startedAt: campaign.updatedAt, endedAt: campaign.updatedAt, fixedPoint: campaign.fixedPoint, evidenceRefs: refs, limitations: ['No remote or runtime evidence was collected.'], ...(reason ? { reason } : {}) }; }
 function schemaApprovals(campaign, pol) { return EFFECTS.map(effect => ({ effect, actor: pol[effect] ? (pol.approvals[effect]?.actor ?? 'host-adapter') : 'host-adapter', scope: campaign.scope, fixedPoint: campaign.fixedPoint, timestamp: campaign.updatedAt, expiresAt: null, decision: pol[effect] ? 'approved' : 'rejected' })); }
+function approverActor(campaign, effect) { const approval = Array.isArray(campaign.approvals) ? campaign.approvals.find(item => item.effect === effect) : null; return approval?.actor ?? null; }
 function inventoryPath(campaign) { return `artifacts/qslp/${campaign.campaignId}/inventory.json`; }
 function phaseEnvelope(campaign, artifactType, owner, nextConsumer, payload, state = 'INTAKE', status = 'DRAFT') { const now = new Date().toISOString(); return validateArtifact({ schemaVersion: VERSION, protocol: PROTOCOL, artifactType, artifactId: `${artifactType}-${sha(`${campaign.campaignId}:${artifactType}`).slice(0, 20)}`, traceId: campaign.traceId, operationId: campaign.operationId, campaignId: campaign.campaignId, attemptId: null, effectId: null, status, state, fixedPoint: campaign.fixedPoint, provenance: { parentIds: [campaign.inventoryArtifact.artifactId], sourceRefs: [inventoryPath(campaign)], generatedFrom: ['all-skills-inventory'], evidenceIds: [] }, policy: campaign.policy ?? {}, approvals: campaign.approvals ?? schemaApprovals(campaign, campaign.policy), checks: Array.isArray(payload?.checks) ? payload.checks : [], evidence: Array.isArray(payload?.evidence) ? payload.evidence : [], limitations: Array.isArray(payload?.limitations) ? payload.limitations : [], blockers: Array.isArray(payload?.blockers) ? payload.blockers.map(schemaBlocker) : [], nextAction: payload?.nextAction ?? null, noFalsePass: { missingIsNonPass: true, unknownIsNonPass: true, independentVerificationRequired: true, remoteEffectsRequireObservation: true }, producer: 'scripts/qslp-autopilot.mjs', owner, nextConsumer, sourceArtifacts: [campaign.inventoryArtifact.artifactId], sourceDigests: { inventory: campaign.inventoryArtifact.digest }, createdAt: now, updatedAt: now, expiresAt: null, payload }); }
 function compositionBlocker(code, message) { return { code, message, evidence: [], nextAction: { kind: 'handoff', owner: 'host-adapter', instruction: message } }; }
@@ -1065,6 +1066,7 @@ async function wave3(root, options, campaign, inventory) {
     const tagName = version ? `v${version}` : null;
     const rationale = String(versionLedger?.payload?.recommendation?.rationale ?? 'No rationale recorded.');
     const releaseApproval = Boolean(isObject(campaign.policy) && campaign.policy.release && Array.isArray(campaign.approvals) && campaign.approvals.some(item => item.effect === 'release' && item.decision === 'approved'));
+    const releaseApprovalDistinct = releaseApproval && approverActor(campaign, 'release') !== 'host-adapter';
     const gates = [wave3Check(campaign, 'release-version', 'version-ledger', versionReady ? 'passed' : 'failed', versionReady ? null : 'Version ledger is missing or blocked.')];
     const checks = [...gates, wave3Check(campaign, 'release-validation', 'validate-all', validationReady ? 'passed' : 'failed', validationReady ? null : 'validate-all is BLOCKED or missing.')];
     let tagSha = null;
@@ -1078,8 +1080,8 @@ async function wave3(root, options, campaign, inventory) {
     if (releaseConflict) limitations.push('Conflicting existing release candidate for the same campaign and operation key.');
     if (!options.write) {
       limitations.push('Preview mode: no tag created or pushed. Re-run with --write and release approval to create the tag.');
-    } else if (!releaseApproval) {
-      blockers.push(typedBlocker('APPROVAL_REQUIRED', 'Release requires explicit release approval evidence.', [], { type: 'phase', phase: command, instruction: 'Grant release approval for the release effect before re-running release-all --write.' }));
+    } else if (!releaseApprovalDistinct) {
+      blockers.push(typedBlocker('APPROVAL_REQUIRED', 'Release requires approval from an actor distinct from host-adapter.', [], { type: 'phase', phase: command, instruction: 'Grant release approval with a distinct release approver before re-running release-all --write.' }));
     } else if (!prerequisitesReady) {
       blockers.push(typedBlocker('PREREQUISITE_MISSING', 'validate-all must not be BLOCKED and version-ledger must exist before release.', [], { type: 'phase', phase: command, instruction: 'Run validate-all and version-all before release-all --write.' }));
     } else if (!version) {
@@ -1138,6 +1140,7 @@ async function wave3(root, options, campaign, inventory) {
     const headSha = campaign.fixedPoint.repositoryRevision ?? 'unknown';
     const pushRequested = Boolean(isObject(campaign.policy) && campaign.policy.push);
     const pushApproval = pushRequested && Array.isArray(campaign.approvals) && campaign.approvals.some(item => item.effect === 'push' && item.decision === 'approved');
+    const pushApprovalDistinct = pushApproval && approverActor(campaign, 'push') !== 'host-adapter';
     const versionFiles = new Set(['VERSION', 'package.json', 'registry.yaml', 'skills.json']);
     const allChanged = allChangedPaths(root);
     const disallowed = allChanged.filter(file => !file.startsWith('artifacts/qslp/') && !versionFiles.has(file));
@@ -1152,8 +1155,8 @@ async function wave3(root, options, campaign, inventory) {
     const checks = [wave3Check(campaign, 'publish-release', 'release-candidate', releaseReady ? 'passed' : 'failed', releaseReady ? null : 'Release candidate is missing or blocked.')];
 
     if (options.write) {
-      if (!pushApproval) {
-        blockers.push(typedBlocker('APPROVAL_REQUIRED', 'Publication requires push approval (pushApproval granted).', [], { type: 'phase', phase: command, instruction: 'Grant push approval for the push effect before re-running publish-all --write.' }));
+      if (!pushApprovalDistinct) {
+        blockers.push(typedBlocker('APPROVAL_REQUIRED', 'Publication requires push approval from an actor distinct from host-adapter.', [], { type: 'phase', phase: command, instruction: 'Grant push approval with a distinct approver before re-running publish-all --write.' }));
       } else if (!releaseReady) {
         blockers.push(typedBlocker('PREREQUISITE_MISSING', 'Release candidate must be ready (non-BLOCKED) before publication.', [], { type: 'phase', phase: command, instruction: 'Run release-all after validation and version phases pass.' }));
       } else if (!versionSet) {
@@ -1180,7 +1183,8 @@ async function wave3(root, options, campaign, inventory) {
             else {
               pushStatus = 'done';
               const prApproval = Boolean(isObject(campaign.policy) && campaign.policy.createPR && Array.isArray(campaign.approvals) && campaign.approvals.some(item => item.effect === 'createPR' && item.decision === 'approved'));
-              if (prApproval) {
+              const prApprovalDistinct = prApproval && approverActor(campaign, 'createPR') !== 'host-adapter';
+              if (prApprovalDistinct) {
                 try {
                   const pr = ghCreatePR(campaign.campaignId, {
                     title: `Release v${version} (#${campaign.campaignId})`,
