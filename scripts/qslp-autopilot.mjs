@@ -968,7 +968,16 @@ async function planning(root, options, campaign, inventory) {
 const WAVE3 = ['validate-all', 'version-all', 'sync-local', 'release-all', 'publish-all', 'post-release'];
 const WAVE3_FILES = { 'validate-all': '08-validation.json', 'version-all': '09-version.json', 'sync-local': '09-sync-local.json', 'release-all': '10-release.json', 'publish-all': '11-publication.json', 'post-release': '12-post-release.json' };
 const WAVE3_EXPECTED = { 'validate-all': 'VALIDATING', 'version-all': 'VERSIONING', 'sync-local': 'VERSIONING', 'release-all': 'RELEASE_READY', 'publish-all': 'PUBLISHING', 'post-release': 'POST_RELEASE_VERIFYING' };
-const ALLOWED_GATES = [['node', '--check', 'scripts/qslp-autopilot.mjs'], ['node', '--test', 'tests/qslp-autopilot.test.mjs']];
+const ALLOWED_GATES = [
+  ['node', '--check', 'scripts/qslp-autopilot.mjs'],
+  ['node', '--check', 'scripts/qslp-review.mjs'],
+  ['node', '--check', 'scripts/qslp-implement.mjs'],
+  ['node', '--check', 'scripts/qslp-artifact-validator.mjs'],
+  ['node', '--check', 'scripts/qslp-contract.mjs'],
+  ['node', '--check', 'scripts/qslp-helpers.mjs'],
+  ['node', '--test', 'tests/qslp-autopilot.test.mjs'],
+  ['node', '.agents/skills/platform/check-all.mjs'],
+];
 function wave3Path(id, command) { return path.join('artifacts', 'qslp', id, WAVE3_FILES[command]); }
 async function readWave3(root, id, command) { try { return JSON.parse(await fs.readFile(safePath(root, wave3Path(id, command)), 'utf8')); } catch { return null; } }
 function stableKey(campaign, command, extra = '') { return `qslp:${campaign.campaignId}:${command}:${sha(`${campaign.fixedPoint.workingTreeDigest}:${extra}`).slice(0, 24)}`; }
