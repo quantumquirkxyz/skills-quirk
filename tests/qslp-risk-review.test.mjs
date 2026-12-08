@@ -105,7 +105,7 @@ function createCampaign(t) {
   const campaign = json(result);
   t.after(() => cleanup(campaign.campaignId));
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(campaign.state, 'INVENTORYING');
+  assert.equal(campaign.state, 'INTAKE');
   return campaign;
 }
 
