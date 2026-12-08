@@ -103,13 +103,13 @@ test('run-all --profile bundle-audit produces inventory only, without behavior r
   const campaign = json(result);
   t.after(() => cleanup(campaign.campaignId));
   assertCampaignShape(campaign, 'bundle-audit');
-  assert.equal(campaign.state, 'INVENTORYING');
+  assert.equal(campaign.state, 'INTAKE');
   assert.equal(campaign.phases.review.status, 'DRAFT');
   assert.equal(campaign.phases.research.status, 'DRAFT');
   assert.equal(campaign.phases.implementation.status, 'DRAFT');
   const stateView = JSON.parse(fs.readFileSync(path.join(campaignDirectory(campaign.campaignId), 'state-view.json'), 'utf8'));
   assert.equal(stateView.profile, 'bundle-audit');
-  assert.equal(stateView.state, 'INVENTORYING');
+  assert.equal(stateView.state, 'INTAKE');
   assert.ok(!fs.existsSync(path.join(campaignDirectory(campaign.campaignId), '03-review.json')));
 }));
 
@@ -145,7 +145,7 @@ test('run-all --profile release requires candidate, version, publication, post-r
   const campaign = json(result);
   t.after(() => cleanup(campaign.campaignId));
   assertCampaignShape(campaign, 'release');
-  assert.equal(campaign.state, 'INVENTORYING');
+  assert.equal(campaign.state, 'INTAKE');
   assert.ok(Array.isArray(campaign.payload.acceptanceCriteria));
   const stateView = JSON.parse(fs.readFileSync(path.join(campaignDirectory(campaign.campaignId), 'state-view.json'), 'utf8'));
   assert.equal(stateView.profile, 'release');
