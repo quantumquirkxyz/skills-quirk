@@ -37,7 +37,7 @@ modelTier: reasoning
 promptVersion: "1.0"
 artifactType: engineering-preflight
 evaluators: [behavioral, regression, traceability]
-fixturesPath: tests/workflow-governance.test.mjs
+fixturesPath: evals/behavioral/engineering-preflight.json
 diataxis: how-to
 tags: [engineering, governance, preflight, traceability]
 compatibility: [work-item-router, ask-to, to-spec, to-tickets, implement, publish-open-pr]

@@ -42,7 +42,7 @@ test('routing and skill-dev contracts produce validated output envelopes', async
     const artifactType = scalar(block, 'artifactType', path);
     const output = scalar(block, 'outputs', path);
     const fixture = scalar(block, 'fixturesPath', path);
-    assert.equal(fixture, 'tests/skill-output-migration-routing-skill-dev.test.mjs');
+    assert.ok(fixture === 'tests/skill-output-migration-routing-skill-dev.test.mjs' || fixture.startsWith('evals/behavioral/'));
     assert.match(source, /^## Contract/m, `${path}: contract section is required`);
     assert.match(source, /^(?:-\s+(?:\*\*)?Input(?::|\*\*:)|\*{2}Input schema|### Input schema)/m, `${path}: input contract is required`);
     assert.match(source, /^(?:-\s+(?:\*\*)?Output(?::|\*\*:)|\*{2}Output schema|### Output schema)/m, `${path}: output contract is required`);

@@ -3,11 +3,11 @@ name: "automatic-refinement"
 category: "routing"
 maturity: "stable"
 version: "3"
-description: "Orchestrate a bounded multi-agent refinement graph that runs after grill-with-docs to update and improve the little things left over from grilling. Agents dynamically invoke any canonical skill they need (search, brainstorming, research, grill-with-docs, grilling, code-review, etc.) based on the context and objective, using graph-skill-routing for discovery and loop-engineering for bounded iteration. Stops at refined-awaiting-review without publishing or implementing."
+description: "Run a bounded, dynamically routed refinement graph after grill-with-docs; preserve typed handoffs, budgets, independent verification, and stop at refined-awaiting-review without implementing or publishing."
 license: "MIT"
 capabilities:
   - plan and execute a dynamic multi-agent refinement graph
-  - agents invoke canonical skills they need based on context and objective
+  - dynamically invoke canonical skills from context and objective
   - route skills dynamically through canonical graph/graph-skill-routing, with no fixed role set
   - enforce typed handoffs, budgets, convergence, and independent verification via canonical loop/loop-engineering
   - synthesize a review-ready RefinementArtifact without remote effects
@@ -43,7 +43,7 @@ promptVersion: "2.0"
 artifactType: "refinement"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: "tests/skill-output-migration-routing-skill-dev.test.mjs"
+fixturesPath: "evals/behavioral/automatic-refinement.json"
 diataxis: "how-to"
 tags: ["routing", "orchestration", "refinement", "multi-agent", "bounded-loop", "post-grill", "little-things", "dynamic-skills"]
 compatibility: ["grill-with-docs"]

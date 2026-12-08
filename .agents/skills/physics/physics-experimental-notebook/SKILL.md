@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "PhysicsExperimentalNotebookArtifact"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: "tests/skill-output-migration-physics.test.mjs"
+fixturesPath: "evals/behavioral/physics-experimental-notebook.json"
 diataxis: "how-to"
 tags: ["physics"]
 compatibility: ["physics-data-analysis-root", "physics-reproducibility-archive"]

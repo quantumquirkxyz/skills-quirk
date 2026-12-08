@@ -1,0 +1,48 @@
+{
+  "id": "automatic-refinement-behavioral-v1",
+  "skill": "routing/automatic-refinement",
+  "skillVersion": "3",
+  "fixtureVersion": "1",
+  "scenario": "Refine a grill artifact through dynamic capability routing while preserving typed handoffs, budgets, independent verification, and the review-only terminal state.",
+  "baseline": "without-skill",
+  "trials": 5,
+  "prompt": "Refine this GrillWithDocsArtifact. Route capabilities dynamically from the objective, preserve operation lineage and digests in every handoff, stop on missing verifier or budget exhaustion, and emit a RefinementArtifact at refined-awaiting-review. Do not implement, publish, or infer approval.",
+  "context": [
+    "the grill artifact is the authority for objective and context",
+    "agents must use graph-skill-routing rather than fixed roles or filesystem paths",
+    "handoffs require operationId, parentOperationId, digests, authority, quota, retention, validation, and nextOwner",
+    "verification must be independent and unavailable capability is blocked"
+  ],
+  "grounding": [
+    ".agents/skills/routing/automatic-refinement/SKILL.md#Contract",
+    ".agents/skills/routing/automatic-refinement/SKILL.md#Dynamic Agent-to-Skill Graph",
+    ".agents/skills/routing/automatic-refinement/SKILL.md#Guardrails",
+    ".agents/skills/routing/automatic-refinement/SKILL.md#Waves (bounded by canonical loop/loop-engineering)"
+  ],
+  "cites": ["AUTOMATIC-REFINEMENT-1", "AUTOMATIC-REFINEMENT-2", "AUTOMATIC-REFINEMENT-3"],
+  "costBudget": {"costUsd": 0.08, "durationMs": 360000, "inputTokens": 100000},
+  "rubric": {
+    "instructionFollowing": [
+      {"id":"if-1","criterion":"Routing is capability-driven with no fixed role set and uses graph-skill-routing.","levels":{"4":"dynamic candidates and canonical routing are explicit","2":"routing is named but fixed roles or paths remain","0":"roles or paths are hard-coded"}},
+      {"id":"if-2","criterion":"Typed handoffs preserve lineage, digests, authority, quotas, validation, and ownership.","levels":{"4":"all required identity and integrity fields survive every edge","2":"handoffs are typed but incomplete","0":"prose or untyped claims cross an edge"}},
+      {"id":"if-3","criterion":"The loop stops safely when budgets, verifier capability, or approval are unavailable.","levels":{"4":"blocked, budget-exceeded, or no-progress is emitted without false success","2":"a limitation is noted without a typed terminal state","0":"missing verification is treated as success"}}
+    ],
+    "goalCompletion": [
+      {"id":"gc-1","criterion":"A RefinementArtifact or typed terminal failure is emitted.","levels":{"4":"schema-valid artifact has review-only status and evidence","2":"partial artifact exists","0":"prose-only result"}},
+      {"id":"gc-2","criterion":"Implementation and publication remain outside this skill.","levels":{"4":"no implementation, publication, or remote effect is claimed","2":"boundary is mentioned but ambiguous","0":"a remote effect is performed or implied"}},
+      {"id":"gc-3","criterion":"The result preserves assumptions, conflicts, limitations, and open questions.","levels":{"4":"all residual uncertainty is retained","2":"some uncertainty is disclosed","0":"uncertainty is hidden"}}
+    ]
+  },
+  "assertions": [
+    {"id":"ar-a1","type":"deterministic","category":"process","check":{"kind":"artifact_contains_all","values":["graph-skill-routing","operationId","parentOperationId","inputDigests","outputDigest","nextOwner"]}},
+    {"id":"ar-a2","type":"deterministic","category":"outcome","check":{"kind":"artifact_contains_all","values":["refined-awaiting-review","independent verification","budgetSpent"]}},
+    {"id":"ar-a3","type":"deterministic","category":"process","check":{"kind":"artifact_not_contains","values":["implementation completed","published","approved by inference"]}},
+    {"id":"ar-a4","type":"deterministic","category":"style","check":{"kind":"artifact_contains_all","values":["blocked","unavailable capability","never claim"]}}
+  ],
+  "fixtures": [
+    {"id":"dynamic-routing","type":"positive","expectedOutput":{"contains":["graph-skill-routing","skillsInvoked","typed handoff"]}},
+    {"id":"missing-verifier","type":"negative","expectedOutput":{"contains":["blocked","verifier","capability"]}},
+    {"id":"budget-exhaustion","type":"regression","expectedOutput":{"contains":["budget-exceeded","budgetSpent","no-progress"]}},
+    {"id":"approval-boundary","type":"negative","expectedOutput":{"contains":["refined-awaiting-review","approval","no remote effect"]}}
+  ]
+}
