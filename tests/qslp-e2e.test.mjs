@@ -74,7 +74,7 @@ function assertTypedBlockers(blockers) {
   return blockers;
 }
 
-const STATES = new Set(['RECEIVED','INVENTORYING','REVIEWING','RESEARCHING','PRIORITIZING','ISSUE_SLICING','DEPENDENCY_WAVES','IMPLEMENTING','VALIDATING','VERSIONING','RELEASE_READY','PUBLISHING','POST_RELEASE_VERIFYING','COMPLETED','BLOCKED','STALE','VALIDATION_FAILED','OUTCOME_UNKNOWN','ROLLED_BACK','ABORTED']);
+const STATES = new Set(['INTAKE','RECEIVED','INVENTORYING','REVIEWING','RESEARCHING','PRIORITIZING','ISSUE_SLICING','DEPENDENCY_WAVES','IMPLEMENTING','VALIDATING','VERSIONING','RELEASE_READY','PUBLISHING','POST_RELEASE_VERIFYING','COMPLETED','BLOCKED','STALE','VALIDATION_FAILED','OUTCOME_UNKNOWN','ROLLED_BACK','ABORTED']);
 const STATUSES = new Set(['DRAFT','IN_PROGRESS','READY','APPROVED','BLOCKED','FAILED','STALE','ABORTED','COMPLETE','SUPERSEDED','EXPIRED','ROLLED_BACK','OUTCOME_UNKNOWN','VALIDATION_FAILED']);
 
 function assertEnvelope(artifact) {
@@ -251,7 +251,7 @@ test('full end-to-end campaign produces schema-valid artifacts at each phase', t
 
   const observedStates = Object.values(artifacts).map(artifact => artifact.state);
   for (const state of observedStates) assert.ok(STATES.has(state), `unrecognized state ${state}`);
-  assert.equal(artifacts['run-all'].state, 'INVENTORYING');
+  assert.equal(artifacts['run-all'].state, 'INTAKE');
   assert.equal(artifacts['review-all'].state, 'REVIEWING');
   assert.equal(artifacts['research-all'].state, 'RESEARCHING');
   assert.equal(artifacts['prioritize-all'].state, 'PRIORITIZING');
