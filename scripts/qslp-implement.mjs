@@ -4,14 +4,14 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { assertValidArtifact } from './qslp-artifact-validator.mjs';
+import { PROTOCOL, SCHEMA_VERSION } from './qslp-contract.mjs';
 
-const PROTOCOL = 'QSLP';
-const VERSION = '1.0';
 const MAX_FILE = 2 * 1024 * 1024;
 const ARTIFACTS_DIR = path.join('artifacts', 'qslp');
 const ARTIFACT_FILE = 'implementation.json';
 const CANONICAL_ROOT = '.agents/skills';
 
+// TODO: Import STATUS and STATES from the contract once they are exported there.
 const STATUS = ['DRAFT', 'IN_PROGRESS', 'READY', 'APPROVED', 'BLOCKED', 'FAILED', 'STALE', 'ABORTED', 'COMPLETE', 'SUPERSEDED', 'EXPIRED', 'ROLLED_BACK', 'OUTCOME_UNKNOWN', 'VALIDATION_FAILED'];
 const STATES = ['RECEIVED', 'INVENTORYING', 'REVIEWING', 'RESEARCHING', 'PRIORITIZING', 'ISSUE_SLICING', 'DEPENDENCY_WAVES', 'IMPLEMENTING', 'VALIDATING', 'VERSIONING', 'RELEASE_READY', 'PUBLISHING', 'POST_RELEASE_VERIFYING', 'COMPLETED', 'BLOCKED', 'STALE', 'VALIDATION_FAILED', 'OUTCOME_UNKNOWN', 'ROLLED_BACK', 'ABORTED'];
 
@@ -343,7 +343,7 @@ async function buildArtifact(root, campaign, review, reviewFile, prioritization)
   }
 
   const artifact = {
-    schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'implementation-artifact',
+    schemaVersion: SCHEMA_VERSION, protocol: PROTOCOL, artifactType: 'implementation-artifact',
     artifactId: `implementation-${sha(`${campaign.campaignId}:${nowTs}`).slice(0, 16)}`,
     traceId: campaign.traceId, operationId: campaign.operationId, campaignId: campaign.campaignId,
     attemptId: null, effectId: null, status: 'COMPLETE', state: 'IMPLEMENTING',
@@ -386,7 +386,7 @@ export async function implementArtifact(campaign, inventory, waves, root, write)
   const checks = [checkArtifact(campaign, 'implement-prerequisite-waves', 'implement-all', wavesComplete ? 'passed' : 'failed', [], wavesComplete ? null : 'waves-all must be complete before implement-all')];
   const limitations = ['No host adapter is available to execute implementation effects.', 'Implementation is blocked until a host adapter is assigned and effect approvals are granted.', 'No remote issue, commit, push, PR, merge, release, or closeIssue effect is executed.'];
   const artifact = {
-    schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'implementation-artifact',
+    schemaVersion: SCHEMA_VERSION, protocol: PROTOCOL, artifactType: 'implementation-artifact',
     artifactId: `implementation-artifact-${sha(`${campaign.campaignId}:implementation-artifact`).slice(0, 20)}`,
     traceId: campaign.traceId, operationId: campaign.operationId, campaignId: campaign.campaignId,
     attemptId: null, effectId: null, status: 'BLOCKED', state: 'BLOCKED', fixedPoint: campaign.fixedPoint,
@@ -404,7 +404,7 @@ export async function implementArtifact(campaign, inventory, waves, root, write)
 }
 
 function validateArtifact(record) {
-  if (!isObject(record) || record.schemaVersion !== VERSION || record.protocol !== PROTOCOL) fail('artifact validation failed: invalid envelope', 1);
+  if (!isObject(record) || record.schemaVersion !== SCHEMA_VERSION || record.protocol !== PROTOCOL) fail('artifact validation failed: invalid envelope', 1);
   if (!['qslp-campaign', 'bundle-inventory-artifact', 'skill-review-artifact', 'research-dossier', 'improvement-backlog', 'issue-plan', 'wave-plan', 'implementation-artifact', 'verification-artifact', 'release-candidate', 'post-release-verification', 'preflight-artifact', 'prioritization-artifact', 'version-ledger', 'publication-plan', 'qslp-metrics-artifact', 'qslp-cadence-artifact', 'qslp-reconciliation-artifact', 'qslp-checkpoint-artifact', 'qslp-adapter-conformance-artifact', 'qslp-attempt-artifact', 'qslp-remote-effect-artifact', 'qslp-blocker-artifact'].includes(record.artifactType)) fail(`artifact validation failed: unsupported artifactType ${record.artifactType}`, 1);
   if (!STATUS.includes(record.status) || !STATES.includes(record.state)) fail(`artifact validation failed: invalid status/state ${record.status}/${record.state}`, 1);
   for (const field of ['artifactType', 'artifactId', 'traceId', 'campaignId', 'operationId', 'attemptId', 'effectId', 'status', 'state', 'fixedPoint', 'provenance', 'policy', 'approvals', 'checks', 'evidence', 'limitations', 'blockers', 'nextAction', 'noFalsePass', 'producer', 'owner', 'nextConsumer', 'sourceArtifacts', 'sourceDigests', 'createdAt', 'updatedAt', 'expiresAt', 'payload']) if (!(field in record)) fail(`artifact validation failed: missing envelope field ${field}`, 1);
