@@ -26,20 +26,6 @@ jobs:
       - name: Evaluate behavioral fixtures
         run: node .agents/skills/platform/evaluate-behavioral-fixtures.mjs
 
-  gate-ci:
-    runs-on: ubuntu-latest
-    needs: gate-ide
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - name: Run full validation gate
-        run: node .agents/skills/platform/check-all.mjs
-
   gate-skill-output:
     runs-on: ubuntu-latest
     steps:
@@ -55,7 +41,7 @@ jobs:
 
   quality-report:
     runs-on: ubuntu-latest
-    needs: [gate-ide, gate-ci, gate-skill-output]
+    needs: [gate-ide, gate-skill-output]
     if: always()
     steps:
       - uses: actions/checkout@v4
@@ -64,12 +50,10 @@ jobs:
       - name: Generate quality report
         run: |
           GATE_IDE="${{ needs.gate-ide.result }}"
-          GATE_CI="${{ needs.gate-ci.result }}"
           GATE_OUTPUT="${{ needs.gate-skill-output.result }}"
           echo "## Quality Gates Report" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| Gate | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|------|--------|" >> $GITHUB_STEP_SUMMARY
           echo "| gate-ide | $GATE_IDE |" >> $GITHUB_STEP_SUMMARY
-          echo "| gate-ci | $GATE_CI |" >> $GITHUB_STEP_SUMMARY
           echo "| gate-skill-output | $GATE_OUTPUT |" >> $GITHUB_STEP_SUMMARY

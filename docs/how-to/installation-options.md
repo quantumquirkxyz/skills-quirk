@@ -1,12 +1,12 @@
 # Installation Options: From One Skill to Full Harness
 
-Status: installation guidance reviewed 2026-11-27. Skills are installed **by prompt only** — there is no npm/npx installation channel for this bundle. Re-run the portable distribution workflows for the exact release candidate before publishing.
+Status: installation guidance reviewed 2026-12-08. Use prompt-assisted adoption or direct local sync/CLI; both are supported installation paths. There is no npm/npx installation channel for this bundle. Re-run the portable distribution workflows for the exact release candidate before publishing.
 
 ## Preferred path: prompt-based install
 
 Use one of the canonical prompts in [installation-prompts.md](installation-prompts.md). Paste the prompt into the AI coding agent working inside the target repository; the agent clones or references this repository, copies the bundle-managed files, and validates the result.
 
-This is the only endorsed installation channel. Do not publish or consume an npm package for skill installation.
+Prompt-assisted adoption is the preferred path. Direct local sync and the managed lifecycle CLI are also supported. Do not publish or consume an npm package for skill installation.
 
 ## Selective adoption: safe sync from a local checkout
 

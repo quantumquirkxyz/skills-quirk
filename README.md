@@ -99,26 +99,28 @@ Follow the [adoption guide](docs/how-to/adoption.md) to configure local context,
 ```mermaid
 flowchart TD
     A[setup-quirk-skills] --> B[work-item-router]
-    B --> C[ask-to]
-    C --> D[grill-with-docs]
-    D --> E[to-spec]
-    E --> F[to-tickets]
-    F --> X{Dispatch mode}
-    X -->|sequential| G[implement]
+    B --> C[engineering-preflight]
+    C --> D[ask-to]
+    D --> E[grill-with-docs]
+    E --> F[to-spec]
+    F --> G[to-tickets]
+    G --> X{Dispatch mode}
+    X -->|sequential| H[implement]
     X -->|parallel, explicit approval| Y[parallel-issue-fleet]
-    Y --> G
-    G --> H[publish-open-pr]
-    H --> I[review-pr]
-    I --> J{findings?}
-    J -->|yes| K[review-fix-loop]
-    K --> I
-    J -->|no| L[ship-subissue]
+    Y --> H
+    H --> I[publish-open-pr]
+    I --> J[review-pr]
+    J --> K{findings?}
+    K -->|yes| L[review-fix-loop]
+    L --> J
+    K -->|no| M[ship-subissue]
 ```
 
 ### Standard Feature Flow
 
 | Stage | Skills | Result |
 |---|---|---|
+| Preflight | `engineering-preflight` | Software scope, risks, and required evidence classified |
 | Clarify | `ask-to`, `grill-with-docs` | Agreed scope and durable context |
 | Plan | `to-spec`, `to-tickets` | Specification and claimable work items |
 | Build | `implement` or `parallel-issue-fleet`, then `publish-open-pr` | Validated branch or dependency-aware fleet wave and pull request |

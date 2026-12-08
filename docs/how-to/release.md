@@ -62,7 +62,7 @@ The tag-triggered workflow is `.github/workflows/release.yml`. It validates vers
 - [ ] Add a case study if the release exposed a method change.
 ## Repository update policy
 
-Every mergeable tracked update is a release-metadata update. Unless an explicit exemption applies, the same change must update:
+Every mergeable shipping update is a release-metadata update. Documentation-only changes are automatically accepted by `check-release-metadata.mjs` without a version bump. All other changes must update:
 
 - `VERSION` with the next semver value.
 - `CHANGELOG.md` under `## [Unreleased]` with at least one descriptive bullet.
@@ -72,7 +72,7 @@ Run `node scripts/check-release-metadata.mjs` and `node --test tests/version-con
 
 ### Explicit exemptions
 
-Use `RELEASE_METADATA_EXEMPTION=generated-only` only when every changed path is a known generated projection. Use `RELEASE_METADATA_EXEMPTION=emergency-maintenance` only for a non-shipping emergency fix and provide a non-empty `RELEASE_METADATA_EXEMPTION_REASON`; record that reason in the change description. Unknown or undocumented exemptions fail validation.
+The checker accepts documentation-only changes automatically when every changed path is `README.md`, `CHANGELOG.md`, a file under `docs/`, or a root-level Markdown file. This exception exists so post-release documentation corrections do not require another version bump. Use `RELEASE_METADATA_EXEMPTION=generated-only` only when every changed path is a known generated projection. Use `RELEASE_METADATA_EXEMPTION=emergency-maintenance` only for a non-shipping emergency fix and provide a non-empty `RELEASE_METADATA_EXEMPTION_REASON`; record that reason in the change description. Unknown or undocumented exemptions fail validation.
 
 ### Version policy
 

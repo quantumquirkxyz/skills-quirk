@@ -1,6 +1,6 @@
 # Quirk Skills — Strategic Implementation Plan (2026–2027)
 
-**Status:** repository-controlled implementation complete; final CI acceptance in progress. The npm publication channel was removed on 2026-11-10: skills are distributed by prompt only. **Originally approved:** 2026-10-26. **Reconciled:** 2026-11-10. **Target:** cross-project, portable, evaluable agent-skills engineering platform. **Scope:** canonical skills, governance, runtime, evaluation, security, installer, docs, packaging and release. **Non-goal:** replace the ecosystem with a mandatory monolithic orchestration framework.
+**Status:** repository-controlled implementation complete; final CI acceptance in progress. The npm publication channel was removed on 2026-11-10. Prompt-assisted installation is preferred; direct local sync and managed CLI lifecycle remain supported. **Originally approved:** 2026-10-26. **Reconciled:** 2026-12-08. **Target:** cross-project, portable, evaluable agent-skills engineering platform. **Scope:** canonical skills, governance, runtime, evaluation, security, installer, docs, packaging and release. **Non-goal:** replace the ecosystem with a mandatory monolithic orchestration framework.
 
 This plan extends [Engineering Evolution](engineering-evolution-2026.md), [Agent Engineering Methodologies](../../explanation/agent-engineering-methodologies-2026.md), and [Installation Options](../../how-to/installation-options.md). Every feature claim needs tests; listed scripts are discovery points, not verified successes.
 

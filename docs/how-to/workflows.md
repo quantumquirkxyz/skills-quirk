@@ -51,16 +51,17 @@ This is the canonical flow for new feature work. It follows the quirk method fro
 
 ```mermaid
 flowchart TD
-    A[ask-to] --> B[grill-with-docs]
-    B --> C[to-spec]
-    C --> D[to-tickets]
-    D --> E[implement]
-    E --> F[publish-open-pr]
-    F --> G[review-pr]
-    G --> H{findings?}
-    H -->|yes| I[review-fix-loop]
-    I --> G
-    H -->|no| J[ship-subissue]
+    A[engineering-preflight] --> B[ask-to]
+    B --> C[grill-with-docs]
+    C --> D[to-spec]
+    D --> E[to-tickets]
+    E --> F[implement]
+    F --> G[publish-open-pr]
+    G --> H[review-pr]
+    H --> I{findings?}
+    I -->|yes| J[review-fix-loop]
+    J --> H
+    I -->|no| K[ship-subissue]
 ```
 
 ### Sequence diagram
@@ -68,6 +69,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     participant U as User or AI agent
+    participant E as engineering-preflight
     participant A as ask-to
     participant G as grill-with-docs
     participant S as to-spec
@@ -78,7 +80,8 @@ sequenceDiagram
     participant F as review-fix-loop
     participant M as ship-subissue
 
-    U->>A: Ask what to do next
+    U->>E: Submit software-changing request
+    E->>A: Record requirements, risks, and evidence needs
     A->>G: Route to plan sharpening
     G->>S: Publish spec
     S->>T: Split into tickets
@@ -94,16 +97,17 @@ sequenceDiagram
 
 | Step | Skill | Purpose | When to use it | What it produces | What comes next |
 |---|---|---|---|---|---|
-| 1 | `ask-to` | Route to the next correct step | When routing is ambiguous or the request is not a claimed work item | Routing decision | `grill-with-docs` |
-| 2 | `grill-with-docs` | Sharpen plans through interview | When work is ambiguous and a codebase exists | Updated documentation + sharpened plan | `to-spec` |
-| 3 | `to-spec` | Convert conversation into a published spec | After clarification | Spec published in the issue tracker | `to-tickets` |
-| 4 | `to-tickets` | Split plan into tracer-bullet tickets | After the spec | Claimable and blocked tickets | `implement` or `parallel-issue-fleet` |
-| 5a | `implement` | Implement one work item | When sequential execution is sufficient | Implemented code + tests | `publish-open-pr` |
-| 5b | `parallel-issue-fleet` | Execute the current DAG wave with isolated workers | When multiple claimable tickets can run concurrently and explicit infrastructure approval exists | FleetRunArtifact + validated issue branches | `publish-open-pr` per branch; land the wave before resuming |
-| 6 | `publish-open-pr` | Open PR from issue branch | After implementation | Opened pull request | `review-pr` |
-| 7 | `review-pr` | Review PR against Standards and Spec axes | Always after opening PR | Review findings or clean signal | `review-fix-loop` or `ship-subissue` |
-| 8 | `review-fix-loop` | Orchestrate repair cycle | When review has findings | Plan-repair-execution cycle | `review-pr` |
-| 9 | `ship-subissue` | Merge clean PR and close linked issue | When review is clean | Merge + issue closure | End of flow |
+| 1 | `engineering-preflight` | Classify software work, risks, required evidence, and route eligibility | Before any software-changing flow | Preflight record | `ask-to`, or `to-spec` for a clear existing spec |
+| 2 | `ask-to` | Route to the next correct step | When routing is ambiguous or the request is not a claimed work item | Routing decision | `grill-with-docs` |
+| 3 | `grill-with-docs` | Sharpen plans through interview | When work is ambiguous and a codebase exists | Updated documentation + sharpened plan | `to-spec` |
+| 4 | `to-spec` | Convert conversation into a published spec | After clarification | Spec published in the issue tracker | `to-tickets` |
+| 5 | `to-tickets` | Split plan into tracer-bullet tickets | After the spec | Claimable and blocked tickets | `implement` or `parallel-issue-fleet` |
+| 6a | `implement` | Implement one work item | When sequential execution is sufficient | Implemented code + tests | `publish-open-pr` |
+| 6b | `parallel-issue-fleet` | Execute the current DAG wave with isolated workers | When multiple claimable tickets can run concurrently and explicit infrastructure approval exists | FleetRunArtifact + validated issue branches | `publish-open-pr` per branch; land the wave before resuming |
+| 7 | `publish-open-pr` | Open PR from issue branch | After implementation | Opened pull request | `review-pr` |
+| 8 | `review-pr` | Review PR against Standards and Spec axes | Always after opening PR | Review findings or clean signal | `review-fix-loop` or `ship-subissue` |
+| 9 | `review-fix-loop` | Orchestrate repair cycle | When review has findings | Plan-repair-execution cycle | `review-pr` |
+| 10 | `ship-subissue` | Merge clean PR and close linked issue | When review is clean | Merge + issue closure | End of flow |
 
 ### Review and repair cycle
 
@@ -134,23 +138,25 @@ This flow focuses on diagnosing and fixing bugs iteratively, ideal for hard-to-r
 
 ```mermaid
 flowchart LR
-    A[ask-to] --> B[diagnosing-bugs]
-    B --> C[tdd]
-    C --> D[implement]
-    D --> E[publish-open-pr]
-    E --> F[review-pr]
+    A[engineering-preflight] --> B[ask-to]
+    B --> C[diagnosing-bugs]
+    C --> D[tdd]
+    D --> E[implement]
+    E --> F[publish-open-pr]
+    F --> G[review-pr]
 ```
 
 ### Flow steps
 
 | Step | Skill | Purpose | When to use it | What it produces | What comes next |
 |---|---|---|---|---|---|
-| 1 | `ask-to` | Route to the fix flow | When a bug is reported | Routing decision | `diagnosing-bugs` |
-| 2 | `diagnosing-bugs` | Diagnostic loop for hard bugs | When the bug is intermittent, ambiguous, or hard to reproduce | Diagnosis with reproduction | `tdd` |
-| 3 | `tdd` | Test-driven development | When a diagnosis exists | Failing tests + solution design | `implement` |
-| 4 | `implement` | Implement the fix | When failing tests exist | Implemented fix | `publish-open-pr` |
-| 5 | `publish-open-pr` | Open PR | After implementation | Pull request | `review-pr` |
-| 6 | `review-pr` | Review PR | Always | Findings or clean signal | `review-fix-loop` or `ship-subissue` |
+| 1 | `engineering-preflight` | Classify the software change and its risks | Before diagnosis or implementation | Preflight record | `ask-to` or `diagnosing-bugs` |
+| 2 | `ask-to` | Route to the fix flow | When a bug is reported and routing is ambiguous | Routing decision | `diagnosing-bugs` |
+| 3 | `diagnosing-bugs` | Diagnostic loop for hard bugs | When the bug is intermittent, ambiguous, or hard to reproduce | Diagnosis with reproduction | `tdd` |
+| 4 | `tdd` | Test-driven development | When a diagnosis exists | Failing tests + solution design | `implement` |
+| 5 | `implement` | Implement the fix | When failing tests exist | Implemented fix | `publish-open-pr` |
+| 6 | `publish-open-pr` | Open PR | After implementation | Pull request | `review-pr` |
+| 7 | `review-pr` | Review PR | Always | Findings or clean signal | `review-fix-loop` or `ship-subissue` |
 
 > **Note**: After `review-pr`, if there are findings, use `review-fix-loop` before `ship-subissue`.
 
@@ -166,8 +172,8 @@ This flow covers release, deployment, and monitoring activities. It is a continu
 flowchart LR
     A[release-management] --> B[deployment]
     B --> C[observability]
-    C --> D[observability]
-    D --> C
+    C -->|monitor and alert| C
+    C -->|change needed| A
 ```
 
 ### Flow steps
@@ -176,10 +182,9 @@ flowchart LR
 |---|---|---|---|---|
 | 1 | `release-management` | Plan the release train and CI handoff | Before each release | Release plan, deployment gates |
 | 2 | `deployment` | Define how the project is built, released, and rolled back | During setup or infrastructure changes | Operational deployment seam |
-| 3 | `observability` | Define logs, metrics, traces, and alerts | During system design | SLIs, SLOs, dashboards, alert rules |
-| 4 | `observability` | Monitor system in production | Continuously | Alerts, runbooks, dashboards |
+| 3 | `observability` | Instrument and monitor production, then evaluate alerts | During design and continuously in production | SLIs, SLOs, dashboards, alert rules, incident signals |
 
-> **Note**: This flow is cyclical. `observability` detects the need for a new `deployment` or `release-management`.
+> **Note**: This flow is cyclical. Production monitoring detects when a change should return through `release-management` and `deployment`.
 
 ---
 
@@ -211,7 +216,7 @@ Before any work-item flow or review, `work-item-router` acts as the governance p
 
 ### What comes next
 
-After `work-item-router`, the flow continues with `ask-to` for ambiguous routing or directly with the flow-specific skill.
+For software-changing work, `engineering-preflight` runs before `ask-to` or any flow-specific implementation, ticketing, or publication skill. After preflight, use `ask-to` when routing is ambiguous or continue directly to the appropriate next skill.
 
 ---
 
@@ -431,6 +436,8 @@ In addition to the standard feature flow, there are alternative entry points for
 
 ### Entry points diagram
 
+For software changes, run `engineering-preflight` before this routing decision.
+
 ```mermaid
 flowchart TD
     A[ask-to] --> B{What type of work?}
@@ -489,9 +496,9 @@ flowchart TD
 
 | Flow | Input | Output |
 |---|---|---|
-| **Standard** | `ask-to` → `grill-with-docs` → `to-spec` → `to-tickets` → (`implement` or approved `parallel-issue-fleet`) → `publish-open-pr` → `review-pr` → `ship-subissue` | Feature merged and delivered |
-| **Bug fix** | `ask-to` → `diagnosing-bugs` → `tdd` → `implement` → `publish-open-pr` → `review-pr` → `ship-subissue` | Bug fixed and delivered |
-| **Operations** | `release-management` → `deployment` → `observability` | System operational and monitored |
+| **Standard** | `engineering-preflight` → `ask-to` → `grill-with-docs` → `to-spec` → `to-tickets` → (`implement` or approved `parallel-issue-fleet`) → `publish-open-pr` → `review-pr` → `ship-subissue` | Feature merged and delivered |
+| **Bug fix** | `engineering-preflight` → `ask-to` → `diagnosing-bugs` → `tdd` → `implement` → `publish-open-pr` → `review-pr` → `ship-subissue` | Bug fixed and delivered |
+| **Operations** | `release-management` → `deployment` → `observability` (continuous monitoring; return to release/deployment when a change is needed) | System operational and monitored |
 | **Repair** | `review-pr` → `plan-review-fixes` → `implement-review-fixes` → `review-pr` | Clean PR for shipping |
 | **Conflict** | Any flow → `resolving-merge-conflicts` → continue flow | Branch resolved |
 

@@ -18,7 +18,7 @@ Installation places three fundamental elements in the target repository:
 | **Compatibility view** | Symlinks in .claude/skills/ for consumers expecting that layout |
 | **Method documentation** | `CONTEXT.md`, `docs/reference/agents/`, `docs/how-to/`, `docs/explanation/`, `AUTHORSHIP.md`, and ADR references to specialize the bundle |
 
-After installation, the repository is ready to run the canonical flow: ask-to -> grill-with-docs -> to-spec -> to-tickets -> implement -> publish-open-pr -> review-pr -> ship-subissue. When the approved ticket DAG has a parallel frontier and the user authorizes infrastructure effects, `parallel-issue-fleet` may replace the sequential dispatch into `implement` while preserving the same publication, review, and shipping stages.
+After installation, the repository is ready to run the canonical flow: engineering-preflight -> ask-to -> grill-with-docs -> to-spec -> to-tickets -> implement -> publish-open-pr -> review-pr -> ship-subissue. When the approved ticket DAG has a parallel frontier and the user authorizes infrastructure effects, `parallel-issue-fleet` may replace the sequential dispatch into `implement` while preserving the same publication, review, and shipping stages.
 
 ## 2. Prerequisites
 
@@ -140,16 +140,17 @@ Once adoption is complete, the repository is ready to run workflows. The flow de
 
 ```mermaid
 flowchart LR
-    A[ask-to] --> B[grill-with-docs]
-    B --> C[to-spec]
-    C --> D[to-tickets]
-    D --> E[implement]
-    E --> F[publish-open-pr]
-    F --> G[review-pr]
-    G --> H{clean?}
-    H -->|no| I[review-fix-loop]
-    I --> G
-    H -->|yes| J[ship-subissue]
+    A[engineering-preflight] --> B[ask-to]
+    B --> C[grill-with-docs]
+    C --> D[to-spec]
+    D --> E[to-tickets]
+    E --> F[implement]
+    F --> G[publish-open-pr]
+    G --> H[review-pr]
+    H --> I{clean?}
+    I -->|no| J[review-fix-loop]
+    J --> H
+    I -->|yes| K[ship-subissue]
 ```
 
 This flow applies to new features. Work goes through planning, specification, division into tickets, implementation, PR opening, review, and eventual shipping.
@@ -158,11 +159,12 @@ This flow applies to new features. Work goes through planning, specification, di
 
 ```mermaid
 flowchart LR
-    A[ask-to] --> B[diagnosing-bugs]
-    B --> C[tdd]
-    C --> D[implement]
-    D --> E[publish-open-pr]
-    E --> F[review-pr]
+    A[engineering-preflight] --> B[ask-to]
+    B --> C[diagnosing-bugs]
+    C --> D[tdd]
+    D --> E[implement]
+    E --> F[publish-open-pr]
+    F --> G[review-pr]
 ```
 
 For bug fixes, diagnosing-bugs is incorporated for problem isolation and tdd for test-driven development.
@@ -173,10 +175,11 @@ For bug fixes, diagnosing-bugs is incorporated for problem isolation and tdd for
 flowchart LR
     A[release-management] --> B[deployment]
     B --> C[observability]
-    C --> D[observability]
+    C -->|monitor and alert| C
+    C -->|change needed| A
 ```
 
-For release, deployment, and monitoring activities, the operations flow is used with focus on release management, deployment, and observability.
+For release, deployment, and monitoring activities, observability covers production monitoring and alerting. When monitoring calls for a change, return to release management and deployment.
 
 ## 7. Specialization rules
 

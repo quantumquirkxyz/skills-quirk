@@ -20,11 +20,11 @@ flowchart TD
 5. Update `CONTEXT.md` with project-specific language. Do not copy domain vocabulary from another repo.
 6. Run `work-item-router` before workflow skills whenever tracker governance or ownership may have changed.
 7. Run the validation commands in this guide.
-8. Start normal work through `ask-to` for ambiguous routing or the canonical feature flow for a claimed work item.
+8. Start software-changing work with `engineering-preflight`, then use `ask-to` for ambiguous routing or continue through the canonical feature flow for a claimed work item.
 
 ## Installation channels
 
-Skills are installed **by prompt only**: use the canonical prompts in [installation-prompts.md](installation-prompts.md) or the safe dry-run sync from a local checkout. There is no npm/npx installation channel for this bundle. [Installation Options](installation-options.md) documents the sync, greenfield, and managed-lifecycle variants.
+Skills can be installed with the canonical prompts in [installation-prompts.md](installation-prompts.md) or directly with the safe synchronizer from a local checkout. Both prompt-assisted adoption and direct local sync are supported; there is no npm/npx installation channel for this bundle. [Installation Options](installation-options.md) documents the sync, greenfield, and managed-lifecycle variants.
 
 ## Installation Prompts
 
@@ -79,27 +79,29 @@ Expected result: `status: "pass"`, `failed: 0`, `totalWarnings: 0`, and `totalEr
 
 ```mermaid
 flowchart LR
-    A[ask-to] --> B[grill-with-docs]
-    B --> C[to-spec]
-    C --> D[to-tickets]
-    D --> E[implement]
-    E --> F[publish-open-pr]
-    F --> G[review-pr]
-    G --> H{clean?}
-    H -->|no| I[review-fix-loop]
-    I --> G
-    H -->|yes| J[ship-subissue]
+    A[engineering-preflight] --> B[ask-to]
+    B --> C[grill-with-docs]
+    C --> D[to-spec]
+    D --> E[to-tickets]
+    E --> F[implement]
+    F --> G[publish-open-pr]
+    G --> H[review-pr]
+    H --> I{clean?}
+    I -->|no| J[review-fix-loop]
+    J --> H
+    I -->|yes| K[ship-subissue]
 ```
 
 ### Bug fix
 
 ```mermaid
 flowchart LR
-    A[ask-to] --> B[diagnosing-bugs]
-    B --> C[tdd]
-    C --> D[implement]
-    D --> E[publish-open-pr]
-    E --> F[review-pr]
+    A[engineering-preflight] --> B[ask-to]
+    B --> C[diagnosing-bugs]
+    C --> D[tdd]
+    D --> E[implement]
+    E --> F[publish-open-pr]
+    F --> G[review-pr]
 ```
 
 ### Operations
@@ -108,7 +110,8 @@ flowchart LR
 flowchart LR
     A[release-management] --> B[deployment]
     B --> C[observability]
-    C --> D[observability]
+    C -->|monitor and alert| C
+    C -->|change needed| A
 ```
 
 ## Specialization Rules

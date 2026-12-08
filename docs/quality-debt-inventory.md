@@ -1,22 +1,21 @@
 # Quality debt inventory
 
-Source: the 2026-10-12 research pack (executive report and prioritized backlog), which is no longer shipped in this repository. The current debt baseline is maintained here and cross-checked in the [3.0.0 gap analysis](research/2026-10-19-skill-lab-v3-gap-analysis-and-v4-roadmap.md).
+Source: refreshed 2026-12-08 with `.agents/skills/platform/quality-scorer.mjs`'s exported `scoreSkill` function across all canonical `SKILL.md` files under `.agents/skills/` (symlink aliases excluded). This is a current scorer snapshot; the 2026-10 research pack remains historical context only.
 
-The research baseline reports:
+The current baseline covers **288 canonical skills**:
 
-- Median quality score: **66/100**
-- Mean quality score: **69.1/100**
-- Grade distribution concern: **151 skills in grade D**, **4 skills in grade F**
-- Only `trunk-based-workflow` reaches tier `STANDARD`
-- Weakest dimensions: assets, observability, regression coverage, artifact schema, behavioral spec
+- Median quality score: **73/100**
+- Mean quality score: **73.3/100**
+- Grade distribution: **4 A**, **26 B**, **193 C**, **65 D**, **0 F**
+- **4 skills** reach tier `STANDARD`; **0** reach tier `POWERFUL`
 
 ## Remediation target
 
 The roadmap target is to move all skills to at least grade C:
 
-1. Fase 0: publish this debt inventory and keep the gate visible.
-2. Fase 1: remediate the first 20 D/F skills with a minimum D→C template.
-3. Fase 3: remediate two additional batches of 20 skills each.
+1. Phase 0: publish this debt inventory and keep the gate visible.
+2. Phase 1: remediate the first 20 D/F skills with a minimum D→C template.
+3. Phase 2: remediate two additional batches of 20 skills each.
 
 Minimum D→C template:
 
@@ -25,4 +24,4 @@ Minimum D→C template:
 - Add at least one regression fixture or behavioral acceptance clause.
 - Declare side effects and untrusted-input handling when relevant.
 
-Refresh this inventory from `node .agents/skills/platform/quality-scorer.mjs` before selecting each remediation batch.
+Recompute the full canonical-skill summary with `scoreSkill` before selecting each remediation batch; do not reuse an older research snapshot as the current baseline.

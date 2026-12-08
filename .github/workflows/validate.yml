@@ -1,36 +1,7 @@
 name: Validate Skills Bundle
 on:
   push:
-    paths:
-      - ".agents/skills/**/*"
-      - "evals/**/*"
-      - "tests/**/*"
-      - "skills-lock.json"
-      - "registry.yaml"
-      - "skills.json"
-      - "plugins/**"
-      - "scripts/**"
-      - "bin/**"
-      - "package.json"
-      - "VERSION"
-      - "CHANGELOG.md"
-      - "README.md"
-      - ".claude-plugin/**"
-      - ".github/workflows/validate.yml"
   pull_request:
-    paths:
-      - ".agents/skills/**/*"
-      - "evals/**/*"
-      - "tests/**/*"
-      - "skills-lock.json"
-      - "registry.yaml"
-      - "skills.json"
-      - "plugins/**"
-      - "VERSION"
-      - "CHANGELOG.md"
-      - "README.md"
-      - ".claude-plugin/**"
-      - ".github/workflows/validate.yml"
   workflow_dispatch:
 
 env:
