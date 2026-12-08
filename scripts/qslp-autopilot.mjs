@@ -1605,6 +1605,26 @@ async function main() {
     if (record.state === 'BLOCKED') { record.blockers = record.blockers?.length ? record.blockers : ['campaign is blocked']; emit(record, options.json); return 1; }
     const phase = await planning(root, options, record, currentInventory); emit(phase, options.json); return phase.state === 'BLOCKED' ? 1 : 0;
   }
-  if (options.command === 'resume' && options.write) { record.updatedAt = new Date().toISOString(); record.persistence = { mode: 'write', directory: await writeImmutable(root, record, currentInventory) }; } else record.persistence = { mode: 'preview', directory: null }; emit(record, options.json); return TERMINAL.includes(record.state) || record.state === 'BLOCKED' ? 1 : 0;
+  if (options.command === 'resume') {
+    if (record.state === 'INTAKE') {
+      record.state = 'INVENTORYING';
+      record.status = 'IN_PROGRESS';
+      record.updatedAt = new Date().toISOString();
+      record.nextAction = { type: 'phase', phase: 'review-all', instruction: 'Run review-all for the complete review scaffold.' };
+    }
+    if (options.write) {
+      record.updatedAt = new Date().toISOString();
+      record.persistence = { mode: 'write', directory: await writeImmutable(root, record, currentInventory) };
+    } else {
+      record.persistence = { mode: 'preview', directory: null };
+    }
+    emit(record, options.json);
+    return TERMINAL.includes(record.state) || record.state === 'BLOCKED' ? 1 : 0;
+  }
+  if (options.command === 'status') {
+    record.persistence = { mode: 'preview', directory: null };
+    emit(record, options.json);
+    return TERMINAL.includes(record.state) || record.state === 'BLOCKED' ? 1 : 0;
+  }
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().then(code => { process.exitCode = code; }).catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = error.code ?? 1; });
