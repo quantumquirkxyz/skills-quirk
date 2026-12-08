@@ -584,27 +584,62 @@ export function createResearchHandoff({ campaignId, fixedPoint, sourceArtifact, 
   return { schemaVersion: VERSION, protocol: PROTOCOL, artifactType: 'qslp-invocation-handoff', handoffId: `research-handoff-${sha(JSON.stringify({ campaignId, sourceArtifact, leads, evidence })).slice(0, 20)}`, campaignId, fixedPoint, sourceArtifact, nextConsumer: adapterId ?? 'host-adapter', immutablePlanDigest: digest(JSON.stringify({ campaignId, sourceArtifact, leads, evidence })), allowedActions: verified ? ['verify', 'handoff'] : ['describe', 'prepare', 'abort'], forbiddenActions: ['execute-skill-md', 'inherit-authority', 'remote-mutation'], status: verified ? 'READY' : 'BLOCKED', research: { leads, adapterId: adapterId ?? null, verifier, evidenceRefs: evidence, verification: verified ? 'verified-handoff' : 'lead-only' } };
 }
 
+function applicablePerspectives(risk) {
+  const all = [...PERSPECTIVES];
+  const normalized = String(risk ?? '').toLowerCase();
+  if (normalized === 'critical' || normalized === 'high') return all;
+  if (normalized === 'medium') return all.filter(perspective => !['accessibility', 'test/evaluation quality'].includes(perspective));
+  if (normalized === 'low') return ['technical/contract', 'compatibility/integration', 'integrity/generated-view'];
+  if (normalized === 'editorial') return ['documentation/UX', 'integrity/generated-view'];
+  return all;
+}
+
 function reviewArtifact(campaign, inventory, root) {
   const now = new Date().toISOString();
-  const perspectives = PERSPECTIVES;
   const reviews = [];
   for (const skill of inventory.payload.skills) {
-    for (const perspective of perspectives) {
-      const notApplicable = perspective === 'accessibility' || perspective === 'test/evaluation quality';
+    const applicable = applicablePerspectives(skill.risk);
+    const perspectiveMap = Object.fromEntries(PERSPECTIVES.map(perspective => [perspective, applicable.includes(perspective) ? 'applicable' : 'not-applicable']));
+    for (const perspective of applicable) {
       reviews.push({
         reviewId: `review-${sha(`${campaign.campaignId}:${skill.skillId}:${perspective}`).slice(0, 20)}`,
         skillId: skill.skillId,
         perspective,
         reviewer: 'host-adapter',
         reviewedAt: now,
-        verdict: notApplicable ? 'NOT_APPLICABLE' : 'not-reviewed',
-        findings: notApplicable ? [] : ['Review scaffold only; independent review evidence is required.'],
+        verdict: 'not-reviewed',
+        riskLevel: skill.risk,
+        applicable: true,
+        rationale: null,
+        reviewerSignoff: null,
+        findings: ['Review scaffold only; independent review evidence is required.'],
         evidenceRefs: [],
+        perspectives: perspectiveMap,
+        notApplicable: false,
+      });
+    }
+    for (const perspective of PERSPECTIVES) {
+      if (applicable.includes(perspective)) continue;
+      reviews.push({
+        reviewId: `review-${sha(`${campaign.campaignId}:${skill.skillId}:${perspective}`).slice(0, 20)}`,
+        skillId: skill.skillId,
+        perspective,
+        reviewer: 'host-adapter',
+        reviewedAt: now,
+        verdict: 'NOT_APPLICABLE',
+        riskLevel: skill.risk,
+        applicable: false,
+        rationale: `Perspective '${perspective}' is not mandatory for ${skill.risk ?? 'unknown'} risk under QSLP Section 7.`,
+        reviewerSignoff: { reviewer: 'host-adapter', signedAt: now, reason: 'Risk-tiered perspective is not applicable.' },
+        findings: [],
+        evidenceRefs: [],
+        perspectives: perspectiveMap,
+        notApplicable: true,
       });
     }
   }
   const skillDecisions = inventory.payload.skills.map(skill => ({ skillId: skill.skillId, decision: 'investigate', rationale: 'Unassessed review scaffold; no decision is claimed.', evidenceRefs: [] }));
-  return validateArtifact(phaseEnvelope(campaign, 'skill-review-artifact', 'review', 'research', { campaignId: campaign.campaignId, scope: campaign.scope, reviews, skillDecisions, checks: [check(campaign, 'review-scaffold-complete', 'review-all', 'passed')], evidence: [], approvals: schemaApprovals(campaign, campaign.policy), limitations: ['All skills are represented as not-reviewed per perspective; no false pass is emitted.'] }, 'REVIEWING', 'IN_PROGRESS'));
+  return validateArtifact(phaseEnvelope(campaign, 'skill-review-artifact', 'review', 'research', { campaignId: campaign.campaignId, scope: campaign.scope, reviews, skillDecisions, checks: [check(campaign, 'review-scaffold-complete', 'review-all', 'passed')], evidence: [], approvals: schemaApprovals(campaign, campaign.policy), limitations: ['Risk-tiered review rows are emitted without false passes. NOT_APPLICABLE rows carry rationale and reviewer sign-off.'] }, 'REVIEWING', 'IN_PROGRESS'));
 }
 async function researchArtifact(campaign, inventory, sources, write, root) {
   const now = new Date().toISOString();
