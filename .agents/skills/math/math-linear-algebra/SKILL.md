@@ -8,8 +8,8 @@ license: "MIT"
 capabilities:
   - apply math linear algebra methods within explicit math boundaries
   - analyze solve and analyse linear algebra problems — matrix decompositions (lu, qr, svd, eigendecomposition), linear systems, and applications in ml, graphics, and optimisation with assumptions, constraints, and failure modes
-  - produce and validate a math artifact with evidence, decisions, and next steps
-outputs: "math artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+  - produce and validate a structured linear-algebra result with assumptions, residual evidence, and domain interpretation
+outputs: "A structured linear-algebra result with matrix properties, method, computation or derivation, residual or validation evidence, assumptions, and domain interpretation; return inline unless a downstream handoff requires a saved artifact."
 sideEffects: []
 dependencies: []
 stopCondition: "Matrix properties, decomposition, residual validation, and domain interpretation all documented."
@@ -23,7 +23,7 @@ evaluators: ["behavioral", "regression"]
 fixturesPath: "evals/behavioral/math-linear-algebra.json"
 diataxis: "how-to"
 tags: ["math"]
-compatibility: ["quant-portfolio-opt", "math-linear-algebra"]
+compatibility: ["quant-portfolio-opt"]
 approvalRequired: "false"
 approvalFor: []
 ---
@@ -47,13 +47,6 @@ approvalFor: []
 | What risk remains? | Subjective judgment calls, missing context, or external dependency failures
 
 
-## Artifact
-
-Emit `MathLinearAlgebraArtifact` as both:
-- JSON: `.agents/skills/platform/artifacts/math-linear-algebra/{identifier}.json`
-- Markdown view: same filename with `.md` extension
-
-
 # Linear Algebra
 
 Apply **linear algebra** — decompositions, solving systems, transformations — with explicit numerical stability and interpretation.
@@ -72,7 +65,7 @@ Apply **linear algebra** — decompositions, solving systems, transformations �
 4. Compute — with explicit pivoting strategy and condition number estimate.
 5. Validate — residual ||Ax−b||, orthogonality of eigenvectors, singular values non-negative, backward error. Fixtures: condition number estimation, decomposition accuracy, backward error (negative case: ill-conditioned system).
 6. Interpret — in the problem domain (e.g. SVD: principal components, condition number → sensitivity; eigenvalues: stability of dynamical system).
-7. Deliver — artifact with matrix properties, decomposition chosen, computation, residual/validation, and domain interpretation.
+7. Deliver — a structured inline result with matrix properties, decomposition chosen, computation, residual/validation, and domain interpretation. Save a JSON and Markdown artifact only when the user or a downstream handoff requires persisted output.
 
 ## Rules
 
@@ -85,7 +78,7 @@ Apply **linear algebra** — decompositions, solving systems, transformations �
 ## Completion
 
 - the skill's completion criteria are explicitly checked
-- the artifact is saved and validated
+- the result includes the assumptions and validation evidence required for the request
 - any blockers or skipped validations are documented
 - the next consumer is identified or the work is handed off
 ---
@@ -95,10 +88,10 @@ Apply **linear algebra** — decompositions, solving systems, transformations �
 - **Domain boundary:** Apply this contract specifically to linear-algebra: dimensions, rank/conditioning, decomposition residuals and numerical tolerances; do not invent computation, literature access, proof checking, or compilation.
 - **Provenance and licensing:** Record source/version/date, transformations, dependencies, authorship, citation, license, and redistribution limits; separate supplied facts from derived claims and protect private collaborator data.
 - **Reproducibility manifest:** Include exact inputs, notation/schema, parameters, software versions, seeds, commands or pseudocode, and hashes. Missing evidence remains `unknown`.
-- **Fixtures:** Declare a  with expected value/proof and tolerance, plus a /negative case. These are test specifications, not claims of execution.
+- **Fixtures:** Specify one well-conditioned case with an expected solution or decomposition and residual tolerance, plus one ill-conditioned or rank-deficient case with the expected warning or method choice. These are test specifications, not claims of execution.
 - **Uncertainty and proof:** State assumptions, error bounds, conditioning, tolerances and confidence convention. Attach proof obligations and formal proof artifacts when available; otherwise label reasoning `informal`.
 - **Accessible output:** Use semantic headings, readable equations/tables, text alternatives, descriptive captions, high contrast and a plain-language summary.
-- **Stop conditions:** Stop as / if a definition, oracle, tolerance, proof artifact, provenance, license, privacy boundary, or required input is missing, contradictory, outside validity bounds, or would require unobserved execution.
+- **Stop conditions:** Stop with status `blocked` if matrix dimensions, required inputs, numerical tolerance, or validation method are missing or contradictory, or if the request requires unobserved computation. Mark results `uncertain` when conditioning or numerical evidence is insufficient.
 
 ## Validation Record
 

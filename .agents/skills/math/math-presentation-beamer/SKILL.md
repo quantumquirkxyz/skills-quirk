@@ -163,10 +163,10 @@ For each slide, write:
 - **Domain boundary:** Apply this contract specifically to presentation-beamer: theorem/figure accessibility, source citations and reproducible compilation; do not invent computation, literature access, proof checking, or compilation.
 - **Provenance and licensing:** Record source/version/date, transformations, dependencies, authorship, citation, license, and redistribution limits; separate supplied facts from derived claims and protect private collaborator data.
 - **Reproducibility manifest:** Include exact inputs, notation/schema, parameters, software versions, seeds, commands or pseudocode, and hashes. Missing evidence remains `unknown`.
-- **Fixtures:** Declare a  with expected value/proof and tolerance, plus a /negative case. These are test specifications, not claims of execution.
+- **Fixtures:** Specify one slide or deck with readable equations, accessible figures, and cited sources, plus one case with a missing citation, inaccessible visual, or overflow that must be flagged. Record compilation success only when actually observed. These are test specifications, not claims of execution.
 - **Uncertainty and proof:** State assumptions, error bounds, conditioning, tolerances and confidence convention. Attach proof obligations and formal proof artifacts when available; otherwise label reasoning `informal`.
 - **Accessible output:** Use semantic headings, readable equations/tables, text alternatives, descriptive captions, high contrast and a plain-language summary.
-- **Stop conditions:** Stop as / if a definition, oracle, tolerance, proof artifact, provenance, license, privacy boundary, or required input is missing, contradictory, outside validity bounds, or would require unobserved execution.
+- **Stop conditions:** Stop with status `blocked` if required source material, citation provenance, licensing permission, or accessibility requirements are missing or contradictory. Mark compilation and rendering `uncertain` unless execution was observed; do not claim unobserved checks passed.
 
 ## Validation Record
 

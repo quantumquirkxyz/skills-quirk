@@ -7,9 +7,9 @@ description: "Analyze computability questions — decidability, reductions, reco
 license: "MIT"
 capabilities:
   - apply cs computability methods within explicit cs boundaries
-  - analyze analyze computability questions — decidability, reductions, recognizability, and undecidability proofs — with formal problem transformations with assumptions, constraints, and failure modes
-  - produce and validate a cs artifact with evidence, decisions, and next steps
-outputs: "classification, reduction or recognizer construction, and proof sketch."
+  - analyze computability questions — decidability, reductions, recognizability, and undecidability proofs — with formal problem transformations
+  - produce and validate an inline computability classification with reduction or recognizer evidence and a proof sketch
+outputs: "An inline structured result with classification, reduction or recognizer construction, and proof sketch. Persist it only when requested or required for a downstream handoff."
 sideEffects: []
 dependencies: []
 stopCondition: "Problem class, proof strategy, and reduction obligations explicit and checked."
@@ -31,7 +31,7 @@ approvalFor: []
 ## Contract
 
 - Input: formal problem statement, machine/language definitions, and any known source problem.
-- Output: classification, reduction or recognizer construction, and proof sketch.
+- Output: an inline classification, reduction or recognizer construction, and proof sketch; persist it only when requested or required for a downstream handoff.
 - Scope: state assumptions about encodings and machine model before proving.
 - Rule: state assumptions about encodings and machine model before proving.
 - Rule: documented standards override defaults; explicit project rules take precedence.
@@ -44,16 +44,9 @@ approvalFor: []
 | What is the source of truth? | The user's request, originating spec/issue, and the skill's declared outputs |
 | What is in scope? | Work covered by the skill's acceptance criteria and completion rules |
 | What is explicitly out of scope? | Files, behaviors, and decisions outside the skill's declared boundary |
-| Who or what consumes this artifact afterward? | The next skill in the workflow or the user |
-| What evidence proves it is done? | Completion criteria met, artifact saved, validation passed |
+| Who or what consumes this result afterward? | The user, or a downstream skill when a handoff is requested |
+| What evidence proves it is done? | The classification, proof obligations, and assumptions are explicit and checked against the problem statement |
 | What risk remains? | Subjective judgment calls, missing context, or external dependency failures
-
-
-## Artifact
-
-Emit `CsComputabilityArtifact` as both:
-- JSON: `.agents/skills/platform/artifacts/cs-computability/{identifier}.json`
-- Markdown view: same filename with `.md` extension
 
 
 # cs-computability
@@ -89,7 +82,7 @@ Use this skill when the task involves decidability, recognizability, reductions,
 ## Completion
 
 - the skill's completion criteria are explicitly checked
-- the artifact is saved and validated
+- the classification, assumptions, reduction or recognizer construction, and proof sketch are present in the response
 - any blockers or skipped validations are documented
 - the next consumer is identified or the work is handed off
 
@@ -109,7 +102,7 @@ Use this skill when the task involves decidability, recognizability, reductions,
 - **Fixtures:** Specify a `known-solution` fixture with oracle and tolerance, and a `counterexample`/adversarial fixture that must fail or expose the stated boundary; do not imply either was run.
 - **Uncertainty and formal proof:** State complexity model, numeric tolerances, invariant/termination obligations, confidence or approximation bounds, and attach machine-checkable proof artifacts when available; label unformalized claims.
 - **Accessible output:** Provide language-agnostic pseudocode, semantic headings, text descriptions of diagrams, readable tables, and a plain-language interpretation.
-- **Stop conditions:** Stop as / when input encoding, oracle, bound, invariant, proof artifact, provenance, license, privacy condition, or tolerance is missing; when adversarial evidence contradicts a claim; or when execution would be required to establish it.
+- **Stop conditions:** Stop with status `blocked` when the input encoding, machine model, required premises, or proof obligations are missing or contradictory, or when adversarial evidence invalidates the proposed construction. Mark unsupported formal or empirical claims `uncertain`; do not imply unobserved execution.
 
 ## Validation Record
 

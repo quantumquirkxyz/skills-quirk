@@ -10,7 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
-- Reserved for changes after the 4.3.29 release.
+- Reserved for changes after the 4.3.30 release.
+
+## [4.3.30] - 2026-12-07
+
+- Corrected skill contracts and metadata; clarified installation and workflow guidance; aligned release metadata enforcement; removed redundant CI gate runs; and refreshed the quality baseline.
 
 ## [4.3.29] - 2026-12-07
 

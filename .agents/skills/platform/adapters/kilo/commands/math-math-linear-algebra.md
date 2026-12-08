@@ -13,7 +13,7 @@ When to use: Solve and analyse linear algebra problems — matrix decompositions
 4. Compute — with explicit pivoting strategy and condition number estimate
 5. Validate — residual ||Ax−b||, orthogonality of eigenvectors, singular values non-negative, backward error. Fixtures: condition number estimation, decomposition accuracy, backward error (negative case: ill-conditioned system)
 6. Interpret — in the problem domain (e.g. SVD: principal components, condition number → sensitivity; eigenvalues: stability of dynamical system)
-7. Deliver — artifact with matrix properties, decomposition chosen, computation, residual/validation, and domain interpretation
+7. Deliver — a structured inline result with matrix properties, decomposition chosen, computation, residual/validation, and domain interpretation. Save a JSON and Markdown artifact only when the user or a downstream handoff requires persist...
 
 ## Deliverables
 

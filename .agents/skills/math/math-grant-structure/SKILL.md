@@ -195,10 +195,10 @@ Markdown artifact with: call analysis, programme, aims mapping, broader impacts,
 - **Domain boundary:** Apply this contract specifically to grant-structure: aims, hypotheses, budget assumptions, impact evidence and funder constraints; do not invent computation, literature access, proof checking, or compilation.
 - **Provenance and licensing:** Record source/version/date, transformations, dependencies, authorship, citation, license, and redistribution limits; separate supplied facts from derived claims and protect private collaborator data.
 - **Reproducibility manifest:** Include exact inputs, notation/schema, parameters, software versions, seeds, commands or pseudocode, and hashes. Missing evidence remains `unknown`.
-- **Fixtures:** Declare a  with expected value/proof and tolerance, plus a /negative case. These are test specifications, not claims of execution.
+- **Fixtures:** Specify one feasible proposal case and one case that violates a stated funder constraint, with expected classification and evidence. Include numeric tolerances only for quantitative claims. These are test specifications, not claims of execution.
 - **Uncertainty and proof:** State assumptions, error bounds, conditioning, tolerances and confidence convention. Attach proof obligations and formal proof artifacts when available; otherwise label reasoning `informal`.
 - **Accessible output:** Use semantic headings, readable equations/tables, text alternatives, descriptive captions, high contrast and a plain-language summary.
-- **Stop conditions:** Stop as / if a definition, oracle, tolerance, proof artifact, provenance, license, privacy boundary, or required input is missing, contradictory, outside validity bounds, or would require unobserved execution.
+- **Stop conditions:** Stop with status `blocked` if a required definition, evidence source, provenance, license, privacy boundary, or input is missing or contradictory, or if the request requires unobserved execution. Mark unresolved claims `uncertain`; do not fill evidence gaps with assumptions presented as facts.
 
 ## Validation Record
 

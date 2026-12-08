@@ -520,8 +520,8 @@
       "artifactType": "cs",
       "capabilities": [
         "apply cs complexity analysis methods within explicit cs boundaries",
-        "analyze analyze algorithmic complexity — time, space, amortized cost, and lower bounds — with explicit assumptions and proof sketches with assumptions, constraints, and failure modes",
-        "produce and validate a cs artifact with evidence, decisions, and next steps"
+        "analyze algorithmic complexity — time, space, amortized cost, and lower bounds — with explicit assumptions and proof sketches",
+        "produce and validate an inline complexity result with assumptions, proof sketch, and bounds"
       ],
       "description": "Analyze algorithmic complexity — time, space, amortized cost, and lower bounds — with explicit assumptions and proof sketches.",
       "path": ".agents/skills/cs/cs-complexity-analysis"
@@ -532,8 +532,8 @@
       "artifactType": "cs",
       "capabilities": [
         "apply cs computability methods within explicit cs boundaries",
-        "analyze analyze computability questions — decidability, reductions, recognizability, and undecidability proofs — with formal problem transformations with assumptions, constraints, and failure modes",
-        "produce and validate a cs artifact with evidence, decisions, and next steps"
+        "analyze computability questions — decidability, reductions, recognizability, and undecidability proofs — with formal problem transformations",
+        "produce and validate an inline computability classification with reduction or recognizer evidence and a proof sketch"
       ],
       "description": "Analyze computability questions — decidability, reductions, recognizability, and undecidability proofs — with formal problem transformations.",
       "path": ".agents/skills/cs/cs-computability"
@@ -1895,7 +1895,7 @@
       "capabilities": [
         "apply math linear algebra methods within explicit math boundaries",
         "analyze solve and analyse linear algebra problems — matrix decompositions (lu, qr, svd, eigendecomposition), linear systems, and applications in ml, graphics, and optimisation with assumptions, constraints, and failure modes",
-        "produce and validate a math artifact with evidence, decisions, and next steps"
+        "produce and validate a structured linear-algebra result with assumptions, residual evidence, and domain interpretation"
       ],
       "description": "Solve and analyse linear algebra problems — matrix decompositions (LU, QR, SVD, eigendecomposition), linear systems, and applications in ML, graphics, and optimisation.",
       "path": ".agents/skills/math/math-linear-algebra"
@@ -1990,7 +1990,7 @@
       "artifactType": "networking",
       "capabilities": [
         "apply networking protocols methods within explicit networking boundaries",
-        "analyze analyze network protocols — packet formats, handshakes, congestion control, routing, and transport behavior — with explicit timing and failure assumptions with assumptions, constraints, and failure modes",
+        "analyze network protocols — packet formats, handshakes, congestion control, routing, and transport behavior — with explicit timing and failure assumptions",
         "produce and validate a networking artifact with evidence, decisions, and next steps"
       ],
       "description": "Analyze network protocols — packet formats, handshakes, congestion control, routing, and transport behavior — with explicit timing and failure assumptions.",
@@ -6820,36 +6820,6 @@
     },
     {
       "from": "cs-algorithms",
-      "to": "cs-complexity-analysis",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "cs-algorithms",
-      "to": "cs-computability",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "cs-algorithms",
-      "to": "cs-data-structures",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "cs-complexity-analysis",
-      "to": "cs-computability",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "cs-complexity-analysis",
-      "to": "cs-data-structures",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "cs-computability",
       "to": "cs-data-structures",
       "type": "capability",
       "weight": 0.2
@@ -8788,12 +8758,6 @@
     },
     {
       "from": "math-computation-reproducible",
-      "to": "math-linear-algebra",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-computation-reproducible",
       "to": "math-literature-track",
       "type": "capability",
       "weight": 0.2
@@ -8854,12 +8818,6 @@
     },
     {
       "from": "math-computational",
-      "to": "math-linear-algebra",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-computational",
       "to": "math-literature-track",
       "type": "capability",
       "weight": 0.2
@@ -8914,12 +8872,6 @@
     },
     {
       "from": "math-cryptography",
-      "to": "math-linear-algebra",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-cryptography",
       "to": "math-literature-track",
       "type": "capability",
       "weight": 0.2
@@ -8968,12 +8920,6 @@
     },
     {
       "from": "math-formal-proof",
-      "to": "math-linear-algebra",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-formal-proof",
       "to": "math-literature-track",
       "type": "capability",
       "weight": 0.2
@@ -9016,12 +8962,6 @@
     },
     {
       "from": "math-grant-structure",
-      "to": "math-linear-algebra",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-grant-structure",
       "to": "math-literature-track",
       "type": "capability",
       "weight": 0.2
@@ -9058,48 +8998,6 @@
     },
     {
       "from": "math-grant-structure",
-      "to": "math-teaching-problem-set",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-linear-algebra",
-      "to": "math-literature-track",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-linear-algebra",
-      "to": "math-optimization",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-linear-algebra",
-      "to": "math-paper-collaboration",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-linear-algebra",
-      "to": "math-presentation-beamer",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-linear-algebra",
-      "to": "math-probability-models",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-linear-algebra",
-      "to": "math-pure-proofs",
-      "type": "capability",
-      "weight": 0.2
-    },
-    {
-      "from": "math-linear-algebra",
       "to": "math-teaching-problem-set",
       "type": "capability",
       "weight": 0.2

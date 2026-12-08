@@ -261,12 +261,12 @@
       "sourceType": "local"
     },
     "cs-complexity-analysis": {
-      "hash": "5b1237083f64a3a58332591a00d6a5d86c85c96434df363d0656a6c0809daa37",
+      "hash": "cfcfc397cd52a9f00d9454e7398c7d4cae6f8376c04ea9b960c98973efd633e2",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "cs-computability": {
-      "hash": "321bdb5771da217e2273d5030723e6984842316aef295d230d938299a11f7bd7",
+      "hash": "4dfc5e94ef926527f6f1d498ba0c9d0ee66132148b8af543d624419d1ed9a78f",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -706,17 +706,17 @@
       "sourceType": "local"
     },
     "math-grant-structure": {
-      "hash": "59acae112621544e52de0bac5010d51f19e20c3b48200c6720dbd90e95e8cfa5",
+      "hash": "52f2ad3c7dde0456c7cbfacf98dd51deda920c9ff30a066e4185898114d4983e",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "math-linear-algebra": {
-      "hash": "b352d73599202237a4b3a6670da338540422335dd6a1d79cf0f11dcc08b37aec",
+      "hash": "1c91bd9aaaf2410a60f1a4a245a889a6aa47ca766108448758d775aea18acb14",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "math-literature-track": {
-      "hash": "ae667d3011bbe214312232090eabade5e1cb4c612dbe04692e175d842bae4369",
+      "hash": "5b34d86358125f32d433abd92e21ad4cb431dbad2f65198b46b3ec5cd2f70d45",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -726,12 +726,12 @@
       "sourceType": "local"
     },
     "math-paper-collaboration": {
-      "hash": "64c07fd572b304285dc1885a6baf29e28ade3c29206cf2746e0851c77ddb9bf2",
+      "hash": "ce1166b57bf206f8fda69944a44d471c4b6628dfa0b81b004226b9de1d2e914f",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "math-presentation-beamer": {
-      "hash": "cf6bd4d811ebbe29b439a811cc313e5a5732a6272a93c6834e1f8df841e5df9c",
+      "hash": "7c242617fd8ae83da23ff9a94075a403f1022d38644ed72602f0cde865f1b0ea",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -741,12 +741,12 @@
       "sourceType": "local"
     },
     "math-pure-proofs": {
-      "hash": "1bafeb6408a01e420e7085063bbcf7ef813b1ba35fb139dcfe417f8163ca1d1b",
+      "hash": "d57fc213c1c0cefb461a0185b98f38e49663136e0d2981aef41226973db006c8",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "math-teaching-problem-set": {
-      "hash": "a4429c6ff8725072b12337cbde26b3e1fe71973a5775d972878b6ec0ccef32d7",
+      "hash": "50a74749b7e552f98c10da272f1abc8c912071ad077dd5aba373c3b69bcd7a98",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -781,7 +781,7 @@
       "sourceType": "local"
     },
     "networking-protocols": {
-      "hash": "1591e0111397d748a4ceb5c933fc39c75d306c30066bcc9c6c87b1b7880806fe",
+      "hash": "26f6417f1b6af02b7f875a84c6efcbfd7fd9299aa80e4b65cb1dd1d0d34dc4a4",
       "revision": "working-tree",
       "sourceType": "local"
     },

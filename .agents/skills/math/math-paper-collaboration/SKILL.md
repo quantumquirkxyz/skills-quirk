@@ -158,10 +158,10 @@ Prepare:
 - **Domain boundary:** Apply this contract specifically to paper-collaboration: authorship provenance, formal artifacts, review state and reproducible handoff; do not invent computation, literature access, proof checking, or compilation.
 - **Provenance and licensing:** Record source/version/date, transformations, dependencies, authorship, citation, license, and redistribution limits; separate supplied facts from derived claims and protect private collaborator data.
 - **Reproducibility manifest:** Include exact inputs, notation/schema, parameters, software versions, seeds, commands or pseudocode, and hashes. Missing evidence remains `unknown`.
-- **Fixtures:** Declare a  with expected value/proof and tolerance, plus a /negative case. These are test specifications, not claims of execution.
+- **Fixtures:** Specify one claim with traceable supporting evidence and a complete author/reviewer handoff, plus one case with missing provenance or unresolved review status that must be flagged. Include numeric tolerances only when the claim is quantitative. These are test specifications, not claims of execution.
 - **Uncertainty and proof:** State assumptions, error bounds, conditioning, tolerances and confidence convention. Attach proof obligations and formal proof artifacts when available; otherwise label reasoning `informal`.
 - **Accessible output:** Use semantic headings, readable equations/tables, text alternatives, descriptive captions, high contrast and a plain-language summary.
-- **Stop conditions:** Stop as / if a definition, oracle, tolerance, proof artifact, provenance, license, privacy boundary, or required input is missing, contradictory, outside validity bounds, or would require unobserved execution.
+- **Stop conditions:** Stop with status `blocked` if authorship, review authority, provenance, licensing, privacy boundaries, or required inputs are unresolved or contradictory. Mark unsupported claims `uncertain`; do not claim formal verification or compilation unless observed.
 
 ## Validation Record
 
