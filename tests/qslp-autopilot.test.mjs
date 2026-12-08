@@ -175,7 +175,7 @@ test('run-all preview emits an inventoried campaign without writing artifacts', 
   const campaign = readJson(runCli('run-all', '--json'));
   const after = repositoryFiles();
 
-  assert.equal(campaign.state, 'INVENTORYING');
+  assert.equal(campaign.state, 'INTAKE');
   assert.match(campaign.campaignId, /^qslp-[a-z0-9-]{10,127}$/);
   assert.equal(campaign.operationId, campaign.campaignId);
   assert.match(campaign.inventoryArtifact.artifactId, /^inventory-/);
@@ -301,12 +301,12 @@ test('run-all --profile bundle-audit produces inventory only, without behavior r
   t.after(() => removeCampaign(campaign.campaignId));
   assert.equal(campaign.profile, 'bundle-audit');
   assert.equal(campaign.payload.profile, 'bundle-audit');
-  assert.equal(campaign.state, 'INVENTORYING');
+  assert.equal(campaign.state, 'INTAKE');
   assert.equal(campaign.phases.review.status, 'DRAFT');
   assert.match(campaign.inventoryArtifact.digest, /^sha256:[0-9a-f]{64}$/);
   const stateView = JSON.parse(fs.readFileSync(path.join(campaignDirectory(campaign.campaignId), 'state-view.json'), 'utf8'));
   assert.equal(stateView.profile, 'bundle-audit');
-  assert.equal(stateView.state, 'INVENTORYING');
+  assert.equal(stateView.state, 'INTAKE');
   assert.ok(!fs.existsSync(path.join(campaignDirectory(campaign.campaignId), '03-review.json')));
 }));
 
@@ -343,7 +343,7 @@ test('status returns IN_PROGRESS (not STALE) when fixed point matches', t => ser
   const status = readJson(runCli('status', campaign.campaignId, '--json'));
   assert.equal(status.campaignId, campaign.campaignId);
   assert.equal(status.inventoryArtifact.digest, campaign.inventoryArtifact.digest);
-  assert.equal(status.state, 'INVENTORYING');
+  assert.equal(status.state, 'INTAKE');
   assert.notEqual(status.state, 'STALE');
   assert.notEqual(status.status, 'STALE');
 }));
