@@ -42,6 +42,7 @@ function resolveCommand(command, commandArgs) {
     'list': { script: '.agents/skills/platform/skill-lab.mjs', args: ['list'] },
     'search': { script: '.agents/skills/platform/skill-lab.mjs', args: ['search'] },
     'validate': { script: '.agents/skills/platform/validate-skills.mjs' },
+    'check': { script: '.agents/skills/platform/check-all.mjs' },
     'audit': { script: '.agents/skills/platform/audit-semantics.mjs' },
     'score': { script: '.agents/skills/platform/quality-scorer.mjs' },
     'security': { script: '.agents/skills/platform/security-scanner.mjs' },
@@ -87,6 +88,7 @@ Commands:
   list                  List all skills in the bundle
   search <query>        Search skills by name/description/capability
   validate              Validate skills structure and lockfile
+  check                 Run the complete repository quality gate
   audit                 Audit semantics and naming conventions
   score <skill>         Calculate quality score (0-100) for a skill
   security <skill>      Scan a skill for security risks
