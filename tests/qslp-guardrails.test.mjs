@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { repositoryRoot } from './helpers/runtime-paths.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
+const root = repositoryRoot(import.meta.url);
 const skillPath = path.join(root, '.agents/skills/routing/qslp-autopilot/SKILL.md');
 
 test('QSLP guardrails are available in the compacted prefix', () => {

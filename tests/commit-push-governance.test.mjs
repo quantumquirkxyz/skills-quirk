@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { repositoryRoot } from './helpers/runtime-paths.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
+const root = repositoryRoot(import.meta.url);
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 const governance = [
   'Never finish work as one commit when there are two or more independently reviewable logical units',

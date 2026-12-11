@@ -4,8 +4,9 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { repositoryRoot } from './helpers/runtime-paths.mjs';
 
-const sourceRoot = path.resolve(new URL('..', import.meta.url).pathname);
+const sourceRoot = repositoryRoot(import.meta.url);
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qslp-risk-perspectives-test-'));
 for (const relative of ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'skills-lock.json', 'package.json']) {
   fs.cpSync(path.join(sourceRoot, relative), path.join(root, relative), { recursive: true, dereference: false });

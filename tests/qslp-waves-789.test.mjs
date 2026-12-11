@@ -4,8 +4,9 @@ import { spawnSync, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { repositoryRoot } from './helpers/runtime-paths.mjs';
 
-const sourceRoot = path.resolve(new URL('..', import.meta.url).pathname);
+const sourceRoot = repositoryRoot(import.meta.url);
 const CURRENT_VERSION = fs.readFileSync(path.join(sourceRoot, 'VERSION'), 'utf8').trim();
 const NEXT_PATCH = CURRENT_VERSION.replace(/(\d+)$/, (match) => String(Number(match) + 1));
 const BASE_COPIES = ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'skills-lock.json', 'package.json', 'VERSION'];

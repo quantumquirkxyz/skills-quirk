@@ -5,6 +5,7 @@ import {resolve} from 'node:path';
 import {validateSkillOutput} from '../scripts/render-skill-output.mjs';
 import {runLoop} from '../.agents/skills/platform/loop-runner.mjs';
 import {capabilityRequirementStatus} from '../.agents/skills/platform/workflow-state-machine.mjs';
+import { temporaryPath } from './helpers/runtime-paths.mjs';
 
 const root = resolve('.');
 const domains = ['loop', 'project', 'qa'];
@@ -81,7 +82,7 @@ test('loop, project, and QA skills execute dedicated fixtures and contracts', as
 });
 
 test('loop contract has an independently executable bounded termination proof', async () => {
-  const verdict = await runLoop({loopId: 'migration-contract-check', ledgerPath: '/tmp/opencode/loop-migration-fixture.jsonl', budget: {stepLimit: 2, costLimit: 2, wallTimeLimitMs: 1000}, steps: (async function* () { yield {action: 'observe', args: {iteration: 1}, result: {progress: true}}; })()});
+  const verdict = await runLoop({loopId: 'migration-contract-check', ledgerPath: temporaryPath('opencode-loop-migration-fixture.jsonl'), budget: {stepLimit: 2, costLimit: 2, wallTimeLimitMs: 1000}, steps: (async function* () { yield {action: 'observe', args: {iteration: 1}, result: {progress: true}}; })()});
   assert.equal(verdict.exitStatus, 'completed');
   assert.equal(verdict.budgetSpent.steps, 1);
 });

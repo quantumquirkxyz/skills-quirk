@@ -4,8 +4,9 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { repositoryRoot, temporaryPath } from './helpers/runtime-paths.mjs';
 
-const sourceRoot = path.resolve(new URL('..', import.meta.url).pathname);
+const sourceRoot = repositoryRoot(import.meta.url);
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qslp-remote-effects-test-'));
 for (const relative of ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'skills-lock.json', 'package.json', 'VERSION', 'registry.yaml']) {
   fs.cpSync(path.join(sourceRoot, relative), path.join(root, relative), { recursive: true, dereference: false });
@@ -13,7 +14,7 @@ for (const relative of ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'ski
 process.once('exit', () => fs.rmSync(root, { recursive: true, force: true }));
 const script = path.join(root, 'scripts', 'qslp-autopilot.mjs');
 const artifactsRoot = path.join(root, 'artifacts', 'qslp');
-const testLockDirectory = '/tmp/qslp-skills-quirk-qslp-tests.lock';
+const testLockDirectory = temporaryPath('qslp-skills-quirk-qslp-tests.lock');
 const isolatedPolicyPath = path.join(artifactsRoot, '.test-policy-remote-effects.json');
 
 function runCli(...args) {

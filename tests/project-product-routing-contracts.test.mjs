@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { repositoryRoot } from './helpers/runtime-paths.mjs';
 
-const root = resolve(import.meta.dirname, '..');
+const root = repositoryRoot(import.meta.url);
 const skills = [
   'project/make-project', 'project/project-development', 'project/project-viability',
   'project/requirements-engineering', 'project/spec-driven-development',

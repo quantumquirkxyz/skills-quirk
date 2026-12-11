@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { repositoryRoot } from './helpers/runtime-paths.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
+const root = repositoryRoot(import.meta.url);
 const audited = [
   'loop/loop-engineering','loop/retry-backoff','project/analyze-artifacts','project/docs-management','project/make-project','project/project-development','project/project-viability','project/requirements-engineering','project/software-maintenance-evolution','project/spec-driven-development','project/to-spec','project/to-tickets','qa/performance-testing','qa/qa-automation','qa/qa-manual-testing','qa/qa-security-testing'
 ];

@@ -4,8 +4,9 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { repositoryRoot, temporaryPath } from './helpers/runtime-paths.mjs';
 
-const sourceRoot = path.resolve(new URL('..', import.meta.url).pathname);
+const sourceRoot = repositoryRoot(import.meta.url);
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qslp-e2e-test-'));
 for (const relative of ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'skills-lock.json', 'package.json']) {
   fs.cpSync(path.join(sourceRoot, relative), path.join(root, relative), { recursive: true, dereference: false });
@@ -14,7 +15,7 @@ process.once('exit', () => fs.rmSync(root, { recursive: true, force: true }));
 const script = path.join(root, 'scripts', 'qslp-autopilot.mjs');
 const artifactsRoot = path.join(root, 'artifacts', 'qslp');
 const policyPath = path.join(artifactsRoot, '.qslp-e2e-policy.json');
-const testLockDirectory = '/tmp/qslp-skills-quirk-qslp-e2e-lock';
+const testLockDirectory = temporaryPath('qslp-skills-quirk-qslp-e2e-lock');
 
 function ensureIsolatedPolicy() {
   fs.mkdirSync(artifactsRoot, { recursive: true });
