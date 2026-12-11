@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.23.4"
+      - name: Verify supported Node.js runtime
+        run: npm run check:runtime
       - name: Verify tag and package versions
         shell: bash
         run: |

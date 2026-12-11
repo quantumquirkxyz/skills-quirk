@@ -24,7 +24,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22.23.4'
+      - name: Verify supported Node.js runtime
+        run: npm run check:runtime
       - name: Validate skill structure
         run: node .agents/skills/platform/validate-skills.mjs
       - name: Audit semantics
@@ -42,7 +44,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22.23.4'
+      - name: Verify supported Node.js runtime
+        run: npm run check:runtime
       - name: Verify assessed skill inventory
         run: npm run output:release-gate
       - name: Run skill output integration and publication tests
