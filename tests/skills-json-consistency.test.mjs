@@ -47,6 +47,49 @@ test('drift check passes when site/src/skills.json is up to date', async () => {
   assert.equal(code, 0, `Drift check should pass when data is up to date, got code ${code}\n${stdout}\n${stderr}`);
 });
 
+test('generator discovers nested skills while skipping non-skill directories', async () => {
+  const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'skills-json-nested-'));
+  try {
+    const nestedSkill = path.join(tempRoot, '.agents', 'skills', 'domain', 'nested-skill');
+    await fs.mkdir(nestedSkill, { recursive: true });
+    await fs.mkdir(path.join(tempRoot, '.agents', 'skills', 'domain', 'docs'), { recursive: true });
+    await fs.mkdir(path.join(tempRoot, '.agents', 'skills', 'platform', 'internal'), { recursive: true });
+    await fs.writeFile(path.join(nestedSkill, 'SKILL.md'), [
+      '---',
+      'category: domain',
+      'description: Nested test skill',
+      'capabilities:',
+      '  - testing',
+      '---',
+      '',
+      'Body',
+      '',
+    ].join('\n'));
+    await fs.writeFile(path.join(tempRoot, '.agents', 'skills', 'platform', 'internal', 'SKILL.md'), '---\nname: internal\n---\n');
+    await fs.mkdir(path.join(tempRoot, 'site', 'src'), { recursive: true });
+
+    const { code, stdout, stderr } = await runGenerate(['--write'], tempRoot);
+    assert.equal(code, 0, `${stdout}\n${stderr}`);
+
+    const generated = JSON.parse(await fs.readFile(path.join(tempRoot, 'site', 'src', 'skills.json'), 'utf8'));
+    assert.equal(generated.totalSkills, 1);
+    assert.deepEqual(generated.skills[0], {
+      name: 'nested-skill',
+      category: 'domain',
+      description: 'Nested test skill',
+      version: '1.0.0',
+      maturity: 'stable',
+      risk: 'low',
+      trustTier: '1',
+      capabilities: ['testing'],
+      sideEffects: [],
+      path: '.agents/skills/domain/nested-skill',
+    });
+  } finally {
+    await fs.rm(tempRoot, { recursive: true, force: true });
+  }
+});
+
 test('drift check fails when site/src/skills.json has totalSkills mismatch', async () => {
   const { code } = await withTemporarySiteData((d) => { d.totalSkills = 99; });
   assert.equal(code, 1, `Drift check should fail on totalSkills mismatch, got code ${code}`);

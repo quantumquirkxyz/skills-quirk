@@ -60,33 +60,42 @@ function parseFrontmatter(text) {
   return out;
 }
 
-async function exists(p) { try { await fs.access(p); return true; } catch { return false; } }
-
 async function collectSkills(dir, out = []) {
-  if (!(await exists(dir))) return out;
-  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+  let entries;
+  try {
+    entries = await fs.readdir(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+
+  for (const entry of entries) {
     if (!entry.isDirectory() || entry.name === 'platform') continue;
     const child = path.join(dir, entry.name);
     const skillMd = path.join(child, 'SKILL.md');
-    if (await exists(skillMd)) {
-      const text = await fs.readFile(skillMd, 'utf8');
-      const fm = parseFrontmatter(text);
-      out.push({
-        name: entry.name,
-        category: fm.category || 'uncategorized',
-        description: fm.description || '',
-        capabilities: Array.isArray(fm.capabilities) ? fm.capabilities : [],
-        maturity: fm.maturity || 'stable',
-        version: fm.version || '1.0.0',
-        risk: fm.risk || 'low',
-        trustTier: fm.trustTier || '1',
-        sideEffects: Array.isArray(fm.sideEffects) ? fm.sideEffects : [],
-        dependencies: Array.isArray(fm.dependencies) ? fm.dependencies : [],
-        path: path.relative(root, child),
-      });
-    } else {
+
+    let text;
+    try {
+      text = await fs.readFile(skillMd, 'utf8');
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
       await collectSkills(child, out);
+      continue;
     }
+
+    const fm = parseFrontmatter(text);
+    out.push({
+      name: entry.name,
+      category: fm.category || 'uncategorized',
+      description: fm.description || '',
+      capabilities: Array.isArray(fm.capabilities) ? fm.capabilities : [],
+      maturity: fm.maturity || 'stable',
+      version: fm.version || '1.0.0',
+      risk: fm.risk || 'low',
+      trustTier: fm.trustTier || '1',
+      sideEffects: Array.isArray(fm.sideEffects) ? fm.sideEffects : [],
+      dependencies: Array.isArray(fm.dependencies) ? fm.dependencies : [],
+      path: path.relative(root, child),
+    });
   }
   return out;
 }
