@@ -40,6 +40,25 @@ flowchart TD
 - `worktree-swarm` is opt-in only. It validates a batch of open GitHub issues, creates isolated local worktrees, and launches local agents in parallel; each delegated item follows the implementation/review/publication/shipping handoff loop without granting push, PR, merge, or issue-close authority.
 - `parallel-issue-fleet` is the opt-in Core Flow dispatcher between `to-tickets` and `implement`. It consumes the ticket DAG, executes only the claimable wave with bounded isolated workers, and stops at `awaiting-land` before dependent waves unless an integration branch was explicitly approved. It does not inherit publication, review, merge, or issue-close authority.
 
+## Lifecycle authority and handoff rules
+
+The workflow is a sequence of bounded authorities, not a single permission to perform every downstream action. Every handoff must carry a current fixed point, source and scope identity, validation evidence, status, and explicit `nextConsumer`. A stale, blocked, partial, or outcome-unknown artifact cannot be promoted by inference.
+
+| Boundary | May mutate | Must not mutate | Handoff condition |
+|---|---|---|---|
+| Governance and routing | None by default; may read repository and tracker context | Source files, commits, pushes, PRs, merges, issue closure | Current routing/preflight artifact selects the next consumer. |
+| Planning and ticketing | Durable local planning docs; approved specs/tickets in the tracker | Implementation files or branches | Scope, acceptance criteria, dependencies, and metadata are explicit. |
+| Implementation | Local files, tests, branches, and commits | Remote push, PR creation, merge, issue/project completion | `ImplementArtifact` records the exact validated commit and branch. |
+| Parallel dispatch | Approved worktrees, local branches, and worker processes | Push, PR creation, merge, issue closure | Every worker returns a validated artifact; dependent waves wait at `awaiting-land`. |
+| Publication | Push the prepared branch and create one PR | New/amended commits, review fixes, merge, issue closure | Mandatory gates pass on the exact pushed SHA; hand off to `review-pr`. |
+| Review and repair | `review-pr`/`plan-review-fixes` may publish review evidence; `review-fix-loop` may apply and push a bounded repair revision for an existing PR | Merge or issue closure | Both Standards and Spec axes are clean at the current revision. |
+| Shipping | Merge PR, update project/issue state, close the issue, then delete the branch after verification | Code changes, new commits, pushes, review repairs | Merge SHA and downstream mutations are verified or reconciled. |
+| Release and operations | Release promotion, deployment, rollback, and production changes only with their environment approvals | Rewriting the reviewed source or bypassing release evidence | Release, deployment, and operations artifacts form a verified chain; failures return to the owning predecessor. |
+
+The canonical post-implementation sequence is `implement -> publish-open-pr -> review-pr`. Findings enter `review-fix-loop`; a clean two-axis review enters `ship-subissue`. `release-management -> deployment -> observability/sre` is conditional on runtime delivery and begins only after the shipping handoff. Documentation, research, and local-only maintenance may stop earlier when their declared scope and evidence say so.
+
+For the detailed operational procedure, read [Workflow Guide](../../how-to/workflows.md). For the metadata shape consumed across these handoffs, read [Work item format](work-item-format.md).
+
 ## Configuration docs
 
 | Document | Purpose |

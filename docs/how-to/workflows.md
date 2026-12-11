@@ -41,6 +41,24 @@ The workflows are designed to move work from ambiguous intent to validated deliv
 | **Repo-local specialization** | Each project owns its own domain language, tracker configuration, commands, and risk boundaries. |
 | **Close on uncertainty** | Missing fixed points, obsolete plans, unclear issue traceability, unresolved blockers, and skipped validation must be surfaced. |
 
+### Lifecycle boundaries and handoffs
+
+Each phase must return a durable result with its fixed point, validation evidence, status, and `nextConsumer`. A handoff transfers responsibility; it does not silently authorize the next phase's side effects. “Read-only” means that the checkout, tracker, and remote repository are unchanged. “Local mutation” means that files, branches, worktrees, or commits may change locally, but nothing is pushed or merged. “Remote publication” means that a branch, PR, review, or comment may be created or updated. “Shipping” means merging, changing project or issue state, closing an issue, or deleting a branch.
+
+| Phase or skill group | Default boundary | Required handoff |
+|---|---|---|
+| `work-item-router`, `engineering-preflight`, `ask-to` | Read-only routing and eligibility checks | A current routing or preflight artifact names the next skill; missing, stale, blocked, or expired evidence stops the flow. |
+| `grill-with-docs`, `to-spec`, `to-tickets` | Clarification may update local documentation; specification and ticket skills may publish tracker artifacts | The next consumer receives the approved scope, acceptance criteria, dependencies, and canonical metadata. |
+| `implement` | Local repository mutation: code, tests, and validated commits; never push, open, or merge a PR | `ImplementArtifact` identifies the exact branch and commit SHA for `publish-open-pr`. |
+| `worktree-swarm`, `parallel-issue-fleet` | Approved local worktrees, branches, and workers only; workers never push, open PRs, merge, or close issues | Each worker returns a validated implementation artifact; dependency waves stop at `awaiting-land` until the standard publication/review/shipping loop lands them. |
+| `publish-open-pr` | Remote publication: push the prepared branch and create one PR; never create commits, fix findings, merge, or close issues | A real pushed commit SHA and PR identity hand off to `review-pr`. |
+| `review-pr`, `plan-review-fixes` | Read-only review/planning; when a PR is targeted, they may publish findings or a repair-plan comment, but do not edit, commit, push, or merge | Findings remain split into Standards and Spec axes; clean findings hand off to `ship-subissue`, otherwise use `review-fix-loop`. |
+| `review-fix-loop` and `implement-review-fixes` | A bounded repair loop may apply scoped fixes through the implementation handoff and push the resulting repair revision for the existing PR; neither skill merges or closes | Re-review the same fixed point after each repair; only a clean two-axis review hands off to `ship-subissue`. |
+| `ship-subissue` | Shipping mutation: merge the reviewed PR, update project/issue state, close the linked issue, and delete the branch only after reconciliation | A verified merge and release-candidate evidence hand off to `release-management` when production delivery is in scope. |
+| `release-management`, `deployment`, `observability` | Release and operations planning are side-effect-free by default; production promotion or rollback requires its own environment authority | `ReleaseCandidateArtifact` → `DeploymentArtifact` → `OperationsArtifact`; failed or missing evidence returns to the owning predecessor. |
+
+The normal sequence is therefore **preflight → clarify/specify → ticket → implement → publish → review → repair if needed → ship**. Release, deployment, and operations are a conditional post-ship handoff for changes that are intended to reach a runtime environment; they are not implied by every documentation-only or local-only change. A phase must stop and report `blocked`, `stale-input`, `validation-failed`, or `outcome-unknown` rather than advancing on an unverified result.
+
 ---
 
 ## Standard feature flow
@@ -102,12 +120,12 @@ sequenceDiagram
 | 3 | `grill-with-docs` | Sharpen plans through interview | When work is ambiguous and a codebase exists | Updated documentation + sharpened plan | `to-spec` |
 | 4 | `to-spec` | Convert conversation into a published spec | After clarification | Spec published in the issue tracker | `to-tickets` |
 | 5 | `to-tickets` | Split plan into tracer-bullet tickets | After the spec | Claimable and blocked tickets | `implement` or `parallel-issue-fleet` |
-| 6a | `implement` | Implement one work item | When sequential execution is sufficient | Implemented code + tests | `publish-open-pr` |
+| 6a | `implement` | Implement one work item | When sequential execution is sufficient | Implemented code + tests + validated local commit | `publish-open-pr` |
 | 6b | `parallel-issue-fleet` | Execute the current DAG wave with isolated workers | When multiple claimable tickets can run concurrently and explicit infrastructure approval exists | FleetRunArtifact + validated issue branches | `publish-open-pr` per branch; land the wave before resuming |
-| 7 | `publish-open-pr` | Open PR from issue branch | After implementation | Opened pull request | `review-pr` |
+| 7 | `publish-open-pr` | Push the prepared branch and open one PR | After implementation and mandatory gates | Pushed commit SHA + opened PR | `review-pr` |
 | 8 | `review-pr` | Review PR against Standards and Spec axes | Always after opening PR | Review findings or clean signal | `review-fix-loop` or `ship-subissue` |
-| 9 | `review-fix-loop` | Orchestrate repair cycle | When review has findings | Plan-repair-execution cycle | `review-pr` |
-| 10 | `ship-subissue` | Merge clean PR and close linked issue | When review is clean | Merge + issue closure | End of flow |
+| 9 | `review-fix-loop` | Orchestrate a bounded repair cycle | When review has findings | Plan-repair-execution-review evidence | `review-pr` |
+| 10 | `ship-subissue` | Merge clean PR and close linked issue | When review is clean and validation is current | Verified merge + issue/project completion | `release-management` when runtime delivery is in scope, otherwise end of flow |
 
 ### Review and repair cycle
 
@@ -304,9 +322,11 @@ For software-changing work, `engineering-preflight` runs before `ask-to` or any 
 **What it produces**:
 - Implemented code
 - Associated tests
-- Local validation
+- Local validation and a real local commit SHA
 
-**What comes next**: `publish-open-pr` to open a pull request.
+**Boundary**: mutates only the local repository. It must not push, open or merge a PR, close an issue, or change remote tracker state.
+
+**What comes next**: `publish-open-pr`, consuming the validated branch, commit SHA, scope, and gate evidence.
 
 ### `publish-open-pr`
 
@@ -320,6 +340,8 @@ For software-changing work, `engineering-preflight` runs before `ask-to` or any 
 - Change description
 - Validation evidence
 - References to linked issues/tickets
+
+**Boundary**: owns the initial branch push and PR creation. It must not create or amend commits, fix findings, merge the PR, or close the issue.
 
 **What comes next**: `review-pr` to review the PR.
 
@@ -338,6 +360,8 @@ For software-changing work, `engineering-preflight` runs before `ask-to` or any 
 **What it produces**: Review findings classified as:
 - **Standards**: Code conventions, style, security, performance
 - **Spec**: Compliance with specification, acceptance criteria
+
+**Boundary**: reads and evaluates the fixed-point diff. It may publish a review result on a PR, but it does not edit files, create commits, push branches, merge PRs, or close issues.
 
 **What comes next**:
 - If there are findings → `review-fix-loop`
@@ -368,7 +392,9 @@ For software-changing work, `engineering-preflight` runs before `ask-to` or any 
 
 **What it produces**: Code corrected according to the plan.
 
-**What comes next**: `review-pr` to re-review the PR.
+**Boundary**: applies only the supplied plan through the implementation handoff. It does not independently publish or merge the PR; the repair loop may push the resulting revision for the existing PR after validation.
+
+**What comes next**: `review-pr` to re-review the same fixed point and revision fence.
 
 ### `review-fix-loop`
 
@@ -410,7 +436,9 @@ flowchart LR
 - Project tracker update
 - Release notes if applicable
 
-**What comes next**: End of flow, or new flow for the next work item.
+**Boundary**: owns merge, project/issue completion, issue closure, and post-merge branch deletion only after each result is verified or reconciled. It does not implement code, create commits, push branches, or fix review findings.
+
+**What comes next**: `release-management` only when a release candidate is intended; otherwise the work item is complete.
 
 > **Important**: `ship-subissue` is the only skill that can merge and close issues. Review must not be skipped.
 
@@ -527,4 +555,4 @@ If an artifact cannot answer these questions, improve the artifact before routin
 - [quirk Method](../explanation/quirk-method.md)
 - [Skills Map](../reference/agents/skills-map.md)
 - [Agent Skills Index](../reference/agents/index.md)
-- [Adoption Guide](../reference/agents/index.md)
+- [Adoption Guide](adoption.md)
