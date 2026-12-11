@@ -10,6 +10,7 @@ test('QSLP guardrails are available in the compacted prefix', () => {
   const source = fs.readFileSync(skillPath, 'utf8');
   const prefix = source.split(/\r?\n/).slice(0, 150).join('\n');
 
+  assert.match(source, /^version: 8$/m);
   assert.match(prefix, /^## Guardrails$/m);
   for (const rule of [
     'Never silently omit',
@@ -22,4 +23,3 @@ test('QSLP guardrails are available in the compacted prefix', () => {
     assert.match(prefix, new RegExp(rule.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), rule);
   }
 });
-
