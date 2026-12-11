@@ -9,6 +9,12 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cli = path.join(root, 'bin', 'skills-quirk.js');
 
+test('CLI help exposes the complete repository check', () => {
+  const result = spawnSync(process.execPath, [cli, 'help'], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.stdout, /check\s+Run the complete repository quality gate/);
+});
+
 function run(target, args, expectedStatus = 0) {
   const result = spawnSync(process.execPath, [cli, ...args], {
     cwd: target, encoding: 'utf8', timeout: 120000, maxBuffer: 8 * 1024 * 1024,
