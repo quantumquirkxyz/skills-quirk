@@ -2,7 +2,9 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { analyze } from '../dag-scheduler.mjs';
 
 const SCRIPT = '.agents/skills/platform/dag-scheduler.mjs';
 
@@ -28,7 +30,7 @@ const CLEAN = {
 
 describe('dag-scheduler.mjs', () => {
   test('clean DAG produces correct levels and three waves', () => {
-    const result = run(['levels', writeDag(fs.mkdtempSync('/tmp/quirk-dag-'), 'clean.json', CLEAN), '--json']);
+    const result = run(['levels', writeDag(fs.mkdtempSync(path.join(os.tmpdir(), 'quirk-dag-')), 'clean.json', CLEAN), '--json']);
     assert.equal(result.status, 0, result.stderr);
     const report = JSON.parse(result.stdout);
     assert.equal(report.ticketCount, 5);
@@ -44,7 +46,7 @@ describe('dag-scheduler.mjs', () => {
   });
 
   test('redundant edge is flagged as over-coupling without failing the gate', () => {
-    const dir = fs.mkdtempSync('/tmp/quirk-dag-');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quirk-dag-'));
     const payload = {
       tickets: [
         { id: 1, title: 'scaffold', blockedBy: [] },
@@ -61,8 +63,30 @@ describe('dag-scheduler.mjs', () => {
     assert.equal(report.status, 'pass');
   });
 
+  test('duplicate blocker edges are reported without changing the schedule', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quirk-dag-'));
+    const payload = {
+      tickets: [
+        { id: 1, title: 'scaffold', blockedBy: [] },
+        { id: 2, title: 'publish', blockedBy: [1, '#1', 'scaffold'] },
+      ],
+    };
+    const result = run(['check', writeDag(dir, 'duplicate-edge.json', payload), '--json']);
+    assert.equal(result.status, 0, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.deepEqual(report.levels.map((wave) => wave.count), [1, 1]);
+    assert.equal(report.edgeCount, 1);
+    assert.deepEqual(report.warnings.filter((warning) => warning.type === 'duplicate-edge'), [{
+      type: 'duplicate-edge',
+      from: '1',
+      to: '2',
+      occurrences: 3,
+      message: 'ticket 2 declares blocker 1 3 times; duplicate edges are ignored for scheduling',
+    }]);
+  });
+
   test('cycle is reported as an error and exits 1', () => {
-    const dir = fs.mkdtempSync('/tmp/quirk-dag-');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quirk-dag-'));
     const payload = {
       tickets: [
         { id: 1, title: 'a', blockedBy: [3] },
@@ -79,8 +103,35 @@ describe('dag-scheduler.mjs', () => {
     assert.deepEqual(report.levels, []);
   });
 
+  test('missing prerequisite is reported as a deterministic validation error', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quirk-dag-'));
+    const payload = { tickets: [{ id: 'publish', title: 'publish', blockedBy: ['missing'] }] };
+    const result = run(['check', writeDag(dir, 'missing-prerequisite.json', payload), '--json']);
+    assert.equal(result.status, 1);
+    const report = JSON.parse(result.stdout);
+    assert.deepEqual(report.errors, [
+      'ticket publish: blockedBy missing references no ticket in the artifact',
+    ]);
+    assert.equal(report.status, 'fail');
+  });
+
+  test('deep dependency chains are scheduled without recursive stack failure', () => {
+    const depth = 12000;
+    const tickets = Array.from({ length: depth }, (_, index) => ({
+      id: index + 1,
+      title: `ticket ${index + 1}`,
+      blockedBy: index === depth - 1 ? [] : [index + 2],
+    }));
+    const report = analyze({ tickets });
+    assert.equal(report.status, 'pass');
+    assert.equal(report.ticketCount, depth);
+    assert.equal(report.waves, depth);
+    assert.equal(report.levels[0].tickets[0].id, String(depth));
+    assert.equal(report.levels.at(-1).tickets[0].id, '1');
+  });
+
   test('diamond dependency levels are correct and clean', () => {
-    const dir = fs.mkdtempSync('/tmp/quirk-dag-');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quirk-dag-'));
     const payload = {
       tickets: [
         { id: 1, title: 'root', blockedBy: [] },
@@ -98,7 +149,7 @@ describe('dag-scheduler.mjs', () => {
   });
 
   test('empty input is handled without error', () => {
-    const dir = fs.mkdtempSync('/tmp/quirk-dag-');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quirk-dag-'));
     const levels = run(['levels', writeDag(dir, 'empty.json', []), '--json']);
     assert.equal(levels.status, 0, levels.stderr);
     const report = JSON.parse(levels.stdout);
@@ -113,7 +164,7 @@ describe('dag-scheduler.mjs', () => {
   });
 
   test('TicketArtifact output array with numeric blockedBy is accepted', () => {
-    const dir = fs.mkdtempSync('/tmp/quirk-dag-');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quirk-dag-'));
     const artifact = {
       schemaVersion: '2.0',
       artifactType: 'ticket',
@@ -132,7 +183,7 @@ describe('dag-scheduler.mjs', () => {
   });
 
   test('TicketArtifact output array resolves blockedBy by tracker number when numbers are present', () => {
-    const dir = fs.mkdtempSync('/tmp/quirk-dag-');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quirk-dag-'));
     const artifact = {
       schemaVersion: '2.0',
       artifactType: 'ticket',
@@ -161,7 +212,7 @@ describe('dag-scheduler.mjs', () => {
   });
 
   test('fan-in above the limit is warned', () => {
-    const dir = fs.mkdtempSync('/tmp/quirk-dag-');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quirk-dag-'));
     const payload = {
       tickets: [
         { id: 1, title: 'a', blockedBy: [] },
@@ -180,7 +231,7 @@ describe('dag-scheduler.mjs', () => {
   });
 
   test('unreadable file is a usage error, not a crash', () => {
-    const result = run(['levels', '/tmp/quirk-dag-missing-file.json']);
+    const result = run(['levels', path.join(os.tmpdir(), 'quirk-dag-missing-file.json')]);
     assert.equal(result.status, 2);
     assert.match(result.stderr, /cannot read/);
   });

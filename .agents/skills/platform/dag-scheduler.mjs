@@ -110,28 +110,51 @@ export function blockerIdsOf(ticket) {
   return [...new Set((ticket.resolved ?? []).filter(Boolean).map((target) => target.id))];
 }
 
+export function duplicateEdges(tickets) {
+  const duplicates = [];
+  for (const ticket of tickets) {
+    const counts = new Map();
+    for (const target of (ticket.resolved ?? []).filter(Boolean)) {
+      counts.set(target.id, (counts.get(target.id) ?? 0) + 1);
+    }
+    for (const [blocker, occurrences] of counts) {
+      if (occurrences > 1) duplicates.push({ from: blocker, to: ticket.id, occurrences });
+    }
+  }
+  return duplicates;
+}
+
 export function computeLevels(tickets) {
   const blockersOf = new Map(tickets.map((ticket) => [ticket.id, new Set()]));
+  const dependentsOf = new Map(tickets.map((ticket) => [ticket.id, []]));
   for (const ticket of tickets) {
-    for (const id of blockerIdsOf(ticket)) blockersOf.get(ticket.id).add(id);
-  }
-
-  const level = new Map();
-  const pending = new Set(tickets.map((ticket) => ticket.id));
-  let progressed = true;
-  while (pending.size > 0 && progressed) {
-    progressed = false;
-    for (const id of [...pending]) {
-      const upstream = blockersOf.get(id);
-      if ([...upstream].some((blocker) => pending.has(blocker))) continue;
-      const blockerLevels = [...upstream].map((blocker) => level.get(blocker));
-      level.set(id, blockerLevels.length ? 1 + Math.max(...blockerLevels) : 0);
-      pending.delete(id);
-      progressed = true;
+    for (const id of blockerIdsOf(ticket)) {
+      blockersOf.get(ticket.id).add(id);
+      dependentsOf.get(id)?.push(ticket.id);
     }
   }
 
-  if (pending.size > 0) return { level, cyclic: [findCycle([...pending], blockersOf)] };
+  const level = new Map();
+  const remaining = new Map([...blockersOf].map(([id, blockers]) => [id, blockers.size]));
+  const queue = [];
+  for (const ticket of tickets) {
+    if (remaining.get(ticket.id) === 0) {
+      level.set(ticket.id, 0);
+      queue.push(ticket.id);
+    }
+  }
+
+  for (let cursor = 0; cursor < queue.length; cursor += 1) {
+    const id = queue[cursor];
+    for (const dependent of dependentsOf.get(id) ?? []) {
+      level.set(dependent, Math.max(level.get(dependent) ?? 0, level.get(id) + 1));
+      remaining.set(dependent, remaining.get(dependent) - 1);
+      if (remaining.get(dependent) === 0) queue.push(dependent);
+    }
+  }
+
+  const pending = tickets.map((ticket) => ticket.id).filter((id) => !level.has(id));
+  if (pending.length > 0) return { level, cyclic: [findCycle(pending, blockersOf)] };
   return { level, cyclic: [] };
 }
 
@@ -165,26 +188,52 @@ function findCycle(nodes, blockersOf) {
 export function buildLevels(tickets, level) {
   const scheduled = tickets.filter((ticket) => level.has(ticket.id));
   const maxLevel = scheduled.length ? Math.max(...scheduled.map((ticket) => level.get(ticket.id))) : -1;
-  return Array.from({ length: maxLevel + 1 }, (_, index) => ({
-    level: index,
-    tickets: scheduled.filter((ticket) => level.get(ticket.id) === index),
-  }));
+  const waves = Array.from({ length: maxLevel + 1 }, (_, index) => ({ level: index, tickets: [] }));
+  for (const ticket of scheduled) waves[level.get(ticket.id)].tickets.push(ticket);
+  return waves;
 }
 
 export function ancestorsOf(tickets) {
   const blockersOf = new Map(tickets.map((ticket) => [ticket.id, blockerIdsOf(ticket)]));
   const ancestors = new Map();
+  const computed = new Set();
   for (const ticket of tickets) ancestors.set(ticket.id, new Set());
   function compute(id) {
-    const cached = ancestors.get(id);
-    if (cached.size > 0) return cached;
-    const found = new Set();
-    ancestors.set(id, found);
-    for (const blocker of blockersOf.get(id) ?? []) {
-      found.add(blocker);
-      for (const ancestor of compute(blocker)) found.add(ancestor);
+    if (computed.has(id)) return ancestors.get(id);
+
+    // Use an explicit stack instead of recursive DFS. A long but valid DAG
+    // should not fail merely because its dependency depth exceeds the JS call
+    // stack, and the computed set makes empty ancestor closures cacheable.
+    const active = new Set();
+    const stack = [{ id, expanded: false }];
+    while (stack.length > 0) {
+      const frame = stack[stack.length - 1];
+      if (computed.has(frame.id)) {
+        stack.pop();
+        continue;
+      }
+      if (!frame.expanded) {
+        frame.expanded = true;
+        active.add(frame.id);
+        for (const blocker of blockersOf.get(frame.id) ?? []) {
+          if (!computed.has(blocker) && !active.has(blocker)) {
+            stack.push({ id: blocker, expanded: false });
+          }
+        }
+        continue;
+      }
+
+      const found = new Set();
+      for (const blocker of blockersOf.get(frame.id) ?? []) {
+        found.add(blocker);
+        for (const ancestor of ancestors.get(blocker) ?? []) found.add(ancestor);
+      }
+      ancestors.set(frame.id, found);
+      computed.add(frame.id);
+      active.delete(frame.id);
+      stack.pop();
     }
-    return found;
+    return ancestors.get(id);
   }
   for (const ticket of tickets) compute(ticket.id);
   return ancestors;
@@ -217,7 +266,8 @@ export function analyze(payload) {
   for (const cycle of cyclic) errors.push(`dependency cycle detected: ${cycle.join(' -> ')}`);
 
   const waves = buildLevels(tickets, level);
-  const ancestors = ancestorsOf(tickets);
+  const hasFanInCandidate = tickets.some((ticket) => blockerIdsOf(ticket).length >= 2);
+  const ancestors = hasFanInCandidate ? ancestorsOf(tickets) : new Map();
   const edgeCount = tickets.reduce((total, ticket) => total + blockerIdsOf(ticket).length, 0);
   const widestWave = waves.reduce((widest, wave) => Math.max(widest, wave.tickets.length), 0);
 
@@ -225,6 +275,15 @@ export function analyze(payload) {
   const dependencyComplexity = tickets.length ? round(edgeCount / tickets.length) : 0;
 
   const warnings = [];
+  for (const edge of duplicateEdges(tickets)) {
+    warnings.push({
+      type: 'duplicate-edge',
+      from: edge.from,
+      to: edge.to,
+      occurrences: edge.occurrences,
+      message: `ticket ${edge.to} declares blocker ${edge.from} ${edge.occurrences} times; duplicate edges are ignored for scheduling`,
+    });
+  }
   for (const edge of redundantEdges(tickets, ancestors)) {
     warnings.push({
       type: 'redundant-edge',
