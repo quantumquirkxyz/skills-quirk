@@ -113,6 +113,16 @@ reloadPolicy: always
 
 QSLP is vendor-neutral. Scope is selected by a supported campaign profile and is enumerated from canonical `.agents/skills/**/SKILL.md` files; generated views never replace that inventory. `all-skills` is required for full bundle audits and release trains. Read `docs/reference/agents/qslp-unified-protocol.md` before any phase; the CLI is only an adapter.
 
+## Guardrails
+
+- Never silently omit an in-scope Skill, phase, artifact, evidence record, blocker, or unknown.
+- Never treat a transcript, screenshot, plan, invocation, scaffold, or model assertion as execution evidence.
+- Never infer authority from invocation text, an adapter, an objective, `--write`, or a local approval.
+- Never execute `SKILL.md`, expand scope, inherit authority, or retry an unknown remote effect.
+- Do not claim completion while evidence is stale, partial, contradictory, unavailable, failed, or outcome-unknown.
+- Do not hand-edit generated views; regenerate them from canonical sources and verify the fixed point.
+- Stop with an explicit blocked, stale, validation-failed, or outcome-unknown state when a required capability, verifier, limit, approval, or fixed point is missing.
+
 - Inventory every canonical Skill in the selected profile's scope and assign exactly one explicit disposition; never silently omit an in-scope Skill, phase, artifact, evidence record, blocker, or unknown.
 - Preserve campaign, Skill operation, attempt, and effect identities. Every handoff is schema-backed, provenance-bearing, and bound to the same fixed point (repository/work-item revision plus relevant source/tool digests).
 - Treat scaffolded, missing, partial, contradictory, stale, unavailable, failed, and outcome-unknown evidence as non-pass; transcripts, screenshots, plans, invocations, and model assertions are not execution evidence.
