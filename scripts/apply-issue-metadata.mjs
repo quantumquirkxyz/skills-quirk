@@ -4,10 +4,22 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+const GITHUB_IDENTIFIER = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
+const CONTROL_CHARACTER = /[\u0000-\u001f\u007f]/;
+
+function assertCliValue(value, name) {
+  if (typeof value !== 'string' || !value.trim()) throw new TypeError(name + ' must be a non-empty string');
+  const normalized = value.trim();
+  if (normalized.startsWith('-') || CONTROL_CHARACTER.test(normalized)) {
+    throw new TypeError(name + ' must not begin with a CLI option or contain control characters');
+  }
+  return normalized;
+}
+
 function assertStringArray(value, name) {
   if (value === undefined) return [];
-  if (!Array.isArray(value) || value.some(x => typeof x !== 'string' || !x.trim())) throw new TypeError(name + ' must be an array of non-empty strings');
-  return [...new Set(value.map(x => x.trim()))];
+  if (!Array.isArray(value)) throw new TypeError(name + ' must be an array of non-empty strings');
+  return [...new Set(value.map((item, index) => assertCliValue(item, `${name}[${index}]`)))];
 }
 function assertIssueArray(value, name) {
   if (value === undefined) return [];
@@ -45,25 +57,32 @@ export function normalizeIssueMetadata(metadata = {}) {
       pullRequest: development.pullRequest ?? null,
     },
   };
-  if (normalized.milestone !== null && (typeof normalized.milestone !== 'string' || !normalized.milestone.trim())) throw new TypeError('milestone must be null or a non-empty string');
+  if (normalized.milestone !== null) normalized.milestone = assertCliValue(normalized.milestone, 'milestone');
   if (normalized.relationships.parent !== null && (!Number.isSafeInteger(normalized.relationships.parent) || normalized.relationships.parent < 1)) throw new TypeError('relationships.parent must be null or a positive issue number');
   if (normalized.development.branch) {
     const branch = normalized.development.branch;
     if (typeof branch !== 'object' || typeof branch.name !== 'string' || !branch.name.trim()) throw new TypeError('development.branch.name is required');
-    normalized.development.branch = { name: branch.name.trim(), base: typeof branch.base === 'string' && branch.base.trim() ? branch.base.trim() : 'main' };
+    normalized.development.branch = {
+      name: assertCliValue(branch.name, 'development.branch.name'),
+      base: typeof branch.base === 'string' && branch.base.trim()
+        ? assertCliValue(branch.base, 'development.branch.base')
+        : 'main',
+    };
   }
   if (normalized.development.pullRequest) {
     const pr = normalized.development.pullRequest;
     if (typeof pr !== 'object' || (!Number.isSafeInteger(pr.number) && typeof pr.url !== 'string')) throw new TypeError('development.pullRequest requires number or url');
   }
   for (const [name, value] of Object.entries(normalized.fields)) {
-    if (value !== null && (typeof value !== 'string' || !value.trim())) throw new TypeError('fields.' + name + ' must be null or a non-empty string');
+    if (value !== null) normalized.fields[name] = assertCliValue(value, 'fields.' + name);
   }
   return normalized;
 }
 
 export function buildIssueMetadataPlan({ repo, issue, metadata }) {
   if (typeof repo !== 'string' || !/^[^/\s]+\/[^/\s]+$/.test(repo)) throw new TypeError('repo must use owner/name');
+  const [owner, repository] = repo.split('/');
+  if (!GITHUB_IDENTIFIER.test(owner) || !GITHUB_IDENTIFIER.test(repository)) throw new TypeError('repo must use valid GitHub owner/name identifiers');
   if (!Number.isSafeInteger(issue) || issue < 1) throw new TypeError('issue must be a positive integer');
   const m = normalizeIssueMetadata(metadata);
   const edit = ['issue', 'edit', String(issue), '--repo', repo];
@@ -95,6 +114,9 @@ export function buildIssueMetadataPlan({ repo, issue, metadata }) {
 }
 
 function run(argv) {
+  if (!Array.isArray(argv) || argv[0] !== 'gh' || argv.some(argument => typeof argument !== 'string' || CONTROL_CHARACTER.test(argument))) {
+    throw new TypeError('refusing to execute an invalid gh argument vector');
+  }
   return spawnSync(argv[0], argv.slice(1), { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 });
 }
 

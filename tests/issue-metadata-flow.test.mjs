@@ -68,3 +68,35 @@ test('invalid issue metadata fails before any side effect can be planned', () =>
     metadata: { relationships: { blockedBy: [0] } },
   }), /positive issue numbers/);
 });
+
+test('rejects option-like repository and metadata values before generating gh arguments', () => {
+  assert.throws(() => buildIssueMetadataPlan({
+    repo: 'quantumquirkxyz/--help',
+    issue: 8,
+    metadata: {},
+  }), /valid GitHub owner\/name identifiers/);
+
+  assert.throws(() => buildIssueMetadataPlan({
+    repo: 'quantumquirkxyz/skills-quirk',
+    issue: 8,
+    metadata: { labels: ['--repo'] },
+  }), /must not begin with a CLI option/);
+
+  assert.throws(() => buildIssueMetadataPlan({
+    repo: 'quantumquirkxyz/skills-quirk',
+    issue: 8,
+    metadata: { development: { branch: { name: '--help' } } },
+  }), /must not begin with a CLI option/);
+});
+
+test('generated command arguments remain shell-independent and control-character free', () => {
+  const plan = buildIssueMetadataPlan({
+    repo: 'quantumquirkxyz/skills-quirk',
+    issue: 8,
+    metadata: { labels: ['safe label'], development: { branch: { name: 'feat/safe-name' } } },
+  });
+  for (const command of plan.commands) {
+    assert.equal(command.argv[0], 'gh');
+    assert.ok(command.argv.every(argument => !/[\u0000-\u001f\u007f]/.test(argument)));
+  }
+});
