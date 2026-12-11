@@ -5,6 +5,7 @@
   "description": "Quirk Skills — portable, validated skills bundle for AI coding agents",
   "scripts": {
     "test": "node --test .agents/skills/platform/tests/*.test.mjs tests/*.test.mjs",
+    "check": "node .agents/skills/platform/check-all.mjs",
     "test:qslp-autopilot": "node --test tests/qslp-autopilot.test.mjs",
     "qslp:evolve": "node scripts/qslp-evolve.mjs --mode=audit_only --write",
     "qslp:validate-artifacts": "node scripts/qslp-validate-artifacts.mjs",
