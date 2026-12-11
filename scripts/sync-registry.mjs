@@ -4,6 +4,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { parseFrontmatter, parseYaml } from './lib/config-parser.mjs';
 import { buildLockfilePlan, writeLockfilePlan } from './sync-lockfile.mjs';
 
 const repoRoot = process.cwd();
@@ -15,48 +16,6 @@ const agentsSkillsDir = path.join(repoRoot, '.agents', 'skills');
 
 const write = process.argv.includes('--write');
 const dryRun = !write;
-
-function unquote(value) {
-  return value.replace(/^(["'])([\s\S]*)\1$/, '$2');
-}
-
-function parseScalar(value) {
-  if (value === 'true') return true;
-  if (value === 'false') return false;
-  if (value.startsWith('[') && value.endsWith(']')) {
-    const inner = value.slice(1, -1).trim();
-    return inner === '' ? [] : inner.split(',').map(v => unquote(v.trim()));
-  }
-  return unquote(value);
-}
-
-// registry.yaml is JSON-formatted; frontmatter is the YAML subset the bundle
-// actually uses (quoted scalars, inline arrays, block sequences). Support both.
-function parseYaml(text) {
-  try {
-    return JSON.parse(text);
-  } catch {
-    // fall through to the line-based YAML subset parser
-  }
-  const data = {};
-  let active = null;
-  for (const line of text.split(/\r?\n/)) {
-    const keyValue = line.match(/^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/);
-    if (keyValue) {
-      active = keyValue[1];
-      const value = keyValue[2].trim();
-      data[active] = value === '' ? null : parseScalar(value);
-      continue;
-    }
-    const item = line.match(/^\s+-\s*(.*)$/);
-    if (item && active) {
-      if (!Array.isArray(data[active])) data[active] = [];
-      const value = item[1].trim();
-      if (value !== '') data[active].push(parseScalar(value));
-    }
-  }
-  return data;
-}
 
 async function exists(p) { try { await fs.access(p); return true; } catch { return false; } }
 
@@ -99,8 +58,7 @@ async function collectSkills(dir, out = [], domain = null) {
     const skillMd = path.join(child, 'SKILL.md');
     if (await exists(skillMd)) {
       const text = await fs.readFile(skillMd, 'utf8');
-      const fmMatch = text.match(/^---\s*\n([\s\S]*?)\n---\s*\n/);
-      const fm = fmMatch ? parseYaml(fmMatch[1]) : {};
+      const fm = parseFrontmatter(text);
       // Category is the real domain folder the skill lives in; frontmatter
       // category is advisory (quoted, "skill-dev/sandbox", or absent) and is
       // reported when it disagrees instead of silently regrouping skills.
