@@ -283,6 +283,8 @@ the committed compatibility view.
 
 ```bash
 node .agents/skills/platform/check-all.mjs
+# equivalent package-script entrypoint
+npm run check
 ```
 
 > [!TIP]
