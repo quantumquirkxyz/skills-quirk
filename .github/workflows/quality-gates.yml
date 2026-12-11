@@ -16,6 +16,7 @@ concurrency:
 jobs:
   gate-ide:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +36,7 @@ jobs:
 
   gate-skill-output:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Setup Node.js
@@ -48,6 +50,7 @@ jobs:
 
   quality-report:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [gate-ide, gate-skill-output]
     if: always()
     steps:
