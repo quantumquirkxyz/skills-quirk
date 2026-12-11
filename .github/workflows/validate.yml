@@ -8,6 +8,9 @@ env:
   SKILLS_DIR: ".agents/skills"
   SANDBOX_DIR: ".skill-sandbox"
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Validate Skills Bundle
