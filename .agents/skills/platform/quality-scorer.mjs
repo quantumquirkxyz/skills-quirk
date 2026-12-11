@@ -39,6 +39,13 @@ function countHeaders(text) {
   return (text.match(/^#{1,6}\s+.+$/gm) ?? []).length;
 }
 
+function hasFrontmatterValue(value) {
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'string') return value.trim() !== '';
+  if (Array.isArray(value)) return value.length > 0;
+  return true;
+}
+
 const VALID_MODEL_TIERS = ['reasoning', 'code', 'fast', 'router'];
 
 function tierFor(score, lines, scripts, scriptLoc) {
@@ -102,11 +109,11 @@ async function scoreSkill(skillPath) {
   const recommendedFields = ['version', 'maturity', 'capabilities', 'inputs', 'outputs', 'sideEffects', 'dependencies', 'stopCondition', 'risk', 'trustTier', 'maxIterations', 'modelTier', 'promptVersion', 'artifactType', 'evaluators', 'fixturesPath', 'diataxis', 'tags', 'compatibility', 'approvalRequired', 'approvalFor'];
   let fmScore = 0;
   for (const f of requiredFields) {
-    if (fm[f] !== undefined && fm[f] !== '' && fm[f] !== []) fmScore += 3;
+    if (hasFrontmatterValue(fm[f])) fmScore += 3;
     else issues.push(`missing required frontmatter field: ${f}`);
   }
   for (const f of recommendedFields) {
-    if (fm[f] !== undefined && fm[f] !== '' && fm[f] !== []) fmScore += 0.5;
+    if (hasFrontmatterValue(fm[f])) fmScore += 0.5;
   }
   scores.frontmatterCompleteness = Math.min(10, Math.round(fmScore));
 

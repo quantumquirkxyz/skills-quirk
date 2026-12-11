@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { scoreSkill } from '../.agents/skills/platform/quality-scorer.mjs';
 import { scoreSkill as evalScoreSkill } from '../.agents/skills/platform/scripts/evaluate-skills-by-domain.mjs';
 import { spawn } from 'node:child_process';
-import { rmSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { rmSync, mkdirSync, writeFileSync, readFileSync, mkdtempSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -97,6 +97,33 @@ test('scoreSkill frontmatter includes all required fields', async () => {
   assert('modelTier' in fm, 'frontmatter should have modelTier');
   assert('artifactType' in fm, 'frontmatter should have artifactType');
   assert('fixturesPath' in fm, 'frontmatter should have fixturesPath');
+});
+
+test('empty required frontmatter values are reported as missing and receive no credit', async () => {
+  const tempDir = mkdtempSync(resolve(REPO_ROOT, '.quality-scorer-empty-frontmatter-'));
+  const relativeSkillPath = tempDir.slice(REPO_ROOT.length + 1);
+  try {
+    mkdirSync(resolve(tempDir, 'scripts'));
+    writeFileSync(resolve(tempDir, 'SKILL.md'), [
+      '---',
+      'name:',
+      'description: []',
+      'category:',
+      '---',
+      '# Empty frontmatter regression',
+    ].join('\n'));
+
+    const result = await scoreSkill(relativeSkillPath);
+
+    assert.equal(result.scores.frontmatterCompleteness, 0);
+    assert.deepEqual(result.issues.slice(0, 3), [
+      'missing required frontmatter field: name',
+      'missing required frontmatter field: description',
+      'missing required frontmatter field: category',
+    ]);
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
 });
 
 test('CLI invocation produces normalized score output', async () => {
