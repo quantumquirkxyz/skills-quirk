@@ -43,6 +43,7 @@
     "catalog": "node scripts/generate-site-data.mjs",
     "site:dev": "npm --prefix site run dev",
     "site:build": "npm --prefix site run build",
+    "check:runtime": "node --input-type=module -e \"if (typeof import.meta.dirname !== 'string') { console.error('Node.js 20.11.0 or newer is required: import.meta.dirname is unavailable'); process.exit(1); }\"",
     "output:inventory": "node scripts/skill-output-inventory.mjs",
     "output:coverage": "node scripts/check-skill-output-coverage.mjs",
     "output:release-gate": "node scripts/check-skill-output-coverage.mjs --require-mapped --evidence tests/skill-output-migration-evidence.json",
@@ -68,6 +69,6 @@
     "url": "https://github.com/quantumquirkxyz/skills-quirk.git"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.11.0"
   }
 }

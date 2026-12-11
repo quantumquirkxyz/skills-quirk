@@ -29,11 +29,11 @@ If a PR branch is conflicted, resolve branch state first with `resolving-merge-c
 ```bash
 git clone https://github.com/quantumquirkxyz/skills-quirk.git
 cd skills-quirk
-# Node.js 18+ and Bash are required; CI uses Node.js 20.
+# Node.js 20.11.0+ and Bash are required. CI verifies Node.js 20.11.1 and 22.23.4; release verification uses Node.js 22.23.4.
 node .agents/skills/platform/check-all.mjs
 ```
 
-Run commands from the repository root. The core validation tools use Node.js built-ins and do not require `npm install`. A successful validation prints `status: "pass"`; resolve reported failures before treating the bundle as ready.
+Run commands from the repository root. The core validation tools use Node.js built-ins and do not require `npm install`. Run `npm run check:runtime` to verify the minimum runtime contract before using the full gate. A successful validation prints `status: "pass"`; resolve reported failures before treating the bundle as ready.
 
 Install the bundle into another repository with a dry run first:
 
