@@ -10,6 +10,7 @@ on:
       - "package.json"
       - "tests/portable-adoption-pilots.test.mjs"
       - "tests/managed-adoption-lifecycle.test.mjs"
+      - ".github/actions/setup-node-runtime/**"
       - ".github/workflows/distribution-matrix.yml"
   pull_request:
     paths:
@@ -19,11 +20,16 @@ on:
       - "package.json"
       - "tests/portable-adoption-pilots.test.mjs"
       - "tests/managed-adoption-lifecycle.test.mjs"
+      - ".github/actions/setup-node-runtime/**"
       - ".github/workflows/distribution-matrix.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: distribution-matrix-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   install:
@@ -37,11 +43,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-node-runtime
         with:
           node-version: ${{ matrix.node-version }}
-      - name: Verify supported Node.js runtime
-        run: npm run check:runtime
       - name: Verify native path and repeat adoption fixtures
         run: node --test tests/portable-adoption-pilots.test.mjs
       - name: Verify managed upgrade backup and uninstall lifecycle

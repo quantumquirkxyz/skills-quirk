@@ -8,6 +8,7 @@ on:
       - "scripts/**"
       - "tests/**"
       - "package.json"
+      - ".github/actions/setup-node-runtime/**"
       - ".github/workflows/baseline-audit.yml"
   workflow_dispatch:
   schedule:
@@ -16,17 +17,19 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: baseline-audit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   baseline:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-node-runtime
         with:
           node-version: 22.23.4
-      - name: Verify supported Node.js runtime
-        run: npm run check:runtime
       - name: Capture deterministic canonical inventory
         run: node scripts/skill-inventory.mjs --out .skill-sandbox/baseline/inventory.json
       - name: Execute independent baseline gates

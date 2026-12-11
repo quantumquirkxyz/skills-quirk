@@ -23,12 +23,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-node-runtime
         with:
           node-version: 22.23.4
-      - name: Verify supported Node.js runtime
-        run: npm run check:runtime
 
       - name: Enforce Quirk branding
         run: node scripts/check-brand-naming.mjs
@@ -45,12 +42,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-node-runtime
         with:
           node-version: 22.23.4
-      - name: Verify supported Node.js runtime
-        run: npm run check:runtime
 
       - name: Check semantic drift and frontmatter contract
         run: node .agents/skills/platform/audit-semantics.mjs
@@ -64,12 +58,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-node-runtime
         with:
           node-version: 22.23.4
-      - name: Verify supported Node.js runtime
-        run: npm run check:runtime
 
       - name: Check for skill-shadowing and trigger conflicts
         run: node .agents/skills/platform/validate-skills.mjs
@@ -83,12 +74,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-node-runtime
         with:
           node-version: 22.23.4
-      - name: Verify supported Node.js runtime
-        run: npm run check:runtime
 
       - name: Verify provenance traceability
         run: node .agents/skills/platform/validate-traceability.mjs
@@ -102,12 +90,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-node-runtime
         with:
           node-version: 22.23.4
-      - name: Verify supported Node.js runtime
-        run: npm run check:runtime
 
       - name: Check behavioral fixtures coverage
         run: node .agents/skills/platform/evaluate-behavioral-fixtures.mjs
@@ -121,12 +106,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-node-runtime
         with:
           node-version: 22.23.4
-      - name: Verify supported Node.js runtime
-        run: npm run check:runtime
 
       - name: Validate workflow scenario routes
         run: node .agents/skills/platform/evaluate-scenarios.mjs

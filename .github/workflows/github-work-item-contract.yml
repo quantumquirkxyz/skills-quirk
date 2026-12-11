@@ -8,6 +8,7 @@ on:
       - ".agents/skills/platform/schemas/work-item-metadata.schema.json"
       - "docs/reference/agents/work-item-format.md"
       - "docs/reference/agents/issue-tracker.md"
+      - ".github/actions/setup-node-runtime/**"
       - ".github/workflows/github-work-item-contract.yml"
   pull_request:
     paths:
@@ -15,11 +16,16 @@ on:
       - ".agents/skills/platform/schemas/work-item-metadata.schema.json"
       - "docs/reference/agents/work-item-format.md"
       - "docs/reference/agents/issue-tracker.md"
+      - ".github/actions/setup-node-runtime/**"
       - ".github/workflows/github-work-item-contract.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: github-work-item-contract-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   gh-cli-contract:
@@ -27,6 +33,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-node-runtime
       - name: Record gh version
         run: gh --version
       - name: Verify issue edit metadata flags
