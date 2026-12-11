@@ -9,7 +9,7 @@ import { repositoryRoot } from './helpers/runtime-paths.mjs';
 const sourceRoot = repositoryRoot(import.meta.url);
 const CURRENT_VERSION = fs.readFileSync(path.join(sourceRoot, 'VERSION'), 'utf8').trim();
 const NEXT_PATCH = CURRENT_VERSION.replace(/(\d+)$/, (match) => String(Number(match) + 1));
-const BASE_COPIES = ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'skills-lock.json', 'package.json', 'VERSION'];
+const BASE_COPIES = ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'scripts/qslp', 'skills-lock.json', 'package.json', 'VERSION'];
 const PROTOCOL = 'QSLP';
 const SCHEMA_VERSION = '1.0';
 const ARTIFACT_TYPES = new Set([

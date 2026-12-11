@@ -8,7 +8,7 @@ import { repositoryRoot, temporaryPath } from './helpers/runtime-paths.mjs';
 
 const sourceRoot = repositoryRoot(import.meta.url);
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qslp-e2e-test-'));
-for (const relative of ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'skills-lock.json', 'package.json']) {
+for (const relative of ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'scripts/qslp', 'skills-lock.json', 'package.json']) {
   fs.cpSync(path.join(sourceRoot, relative), path.join(root, relative), { recursive: true, dereference: false });
 }
 process.once('exit', () => fs.rmSync(root, { recursive: true, force: true }));
