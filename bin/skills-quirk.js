@@ -113,6 +113,7 @@ Commands:
 
 Examples:
   node bin/skills-quirk.js list
+  node bin/skills-quirk.js check
   node bin/skills-quirk.js search "react testing"
   node bin/skills-quirk.js score skill-creator
   node bin/skills-quirk.js security implement
