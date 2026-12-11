@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { temporaryDirectory } from '../../../../tests/helpers/runtime-paths.mjs';
 import crypto from 'node:crypto';
 import { canonicalize, signCard, verifyCard, withoutSignature } from '../scripts/generate-agent-cards.mjs';
 
@@ -53,7 +54,7 @@ function track(root) {
 
 // Fake repo root with a copy of the checked-in corpus, for the byte-identity check.
 function corpusCopyRoot() {
-  const root = track(fs.mkdtempSync(path.join('/tmp', 'quirk-cards-copy-')));
+  const root = track(temporaryDirectory('quirk-cards-copy-'));
   const dest = path.join(root, '.agents', 'skills');
   fs.cpSync(REPO_SKILLS_DIR, dest, {
     recursive: true,
@@ -80,7 +81,7 @@ describe('generate-agent-cards.mjs signing', () => {
   let publicKey;
 
   before(() => {
-    const base = track(fs.mkdtempSync(path.join('/tmp', 'quirk-cards-sign-')));
+    const base = track(temporaryDirectory('quirk-cards-sign-'));
     fakeRepo = makeFakeRepo(path.join(base, 'repo'));
     keysDir = path.join(base, 'keys');
     fs.mkdirSync(keysDir, { recursive: true });

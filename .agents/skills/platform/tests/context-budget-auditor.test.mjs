@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { estimateTokens } from '../context-budget-auditor.mjs';
+import { temporaryDirectory } from '../../../../tests/helpers/runtime-paths.mjs';
 
 const SCRIPT = '.agents/skills/platform/context-budget-auditor.mjs';
 
@@ -15,7 +16,7 @@ function makeSkill(root, domain, name, description, tags) {
 }
 
 function fixtureRoot() {
-  const root = fs.mkdtempSync(path.join('/tmp', 'quirk-context-'));
+  const root = temporaryDirectory('quirk-context-');
   makeSkill(root, 'alpha', 'small-skill', 'x'.repeat(40), ['one']);
   makeSkill(root, 'alpha', 'large-skill', 'y'.repeat(400), ['alpha', 'beta']);
   makeSkill(root, 'beta', 'medium-skill', 'z'.repeat(200), ['beta']);
@@ -32,7 +33,7 @@ describe('context-budget-auditor.mjs', () => {
     assert.equal(estimateTokens(''), 0);
 
     const root = fixtureRoot();
-    const metrics = path.join(fs.mkdtempSync(path.join('/tmp', 'quirk-metrics-')), 'context-budget.json');
+    const metrics = path.join(temporaryDirectory('quirk-metrics-'), 'context-budget.json');
     const result = run(root, metrics, ['--no-write']);
     assert.equal(result.status, 0, result.stderr);
     const report = JSON.parse(result.stdout);
@@ -45,7 +46,7 @@ describe('context-budget-auditor.mjs', () => {
 
   test('top-N ordering is by descending L1 tokens', () => {
     const root = fixtureRoot();
-    const metrics = path.join(fs.mkdtempSync(path.join('/tmp', 'quirk-metrics-')), 'context-budget.json');
+    const metrics = path.join(temporaryDirectory('quirk-metrics-'), 'context-budget.json');
     const report = JSON.parse(run(root, metrics, ['--no-write', '--top', '2']).stdout);
     assert.deepEqual(report.topSkills.map((entry) => entry.skill), ['large-skill', 'medium-skill']);
     assert.equal(report.topSkills[0].tokens, 106);
@@ -58,7 +59,7 @@ describe('context-budget-auditor.mjs', () => {
   test('a long description is warned as an L1 truncation risk', () => {
     const root = fixtureRoot();
     makeSkill(root, 'beta', 'verbose-skill', 'v'.repeat(1200), ['verbose']);
-    const metrics = path.join(fs.mkdtempSync(path.join('/tmp', 'quirk-metrics-')), 'context-budget.json');
+    const metrics = path.join(temporaryDirectory('quirk-metrics-'), 'context-budget.json');
     const report = JSON.parse(run(root, metrics, ['--no-write']).stdout);
     const warned = report.warnings.map((warning) => warning.skill);
     assert.deepEqual(warned, ['verbose-skill']);
@@ -67,7 +68,7 @@ describe('context-budget-auditor.mjs', () => {
 
   test('--compare reports growth against the stored snapshot', () => {
     const root = fixtureRoot();
-    const metricsDir = fs.mkdtempSync(path.join('/tmp', 'quirk-metrics-'));
+    const metricsDir = temporaryDirectory('quirk-metrics-');
     const metrics = path.join(metricsDir, 'context-budget.json');
 
     const first = run(root, metrics);
@@ -85,7 +86,7 @@ describe('context-budget-auditor.mjs', () => {
 
   test('the snapshot file is persisted with date, per-domain and top skills', () => {
     const root = fixtureRoot();
-    const metrics = path.join(fs.mkdtempSync(path.join('/tmp', 'quirk-metrics-')), 'context-budget.json');
+    const metrics = path.join(temporaryDirectory('quirk-metrics-'), 'context-budget.json');
     run(root, metrics);
     assert.ok(fs.existsSync(metrics));
     const snapshot = JSON.parse(fs.readFileSync(metrics, 'utf8'));

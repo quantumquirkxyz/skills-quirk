@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { estimateTokens, derivePurpose } from '../memory-index.mjs';
+import { temporaryDirectory } from '../../../../tests/helpers/runtime-paths.mjs';
 
 const SCRIPT = '.agents/skills/platform/memory-index.mjs';
 
@@ -28,7 +29,7 @@ function makeTree(root) {
 }
 
 function freshTree() {
-  return makeTree(fs.mkdtempSync(path.join('/tmp', 'quirk-memory-')));
+  return makeTree(temporaryDirectory('quirk-memory-'));
 }
 
 function run(dir, args = []) {
@@ -147,7 +148,7 @@ describe('memory-index.mjs', () => {
   });
 
   test('check fails when the index itself is over the line budget', () => {
-    const dir = track(fs.mkdtempSync(path.join('/tmp', 'quirk-memory-')));
+    const dir = track(temporaryDirectory('quirk-memory-'));
     for (let i = 0; i < 210; i += 1) {
       fs.writeFileSync(path.join(dir, `note-${String(i).padStart(3, '0')}.md`), `Note ${i} with a short purpose line.\n`);
     }

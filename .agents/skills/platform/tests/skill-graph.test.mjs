@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { auditSkills } from '../skill-graph.mjs';
+import { temporaryDirectory } from '../../../../tests/helpers/runtime-paths.mjs';
 
 const SCRIPT = '.agents/skills/platform/skill-graph.mjs';
 
@@ -36,7 +37,7 @@ const FIXTURE_SKILLS = [
 ];
 
 function fixtureRoot() {
-  const root = fs.mkdtempSync(path.join('/tmp', 'quirk-skill-graph-'));
+  const root = temporaryDirectory('quirk-skill-graph-');
   for (const skill of FIXTURE_SKILLS) {
     const dir = path.join(root, '.agents', 'skills', skill.domain, skill.name);
     fs.mkdirSync(dir, { recursive: true });
@@ -177,7 +178,7 @@ describe('skill-graph.mjs', () => {
   test('compare mode reports top-1 agreement arithmetic', () => {
     const root = fixtureRoot();
     runJson(['build', '--root', root, '--json']);
-    const logFile = path.join(fs.mkdtempSync(path.join('/tmp', 'quirk-skill-graph-log-')), 'decisions.jsonl');
+    const logFile = path.join(temporaryDirectory('quirk-skill-graph-log-'), 'decisions.jsonl');
     const decisions = [
       { query: 'zeta-tool', selected: 'zeta-tool' },        // exact name -> hit
       { query: 'beta-lib', selected: 'zeta-tool' },          // exact name -> miss

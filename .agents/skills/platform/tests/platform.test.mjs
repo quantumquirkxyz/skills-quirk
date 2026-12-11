@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { temporaryDirectory } from '../../../../tests/helpers/runtime-paths.mjs';
 
 function run(args) {
   return spawnSync('node', args, { encoding: 'utf8' });
@@ -25,7 +26,7 @@ test('semantic audit passes without warnings or errors', () => {
 });
 
 test('sync bundle defaults to dry-run', () => {
-  const target = fs.mkdtempSync('/tmp/quirk-sync-test-');
+  const target = temporaryDirectory('quirk-sync-test-');
   const result = run(['.agents/skills/platform/sync-bundle.mjs', target]);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const payload = JSON.parse(result.stdout);

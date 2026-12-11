@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { temporaryDirectory } from '../../../../tests/helpers/runtime-paths.mjs';
 
 const SCRIPT = '.agents/skills/platform/cost-ledger.mjs';
 const COST_MODEL = '.agents/skills/platform/cost-model.json';
@@ -24,7 +25,7 @@ function trace({ skill, tier, inputTokens, outputTokens, durationMs, day }) {
 }
 
 function writeTraces(lines) {
-  const dir = fs.mkdtempSync(path.join('/tmp', 'quirk-traces-'));
+  const dir = temporaryDirectory('quirk-traces-');
   fs.writeFileSync(path.join(dir, '2026-10-01.jsonl'), `${lines.join('\n')}\n`);
   return dir;
 }
@@ -126,7 +127,7 @@ describe('cost-ledger.mjs', () => {
   });
 
   test('an empty traces directory reports zero traces without failing', () => {
-    const dir = fs.mkdtempSync(path.join('/tmp', 'quirk-traces-'));
+    const dir = temporaryDirectory('quirk-traces-');
     const result = run(dir, ['--json']);
     assert.equal(result.status, 0, result.stderr);
     const ledger = JSON.parse(result.stdout);
