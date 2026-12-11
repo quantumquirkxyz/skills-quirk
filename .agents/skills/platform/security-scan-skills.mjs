@@ -430,6 +430,16 @@ export function collectSkillFiles(rootDir, { deep = false } = {}) {
     for (const e of entries) {
       const abs = path.join(dir, e.name);
       const relPath = rel ? `${rel}/${e.name}` : e.name;
+      // Symlinked directories are intentionally ignored because the bundle
+      // contains compatibility aliases. A symlink with a scannable suffix is
+      // different: following it could read active instructions outside the
+      // requested scan root. Refuse it so callers fail closed.
+      if (e.isSymbolicLink()) {
+        if (SCANNED_EXTENSIONS.has(path.extname(e.name).toLowerCase())) {
+          throw new Error(`refusing to scan symlinked file: ${abs}`);
+        }
+        continue;
+      }
       if (e.isDirectory()) {
         if (SKIP_DIRS.has(e.name) || (!deep && DEEP_ONLY_DIRS.has(e.name))) continue;
         walk(abs, relPath);
@@ -446,6 +456,13 @@ export function collectSkillFiles(rootDir, { deep = false } = {}) {
 }
 
 export async function scanFile(absFile) {
+  const stat = await fsPromises.lstat(absFile).catch((error) => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (stat?.isSymbolicLink()) {
+    throw new Error(`refusing to scan symlinked file: ${absFile}`);
+  }
   let text;
   try { text = await fsPromises.readFile(absFile, 'utf8'); } catch { return []; }
   return scanText(text, absFile);
@@ -531,8 +548,12 @@ export async function main(argv = process.argv.slice(2)) {
 
   const root = path.resolve(process.cwd(), args.path ?? DEFAULT_PATH);
   let stat;
-  try { stat = await fsPromises.stat(root); } catch {
+  try { stat = await fsPromises.lstat(root); } catch {
     console.error(`security-scan-skills: path not found: ${root}`);
+    return 2;
+  }
+  if (stat.isSymbolicLink()) {
+    console.error(`security-scan-skills: refusing to scan symlinked root: ${root}`);
     return 2;
   }
   if (!stat.isDirectory()) {
