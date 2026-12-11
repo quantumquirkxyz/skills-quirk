@@ -3,7 +3,7 @@ name: qslp-autopilot
 description: "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts."
 category: routing
 maturity: stable
-version: 7
+version: 8
 license: MIT
 capabilities:
   - govern profile-scoped QSLP campaigns, including all-skills campaigns
