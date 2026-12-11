@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,rm,symlink} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,writeFile,rm,symlink} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {verifyMigrationEvidence,verifyMigrationEvidenceFiles} from '../scripts/skill-output-migration-evidence.mjs';
-import {fixtureExplicitlyCoversSkill} from '../scripts/generate-skill-output-migration-evidence.mjs';
+import {fixtureExplicitlyCoversSkill,serializeMigrationEvidence,writeMigrationEvidence} from '../scripts/generate-skill-output-migration-evidence.mjs';
 
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const inventory={skills:[{path:'.agents/skills/research/example/SKILL.md'}]};
@@ -87,4 +87,17 @@ test('a fixture explicitly covering one canonical skill cannot verify another',(
   const fixture=`const coveredSkills=['.agents/skills/research/example/SKILL.md'];`;
   assert.equal(fixtureExplicitlyCoversSkill(fixture,'.agents/skills/research/example/SKILL.md'),true);
   assert.equal(fixtureExplicitlyCoversSkill(fixture,'.agents/skills/research/other/SKILL.md'),false);
+});
+
+test('generator writes and re-reads evidence as valid UTF-8 JSON',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'quirk-evidence-writer-'));
+  try {
+    const path=join(root,'evidence.json');
+    const manifest={schemaVersion:'1.0',entries:[],scope:{tranches:[],verified:0}};
+    assert.match(serializeMigrationEvidence(manifest),/^\{\n/);
+    await writeMigrationEvidence(path,manifest);
+    assert.deepEqual(JSON.parse(await readFile(path,'utf8')),manifest);
+  } finally {
+    await rm(root,{recursive:true,force:true});
+  }
 });

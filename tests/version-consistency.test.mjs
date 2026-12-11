@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { createMarketplace, serializeJson, writeJsonAtomically } from '../scripts/sync-registry.mjs';
 
 const REPO_ROOT = process.cwd();
 
@@ -54,6 +56,60 @@ function readMarketplaceVersion() {
   const marketplace = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'));
   return marketplace.metadata?.version;
 }
+
+test('marketplace generation keeps diagnostic-looking descriptions inside valid JSON', () => {
+  const diagnosticText = 'Warning: truncated output was observed while inspecting a generated artifact.';
+  const marketplace = createMarketplace(
+    {
+      name: 'fixture-bundle',
+      author: 'fixture-owner',
+      repository: 'https://example.test/fixture-bundle',
+      description: 'Fixture bundle',
+      bundleVersion: '1.2.3',
+      license: 'MIT',
+      skillsDir: '.agents/skills',
+    },
+    {
+      testing: [{
+        name: 'fixture-skill',
+        description: diagnosticText,
+        category: 'testing',
+        version: '1.0.0',
+        maturity: 'stable',
+        risk: 'low',
+        trustTier: '1',
+        capabilities: ['testing'],
+        sideEffects: [],
+        path: '.agents/skills/testing/fixture-skill',
+      }],
+    },
+  );
+
+  const document = serializeJson(marketplace, 'Claude marketplace manifest');
+  const parsed = JSON.parse(document);
+  assert.equal(parsed.metadata.version, '1.2.3');
+  assert.equal(parsed.plugins[0].skills[0].description, diagnosticText);
+  assert.match(document, /^\{\n/);
+});
+
+test('atomic marketplace writes preserve the previous document when serialization fails', async () => {
+  const directory = await mkdtemp(path.join(REPO_ROOT, '.tmp-version-consistency-'));
+  const marketplacePath = path.join(directory, 'marketplace.json');
+  const previousDocument = '{"metadata":{"version":"1.0.0"}}\n';
+  await writeFile(marketplacePath, previousDocument, 'utf8');
+
+  const circular = {};
+  circular.self = circular;
+  try {
+    await assert.rejects(
+      writeJsonAtomically(marketplacePath, circular, 'Claude marketplace manifest'),
+      /Unable to serialize Claude marketplace manifest/,
+    );
+    assert.equal(await readFile(marketplacePath, 'utf8'), previousDocument);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
 
 // scripts/sync-registry.mjs falls back to the inner `version` field when
 // `bundleVersion` is absent (registry.bundleVersion || registry.version), so

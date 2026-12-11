@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import {createHash} from 'node:crypto';
-import {readFile, realpath, writeFile} from 'node:fs/promises';
+import {readFile, realpath, rename, unlink, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 import {inventorySkills} from './skill-output-inventory.mjs';
 import {verifyMigrationEvidenceFiles} from './skill-output-migration-evidence.mjs';
+import {readEvidenceManifest} from './check-skill-output-coverage.mjs';
 
 const tranches = [
   ['tests/skill-output-migration-ai-backend.test.mjs', ['ai', 'backend']],
@@ -27,6 +28,27 @@ const tranches = [
   ['tests/skill-output-migration-remaining-platform.test.mjs', ['platform']],
 ];
 const sha256 = value => createHash('sha256').update(value).digest('hex');
+
+export function serializeMigrationEvidence(manifest) {
+  const serialized = JSON.stringify(manifest, null, 2) + '\n';
+  // Validate the exact text that will be persisted, rather than only the
+  // in-memory object. This catches accidental prefixes and non-JSON output
+  // before an evidence artifact is made part of a release gate.
+  JSON.parse(serialized);
+  return serialized;
+}
+
+export async function writeMigrationEvidence(filePath, manifest) {
+  const temporaryPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  try {
+    await writeFile(temporaryPath, serializeMigrationEvidence(manifest), {encoding: 'utf8', flag: 'wx'});
+    await rename(temporaryPath, filePath);
+    await readEvidenceManifest(filePath);
+  } catch (error) {
+    await unlink(temporaryPath).catch(() => {});
+    throw error;
+  }
+}
 
 // A tranche is only trustworthy when the fixture itself declares the exact
 // canonical paths it exercises. Domain membership is deliberately not a
@@ -95,7 +117,7 @@ export async function generateMigrationEvidence({root = '.', output = 'tests/ski
   if (report.problems.length || report.missing.length !== inventory.total - entries.length) {
     throw new Error(`Generated evidence failed integrity validation: ${report.problems.join('; ')}`);
   }
-  await writeFile(resolve(root, output), JSON.stringify(manifest, null, 2) + '\n');
+  await writeMigrationEvidence(resolve(root, output), manifest);
   return {manifest, verified: report.verified, remaining: report.missing};
 }
 
