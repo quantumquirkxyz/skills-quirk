@@ -44,3 +44,9 @@ Instructions for coding agents working in this repository. This file complements
 - Canonical skills, prompts, and this file are written in English.
 - Keep generated artifacts in sync with `.agents/skills/`; never hand-edit them.
 - Do not commit unless explicitly asked.
+
+## Quality model
+
+- Treat every skill as a three-layer interface: discovery metadata, bounded procedure, and verifiable evidence. See `docs/reference/skill-quality-contract.md`.
+- Run `npm run quality:audit` when adding or materially changing a skill. This audit complements, and does not replace, semantic validation, security scanning, behavioral fixtures, or the full local gate.
+- Prefer concise rationale and observable evidence. Do not instruct agents to reveal hidden chain-of-thought; request summaries, decisions, and verifiable evidence instead.
