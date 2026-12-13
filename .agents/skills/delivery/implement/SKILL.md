@@ -186,7 +186,16 @@ Set `nextConsumer` to the next workflow skill (`publish-open-pr`, `tdd`, or a na
 - Persist a common snapshot and checkpoint before and after every slice, including scope, branch, fixed point, command evidence, and validation results.
 - After a crash or unknown command result, reconcile git state and artifact identity before retrying; never duplicate commits or pushes.
 - Use compensation only for effects owned by this operation. Internal lifecycle states may be `planned`, `running`, or `needs-approval`; the persisted `ImplementArtifact.status` must use only the six schema values: `completed`, `failed`, `skipped`, `partial`, `blocked`, or `outcome-unknown`.
-\n+## Evidence
+## Invocation
+
+- Use when: The user requests implementation, debugging, review, testing, or delivery of a repository change.
+- Do not use when: The request is purely conceptual or lacks an authorized repository scope.
+- First action: Inspect instructions, scope, acceptance criteria, and current state before changing files.
+- Delegation: Split by disjoint write scope; require changed paths and evidence from every worker.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the implement result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the implement workflow so a later agent can verify the result without relying on an unstated inference.
+ 
