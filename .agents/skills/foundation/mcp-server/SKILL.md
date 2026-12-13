@@ -69,6 +69,14 @@ approvalFor: ["write-files", "network-egress", "mutable-tool"]
 
 # MCP Server
 
+## Invocation
+
+- Use when: The task concerns agent context, memory, composition, observability, schemas, or portable foundations.
+- Do not use when: The task is a domain implementation better handled by a specialist category.
+- First action: Declare context sources, budget, authority, lifecycle state, and artifact contract.
+- Delegation: Delegate independent design or verification only with typed handoffs and bounded context.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Why
 
 The Model Context Protocol (MCP) enables agent interoperability by providing a standardized contract between AI agents and external capabilities. Without a shared protocol, each agent runtime would require custom adapters for every tool, resource, and prompt source. MCP eliminates this fragmentation by defining a single discovery and invocation surface that any compliant agent can consume. This means quirk Skills can be exposed once and consumed by Claude Code, Kilo, or any future MCP-compatible runtime without rewriting skill logic.
@@ -199,3 +207,4 @@ Canonical states are `discovered`, `authenticated`, `authorized`, `running`, `su
 Before emitting the artifact, run `scripts/validate-schema.mjs` against the generated JSON to ensure the artifact conforms to the declared schema. If validation fails, fix the artifact generation logic rather than suppressing errors.
 Then run the fixture suite and a verify-before-publish check that recomputes `generatedContentDigest` from canonical bytes. A digest mismatch, redaction failure, unapproved capability, containment failure, or fixture failure blocks publication. This skill follows the Model Context Protocol specification and integrates with the quirk Skills bundle without modifying source files.
 
+ 
