@@ -113,7 +113,16 @@ Design content management systems — content models, editorial workflows, publi
 - Specify preview as an isolated read model with draft-aware caching, authorization, noindex/no-store policy, environment parity, and explicit stale-preview behavior.
 - Threat-model API and authoring boundaries: tenant isolation, authorization, webhook signing/replay, untrusted rich text/media, SSRF, secrets, and cache poisoning. Hand off permission decisions to `cms-access-control`, editorial governance to `cms-content-strategy`, and locale behavior to `localization`.
 @include .agents/skills/platform/contract-base.xml
-\n+## Evidence
+## Invocation
+
+- Use when: The request materially matches this cms skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the cms-architecture result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the cms-architecture workflow so a later agent can verify the result without relying on an unstated inference.
+ 
