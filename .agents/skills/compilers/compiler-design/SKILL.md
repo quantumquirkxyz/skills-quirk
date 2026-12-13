@@ -93,3 +93,7 @@ Use this skill when designing or changing a compiler, interpreter, transpiler, p
 - Treat untrusted source and plugins as sandboxed inputs with resource limits, cancellation, filesystem/network isolation, and explicit capability grants.
 - Boundary: this skill owns stage architecture and invariants; `compilers` owns implementation integration; `compiler-testing` owns fixtures and oracle execution.
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the compiler-design result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the compiler-design workflow so a later agent can verify the result without relying on an unstated inference.
