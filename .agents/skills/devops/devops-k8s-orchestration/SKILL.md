@@ -132,7 +132,16 @@ Manifests (YAML) + architecture diagram + monitoring rules + deployment runbook 
 - Define changed-risk coverage for manifests, CRDs, admission policies, network rules, and data migrations; high-risk changes require staging validation and named approval.
 - Canary promotion must verify readiness, SLO/error/latency/saturation metrics, and rollback execution against the prior image digest. Timeouts or flaky probes pause promotion.
 - Record cluster drift, policy decisions, image digests, approvals, and rollback evidence; never treat an out-of-band mutation as reconciled without review.
-\n+## Evidence
+## Invocation
+
+- Use when: The request materially matches this devops skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the devops-k8s-orchestration result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the devops-k8s-orchestration workflow so a later agent can verify the result without relying on an unstated inference.
+ 
