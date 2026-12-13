@@ -191,3 +191,7 @@ Some valid findings are not this PR's job: a real defect that belongs to another
 - saga checkpoints, operationId, approvals, budgets, fixed-point fence, and reconciliation evidence are returned
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the review-fix-loop result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the review-fix-loop workflow so a later agent can verify the result without relying on an unstated inference.
