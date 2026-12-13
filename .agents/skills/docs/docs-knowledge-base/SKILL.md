@@ -93,3 +93,7 @@ Use this skill when building or maintaining a repository knowledge base, glossar
 - Redact credentials, personal data, and private URLs from snapshots and examples; preserve only evidence needed to maintain the knowledge base.
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the docs-knowledge-base result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the docs-knowledge-base workflow so a later agent can verify the result without relying on an unstated inference.
