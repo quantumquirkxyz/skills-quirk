@@ -114,3 +114,7 @@ Use this skill when choosing, designing, or reviewing a data structure for a spe
 ## Validation Record
 
 Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`), manifest, fixture declarations, bounds/tolerances, proof obligations, accessibility/privacy/licensing checks, and unresolved assumptions.
+\n+## Evidence
+
+- Confirm that the cs-data-structures result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the cs-data-structures workflow so a later agent can verify the result without relying on an unstated inference.
