@@ -104,3 +104,7 @@ Caching changes latency and consistency boundaries. Making those trade-offs expl
 - SLOs and evidence: state latency, error, throughput, and cost SLOs; capture a pre-change baseline of metrics, trace, schema digest, load assumptions, and post-change evidence.
 - Provenance: record source requirements, assumptions, versions, fixture IDs, evidence timestamps, and residual unknowns; do not claim runtime behavior from design-only evidence.
 - Completion gate: cover normal, timeout, crash/restart, duplicate, overload, dead-letter, authorization, PII, and dependency-outage cases with rollback or forward-fix ownership.
+\n+## Evidence
+
+- Confirm that the backend-caching result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the backend-caching workflow so a later agent can verify the result without relying on an unstated inference.
