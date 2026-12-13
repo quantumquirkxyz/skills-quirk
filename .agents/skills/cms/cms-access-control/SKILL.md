@@ -92,7 +92,16 @@ Use this skill when designing or reviewing CMS roles, permissions, approval gate
 - Record immutable audit evidence for grants, denials, impersonation, break-glass, workflow transitions, exports, and destructive actions, with actor, target, reason, correlation ID, and outcome.
 - Test deny-by-default, tenant isolation, segregation of duties, replayed approvals, stale sessions, CSRF/SSRF, upload/content injection, and rollback. Hand off schema/lifecycle design to `cms-architecture` and editorial policy to `cms-content-strategy`.
 @include .agents/skills/platform/contract-base.xml
-\n+## Evidence
+## Invocation
+
+- Use when: The request materially matches this cms skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the cms-access-control result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the cms-access-control workflow so a later agent can verify the result without relying on an unstated inference.
+ 
