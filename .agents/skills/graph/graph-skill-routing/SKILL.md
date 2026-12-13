@@ -67,6 +67,14 @@ approvalRequired: false
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task requires graph modeling, routing, dependency analysis, or graph-based coordination.
+- Do not use when: A simple linear workflow has no graph state, edge, or traversal concern.
+- First action: Define nodes, edge semantics, termination, cycle policy, and evaluation objective.
+- Delegation: Assign disjoint graph perspectives and merge only after invariant checks.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Normative Rules
 
 - Never return a skill in isolation: `orderedSkills` must include the root and its complete declared prerequisite closure within `depthLimit`.
@@ -250,3 +258,4 @@ A skill is emitted only when its declared prerequisites are present in `prerequi
 
 ---
 @include .agents/skills/platform/contract-base.xml
+ 
