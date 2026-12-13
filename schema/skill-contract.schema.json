@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantumquirkxyz.github.io/skills-quirk/schema/skill-contract.schema.json",
+  "title": "Quirk normalized skill contract",
+  "description": "Vendor-neutral normalized contract derived from canonical skill frontmatter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "id", "version", "category", "workflow_profile", "spectral_band", "risk_level", "inputs", "outputs", "preconditions", "refusal_conditions", "allowed_tools", "side_effect_scope", "provenance", "fixtures"],
+  "properties": {
+    "contractVersion": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)+$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "category": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "workflow_profile": { "type": "string", "minLength": 1 },
+    "spectral_band": { "type": "string", "enum": ["spectral:fast", "spectral:standard", "spectral:strict"] },
+    "risk_level": { "type": "string", "enum": ["low", "medium", "high", "critical", "extreme", "editorial"] },
+    "inputs": { "type": "array" },
+    "outputs": { "type": ["array", "object", "string"] },
+    "preconditions": { "type": "array", "items": { "type": "string" } },
+    "refusal_conditions": { "type": "array", "items": { "type": "string" } },
+    "allowed_tools": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "side_effect_scope": { "type": "string", "enum": ["none", "local-read", "local-write", "external-gated"] },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "sourcePath", "contentHash"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "sourcePath": { "type": "string", "minLength": 1 },
+        "contentHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+      }
+    },
+    "fixtures": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  }
+}
