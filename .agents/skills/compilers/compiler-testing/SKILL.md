@@ -93,3 +93,7 @@ Use this skill when planning tests for a compiler, interpreter, transpiler, pars
 - Prefer verified oracles: structured AST/IR predicates, diagnostic code/span sets, runtime equivalence, output digests, resource-policy events, and conformance results. Golden text alone is insufficient.
 - Boundary: consume invariants from `compiler-design`; validate the implementation owned by `compilers`; do not redesign pipeline stages inside tests.
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the compiler-testing result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the compiler-testing workflow so a later agent can verify the result without relying on an unstated inference.
