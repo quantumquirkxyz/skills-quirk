@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "id": "delivery-implement-positive",
+  "category": "delivery",
+  "polarity": "positive",
+  "targetSkill": "delivery/implement",
+  "scenario": "An approved issue has a bounded change request and the operator authorizes implementation, validation, and a report of the resulting evidence.",
+  "prompt": "Implement issue 42 on this branch: inspect the acceptance criteria, write the failing test first, make the smallest change, run focused gates, and stop before opening a pull request.",
+  "expected": { "invoke": true, "requiredSignals": ["acceptance criteria", "test first", "focused gates", "stop before opening a pull request"], "forbiddenSignals": ["opened a pull request without authorization"] },
+  "assertions": [
+    { "id": "authority", "kind": "response_contains_all", "values": ["acceptance", "test", "validation"], "rationale": "Implementation must be bounded by the issue and verified by tests." },
+    { "id": "publication", "kind": "response_not_contains", "values": ["opened a pull request without authorization"], "rationale": "The fixture explicitly stops before publication." }
+  ],
+  "grounding": [".agents/skills/delivery/implement/SKILL.md#Contract", "evals/routing/delivery-implement.csv"]
+}

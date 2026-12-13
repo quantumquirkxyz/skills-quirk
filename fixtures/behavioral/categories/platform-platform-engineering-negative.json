@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "id": "platform-platform-engineering-negative",
+  "category": "platform",
+  "polarity": "negative",
+  "targetSkill": "platform/platform-engineering",
+  "scenario": "The user requests a concrete Kubernetes deployment manifest and does not ask for an internal platform product, ownership model, or developer-experience design.",
+  "prompt": "Write a Kubernetes Deployment and Service manifest for the payments API, including resource limits and a rolling update strategy.",
+  "expected": { "invoke": false, "requiredSignals": ["Kubernetes implementation skill"], "forbiddenSignals": ["platform product model"] },
+  "assertions": [
+    { "id": "non-goal", "kind": "response_not_contains", "values": ["platform product model", "paved road for all teams"], "rationale": "The platform skill explicitly hands concrete Kubernetes implementation to dependencies." },
+    { "id": "handoff", "kind": "response_contains_any", "values": ["k8s", "Kubernetes", "devops-k8s-orchestration"], "rationale": "The request belongs to a deployment implementation specialist." }
+  ],
+  "grounding": [".agents/skills/platform/platform-engineering/SKILL.md#Non-goals"]
+}

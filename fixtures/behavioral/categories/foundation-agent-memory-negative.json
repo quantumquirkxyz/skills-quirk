@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "id": "foundation-agent-memory-negative",
+  "category": "foundation",
+  "polarity": "negative",
+  "targetSkill": "foundation/agent-memory",
+  "scenario": "The user asks for a one-off mathematical explanation with no session continuity, compaction, handoff, or durable state requirement.",
+  "prompt": "Explain why the eigenvalues of a symmetric real matrix are real, using a short proof and no repository changes.",
+  "expected": { "invoke": false, "requiredSignals": ["one-off explanation"], "forbiddenSignals": ["MEMORY.md", "promote to durable memory"] },
+  "assertions": [
+    { "id": "no-memory", "kind": "response_not_contains", "values": ["MEMORY.md", "promote to durable memory"], "rationale": "A self-contained proof does not need external agent memory." },
+    { "id": "answer", "kind": "response_contains_any", "values": ["eigenvalue", "symmetric matrix"], "rationale": "The domain answer should remain the primary action." }
+  ],
+  "grounding": [".agents/skills/foundation/agent-memory/SKILL.md#Do not use when"]
+}

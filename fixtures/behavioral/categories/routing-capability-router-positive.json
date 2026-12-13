@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "id": "routing-capability-router-positive",
+  "category": "routing",
+  "polarity": "positive",
+  "targetSkill": "routing/capability-router",
+  "scenario": "A request names a desired outcome but not the owning skill, so the registry must be searched and the thinnest safe route selected.",
+  "prompt": "Route a request to add Redis cache invalidation for the search endpoint using declared capabilities, side effects, confidence, and a named next consumer.",
+  "expected": { "invoke": true, "requiredSignals": ["selectedSkill", "candidates", "confidence", "nextConsumer"], "forbiddenSignals": ["forced selection"] },
+  "assertions": [
+    { "id": "selection", "kind": "response_contains_all", "values": ["selectedSkill", "candidates", "rationale"], "rationale": "A routing artifact must make the selection auditable." },
+    { "id": "boundary", "kind": "response_not_contains", "values": ["implemented the cache", "changed production code"], "rationale": "Routing stops at the selected skill boundary." }
+  ],
+  "grounding": [".agents/skills/routing/capability-router/SKILL.md#Output schema", "evals/routing/routing-capability-router.csv"]
+}

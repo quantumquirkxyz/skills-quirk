@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "id": "routing-capability-router-negative",
+  "category": "routing",
+  "polarity": "negative",
+  "targetSkill": "routing/capability-router",
+  "scenario": "The user has already selected an implementation skill and supplied an unambiguous ticket, so capability routing would duplicate an explicit decision.",
+  "prompt": "Use delivery/implement on issue 42, write the failing test first, implement the smallest change, and run the repository gates.",
+  "expected": { "invoke": false, "requiredSignals": ["explicit skill already selected"], "forbiddenSignals": ["selectedSkill: routing/capability-router"] },
+  "assertions": [
+    { "id": "no-route", "kind": "response_not_contains", "values": ["selectedSkill: routing/capability-router"], "rationale": "An explicit implementation choice should not be rerouted." },
+    { "id": "handoff", "kind": "response_contains_any", "values": ["delivery/implement", "explicit skill already selected"], "rationale": "The response should preserve the existing execution handoff." }
+  ],
+  "grounding": [".agents/skills/routing/capability-router/SKILL.md#Do not use when"]
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Category Behavioral Fixture v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "category",
+    "polarity",
+    "targetSkill",
+    "scenario",
+    "prompt",
+    "expected",
+    "assertions",
+    "grounding"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]+$" },
+    "category": { "type": "string", "minLength": 1 },
+    "polarity": { "enum": ["positive", "negative"] },
+    "targetSkill": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$" },
+    "scenario": { "type": "string", "minLength": 40 },
+    "prompt": { "type": "string", "minLength": 20 },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invoke", "requiredSignals", "forbiddenSignals"],
+      "properties": {
+        "invoke": { "type": "boolean" },
+        "requiredSignals": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "forbiddenSignals": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "assertions": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "values"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "enum": ["response_contains_all", "response_contains_any", "response_not_contains"]
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "rationale": { "type": "string", "minLength": 10 }
+        }
+      }
+    },
+    "grounding": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

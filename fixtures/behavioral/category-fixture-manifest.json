@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "category-behavioral-fixture-manifest",
+  "fixtureRoot": "fixtures/behavioral/categories",
+  "categories": [
+    {
+      "category": "routing",
+      "priority": "P0",
+      "targetSkills": ["routing/capability-router"],
+      "positive": ["routing-capability-router-positive.json"],
+      "negative": ["routing-capability-router-negative.json"],
+      "coverage": ["selection-boundary", "no-confident-match", "next-consumer"]
+    },
+    {
+      "category": "skill-dev",
+      "priority": "P0",
+      "targetSkills": ["skill-dev/skill-audit"],
+      "positive": ["skill-dev-skill-audit-positive.json"],
+      "negative": ["skill-dev-skill-audit-negative.json"],
+      "coverage": ["evidence-first-audit", "contract-drift", "scope-boundary"]
+    },
+    {
+      "category": "foundation",
+      "priority": "P0",
+      "targetSkills": ["foundation/agent-memory"],
+      "positive": ["foundation-agent-memory-positive.json"],
+      "negative": ["foundation-agent-memory-negative.json"],
+      "coverage": ["provenance", "fresh-context", "artifact-boundary"]
+    },
+    {
+      "category": "platform",
+      "priority": "P0",
+      "targetSkills": ["platform/platform-engineering"],
+      "positive": ["platform-platform-engineering-positive.json"],
+      "negative": ["platform-platform-engineering-negative.json"],
+      "coverage": ["platform-product-boundary", "ownership", "metrics"]
+    },
+    {
+      "category": "delivery",
+      "priority": "P1",
+      "targetSkills": ["delivery/implement"],
+      "positive": ["delivery-implement-positive.json"],
+      "negative": ["delivery-implement-negative.json"],
+      "coverage": ["implementation-authority", "validation", "handoff"]
+    }
+  ]
+}

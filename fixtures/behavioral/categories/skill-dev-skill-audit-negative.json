@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "id": "skill-dev-skill-audit-negative",
+  "category": "skill-dev",
+  "polarity": "negative",
+  "targetSkill": "skill-dev/skill-audit",
+  "scenario": "The user requests implementation of a product feature and provides no indication that the skill bundle, contracts, projections, or lockfile should be inspected.",
+  "prompt": "Implement the customer search endpoint with pagination and tests; do not modify the skill system or its documentation.",
+  "expected": { "invoke": false, "requiredSignals": ["domain implementation"], "forbiddenSignals": ["run the platform validator"] },
+  "assertions": [
+    { "id": "scope", "kind": "response_not_contains", "values": ["run the platform validator", "audit-semantics"], "rationale": "A product implementation request is outside the skill audit boundary." },
+    { "id": "specialist", "kind": "response_contains_any", "values": ["backend", "implementation", "delivery/implement"], "rationale": "The request should move to a domain implementation workflow." }
+  ],
+  "grounding": [".agents/skills/skill-dev/skill-audit/SKILL.md#Do not use when"]
+}

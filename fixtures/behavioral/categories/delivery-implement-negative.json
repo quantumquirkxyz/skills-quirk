@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "id": "delivery-implement-negative",
+  "category": "delivery",
+  "polarity": "negative",
+  "targetSkill": "delivery/implement",
+  "scenario": "The user asks only for a read-only review and explicitly forbids source edits, so an implementation skill would exceed the requested authority.",
+  "prompt": "Review this repository for logical defects and explain each finding with evidence; do not edit files, commit, or implement fixes.",
+  "expected": { "invoke": false, "requiredSignals": ["read-only review"], "forbiddenSignals": ["modified files", "implemented fixes"] },
+  "assertions": [
+    { "id": "read-only", "kind": "response_not_contains", "values": ["modified files", "implemented fixes"], "rationale": "A read-only audit must not invoke mutation authority." },
+    { "id": "review", "kind": "response_contains_any", "values": ["code-review", "read-only", "findings"], "rationale": "The request belongs to review rather than implementation." }
+  ],
+  "grounding": [".agents/skills/delivery/implement/SKILL.md#Do not use when"]
+}

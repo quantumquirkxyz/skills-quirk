@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "id": "skill-dev-skill-audit-positive",
+  "category": "skill-dev",
+  "polarity": "positive",
+  "targetSkill": "skill-dev/skill-audit",
+  "scenario": "A skills bundle has changed and needs evidence from structural validation, semantic auditing, generated-view parity, and lockfile inspection before publication.",
+  "prompt": "Audit this skills bundle before publication: run the platform validator and semantic auditor, inspect canonical skills, symlinks, lockfile drift, and rank findings with evidence.",
+  "expected": { "invoke": true, "requiredSignals": ["validate-skills", "audit-semantics", "lockfile", "prioritized findings"], "forbiddenSignals": ["audit around blocker"] },
+  "assertions": [
+    { "id": "evidence", "kind": "response_contains_all", "values": ["validate-skills", "audit-semantics", "lockfile"], "rationale": "The audit must combine structural and semantic evidence." },
+    { "id": "artifact", "kind": "response_contains_any", "values": ["SkillAuditArtifact", "audit report"], "rationale": "The skill produces a durable prioritized audit artifact." }
+  ],
+  "grounding": [".agents/skills/skill-dev/skill-audit/SKILL.md#Steps", "evals/behavioral/skill-audit.json"]
+}

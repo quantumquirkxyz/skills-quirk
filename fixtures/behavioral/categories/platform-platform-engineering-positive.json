@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "id": "platform-platform-engineering-positive",
+  "category": "platform",
+  "polarity": "positive",
+  "targetSkill": "platform/platform-engineering",
+  "scenario": "An internal platform proposal must define team journeys, paved roads, ownership, tenancy guardrails, service APIs, adoption measures, and cost evidence.",
+  "prompt": "Design an internal developer platform for three teams: define paved roads, API contracts, tenant isolation, ownership, exception handling, adoption metrics, and evidence gaps.",
+  "expected": { "invoke": true, "requiredSignals": ["paved roads", "ownership", "tenancy", "adoption metrics"], "forbiddenSignals": ["infrastructure utilization alone proves savings"] },
+  "assertions": [
+    { "id": "product", "kind": "response_contains_all", "values": ["consumer", "guardrail", "owner", "evidence"], "rationale": "Platform capabilities need an explicit product and ownership model." },
+    { "id": "cost", "kind": "response_not_contains", "values": ["infrastructure utilization alone proves savings"], "rationale": "Cost claims must compare against a baseline and state evidence gaps." }
+  ],
+  "grounding": [".agents/skills/platform/platform-engineering/SKILL.md#Contract", ".agents/skills/platform/platform-engineering/SKILL.md#Workflow"]
+}

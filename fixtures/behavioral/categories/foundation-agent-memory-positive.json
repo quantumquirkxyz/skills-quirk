@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "id": "foundation-agent-memory-positive",
+  "category": "foundation",
+  "polarity": "positive",
+  "targetSkill": "foundation/agent-memory",
+  "scenario": "A long-running task is about to compact context and needs durable facts, current-thread notes, provenance, and stale-entry reconciliation.",
+  "prompt": "Prepare memory for a context compaction: separate durable facts from the working thread, preserve provenance, mark stale entries, and emit a validated MemoryState artifact.",
+  "expected": { "invoke": true, "requiredSignals": ["provenance", "stale", "MemoryState", "nextConsumer"], "forbiddenSignals": ["invented fact"] },
+  "assertions": [
+    { "id": "memory", "kind": "response_contains_all", "values": ["nowEntries", "memoryEntries", "staleEntries"], "rationale": "Durable and transient memory must remain distinguishable." },
+    { "id": "provenance", "kind": "response_not_contains", "values": ["invented fact"], "rationale": "Memory promotion must not silently create unsupported facts." }
+  ],
+  "grounding": [".agents/skills/foundation/agent-memory/SKILL.md#Output schema", ".agents/skills/foundation/agent-memory/SKILL.md#Untrusted Input Handling"]
+}
