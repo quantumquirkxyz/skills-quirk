@@ -271,3 +271,7 @@ Global completion checks:
 
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the execution-policy result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the execution-policy workflow so a later agent can verify the result without relying on an unstated inference.
