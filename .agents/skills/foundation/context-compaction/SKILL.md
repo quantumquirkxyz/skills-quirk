@@ -97,6 +97,14 @@ approvalFor: []
 stopCondition: "Durable artifacts preserved by reference; dropped items re-derivable or recorded in riskRemaining; the next window opens with the summary and budget; completion criteria checked."
 ---
 
+## Invocation
+
+- Use when: The task concerns agent context, memory, composition, observability, schemas, or portable foundations.
+- Do not use when: The task is a domain implementation better handled by a specialist category.
+- First action: Declare context sources, budget, authority, lifecycle state, and artifact contract.
+- Delegation: Delegate independent design or verification only with typed handoffs and bounded context.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Critical Rules
 
 - Accept only the typed `ContextCompactionInput`; preserve separate fields for execution facts, resumable state, artifact references, and the continuation cursor.
@@ -183,3 +191,4 @@ Long sessions degrade: attention thins, tool results go stale, and the window fi
 
 ---
 @include .agents/skills/platform/contract-base.xml
+ 
