@@ -96,7 +96,16 @@ Use this skill when drafting, editing, or restructuring documentation for develo
 - Redact secrets and personal data from examples, logs, screenshots, and generated docs; document intentionally omitted evidence.
 ---
 @include .agents/skills/platform/contract-base.xml
-\n+## Evidence
+## Invocation
+
+- Use when: The request materially matches this docs skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the docs-technical-writing result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the docs-technical-writing workflow so a later agent can verify the result without relying on an unstated inference.
+ 
