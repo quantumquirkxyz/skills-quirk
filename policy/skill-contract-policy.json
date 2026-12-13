@@ -1,0 +1,20 @@
+{
+  "$schema": "../schema/skill-contract.schema.json",
+  "version": 1,
+  "canonicalSource": ".agents/skills",
+  "generatedViews": [".claude/skills", "skills-lock.json", "CATALOG.md", "llms.txt", "registry.yaml", ".claude-plugin/marketplace.json"],
+  "spectralBands": {
+    "spectral:fast": { "mutatesSharedState": false, "requiresApproval": false, "description": "Read-only or isolated exploration." },
+    "spectral:standard": { "mutatesSharedState": true, "requiresApproval": false, "description": "Bounded engineering with deterministic verification." },
+    "spectral:strict": { "mutatesSharedState": true, "requiresApproval": true, "description": "High-risk or multi-repository mutation with checkpoints and rollback evidence." }
+  },
+  "sideEffectScopes": ["none", "local-read", "local-write", "external-gated"],
+  "legacyNormalization": { "enabled": true, "defaultSpectralBand": "spectral:standard", "defaultRefusalConditions": [], "strictFlagRequired": true },
+  "riskRules": {
+    "highRiskLevels": ["high", "critical", "extreme"],
+    "refusalConditionsRequired": true,
+    "approvalRequired": true,
+    "externalSideEffectScope": "external-gated"
+  },
+  "generatedArtifactPolicy": { "manualEdits": "deny", "regenerateWith": ["scripts/sync-registry.mjs", "scripts/sync-lockfile.mjs"] }
+}
