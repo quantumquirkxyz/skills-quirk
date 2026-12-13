@@ -102,7 +102,11 @@ function listTestFiles(dir) {
 }
 
 function testArgs(dir) {
-  return ['--test', ...listTestFiles(dir)];
+  // Some integration fixtures intentionally open local servers or child
+  // processes. Force the Node test runner to terminate after the test graph
+  // reaches a terminal result so those handles cannot stall the repository
+  // gate indefinitely.
+  return ['--test', '--test-force-exit', ...listTestFiles(dir)];
 }
 
 const checks = [
