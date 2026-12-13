@@ -1,6 +1,8 @@
 # Quality debt inventory
 
-Source: refreshed 2026-12-08 with `.agents/skills/platform/quality-scorer.mjs`'s exported `scoreSkill` function across all canonical `SKILL.md` files under `.agents/skills/` (symlink aliases excluded). This is a current scorer snapshot; the 2026-10 research pack remains historical context only.
+Source: refreshed 2026-12-13 with `.agents/skills/platform/quality-scorer.mjs` and `scripts/skill-quality-audit.mjs` across canonical `SKILL.md` files (symlink aliases excluded). The quality scorer and the contract audit measure different properties; neither replaces the semantic validator or behavioral evidence.
+
+The repository currently distinguishes **288 canonical skills** from generated aliases and platform infrastructure. Distribution projections intentionally expose **273 bundle skills**; this difference must not be interpreted as data loss. Every historical count in this document or related reports should include its date, commit, scope, and metric definition.
 
 The current baseline covers **288 canonical skills**:
 
