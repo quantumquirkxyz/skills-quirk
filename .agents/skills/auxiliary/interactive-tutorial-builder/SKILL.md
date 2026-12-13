@@ -223,3 +223,7 @@ Emit `InteractiveTutorialBuilderArtifact` as both:
   - `constraints`: ["Do not invent skills not in availableSkills", "Do not teach sec-security-audit; only route to it"]
 
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the interactive-tutorial-builder result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the interactive-tutorial-builder workflow so a later agent can verify the result without relying on an unstated inference.
