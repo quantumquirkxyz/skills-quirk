@@ -85,3 +85,7 @@ The artifact must include decision-rights rows, approval gates, an exception pro
 
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the engineering-governance result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the engineering-governance workflow so a later agent can verify the result without relying on an unstated inference.
