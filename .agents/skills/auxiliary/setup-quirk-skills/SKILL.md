@@ -193,3 +193,7 @@ Tell the user the setup is complete and which engineering skills will now read f
 - setup manifest records provider, permissions, operationId, idempotency result, generated projections, and rollback evidence
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the setup-quirk-skills result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the setup-quirk-skills workflow so a later agent can verify the result without relying on an unstated inference.
