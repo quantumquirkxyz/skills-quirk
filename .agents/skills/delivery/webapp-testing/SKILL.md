@@ -161,3 +161,7 @@ Use this skill when the project needs guidance on how to test a frontend or full
 - `testing-library`: DOM and component testing utilities that encourage testing through user-visible behavior.
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the webapp-testing result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the webapp-testing workflow so a later agent can verify the result without relying on an unstated inference.
