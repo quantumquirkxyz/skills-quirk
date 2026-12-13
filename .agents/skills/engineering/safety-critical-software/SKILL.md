@@ -39,6 +39,14 @@ approvalFor: ["accepting residual risk", "waiving independent verification", "de
 
 MCP exposure: This trustTier 4 skill is not exposed over MCP.
 
+## Invocation
+
+- Use when: The request materially matches this engineering skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Boundary And Non-Claims
 
 This skill produces decision-support and assurance-planning evidence. It does not certify, approve, validate, qualify, or declare compliance with DO-178C, IEC 62304, ISO 26262, IEC 61508, EN 50128, or any regulator, notified body, assessor, customer, or safety authority. Standards are profiles that shape questions and evidence; the applicable contract, authority, edition, domain guidance, and project plan remain authoritative.
@@ -88,3 +96,4 @@ The artifact must retain the common envelope fields and include profile/edition,
 
 ---
 @include .agents/skills/platform/contract-base.xml
+ 
