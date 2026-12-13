@@ -92,3 +92,7 @@ Use this skill when designing or reviewing interface behavior for keyboard acces
 - Provide a browser/AT matrix with expected semantics and a criterion-level evidence row (criterion, scenario, expected/observed, capture or transcript, environment, unresolved risk).
 - Use native semantics before ARIA and state the hand-off boundary: this skill decides interaction and semantics; `accessibility` owns product conformance scope; `accessibility-testing` owns execution and regression evidence.
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the accessibility-design result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the accessibility-design workflow so a later agent can verify the result without relying on an unstated inference.
