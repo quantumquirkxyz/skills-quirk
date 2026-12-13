@@ -266,3 +266,7 @@ Explicit branch-state rule: the branch must not be left half-resolved. `validati
 - Persist a common snapshot and checkpoints before resolution, after each file group, and after validation; include exact command evidence.
 - On crash or unknown git result, reconcile index, worktree, branch, and fixed point before retrying. Never repeat an uncertain merge or commit blindly.
 - Terminal statuses are `planned`, `completed`, `blocked`, `needs-approval`, `outcome-unknown`, `validation-failed`, and `rolled-back`; rollback restores only operation-owned changes.
+\n+## Evidence
+
+- Confirm that the resolving-merge-conflicts result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the resolving-merge-conflicts workflow so a later agent can verify the result without relying on an unstated inference.
