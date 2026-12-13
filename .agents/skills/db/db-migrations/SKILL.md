@@ -95,3 +95,7 @@ Use this skill when changing a database schema, moving data, adding constraints,
 - Reliability: include timeout, duplicate, crash/restart, replay, lock/contention, replica lag, and dependency outage fixtures; specify reconciliation evidence and when rollback is unsafe.
 - SLOs and evidence: state migration latency, error rate, throughput, and cost SLOs; capture a baseline with schema digest, row/cardinality samples, query plans, lock/replication metrics, and backup/restore evidence.
 - Provenance and completion: record engine/version, migration IDs, fixture IDs, evidence timestamps, assumptions, and residual unknowns; validate positive and negative cases before completion.
+\n+## Evidence
+
+- Confirm that the db-migrations result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the db-migrations workflow so a later agent can verify the result without relying on an unstated inference.
