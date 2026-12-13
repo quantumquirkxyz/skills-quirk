@@ -161,7 +161,16 @@ Use this skill when the project needs guidance on how to test a frontend or full
 - `testing-library`: DOM and component testing utilities that encourage testing through user-visible behavior.
 ---
 @include .agents/skills/platform/contract-base.xml
-\n+## Evidence
+## Invocation
+
+- Use when: The user requests implementation, debugging, review, testing, or delivery of a repository change.
+- Do not use when: The request is purely conceptual or lacks an authorized repository scope.
+- First action: Inspect instructions, scope, acceptance criteria, and current state before changing files.
+- Delegation: Split by disjoint write scope; require changed paths and evidence from every worker.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the webapp-testing result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the webapp-testing workflow so a later agent can verify the result without relying on an unstated inference.
+ 
