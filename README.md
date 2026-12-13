@@ -447,6 +447,19 @@ npm run category:audit:check
 
 The check scans all canonical categories, including platform infrastructure, and fails if any skill is missing its invocation contract. This is a structural gate; behavioral routing and category-specific fixtures remain separate release gates.
 
+### Behavioral, permission, I/O, and routing gates
+
+The next layer is executable and fail-closed:
+
+```bash
+npm run evals:category:check
+npm run permissions:check
+npm run io:check
+npm run evals:routing:check
+```
+
+Category fixtures provide positive and negative activation cases. Permission contracts project legacy manifests into explicit `allowedTools`, `deniedTools`, side-effect, and approval boundaries. The I/O index maps every distributable skill to input and output schemas, using a clearly marked generic schema only where domain refinement is not yet available. Routing reports now include precision, recall, negative rejection, and adjacent capture at category level.
+
 After syncing, run the following verification commands from the target repository root to confirm bundle integrity. These checks distinguish **source-repository** (canonical) authority from **target-repository** (installed) state:
 
 | Verification | Command | Authority | What it checks |
