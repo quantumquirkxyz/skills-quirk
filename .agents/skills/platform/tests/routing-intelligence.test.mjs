@@ -16,6 +16,7 @@ import {
 import { adjacentSkills, variantOf } from '../scripts/generate-hard-negatives.mjs';
 import { routingMetrics, confusionMatrix, readFixtures } from '../evals/evaluate-routing.mjs';
 import { collectSkills } from '../skill-graph.mjs';
+import { categoryMetrics } from '../../../../evals/routing-metrics.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLATFORM_DIR = path.resolve(HERE, '..');
@@ -250,12 +251,33 @@ describe('routingMetrics and confusionMatrix', () => {
     assert.equal(metrics.falsePositiveRate, 0);
     assert.equal(metrics.rows, 5);
   });
+
+  test('categoryMetrics aggregates precision, recall, rejection, and adjacent capture deterministically', () => {
+    const metrics = categoryMetrics(rows);
+    assert.deepEqual(metrics, [{
+      category: 'delivery',
+      rows: 5,
+      evaluated: 5,
+      positiveRows: 2,
+      negativeRows: 3,
+      truePositives: 1,
+      falsePositives: 1,
+      negativeRejections: 2,
+      adjacentCaptures: 1,
+      noAnswer: 1,
+      precision: 0.5,
+      recall: 0.5,
+      negativeRejectionRate: 0.6667,
+      adjacentCaptureRate: 0.3333,
+    }]);
+  });
 });
 
 describe('evaluate-routing.mjs exports', () => {
   test('routingMetrics is the same pure function the CLI scores with', async () => {
     const module = await import('../evals/evaluate-routing.mjs');
     assert.equal(module.routingMetrics, routingMetrics);
+    assert.equal(module.categoryMetrics, categoryMetrics);
     assert.equal(typeof module.bm25Scores, 'function');
     assert.equal(typeof module.topN, 'function');
     assert.equal(typeof module.confusionMatrix, 'function');

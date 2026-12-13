@@ -18,10 +18,14 @@
  *     "query_ref": "evals/routing/skill-audit.csv#4"   // <csv>#<1-based data row>
  *   }
  * `query_ref` is the join key back to the fixture, so a recording can never drift from it.
+ * Record mode also emits deterministic per-category aggregates (category is
+ * the top-level skill domain): precision, recall, negative rejection, and
+ * adjacent capture.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { categoryMetrics } from './routing-metrics.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..');
@@ -488,12 +492,28 @@ async function scoreRecording(records, rowIndex) {
     noSkillAnswers: stats.noSkillAnswers,
   }));
 
-  return { summary, matrix, unknownSelected, warnings, errors, counted };
+  const categoryRows = [];
+  for (const record of records) {
+    const value = record.value ?? {};
+    const ref = resolveRef(value.query_ref);
+    if (!ref) continue;
+    const entry = rowIndex.get(`${ref.abs}#${ref.row}`);
+    if (!entry) continue;
+    const selected = normalizeSkill(value.skill_selected);
+    categoryRows.push({
+      skill: entry.fixture.skill,
+      shouldTrigger: entry.row.shouldTrigger,
+      selected,
+      mentioned: skillMentions(entry.row.prompt),
+    });
+  }
+
+  return { summary, categories: categoryMetrics(categoryRows), matrix, unknownSelected, warnings, errors, counted };
 }
 
 function round(value) { return Math.round(value * 1000) / 1000; }
 
-function printReport({ fixtures, summary, matrix, unknownSelected, warnings, errors, source }) {
+function printReport({ fixtures, summary, categories = [], matrix, unknownSelected, warnings, errors, source }) {
   const covered = new Set(summary.map((row) => row.skill));
   const expectedRows = fixtures.reduce((sum, f) => sum + f.rows.length, 0);
   const recordedRows = summary.reduce((sum, row) => sum + row.recorded, 0);
@@ -514,6 +534,23 @@ function printReport({ fixtures, summary, matrix, unknownSelected, warnings, err
       String(row.missOther).padStart(10),
       String(row.noSkillAnswers).padStart(9),
       String(row.falsePositives).padStart(5),
+    ].join('  '));
+  }
+
+  console.log('');
+  console.log('per-category (deterministic aggregate; category is the skill domain)');
+  console.log('category                  precision  recall  negativeRejection  adjacentCapture  tp  fp  positives  negatives');
+  for (const row of categories) {
+    console.log([
+      row.category.padEnd(24),
+      fmtRate(row.precision).padStart(9),
+      fmtRate(row.recall).padStart(8),
+      fmtRate(row.negativeRejectionRate).padStart(18),
+      fmtRate(row.adjacentCaptureRate).padStart(16),
+      String(row.truePositives).padStart(4),
+      String(row.falsePositives).padStart(4),
+      String(row.positiveRows).padStart(9),
+      String(row.negativeRows).padStart(9),
     ].join('  '));
   }
 

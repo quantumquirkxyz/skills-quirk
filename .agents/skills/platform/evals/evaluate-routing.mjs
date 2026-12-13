@@ -26,6 +26,8 @@
 //                         under test is absent from the top 3
 //   adjacentCaptureRate   of should_trigger=false rows, those whose top-1 is a
 //                         different, adjacent, bundle skill
+//   perCategory           the same precision/recall/rejection/capture block
+//                         grouped by the top-level skill domain
 //   coverage              rows scored / rows read across every fixture file
 //
 // Usage:
@@ -42,6 +44,7 @@ import { fileURLToPath } from 'node:url';
 import { buildSkillIndex, enrichSkills, searchIndex } from '../scripts/build-skill-index.mjs';
 import { collectSkills, buildGraph } from '../skill-graph.mjs';
 import { adjacentSkills, fixtureSkillIds } from '../scripts/generate-hard-negatives.mjs';
+import { categoryMetrics } from '../../../../evals/routing-metrics.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLATFORM_ROOT = path.resolve(here, '..');
@@ -55,6 +58,7 @@ export const DEFAULT_MIN_TOP1 = 0.6;
 export const DEFAULT_MAX_FP = 0.25;
 
 export { bm25Scores, topN } from '../scripts/build-skill-index.mjs';
+export { categoryMetrics } from '../../../../evals/routing-metrics.mjs';
 
 /* --------------------------------------------------------------- csv reader */
 
@@ -259,6 +263,15 @@ function renderMarkdown(report) {
   }
   lines.push('');
 
+  lines.push('## Per category');
+  lines.push('');
+  lines.push('| category | precision | recall | negativeRejectionRate | adjacentCaptureRate | TP | FP | positives | negatives |');
+  lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  for (const entry of report.perCategory) {
+    lines.push(`| ${entry.category} | ${fmt(entry.precision)} | ${fmt(entry.recall)} | ${fmt(entry.negativeRejectionRate)} | ${fmt(entry.adjacentCaptureRate)} | ${entry.truePositives} | ${entry.falsePositives} | ${entry.positiveRows} | ${entry.negativeRows} |`);
+  }
+  lines.push('');
+
   if (report.confusions.length > 0) {
     lines.push('## Top confusions');
     lines.push('');
@@ -406,6 +419,7 @@ async function main(argv) {
   for (const [skill, rows] of [...bySkill.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
     perSkill.push({ skill, metrics: routingMetrics(rows) });
   }
+  const perCategory = categoryMetrics(scored);
 
   const matrix = confusionMatrix(scored);
   const confusions = [];
@@ -463,6 +477,7 @@ async function main(argv) {
     thresholds: { minTop1, maxFp },
     global,
     perSkill,
+    perCategory,
     confusions,
     regressions,
     misses,
@@ -479,6 +494,7 @@ async function main(argv) {
     thresholds: report.thresholds,
     global,
     perSkill,
+    perCategory,
     regressions,
     status,
   };

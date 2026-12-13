@@ -1,0 +1,13 @@
+should_trigger,category,prompt
+true,explicit,evaluate this classifier against ground truth and report accuracy recall and subgroup gaps
+true,explicit,run an LLM evaluation with robustness fairness explainability and drift checks
+true,explicit,compare model predictions with labels and recommend deploy revise or reject
+true,implicit,design a model evaluation report with precision recall calibration and error analysis
+true,implicit,measure regression quality with MAE RMSE R2 and failure mode notes
+true,implicit,analyze subgroup performance and document demographic parity and equalized odds
+true,contextual,the model is ready for review but the audit needs held out metrics and drift evidence
+true,contextual,our validation set changed after training so evaluate the candidate before promotion
+false,negative-control,ai-prompt-engineering: improve the wording of the evaluation prompt only
+false,negative-control,structured-output: define the JSON envelope for a report without scoring a model
+false,negative-control,ai-ml-pipeline: deploy the approved model to production without evaluation
+false,negative-control,llm-fine-tuning: choose training data and tune adapters for this model

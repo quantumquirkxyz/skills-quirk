@@ -1,0 +1,13 @@
+should_trigger,category,prompt
+true,explicit,profile the dataset for missing values duplicates outliers and invalid domain values
+true,explicit,define data quality dimensions checks thresholds owners and remediation evidence
+true,explicit,build a quality gate that blocks records failing completeness and validity rules
+true,implicit,compare source and target distributions and report drift in the ingestion pipeline
+true,implicit,create deterministic data quality assertions with severity and exception handling
+true,implicit,investigate why the warehouse has referential integrity and freshness failures
+true,contextual,the nightly load is green but consumers report stale and inconsistent records
+true,contextual,prepare a data quality scorecard for the next pipeline release review
+false,negative-control,data-contracts: define producer and consumer field ownership without profiling data
+false,negative-control,data-lineage: map upstream and downstream dependencies for this table
+false,negative-control,data-lineage: publish the dataset despite unresolved critical quality failures
+false,negative-control,data-etl-pipeline: choose batch and streaming transformations for ingestion

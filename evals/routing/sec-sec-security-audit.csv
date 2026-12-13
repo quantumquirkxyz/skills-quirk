@@ -1,0 +1,13 @@
+should_trigger,category,prompt
+true,explicit,audit this service for authentication authorization secrets and dependency vulnerabilities
+true,explicit,perform a security audit and return prioritized findings with evidence and remediation
+true,explicit,review the threat surface and verify controls against the declared security baseline
+true,implicit,inspect access logs configuration and code for exploitable security weaknesses
+true,implicit,assess the release candidate for security omissions before approval
+true,implicit,produce an audit trail for findings owners severities and verification status
+true,contextual,the incident review found suspicious access so audit the affected service end to end
+true,contextual,security approval is pending and the control evidence must be checked first
+false,negative-control,sec-threat-modeling: enumerate assets trust boundaries and attack paths for a new design
+false,negative-control,cloud-security: design cloud guardrails and identity policies for the account
+false,negative-control,sec-threat-modeling: waive the critical findings and approve deployment without evidence
+false,negative-control,secret-management-security: rotate vault credentials and define secret lifecycle rules

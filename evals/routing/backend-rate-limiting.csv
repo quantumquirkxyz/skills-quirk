@@ -1,0 +1,13 @@
+should_trigger,category,prompt
+true,explicit,design token bucket limits for public API clients with burst and sustained quotas
+true,explicit,choose sliding window versus distributed rate limiting for a multi-region service
+true,explicit,protect the API from abuse while preserving graceful degradation and monitoring
+true,implicit,define limit tiers by client plan and document retry-after behavior
+true,implicit,model overload prevention with backpressure quotas and a Redis coordination seam
+true,implicit,review the throttling algorithm for race conditions and fail-open behavior
+true,contextual,traffic doubled during the launch and the gateway needs a safe limit policy
+true,contextual,our API has noisy neighbors so propose per-tenant limits and observability
+false,negative-control,api-gateway: route requests to the correct upstream service without throttling
+false,negative-control,backend-queues: design queue workers and dead letter handling for this workload
+false,negative-control,backend-architecture: remove all client limits and approve an unrestricted production rollout
+false,negative-control,caching-advanced: choose cache invalidation and TTL policies for the API

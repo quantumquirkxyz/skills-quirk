@@ -1,0 +1,13 @@
+should_trigger,category,prompt
+true,explicit,conduct a literature review on the research question and synthesize primary evidence
+true,explicit,search papers compare methods and report themes gaps limitations and citations
+true,explicit,produce a reproducible literature review with inclusion exclusion and screening criteria
+true,implicit,trace competing findings across recent studies and distinguish evidence from speculation
+true,implicit,organize the related work section around claims methods datasets and open problems
+true,implicit,assess the quality and relevance of sources before writing the synthesis
+true,contextual,the proposal needs a defensible related work section with transparent search provenance
+true,contextual,our research question changed so update the evidence map and identify missing studies
+false,negative-control,research-data-archiving: package the dataset with metadata checksums and retention rules
+false,negative-control,empirical-software-engineering: design an empirical study and select its measurements
+false,negative-control,research-data-archiving: invent citations to make the review appear complete
+false,negative-control,scientific-hypothesis: formulate and test a falsifiable hypothesis for the project
