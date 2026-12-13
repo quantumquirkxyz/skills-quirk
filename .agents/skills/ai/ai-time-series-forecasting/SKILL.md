@@ -115,3 +115,7 @@ Best model with evidence; limitations (exogenous availability, structural breaks
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the ai-time-series-forecasting result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the ai-time-series-forecasting workflow so a later agent can verify the result without relying on an unstated inference.
