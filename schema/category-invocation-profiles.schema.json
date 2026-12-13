@@ -5,7 +5,9 @@
   "properties": {
     "version": {"type": "integer", "const": 1},
     "default": {"$ref": "#/$defs/profile"},
-    "categories": {"type": "object", "additionalProperties": {"$ref": "#/$defs/profile"}}
+    "categories": {"type": "object", "additionalProperties": {"$ref": "#/$defs/profile"}},
+    "workflowProfiles": {"type": "object", "additionalProperties": {"$ref": "#/$defs/workflow"}},
+    "spectralBands": {"type": "object", "required": ["spectral:fast", "spectral:standard", "spectral:strict"], "additionalProperties": {"$ref": "#/$defs/spectral"}}
   },
   "$defs": {
     "profile": {
@@ -16,7 +18,31 @@
         "useWhen": {"type": "string", "minLength": 20},
         "doNotUseWhen": {"type": "string", "minLength": 20},
         "firstAction": {"type": "string", "minLength": 20},
-        "delegation": {"type": "string", "minLength": 20}
+        "delegation": {"type": "string", "minLength": 20},
+        "workflowProfile": {"type": "string", "minLength": 1},
+        "defaultSpectralBand": {"enum": ["spectral:fast", "spectral:standard", "spectral:strict"]}
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "required": ["category", "steps", "defaultBand"],
+      "additionalProperties": false,
+      "properties": {
+        "category": {"type": "string", "minLength": 1},
+        "steps": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "defaultBand": {"enum": ["spectral:fast", "spectral:standard", "spectral:strict"]},
+        "requiresApproval": {"type": "boolean"}
+      }
+    },
+    "spectral": {
+      "type": "object",
+      "required": ["description", "mutatesSharedState", "requiresApproval"],
+      "additionalProperties": false,
+      "properties": {
+        "description": {"type": "string", "minLength": 20},
+        "mutatesSharedState": {"type": "boolean"},
+        "requiresApproval": {"type": "boolean"},
+        "controls": {"type": "array", "items": {"type": "string"}}
       }
     }
   }

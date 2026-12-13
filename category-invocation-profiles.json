@@ -7,6 +7,18 @@
     "firstAction": "State the matched objective, inspect the declared inputs, and report missing context before acting.",
     "delegation": "Delegate only bounded independent work with an explicit output, scope, and verification contract."
   },
+  "spectralBands": {
+    "spectral:fast": {"description": "Rapid exploration in read-only or isolated fixture scope.", "mutatesSharedState": false, "requiresApproval": false, "controls": ["isolated-sandbox", "no-shared-lockfile-mutation"]},
+    "spectral:standard": {"description": "Standard engineering with specification, fixtures, review, and deterministic synchronization.", "mutatesSharedState": true, "requiresApproval": false, "controls": ["bounded-write", "fixture-verification", "projection-sync"]},
+    "spectral:strict": {"description": "High-risk, security, infrastructure, or multi-repository work with explicit checkpoints.", "mutatesSharedState": true, "requiresApproval": true, "controls": ["preflight", "approval-checkpoint", "dry-run-diff", "stale-detection", "rollback-manifest", "provenance-audit"]}
+  },
+  "workflowProfiles": {
+    "software-eng": {"category": "software-eng", "defaultBand": "spectral:standard", "steps": ["engineering-preflight", "to-spec", "to-tickets", "implement", "review-pr", "ship-subissue"]},
+    "skill-lab": {"category": "skill-lab", "defaultBand": "spectral:standard", "steps": ["skill-preflight", "scaffold-or-mutate", "evaluate-fixtures", "quality-score", "security-scan", "sync-projections", "check-all"]},
+    "docs-context": {"category": "docs-context", "defaultBand": "spectral:standard", "steps": ["source-verification", "update-context-or-adr", "cross-reference-check", "publish"]},
+    "ops-sec-mcp": {"category": "ops-sec-mcp", "defaultBand": "spectral:strict", "requiresApproval": true, "steps": ["read-only-inspection", "dry-run", "checkpoint", "bounded-write", "security-scan", "telemetry-verification"]},
+    "repo-adoption": {"category": "repo-adoption", "defaultBand": "spectral:strict", "requiresApproval": true, "steps": ["profile-target", "collision-analysis", "selective-pack-sync", "context-merge", "target-validation"]}
+  },
   "categories": {
     "routing": {"useWhen": "The user needs intent clarification, route selection, triage, or a governed handoff.", "doNotUseWhen": "The user has already selected a concrete execution skill and the request is unambiguous.", "firstAction": "Return the selected route, confidence, alternatives, and the next required handoff.", "delegation": "Use subagents only for independent route checks; the router remains read-only."},
     "delivery": {"useWhen": "The user requests implementation, debugging, review, testing, or delivery of a repository change.", "doNotUseWhen": "The request is purely conceptual or lacks an authorized repository scope.", "firstAction": "Inspect instructions, scope, acceptance criteria, and current state before changing files.", "delegation": "Split by disjoint write scope; require each worker to return changed paths and evidence."},
