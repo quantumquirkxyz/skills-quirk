@@ -207,6 +207,42 @@ mcpExposure:
   requireExplicitAllowListFromTrustTier: 4
   notes: Class names refer to the tiers section above, not to individual servers.
 
+# Host-neutral per-skill permission boundary. This is intentionally separate
+# from frontmatter so older skills can be projected into an explicit contract
+# without rewriting their canonical SKILL.md files.
+permissionBoundary:
+  version: 1
+  defaultAllowedTools: [Read, Grep, Glob]
+  defaultSideEffects: []
+  approvalRequiredForTools: [Bash, PowerShell, docker, github, "mcp__*"]
+  approvalRequiredForSideEffects:
+    - write-code
+    - write-files
+    - write-docs
+    - commit-git
+    - push-branch
+    - create-pull-request
+    - merge-pull-request
+    - continue-merge-or-rebase
+    - issue-mutation
+    - create-issue
+    - create-issues
+    - close-issue
+    - create-project
+    - create-project-fields
+    - link-repositories
+    - post-pr-comment
+    - post-comment
+    - update-project
+    - update-lockfile
+    - create-symlink
+    - provision-infrastructure
+    - inject-ephemeral-secrets
+    - terminate-processes
+  requireApprovalCoverage: true
+  unknownTools: deny
+  notes: A derived contract preserves legacy manifests while making the effective allow-list and approval boundary explicit.
+
 rules:
   - id: canonical-skills-disallow-dynamic-context-and-hooks
     statement: Canonical SKILL.md files may not use dynamic-context execution, hooks, or settings that run before the model sees the skill.
