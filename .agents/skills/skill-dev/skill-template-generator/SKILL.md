@@ -30,6 +30,14 @@ approvalRequired: true
 approvalFor: ["write-files"]
 ---
 
+## Invocation
+
+- Use when: The task creates, audits, evaluates, optimizes, or composes skills and projections.
+- Do not use when: The user wants a domain task performed rather than the skill system changed.
+- First action: Inspect canonical source, registry, fixtures, lockfile, and generated views before editing.
+- Delegation: Use separate author, evaluator, security, and projection checks with disjoint ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: skill name, domain, description, and optional capability list.
@@ -83,3 +91,4 @@ Emit `SkillTemplateGeneratorArtifact` as both:
 - Include provenance/signature placeholders, generated-view integrity checks, routing anti-gaming constraints, learner-safety guidance, and least-agency defaults.
 - Emit adversarial, mutation, property, flaky, refusal, rollback, and cleanup fixture hooks; generated output must be deterministic and replayable.
 - Require approval before writing canonical files or projections; stop on placeholder leakage, injection, authority ambiguity, or integrity mismatch.
+ 

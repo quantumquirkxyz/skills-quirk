@@ -28,6 +28,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task creates, audits, evaluates, optimizes, or composes skills and projections.
+- Do not use when: The user wants a domain task performed rather than the skill system changed.
+- First action: Inspect canonical source, registry, fixtures, lockfile, and generated views before editing.
+- Delegation: Use separate author, evaluator, security, and projection checks with disjoint ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: learning goal, preferred skill type, available time
@@ -269,3 +277,4 @@ This tutorial connects to the broader quirk learning ecosystem:
 - Learner safety is mandatory: use sanitized fixtures, least agency, read-only defaults, explicit approvals, reversible mutations, and no credential/network assumptions.
 - Include adversarial prompt/tool-injection, mutation/property, flaky/replay, provenance/signature, generated-view integrity, and routing anti-gaming exercises with observable rubrics.
 - Stop on unsafe instructions, secret exposure, unexplained side effects, missing provenance, or an evaluator that rewards bypassing the stated contract.
+ 

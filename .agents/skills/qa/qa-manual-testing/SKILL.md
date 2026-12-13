@@ -29,6 +29,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The request materially matches this qa skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: feature or bug scope, environment, build/version, target users, and known risk areas.
@@ -94,3 +102,4 @@ Use this skill when manually testing a feature, reproducing a user-visible issue
 - Maintain an evidence ledger linking each finding to step IDs, screenshots/log digests, severity rationale, and whether root cause is observed or inferred. Check accessibility and privacy redaction on captured evidence.
 ---
 @include .agents/skills/platform/contract-base.xml
+ 

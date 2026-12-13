@@ -98,6 +98,14 @@ Convert the shortlist into small experiments with owner, target user, method, ti
 
 Created from the skill-creator workflow using the requested brainstorming use case, repository contract, and product skill conventions. The design is intentionally artifact-first and does not require external research.
 
+## Invocation
+
+- Use when: The request materially matches this product skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Evidence and Safety
 - Maintain an evidence ledger for observations, claims, ideas, metrics, and sources with owner, provenance, license, freshness, confidence, uncertainty, and corroboration; disclose synthetic media and simulated research.
 - Check privacy, inclusive/localized communication, accessibility, contrast/color, and claim substantiation before recommendations. Minimize PII and document purpose, consent, retention, access, and deletion.
@@ -109,3 +117,4 @@ Created from the skill-creator workflow using the requested brainstorming use ca
 
 
 Output schema: `schemas/software-engineering/brainstorming-artifact.schema.json`; legacy artifact aliases are accepted by adapters.
+ 

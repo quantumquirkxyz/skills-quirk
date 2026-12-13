@@ -28,6 +28,14 @@ approvalRequired: "true"
 approvalFor: ["write-files", "archive-data", "release"]
 ---
 
+## Invocation
+
+- Use when: The task requires a physical model, simulation, experiment analysis, or dimensional reasoning.
+- Do not use when: The task has no physical system, measurable quantity, or model assumption.
+- First action: Specify system boundaries, variables, units, governing laws, and approximations.
+- Delegation: Separate modeling, numerical checking, and uncertainty analysis.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: experiment setup, measurements, calibration data.
@@ -168,3 +176,4 @@ Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`),
 - `uncertainty-propagation` — known-solution: two repeated measurements (10.12, 10.18) with Type B calibration component `u_B = 0.05`; expected combined `u_c ≈ 0.053`, expanded `U = 2 · u_c ≈ 0.106`, reported as `10.15 ± 0.11`.
 - `calibration-traceability` — counterexample: a measurement whose calibration certificate is expired or lacks the standard-source chain must be flagged and excluded from the FAIR entry.
 - `audit-trail-immutability` — counterexample: an edited or deleted notebook entry without an addendum or signed commit must be rejected as non-immutable.
+ 

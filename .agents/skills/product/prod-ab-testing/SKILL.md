@@ -38,6 +38,14 @@ approvalRequired: "true"
 approvalFor: ["write-files", "expose-experiment"]
 ---
 
+## Invocation
+
+- Use when: The request materially matches this product skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: feature change, user segment, metric of interest.
@@ -137,3 +145,4 @@ Compute:
 @include .agents/skills/platform/contract-base.xml
 
 Output schema: `schemas/software-engineering/experiment-artifact.schema.json`; legacy artifact aliases are accepted by adapters.
+ 

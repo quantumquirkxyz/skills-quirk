@@ -57,6 +57,14 @@ approvalRequired: true
 approvalFor: ["create-project", "create-project-fields", "link-repositories"]
 ---
 
+## Invocation
+
+- Use when: The user needs requirements, specifications, tickets, planning, or project coordination.
+- Do not use when: The request is an isolated code edit with an already clear contract.
+- First action: Normalize objective, stakeholders, constraints, assumptions, and acceptance criteria.
+- Delegation: Delegate discovery and independent risk analysis while retaining decision ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Normative Rules
 
 - Confirm owner, title, fixed point, and exact scope before mutation; reject repositories, fields, views, or items outside scope.
@@ -207,3 +215,4 @@ Completion: verification matches the agreement on every axis, and the URL is rep
 @include .agents/skills/platform/contract-base.xml
 
 Output schema: `schemas/software-engineering/make-project-artifact.schema.json`. Legacy artifact aliases remain accepted by adapters.
+ 

@@ -41,6 +41,14 @@ clauses:
 reloadPolicy: on-trigger
 ---
 
+## Invocation
+
+- Use when: The task creates, audits, evaluates, optimizes, or composes skills and projections.
+- Do not use when: The user wants a domain task performed rather than the skill system changed.
+- First action: Inspect canonical source, registry, fixtures, lockfile, and generated views before editing.
+- Delegation: Use separate author, evaluator, security, and projection checks with disjoint ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: the local Skills bundle, lockfile, symlink tree, and platform schemas.
@@ -97,3 +105,4 @@ Use this skill to verify the repository-local Skills platform.
 - Audit declared versus observed authority, side effects, provenance/signatures, generated-view integrity, and routing anti-gaming; separate findings from evidence and hypotheses.
 - Include adversarial prompt/tool-injection, mutation/property, flaky/replay, refusal/non-action, and cleanup fixtures. Redact secrets and PII.
 - Least agency is default; approval is required for repairs or generated writes. Block on critical findings, missing authority, signature mismatch, or unexplained mutation.
+ 

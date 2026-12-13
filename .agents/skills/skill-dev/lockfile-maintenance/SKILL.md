@@ -30,6 +30,14 @@ approvalFor:
   - write-files
 ---
 
+## Invocation
+
+- Use when: The task creates, audits, evaluates, optimizes, or composes skills and projections.
+- Do not use when: The user wants a domain task performed rather than the skill system changed.
+- First action: Inspect canonical source, registry, fixtures, lockfile, and generated views before editing.
+- Delegation: Use separate author, evaluator, security, and projection checks with disjoint ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: skill invocation with the user's request and available context.
@@ -103,3 +111,4 @@ The dry run reports added, updated, and removed lock entries without changing fi
 - Compare semantic content and provenance (source digest, signer/attestation, generated-view integrity), not formatting alone; preserve an auditable diff.
 - Use adversarial, mutation, property, and flaky/replay fixtures for tampered paths, symlinks, duplicate entries, nondeterministic ordering, and partial writes.
 - Least agency: default read-only; require explicit approval for lockfile writes and never regenerate unrelated projections. Stop on authority, signature, or integrity mismatch.
+ 

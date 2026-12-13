@@ -28,6 +28,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task requires a physical model, simulation, experiment analysis, or dimensional reasoning.
+- Do not use when: The task has no physical system, measurable quantity, or model assumption.
+- First action: Specify system boundaries, variables, units, governing laws, and approximations.
+- Delegation: Separate modeling, numerical checking, and uncertainty analysis.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: skill invocation with the user's request and available context.
@@ -163,3 +171,4 @@ Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`),
 - `rabi-oscillation` — known-solution: closed two-level driven system; `sesolve` (not `mesolve`); expect population oscillation `P_e(t) = sin²(Ω t / 2)` on resonance, tolerance 1e-4.
 - `lindblad-decay` — known-solution: open qubit amplitude damping with collapse operator `C = sqrt(γ) σ⁻`; `mesolve`; excited-state population decays `P_e(t) = exp(-γ t)`, trace of ρ stays 1 within 1e-8, tolerance 1e-4.
 - `dmrg-convergence` — known-solution: spin-1/2 Heisenberg chain; sweep bond dimension χ; require truncation error ≤ 1e-8; report converged ground-state energy per site and the χ at convergence.
+ 

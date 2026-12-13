@@ -68,6 +68,14 @@ clauses:
 reloadPolicy: always
 ---
 
+## Invocation
+
+- Use when: The user needs intent clarification, route selection, triage, or a governed handoff.
+- Do not use when: The user has already selected a concrete execution skill and the request is unambiguous.
+- First action: Return the selected route, confidence, alternatives, and the next required handoff.
+- Delegation: Use subagents only for independent route checks; remain read-only.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - **Input:** a request involving specs, tickets, spec/ticket audits, projects, PR metadata, or review-fix comments.
@@ -149,3 +157,4 @@ Governance preflight prevents tracker drift by forcing every work-item request t
 
 ---
 @include .agents/skills/platform/contract-base.xml
+ 

@@ -35,6 +35,14 @@ approvalRequired: false
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The user needs intent clarification, route selection, triage, or a governed handoff.
+- Do not use when: The user has already selected a concrete execution skill and the request is unambiguous.
+- First action: Return the selected route, confidence, alternatives, and the next required handoff.
+- Delegation: Use subagents only for independent route checks; remain read-only.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Vocabulary
 
 Use the repository's authoritative vocabulary when discussing context pack work; do not import terms from unrelated repositories.
@@ -159,3 +167,4 @@ The pack is returned as structured output; no local artifact file is written unl
 
 ---
 @include .agents/skills/platform/contract-base.xml
+ 

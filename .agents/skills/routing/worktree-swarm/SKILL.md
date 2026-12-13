@@ -54,6 +54,21 @@ approvalFor: [create-git-worktrees, create-git-branches, launch-local-agents]
 reloadPolicy: on-trigger
 ---
 
+## Invocation
+
+Run the script from the primary checkout:
+
+```bash
+node .agents/skills/routing/worktree-swarm/scripts/prepare-worktrees.mjs \
+  --base main \
+  https://github.com/owner/repo/issues/123 \
+  https://github.com/owner/repo/issues/124
+```
+
+If the base branch or any issue URL is missing, ask for the missing information once and stop. The script itself is non-interactive and returns `ok: false` rather than guessing a base branch.
+
+The script validates the checkout, `origin`, URL ownership, issue state and metadata, base ref, duplicate issues, existing branches, and existing worktree paths before creating anything. A closed, external, malformed, pull-request, duplicate, or conflicting issue rejects the complete batch and reports every rejected item.
+
 ## Normative Rules
 
 - Validate `baseRevision`, `scope`, and issue ownership before any mutation; reject scope creep and ambiguous branch/path targets.
@@ -74,21 +89,6 @@ reloadPolicy: on-trigger
 - **Recovery:** persist a common snapshot containing `operationId`, `baseRevision`, scope, intended resources, checkpoints, and command evidence; resume from the first unconfirmed effect after crash.
 - **Boundary:** this skill prepares and delegates work. It does not implement issues itself and does not perform publication or merge operations.
 - **Evolution boundary:** use `parallel-issue-fleet` instead when the input is a `TicketArtifact` DAG or the run needs VM slots, bootstrap policies, concurrency limits, checkpoints, timeouts, secret injection, convergence, or owned-resource cleanup. This skill remains the one-shot local backend and compatibility route.
-
-## Invocation
-
-Run the script from the primary checkout:
-
-```bash
-node .agents/skills/routing/worktree-swarm/scripts/prepare-worktrees.mjs \
-  --base main \
-  https://github.com/owner/repo/issues/123 \
-  https://github.com/owner/repo/issues/124
-```
-
-If the base branch or any issue URL is missing, ask for the missing information once and stop. The script itself is non-interactive and returns `ok: false` rather than guessing a base branch.
-
-The script validates the checkout, `origin`, URL ownership, issue state and metadata, base ref, duplicate issues, existing branches, and existing worktree paths before creating anything. A closed, external, malformed, pull-request, duplicate, or conflicting issue rejects the complete batch and reports every rejected item.
 
 ## Agent workflow
 

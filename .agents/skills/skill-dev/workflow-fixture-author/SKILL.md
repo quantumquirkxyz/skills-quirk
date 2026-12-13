@@ -28,6 +28,14 @@ approvalRequired: false
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task creates, audits, evaluates, optimizes, or composes skills and projections.
+- Do not use when: The user wants a domain task performed rather than the skill system changed.
+- First action: Inspect canonical source, registry, fixtures, lockfile, and generated views before editing.
+- Delegation: Use separate author, evaluator, security, and projection checks with disjoint ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Vocabulary
 
 - **quirk Skills**: The canonical skills authored in `.agents/skills/` as `<domain>/<skill>/SKILL.md` directories; they are the only source of truth for skill content.
@@ -192,3 +200,4 @@ Target skill: `capability-router` (routes work to the best matching Skill using 
 - The next consumer is identified or the work is handed off.
 ---
 @include .agents/skills/platform/contract-base.xml
+ 

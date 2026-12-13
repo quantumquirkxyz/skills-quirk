@@ -56,6 +56,14 @@ approvalRequired: false
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The user needs requirements, specifications, tickets, planning, or project coordination.
+- Do not use when: The request is an isolated code edit with an already clear contract.
+- First action: Normalize objective, stakeholders, constraints, assumptions, and acceptance criteria.
+- Delegation: Delegate discovery and independent risk analysis while retaining decision ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Normative Rules
 
 - This skill is classification-only: do not design the whole system, choose implementation frameworks, write code, create files, or modify the repository.
@@ -249,3 +257,4 @@ This skill stays at classification level rather than designing the whole system.
 @include .agents/skills/platform/contract-base.xml
 
 Output schema: `schemas/software-engineering/project-assessment-artifact.schema.json`. Legacy artifact aliases remain accepted by adapters.
+ 

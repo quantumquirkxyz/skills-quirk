@@ -28,6 +28,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task requires derivation, proof, formal reasoning, or quantitative validation.
+- Do not use when: A qualitative explanation is sufficient and no mathematical artifact is requested.
+- First action: Declare notation, assumptions, domain, and target statement before calculating.
+- Delegation: Use independent derivations or computational checks and reconcile discrepancies.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: skill invocation with the user's request and available context.
@@ -98,3 +106,4 @@ Apply **linear algebra** â€” decompositions, solving systems, transformations â€
 Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`), manifest, fixture expectations, assumptions, tolerances, proof obligations, accessibility/privacy/licensing checks, and explicit unknowns.
 ---
 @include .agents/skills/platform/contract-base.xml
+ 

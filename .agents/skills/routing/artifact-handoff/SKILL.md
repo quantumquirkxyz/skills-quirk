@@ -28,6 +28,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The user needs intent clarification, route selection, triage, or a governed handoff.
+- Do not use when: The user has already selected a concrete execution skill and the request is unambiguous.
+- First action: Return the selected route, confidence, alternatives, and the next required handoff.
+- Delegation: Use subagents only for independent route checks; remain read-only.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 Repository audit handoffs must preserve objective, scope, inspected areas, finding kind, severity, evidence, limitations, and next consumer. Consumers must not turn an `evidence-gap` or `risk` into a confirmed defect without verification.
@@ -80,3 +88,4 @@ Use this skill to move a result from one Skill to another without flattening it 
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
+ 

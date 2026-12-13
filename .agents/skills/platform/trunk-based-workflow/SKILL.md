@@ -33,6 +33,14 @@ compatibility: [implement, publish-open-pr, gate-ci, gate-pre-commit]
 
 # Trunk-Based Workflow
 
+## Invocation
+
+- Use when: the request requires this platform capability or its declared operational procedure.
+- Do not use when: the request belongs to a domain skill, asks for unrelated advice, or lacks the required operational context.
+- First action: identify the target environment, inspect prerequisites, and state the safe execution boundary before changing state.
+- Delegation: delegate only bounded diagnostics or verification with explicit scope, evidence, and rollback expectations.
+- Evidence: return the changed artifact or diagnostic result, validation status, blockers, and next consumer; never claim execution that did not occur.
+
 ## Why
 
 Trunk-based development reduces merge hell by keeping branches short-lived and small. When every branch is merged within 24 hours and every PR stays under 400 lines, the cumulative diff against main remains reviewable and the blast radius of any conflict is bounded. Long-lived feature branches accumulate hidden conflicts, diverge from trunk behavior, and force large, brittle merges. Trunk-based discipline makes merges routine, reviews fast, and rollbacks safe because every commit is a small, reversible change on a shared baseline.

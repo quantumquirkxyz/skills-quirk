@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version", "default", "categories"],
+  "properties": {
+    "version": {"type": "integer", "const": 1},
+    "default": {"$ref": "#/$defs/profile"},
+    "categories": {"type": "object", "additionalProperties": {"$ref": "#/$defs/profile"}}
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "required": ["useWhen", "doNotUseWhen", "firstAction", "delegation"],
+      "additionalProperties": false,
+      "properties": {
+        "useWhen": {"type": "string", "minLength": 20},
+        "doNotUseWhen": {"type": "string", "minLength": 20},
+        "firstAction": {"type": "string", "minLength": 20},
+        "delegation": {"type": "string", "minLength": 20}
+      }
+    }
+  }
+}

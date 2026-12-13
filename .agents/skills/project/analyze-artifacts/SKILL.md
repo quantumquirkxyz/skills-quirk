@@ -85,6 +85,14 @@ clauses:
 reloadPolicy: on-trigger
 ---
 
+## Invocation
+
+- Use when: The user needs requirements, specifications, tickets, planning, or project coordination.
+- Do not use when: The request is an isolated code edit with an already clear contract.
+- First action: Normalize objective, stakeholders, constraints, assumptions, and acceptance criteria.
+- Delegation: Delegate discovery and independent risk analysis while retaining decision ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: the spec artifact, the plan artifact, the ticket set, and the work-item metadata of one work item.
@@ -172,3 +180,4 @@ A work item decays between artifacts. The spec says one thing, the plan sequence
 
 
 Output schema: `schemas/software-engineering/artifact-analysis-report.schema.json`. Legacy artifact aliases remain accepted by adapters.
+ 

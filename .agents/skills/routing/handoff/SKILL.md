@@ -62,6 +62,14 @@ approvalRequired: true
 approvalFor: ["write-temp-file", "write-files"]
 ---
 
+## Invocation
+
+- Use when: The user needs intent clarification, route selection, triage, or a governed handoff.
+- Do not use when: The user has already selected a concrete execution skill and the request is unambiguous.
+- First action: Return the selected route, confidence, alternatives, and the next required handoff.
+- Delegation: Use subagents only for independent route checks; remain read-only.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 ### Critical Invariants
@@ -122,3 +130,4 @@ The payload must contain only the minimum context required by `nextConsumer`: co
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
+ 

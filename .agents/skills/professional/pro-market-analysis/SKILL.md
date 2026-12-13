@@ -90,9 +90,18 @@ Conduct **market analysis** — TAM/SAM/SOM, competitor mapping, pricing analysi
 - any blockers or skipped validations are documented
 - the next consumer is identified or the work is handed off
 ---
+## Invocation
+
+- Use when: The request materially matches this professional skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Evidence and Claim Controls
 - Maintain a ledger linking each market claim, source, asset, and metric to provenance, license, publication/capture date, freshness SLA, methodology, owner, confidence, uncertainty, and corroboration. Substantiate TAM/SAM/SOM, pricing, and forecasts; label estimates and synthetic media clearly.
 - Check privacy, accessibility, color/print where applicable, localization, and inclusive communication; minimize PII.
 - Negative fixtures: stale/conflicting/unlicensed source, unsupported causal or superlative claim, undisclosed synthetic evidence, denominator drift, PII leak, and missing uncertainty. Stop as `blocked` on material failure and require remediation evidence plus rerun.
 
 @include .agents/skills/platform/contract-base.xml
+ 

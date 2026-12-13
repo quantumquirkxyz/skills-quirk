@@ -60,6 +60,14 @@ clauses:
 reloadPolicy: always
 ---
 
+## Invocation
+
+- Use when: The user needs intent clarification, route selection, triage, or a governed handoff.
+- Do not use when: The user has already selected a concrete execution skill and the request is unambiguous.
+- First action: Return the selected route, confidence, alternatives, and the next required handoff.
+- Delegation: Use subagents only for independent route checks; remain read-only.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## MCP Exposure
 
 This high-trust workflow is not exposed over MCP; it requires explicit local approval for merge, issue-closing, and project updates.
@@ -157,3 +165,4 @@ The caller supplies a label/project-state matrix. The default is `pr-opened` => 
 ## ReleaseCandidateArtifact Handoff
 
 Emit a schema-valid `ReleaseCandidateArtifact` using `schemas/software-engineering/release-candidate-artifact.schema.json` for `release-management`. It must bind the reviewed fixed point and source digests and include SBOM, VEX, provenance/attestation, named owner, approval evidence, verification, rollback plan and verification, canary/rollout evidence, and `nextConsumer: release-management`. Reject shipping when verification or rollback evidence is absent, stale, contradictory, or unowned. Preserve merge, issue-close, and project-update approval boundaries.
+ 

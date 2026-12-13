@@ -28,6 +28,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task creates, audits, evaluates, optimizes, or composes skills and projections.
+- Do not use when: The user wants a domain task performed rather than the skill system changed.
+- First action: Inspect canonical source, registry, fixtures, lockfile, and generated views before editing.
+- Delegation: Use separate author, evaluator, security, and projection checks with disjoint ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: two readable `SKILL.md` files.
@@ -81,3 +89,4 @@ Emit `SkillDiffAnalyzerArtifact` as both:
 - Prefer semantic diff over textual diff; verify generated views and source hashes, and preserve exact evidence for every finding.
 - Use adversarial, mutation, property, and flaky/replay fixtures for renamed, reordered, injected, deleted, and partially generated content; apply routing anti-gaming checks.
 - Operate read-only by default. Approval is required for annotations or writes; stop on unverifiable provenance, ambiguous pairing, or unexplained mutation.
+ 

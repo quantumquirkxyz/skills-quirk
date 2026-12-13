@@ -13,6 +13,7 @@ This project follows semantic versioning once releases are cut:
 - Added a deterministic, read-only skill-quality audit covering discovery metadata, procedure sections, evidence language, routing budget, duplicate identities, and hidden-reasoning hazards.
 - Added a cross-tool skill quality contract and a dated research note translating recent agent customization trends into vendor-neutral repository rules.
 - Added a trace process verifier that separates final task success from required-step adherence and forbidden actions.
+- Added category invocation profiles and a category audit for activation boundaries, first actions, and delegation policy.
 
 ## [4.4.0] - 2026-12-08
 

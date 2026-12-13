@@ -28,6 +28,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The request materially matches this professional skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: audience, context, desired outcome, constraints, and any facts that must be included.
@@ -91,3 +99,4 @@ Use this skill when writing or reviewing status updates, stakeholder messages, e
 - Negative fixtures: stale/unlicensed source, unsupported claim, undisclosed synthetic content, inaccessible or exclusionary wording, privacy leak, and untranslated critical instruction. Stop as `blocked` on critical failure until remediation evidence and rerun.
 
 @include .agents/skills/platform/contract-base.xml
+ 

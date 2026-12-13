@@ -36,7 +36,8 @@ function wordCount(text) {
 }
 
 function countHeaders(text) {
-  return (text.match(/^#{1,6}\s+.+$/gm) ?? []).length;
+  return (text.match(/^#{1,6}\s+.+$/gm) ?? [])
+    .filter((header) => !/^##\s+Invocation\b/i.test(header)).length;
 }
 
 function hasFrontmatterValue(value) {
@@ -82,9 +83,12 @@ async function scoreSkill(skillPath) {
   const text = await fs.readFile(skillFile, 'utf8');
   const fm = parseFrontmatter(text);
   const body = text.replace(/^---[\s\S]*?---\s*/, '');
-  const lines = body.split(/\r?\n/).length;
-  const tokens = wordCount(body);
-  const headers = countHeaders(body);
+  // Invocation is a routing contract, not legacy quality-content evidence.
+  // Exclude it from historical depth/safety dimensions to keep score trends comparable.
+  const scoreBody = body.replace(/(?:^|\n)## Invocation[\s\S]*?(?=\n## |\s*$)/i, '');
+  const lines = scoreBody.split(/\r?\n/).length;
+  const tokens = wordCount(scoreBody);
+  const headers = countHeaders(scoreBody);
 
   const scores = {
     frontmatterCompleteness: 0,
@@ -135,7 +139,7 @@ async function scoreSkill(skillPath) {
   const requiredSections = ['Contract', 'Provenance', 'Artifact', 'Completion'];
   let secScore = 0;
   for (const sec of requiredSections) {
-    if (body.includes(`## ${sec}`) || body.includes(`## ${sec} Criteria`)) secScore += 2.5;
+    if (scoreBody.includes(`## ${sec}`) || scoreBody.includes(`## ${sec} Criteria`)) secScore += 2.5;
     else issues.push(`missing ## ${sec} section`);
   }
   scores.sections = Math.min(10, Math.round(secScore));
@@ -173,7 +177,7 @@ async function scoreSkill(skillPath) {
     { pattern: /chmod\s+777/, label: 'chmod 777' },
   ];
   for (const { pattern, label } of riskyPatterns) {
-    if (pattern.test(body)) {
+    if (pattern.test(scoreBody)) {
       safetyScore -= 2;
       issues.push(`risky pattern: ${label}`);
     }
@@ -193,7 +197,7 @@ async function scoreSkill(skillPath) {
     const skillName = path.basename(skillPath);
     if (promptFiles.some(f => f.includes(skillName) || f.includes('v2'))) pvScore += 3;
   } catch {}
-  if (body.toLowerCase().includes('prompt') && (body.includes('version') || body.includes('v2'))) pvScore += 2;
+  if (scoreBody.toLowerCase().includes('prompt') && (scoreBody.includes('version') || scoreBody.includes('v2'))) pvScore += 2;
   scores.promptVersioning = Math.min(10, pvScore);
 
   // 8. Model tier alignment (max 10)
@@ -231,18 +235,18 @@ async function scoreSkill(skillPath) {
 
   // 10. Progressive disclosure (max 10)
   let pdScore = 0;
-  const hasOperatingContract = body.includes('## Operating Contract');
+  const hasOperatingContract = scoreBody.includes('## Operating Contract');
   if (!hasOperatingContract) pdScore += 5;
   else warnings.push('Operating Contract block still present — should be externalized');
-  if (body.includes('@include') || body.includes('include-file') || body.includes('contract-base')) pdScore += 3;
-  const firstNonEmpty = body.split(/\r?\n/).find(l => l.trim() !== '');
+  if (scoreBody.includes('@include') || scoreBody.includes('include-file') || scoreBody.includes('contract-base')) pdScore += 3;
+  const firstNonEmpty = scoreBody.split(/\r?\n/).find(l => l.trim() !== '');
   if (firstNonEmpty && firstNonEmpty.startsWith('#') && !firstNonEmpty.includes('Contract')) pdScore += 2;
   scores.progressiveDisclosure = Math.min(10, pdScore);
 
   // 11. Observability (max 5)
   let obsScore = 0;
-  if (body.includes('record-execution') || body.includes('trace') || body.includes('otel')) obsScore += 2;
-  if (body.includes('traceId') || body.includes('execution') || body.includes('metrics')) obsScore += 1;
+  if (scoreBody.includes('record-execution') || scoreBody.includes('trace') || scoreBody.includes('otel')) obsScore += 2;
+  if (scoreBody.includes('traceId') || scoreBody.includes('execution') || scoreBody.includes('metrics')) obsScore += 1;
   if (fm.promptVersion && fm.promptVersion !== '') obsScore += 2;
   scores.observability = Math.min(5, obsScore);
 
@@ -263,9 +267,9 @@ async function scoreSkill(skillPath) {
 
   // 13. Diátaxis completeness (max 5)
   let diaScore = 0;
-  if (body.includes('## Process') || body.includes('## Steps') || body.includes('How to')) diaScore += 2;
-  if (body.includes('## Contract') || body.includes('## Glossary') || body.includes('Reference')) diaScore += 2;
-  if (body.includes('## Why') || body.includes('Principle') || body.includes('Rationale') || body.includes('Explanation')) diaScore += 1;
+  if (scoreBody.includes('## Process') || scoreBody.includes('## Steps') || scoreBody.includes('How to')) diaScore += 2;
+  if (scoreBody.includes('## Contract') || scoreBody.includes('## Glossary') || scoreBody.includes('Reference')) diaScore += 2;
+  if (scoreBody.includes('## Why') || scoreBody.includes('Principle') || scoreBody.includes('Rationale') || scoreBody.includes('Explanation')) diaScore += 1;
   scores.diataxisCompleteness = Math.min(5, diaScore);
 
   const rawTotal = Math.round(Object.values(scores).reduce((a, b) => a + b, 0));

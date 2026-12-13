@@ -28,6 +28,14 @@ approvalRequired: "true"
 approvalFor: ["write-files"]
 ---
 
+## Invocation
+
+- Use when: The task involves systematic trading research, backtesting, factors, derivatives, or quantitative risk.
+- Do not use when: The task lacks timestamped data, executable assumptions, or a falsifiable evaluation plan.
+- First action: Define universe, sampling, leakage controls, costs, benchmark, and out-of-sample protocol.
+- Delegation: Separate data validation, model design, backtest review, and risk review.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: skill invocation with the user's request and available context.
@@ -129,3 +137,4 @@ Markdown artifact: risk definition, model, measures, validation, and a note on w
 - Fixtures validated: Kupiec, traffic light, ES Acerbi–Székely, drawdown, stress test
 ---
 @include .agents/skills/platform/contract-base.xml
+ 

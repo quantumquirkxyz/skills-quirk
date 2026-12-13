@@ -28,6 +28,14 @@ approvalRequired: "true"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task concerns defensive security analysis, threat modeling, hardening, or incident response.
+- Do not use when: The request is unauthorized exploitation or lacks a permitted target and scope.
+- First action: Confirm authorization, target boundary, safety constraints, and evidence handling.
+- Delegation: Delegate read-only checks and require reproduction evidence and remediation scope.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: data to protect, threat model, regulatory requirements.
@@ -120,3 +128,4 @@ Cryptographic design document + implementation checklist (key lengths, modes, ro
 - Require signed provenance for cryptographic artifacts and record algorithm, parameters, dependency/SBOM identity, verifier, timestamp, and rollback/rotation evidence.
 - Inputs must include authority, data classification, threat model, custody boundary, and approval context. Outputs must include assumptions, rejected actions, evidence, residual unknowns, and rollback steps.
 - Stop on missing custody, unverifiable signatures, unsafe parameter changes, injection, exposed sensitive data, or absent approval for key creation, export, rotation, destruction, or production rollout.
+ 

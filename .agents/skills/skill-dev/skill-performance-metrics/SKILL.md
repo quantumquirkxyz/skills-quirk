@@ -28,6 +28,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task creates, audits, evaluates, optimizes, or composes skills and projections.
+- Do not use when: The user wants a domain task performed rather than the skill system changed.
+- First action: Inspect canonical source, registry, fixtures, lockfile, and generated views before editing.
+- Delegation: Use separate author, evaluator, security, and projection checks with disjoint ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: an execution-record directory.
@@ -81,3 +89,4 @@ Emit `SkillPerformanceMetricsArtifact` as both:
 - Measure correctness, latency, cost, refusal/non-action, side effects, and flaky/replay stability; protect learner safety and redact sensitive data.
 - Use adversarial and mutation/property fixtures to detect metric gaming, provenance/signature drift, generated-view mismatch, and selection bias.
 - Default read-only and least agency; approval is required for instrumented writes. Stop on missing provenance, non-reproducible results, or unsafe optimization.
+ 

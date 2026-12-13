@@ -28,6 +28,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task creates, audits, evaluates, optimizes, or composes skills and projections.
+- Do not use when: The user wants a domain task performed rather than the skill system changed.
+- First action: Inspect canonical source, registry, fixtures, lockfile, and generated views before editing.
+- Delegation: Use separate author, evaluator, security, and projection checks with disjoint ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: the canonical Skills directory.
@@ -81,3 +89,4 @@ Emit `SkillDependencyGraphArtifact` as both:
 - Test adversarial edge injection, routing anti-gaming, duplicate identities, provenance/signature mismatch, and confused-deputy dependencies with mutation/property fixtures.
 - Replay flaky graph builds deterministically and report unresolved edges separately from absence; default read-only with signed evidence hashes.
 - Require approval for graph mutations or generated projections and stop on cycles, unauthorized edges, integrity drift, or missing authority.
+ 

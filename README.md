@@ -435,6 +435,18 @@ The installer replaces target paths when they already exist. Do not use it as th
 
 ### Post-install integrity verification
 
+### Category-aware invocation contracts
+
+Every canonical skill now exposes an `## Invocation` section with an activation boundary, a first action, delegation limits, and an evidence requirement. Category profiles in `category-invocation-profiles.json` provide specialized defaults for routing, delivery, project work, research, quantitative and security workflows, agentic systems, graph work, loops, and skill development; the remaining categories use the conservative default contract until their behavioral fixtures justify specialization.
+
+Run the audit before publishing a skill bundle:
+
+```bash
+npm run category:audit:check
+```
+
+The check scans all canonical categories, including platform infrastructure, and fails if any skill is missing its invocation contract. This is a structural gate; behavioral routing and category-specific fixtures remain separate release gates.
+
 After syncing, run the following verification commands from the target repository root to confirm bundle integrity. These checks distinguish **source-repository** (canonical) authority from **target-repository** (installed) state:
 
 | Verification | Command | Authority | What it checks |

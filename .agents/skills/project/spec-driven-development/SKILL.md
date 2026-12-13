@@ -72,6 +72,14 @@ approvalFor:
   - write-files
 ---
 
+## Invocation
+
+- Use when: The user needs requirements, specifications, tickets, planning, or project coordination.
+- Do not use when: The request is an isolated code edit with an already clear contract.
+- First action: Normalize objective, stakeholders, constraints, assumptions, and acceptance criteria.
+- Delegation: Delegate discovery and independent risk analysis while retaining decision ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Common Artifact Contract
 
 SDD composes the common software-engineering artifacts rather than inventing parallel envelopes. `to-spec` is the producer of the `RequirementsArtifact`; `to-tickets` consumes it and requires a valid `ArchitectureArtifact` or `DesignArtifact`, or an explicitly approved `not-applicable` rationale. Every handoff preserves `artifactId`, `traceId`, `operationId`, `status`, `sourceDigests`, `fixedPoint`, `owner`, `nextConsumer`, approval records, timestamps, and expiry. Missing, stale, expired, superseded, rejected, blocked, or unapproved inputs stop the next phase with an explicit blocked/validation-failed status.
@@ -141,3 +149,4 @@ Vibe coding produces implementations no artifact can be held against. A constitu
 
 
 Output schema: `schemas/software-engineering/spec-driven-artifact.schema.json`. Legacy artifact aliases remain accepted by adapters.
+ 

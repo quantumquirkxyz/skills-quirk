@@ -28,6 +28,14 @@ approvalRequired: "true"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task concerns defensive security analysis, threat modeling, hardening, or incident response.
+- Do not use when: The request is unauthorized exploitation or lacks a permitted target and scope.
+- First action: Confirm authorization, target boundary, safety constraints, and evidence handling.
+- Delegation: Delegate read-only checks and require reproduction evidence and remediation scope.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: system architecture, data types, users, jurisdictions.
@@ -112,3 +120,4 @@ Identify high-risk processing (systematic profiling, large-scale sensitive data,
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
+ 

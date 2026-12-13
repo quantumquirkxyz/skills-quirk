@@ -54,6 +54,14 @@ reloadPolicy: on-trigger
 
 MCP exposure: This trustTier 4 skill is not exposed over MCP.
 
+## Invocation
+
+- Use when: The user needs requirements, specifications, tickets, planning, or project coordination.
+- Do not use when: The request is an isolated code edit with an already clear contract.
+- First action: Normalize objective, stakeholders, constraints, assumptions, and acceptance criteria.
+- Delegation: Delegate discovery and independent risk analysis while retaining decision ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 The output is a `RequirementsArtifact` envelope validated against [`schemas/software-engineering/requirements-artifact.schema.json`](../../../../schemas/software-engineering/requirements-artifact.schema.json). The schema envelope is authoritative; the `payload` records below are the required semantic contract. Emit no prose as a substitute for the artifact.
@@ -113,3 +121,4 @@ Within `payload`, include `requirements`, `taxonomyApplicability`, `sources`, `d
 - Baseline approval is a separate approval from file generation; approval identity and revision fence are mandatory.
 - On resume, reconcile the artifact ID, operation ID, fixed point, revision, and source digests before emitting; never overwrite a newer baseline.
 - Terminal workflow outcomes include schema-valid `completed`, `blocked`, `rejected`, `superseded`, and `expired`; `outcome-unknown` is recorded in evidence when persistence cannot be reconciled.
+ 

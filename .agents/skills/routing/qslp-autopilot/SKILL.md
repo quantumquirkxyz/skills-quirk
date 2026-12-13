@@ -133,37 +133,6 @@ QSLP is vendor-neutral. Scope is selected by a supported campaign profile and is
 - Output: schema-valid QSLP campaign/artifact envelopes and typed handoffs with fixed-point, provenance, approvals, evidence, and residual unknowns.
 - Scope: the selected profile's declared canonical Skill scope; generated views never substitute for canonical inventory. This trustTier 4 skill is not exposed over MCP.
 
-## Invocation
-
-The canonical QSLP triggers are:
-
-```text
-QSLP
-Activate QSLP
-```
-
-The default all-skills CLI bootstrap is:
-
-```text
-node scripts/qslp-autopilot.mjs run-all
-```
-
-The runner accepts `--profile <profile>` on `run-all` and supported planning/wave commands. It fails closed for `skill-change` and `incident-hotfix` because it cannot yet produce their required exact scoped inventories; no campaign artifact is created for these profiles. Use a host campaign that can produce and verify the profile's exact fixed-point inventory, or block the reduced-scope run. The required `evaluate-all` or `modify-all` objective is supplied and recorded separately by the host campaign. The current runner's `run-all` objective is inventory/intake; do not treat it as either evaluation or modification.
-
-The single-invocation laboratory evolution entrypoint is:
-
-```bash
-node scripts/qslp-evolve.mjs --mode=audit_only --write
-```
-
-This creates a fixed-point-bound preflight and dynamic graph plan for inventory,
-skill analysis, research, contrast, implementation planning, and validation.
-It does not execute `SKILL.md`, modify canonical skills, or perform remote
-effects. `managed_update` and `full_lifecycle` modes remain approval-gated and
-must not be interpreted as authorization by the mode name alone.
-
-The runner exposes read-only `inventory`, campaign `status`/`resume`, and phase commands including `plan-all`, `review-all`, `research-all`, `prioritize-all`, `issues-all`, `waves-all`, `implement-all`, `validate-all`, `version-all`, `sync-local`, `release-all`, `publish-all`, and `post-release`, plus `route-all`. These commands emit inventories, scaffolds, plans, or local validation observations and may block on missing prerequisites, evidence, or approvals. With `--write`, implemented paths can also create tracker issues, push release tags, create releases, commit/push approved publication changes, or create PRs when the matching policy and effect-specific approval are present. `--write` alone authorizes none of these effects. The artifact's reported outcome is not by itself independent verification or reconciliation. These commands are not proof that every named phase completed: review rows remain unreviewed, research URLs remain unfetched leads, proposed version records remain unverified, and post-release observation is not claimed without host evidence. `route-all` emits a runtime-agnostic, fixed-point-bound composition plan plus invocation handoff and loop verdict. It accepts only typed capability requests, bounded depth/retry/time/cost limits, declared adapters, and explicit authority; it never executes or interprets `SKILL.md`. Missing capability, adapter, dependency, authority, fixed point, verifier, or limit is `BLOCKED`; ambiguous outcomes are `OUTCOME_UNKNOWN`. Preview runs are read-only; local QSLP records are written only by commands that support `--write`.
-
 ## Scope And Modes
 
 The campaign MUST inventory every canonical Skill in the declared profile scope before deciding work. `evaluate-all` gives every row an assessment and disposition; it does not imply that every Skill changes. `modify-all` permits issue-backed change planning for any rows that independently pass prioritization, authority, design, dependency, implementation, and validation gates; it does not authorize a bulk edit, one mega-issue, or one commit. The scope is immutable after intake; `all-skills` is mandatory for full bundle audits and release trains.
@@ -239,6 +208,37 @@ Version records distinguish canonical content hashes, Skill semver, bundle semve
 #### SemVer and release-candidate contract
 
 Versioning and release candidates are append-only, fixed-point-bound, reconciled against canonical and projection digests, and remain proposals until provider observations, approvals, rollback evidence, and independent verification are recorded. Incompatibility is blocked or classified at the higher risk level; it is never inferred from file count or package version.
+
+## Invocation
+
+The canonical QSLP triggers are:
+
+```text
+QSLP
+Activate QSLP
+```
+
+The default all-skills CLI bootstrap is:
+
+```text
+node scripts/qslp-autopilot.mjs run-all
+```
+
+The runner accepts `--profile <profile>` on `run-all` and supported planning/wave commands. It fails closed for `skill-change` and `incident-hotfix` because it cannot yet produce their required exact scoped inventories; no campaign artifact is created for these profiles. Use a host campaign that can produce and verify the profile's exact fixed-point inventory, or block the reduced-scope run. The required `evaluate-all` or `modify-all` objective is supplied and recorded separately by the host campaign. The current runner's `run-all` objective is inventory/intake; do not treat it as either evaluation or modification.
+
+The single-invocation laboratory evolution entrypoint is:
+
+```bash
+node scripts/qslp-evolve.mjs --mode=audit_only --write
+```
+
+This creates a fixed-point-bound preflight and dynamic graph plan for inventory,
+skill analysis, research, contrast, implementation planning, and validation.
+It does not execute `SKILL.md`, modify canonical skills, or perform remote
+effects. `managed_update` and `full_lifecycle` modes remain approval-gated and
+must not be interpreted as authorization by the mode name alone.
+
+The runner exposes read-only `inventory`, campaign `status`/`resume`, and phase commands including `plan-all`, `review-all`, `research-all`, `prioritize-all`, `issues-all`, `waves-all`, `implement-all`, `validate-all`, `version-all`, `sync-local`, `release-all`, `publish-all`, and `post-release`, plus `route-all`. These commands emit inventories, scaffolds, plans, or local validation observations and may block on missing prerequisites, evidence, or approvals. With `--write`, implemented paths can also create tracker issues, push release tags, create releases, commit/push approved publication changes, or create PRs when the matching policy and effect-specific approval are present. `--write` alone authorizes none of these effects. The artifact's reported outcome is not by itself independent verification or reconciliation. These commands are not proof that every named phase completed: review rows remain unreviewed, research URLs remain unfetched leads, proposed version records remain unverified, and post-release observation is not claimed without host evidence. `route-all` emits a runtime-agnostic, fixed-point-bound composition plan plus invocation handoff and loop verdict. It accepts only typed capability requests, bounded depth/retry/time/cost limits, declared adapters, and explicit authority; it never executes or interprets `SKILL.md`. Missing capability, adapter, dependency, authority, fixed point, verifier, or limit is `BLOCKED`; ambiguous outcomes are `OUTCOME_UNKNOWN`. Preview runs are read-only; local QSLP records are written only by commands that support `--write`.
 
 ## Evidence Classification
 

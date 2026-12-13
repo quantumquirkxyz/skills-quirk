@@ -36,6 +36,14 @@ approvalRequired: "true"
 approvalFor: ["write-files", "execute-processes", "network", "credentials", "canonical-paths", "symlinks", "promotion"]
 ---
 
+## Invocation
+
+- Use when: The task creates, audits, evaluates, optimizes, or composes skills and projections.
+- Do not use when: The user wants a domain task performed rather than the skill system changed.
+- First action: Inspect canonical source, registry, fixtures, lockfile, and generated views before editing.
+- Delegation: Use separate author, evaluator, security, and projection checks with disjoint ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 This trustTier 4 skill is not exposed over MCP; invoke it only through an approved local workflow.
@@ -102,3 +110,4 @@ Recommend promotion only when all required fixtures are `PASS`, none are `FAIL`,
 
 ---
 @include .agents/skills/platform/contract-base.xml
+ 

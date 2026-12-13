@@ -28,6 +28,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task requires a physical model, simulation, experiment analysis, or dimensional reasoning.
+- Do not use when: The task has no physical system, measurable quantity, or model assumption.
+- First action: Specify system boundaries, variables, units, governing laws, and approximations.
+- Delegation: Separate modeling, numerical checking, and uncertainty analysis.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: experimental data file(s), calibration constants, analysis goal.
@@ -143,3 +151,4 @@ Record the calibration constants with their uncertainties.
 ## Validation Record
 
 Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`), the evidence manifest, fixture declarations and expected tolerances, assumptions, accessibility/privacy/licensing checks, and unresolved proof obligations. Completion requires all in-scope fields or an explicit reason for each unknown.
+ 

@@ -26,6 +26,8 @@
     "audit:context": "node .agents/skills/platform/context-budget-auditor.mjs",
     "quality:audit": "node scripts/skill-quality-audit.mjs",
     "quality:process": "node scripts/trace-process-verifier.mjs",
+    "category:audit": "node scripts/category-invocation-audit.mjs",
+    "category:audit:check": "node scripts/category-invocation-audit.mjs --check",
     "manifests:quirk": "node .agents/skills/platform/scripts/extract-quirk-manifests.mjs",
     "audit:cost": "node .agents/skills/platform/skill-lab.mjs cost",
     "benchmark": "node .agents/skills/platform/benchmark-harness.mjs",

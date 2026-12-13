@@ -28,6 +28,14 @@ approvalRequired: "true"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task concerns defensive security analysis, threat modeling, hardening, or incident response.
+- Do not use when: The request is unauthorized exploitation or lacks a permitted target and scope.
+- First action: Confirm authorization, target boundary, safety constraints, and evidence handling.
+- Delegation: Delegate read-only checks and require reproduction evidence and remediation scope.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: software bill of materials (existing or target), build system, deployment pipeline, threat model.
@@ -135,3 +143,4 @@ Run fixtures for typosquat, dependency confusion, malicious maintainer release, 
 - Redact secrets, tokens, private keys, and PII in SBOMs, logs, VEX, fixtures, and audit exports.
 - Inputs declare artifact scope, trust roots, custody, allowed builders, and approval context. Outputs include verification evidence, refusals, rollback/quarantine plan, and residual unknowns.
 - Stop on unsigned or mismatched provenance, unverifiable VEX, trust-root drift, key-custody ambiguity, injection, or absent release approval.
+ 

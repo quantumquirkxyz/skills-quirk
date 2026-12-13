@@ -30,6 +30,14 @@ approvalFor:
   - write-files
 ---
 
+## Invocation
+
+- Use when: The task creates, audits, evaluates, optimizes, or composes skills and projections.
+- Do not use when: The user wants a domain task performed rather than the skill system changed.
+- First action: Inspect canonical source, registry, fixtures, lockfile, and generated views before editing.
+- Delegation: Use separate author, evaluator, security, and projection checks with disjoint ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: a Skill path and optional sandbox execution request.
@@ -85,3 +93,4 @@ Emit `SkillTestingFrameworkArtifact` as both:
 - Calibrate evaluators against labeled examples, inter-rater disagreement, false-allow/false-refuse rates, and a fixed regression set; preserve evaluator version and evidence.
 - Inputs declare skill, fixture authority, tools, trust boundary, approval context, and data classification. Outputs include per-test evidence, mutations, redaction proof, provenance, residual unknowns, and promotion verdict.
 - Stop on missing negative tests, evaluator drift, leaked sensitive data, unexplained mutation, unverifiable provenance, or cleanup failure.
+ 

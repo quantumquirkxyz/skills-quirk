@@ -111,6 +111,14 @@ clauses:
 reloadPolicy: on-trigger
 ---
 
+## Invocation
+
+- Use when: The user needs requirements, specifications, tickets, planning, or project coordination.
+- Do not use when: The request is an isolated code edit with an already clear contract.
+- First action: Normalize objective, stakeholders, constraints, assumptions, and acceptance criteria.
+- Delegation: Delegate discovery and independent risk analysis while retaining decision ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Why
 
 A spec is the boundary between "we think we know what to build" and "we know what to build." Without an explicit spec, scope creep arrives through small additions: "while we're at it," "it would be nice if," and "can we also." Each addition seems reasonable in isolation. Together they change the project's shape without anyone noticing.
@@ -223,3 +231,4 @@ See [`references/spec-template.md`](references/spec-template.md) for the canonic
 - Persist a common snapshot and checkpoint before publication and after tracker verification, including scope, command evidence, and response identity.
 - On crash or unknown publication result, reconcile by owner, exact title, source digest, fixed point, and operation key; adopt a matching issue and never create a duplicate.
 - Terminal statuses are `planned`, `completed`, `blocked`, `needs-approval`, `outcome-unknown`, `validation-failed`, and `superseded`; unresolved requirements remain explicit and block ticketing.
+ 

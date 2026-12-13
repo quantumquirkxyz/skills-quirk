@@ -28,6 +28,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The task requires literature, source comparison, hypothesis design, or evidence synthesis.
+- Do not use when: The answer can be established from supplied context without external evidence.
+- First action: Define the question, source-quality policy, freshness window, and evidence format.
+- Delegation: Assign independent sources or methods and corroborate before synthesis.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: the target project's goal, technology constraints, maturity, and comparison questions.
@@ -116,3 +124,4 @@ Created from the skill-creator workflow using the requested GitHub-only comparat
 ## References
 
 - `../../skill-dev/skill-creator/references/skill_design_principles.md`
+ 

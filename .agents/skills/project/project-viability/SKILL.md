@@ -48,6 +48,14 @@ approvalRequired: false
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The user needs requirements, specifications, tickets, planning, or project coordination.
+- Do not use when: The request is an isolated code edit with an already clear contract.
+- First action: Normalize objective, stakeholders, constraints, assumptions, and acceptance criteria.
+- Delegation: Delegate discovery and independent risk analysis while retaining decision ownership.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Typed Handoff
 
 This skill is read-only by default and emits a `viability-artifact` report only. It consumes `code-review` findings as evidence, preserves their severity/confidence/limitations, and hands recommendations to a named next consumer (`requirements-engineering`, `architecture-evaluation`, or `to-tickets`). It never treats the report as implementation authorization.
@@ -255,3 +263,4 @@ Read this file after writing the report to decide which follow-up skill to recom
 
 
 Output schema: `schemas/software-engineering/viability-artifact.schema.json`. Legacy artifact aliases remain accepted by adapters.
+ 

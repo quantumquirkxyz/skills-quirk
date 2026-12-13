@@ -241,13 +241,17 @@ async function main() {
     // when more than half of them appear after line 150.
     const prohibitionPattern = /^\s*[-*\d.]*\s*(Never|Do not|Don't|Must not)\b/i;
     let inGuardrailSection = false;
+    let inInvocationSection = false;
     const prohibitionLines = [];
-    text.split(/\r?\n/).forEach((line, index) => {
+    const compactionText = text.replace(/(?:^|\n)## Invocation[\s\S]*?(?=\n## |\s*$)/i, '');
+    compactionText.split(/\r?\n/).forEach((line, index) => {
       const heading = line.match(/^(#{1,6})\s+(.*)$/);
       if (heading) {
+        inInvocationSection = /^(Invocation)\b/i.test(heading[2].trim());
         inGuardrailSection = /^(Guardrails|Rules)\b/i.test(heading[2].trim());
         return;
       }
+      if (inInvocationSection) return;
       if (prohibitionPattern.test(line) || (inGuardrailSection && line.trim() !== '')) {
         prohibitionLines.push(index + 1);
       }
