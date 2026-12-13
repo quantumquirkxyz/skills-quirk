@@ -191,7 +191,16 @@ Some valid findings are not this PR's job: a real defect that belongs to another
 - saga checkpoints, operationId, approvals, budgets, fixed-point fence, and reconciliation evidence are returned
 ---
 @include .agents/skills/platform/contract-base.xml
-\n+## Evidence
+## Invocation
+
+- Use when: The user requests implementation, debugging, review, testing, or delivery of a repository change.
+- Do not use when: The request is purely conceptual or lacks an authorized repository scope.
+- First action: Inspect instructions, scope, acceptance criteria, and current state before changing files.
+- Delegation: Split by disjoint write scope; require changed paths and evidence from every worker.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the review-fix-loop result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the review-fix-loop workflow so a later agent can verify the result without relying on an unstated inference.
+ 
