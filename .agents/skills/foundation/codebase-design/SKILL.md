@@ -89,6 +89,14 @@ trustTier: 1
 maxIterations: 6
 ---
 
+## Invocation
+
+- Use when: The task concerns agent context, memory, composition, observability, schemas, or portable foundations.
+- Do not use when: The task is a domain implementation better handled by a specialist category.
+- First action: Declare context sources, budget, authority, lifecycle state, and artifact contract.
+- Delegation: Delegate independent design or verification only with typed handoffs and bounded context.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Normative Rules
 
 - Emit a `DesignArtifact` validated against `schemas/software-engineering/design-artifact.schema.json`; preserve the seam, interface guidance, depth analysis, and adapter roles in `payload`.
@@ -246,3 +254,4 @@ Good interfaces make testing natural:
 
 ---
 @include .agents/skills/platform/contract-base.xml
+ 
