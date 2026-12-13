@@ -117,7 +117,16 @@ Source → Lexer → Tokens → Parser → AST
 - Sandbox compiler input, macros/plugins, and generated code with least-privilege capabilities, CPU/memory/time/output limits, cancellation, and no implicit network or filesystem access.
 - Completion requires stage invariants, negative/recovery fixtures, differential/property/fuzz/conformance evidence, and explicit residual unknowns.
 @include .agents/skills/platform/contract-base.xml
-\n+## Evidence
+## Invocation
+
+- Use when: The request materially matches this compilers skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the compilers result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the compilers workflow so a later agent can verify the result without relying on an unstated inference.
+ 
