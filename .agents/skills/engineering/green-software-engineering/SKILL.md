@@ -72,6 +72,14 @@ Produce an auditable `GreenSoftwareArtifact` for software carbon intensity and e
 8. Prioritize an optimization backlog with expected direction and confidence, owner, dependencies, guardrails, and rollback. Include measurement improvements when evidence quality is the limiting factor.
 9. Verify with before/after workload-normalized measurements and unchanged or explicitly renegotiated SLOs. Report null results, regressions, uncertainty, and residual unknowns.
 
+## Invocation
+
+- Use when: The request materially matches this engineering skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Evidence Rules
 
 Use `measured` for instrumented energy or workload observations; `sourced` for a versioned provider or grid-factor source; `estimated` for modeled allocations or extrapolations; and `unknown` when the evidence cannot support a defensible value. An inaccurate emissions factor invalidates the precision of downstream carbon results; retain the energy result and downgrade carbon conclusions rather than silently correcting it.
@@ -92,3 +100,4 @@ Never infer that lower latency, lower cost, higher utilization, or a greener reg
 ---
 
 @include .agents/skills/platform/contract-base.xml
+ 
