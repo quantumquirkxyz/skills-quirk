@@ -122,3 +122,7 @@ Retry: exponential backoff, retry budget, circuit breaker, pager.
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the multimodal-prompting result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the multimodal-prompting workflow so a later agent can verify the result without relying on an unstated inference.
