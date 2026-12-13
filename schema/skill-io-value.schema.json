@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schema/skill-io-value.schema.json",
+  "title": "Quirk generic skill I/O value",
+  "description": "Conservative portable envelope used when a skill has not yet supplied a domain-specific payload schema. It validates JSON transport without pretending to constrain domain semantics.",
+  "type": ["object", "array", "string", "number", "boolean", "null"]
+}

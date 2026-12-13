@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schema/skill-io-contract.schema.json",
+  "title": "Quirk portable skill I/O contract index",
+  "description": "Machine-readable input and output coverage for canonical skills. Every entry must resolve both I/O schemas; generic coverage is explicit and may be tightened without changing discovery metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "generatedFrom", "genericSchemaRef", "skills"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "generatedFrom": { "const": "canonical-frontmatter-and-contract" },
+    "genericSchemaRef": { "$ref": "#/$defs/schemaRef" },
+    "skills": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/skill" }
+    }
+  },
+  "$defs": {
+    "schemaRef": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(schema|schemas)/[^\\s]+\\.json$"
+    },
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "source", "schemaRef", "coverage"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "source": { "enum": ["frontmatter", "contract", "inferred"] },
+        "schemaRef": { "$ref": "#/$defs/schemaRef" },
+        "coverage": { "enum": ["domain", "generic"] },
+        "declared": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skill", "path", "artifactType", "input", "output"],
+      "properties": {
+        "skill": { "type": "string", "minLength": 1, "pattern": "^[^/]+/[^/]+$" },
+        "path": { "type": "string", "minLength": 1, "pattern": "^\\.agents/skills/[^/]+/[^/]+/SKILL\\.md$" },
+        "artifactType": { "type": "string", "minLength": 1 },
+        "input": { "$ref": "#/$defs/declaration" },
+        "output": { "$ref": "#/$defs/declaration" }
+      }
+    }
+  }
+}

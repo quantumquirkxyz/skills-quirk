@@ -1,0 +1,1927 @@
+Warning: truncated output (original token count: 60573)
+Total output lines: 5743
+
+{
+  "schemaVersion": "1.0",
+  "generatedFrom": "canonical-frontmatter-and-contract",
+  "genericSchemaRef": "schema/skill-io-value.schema.json",
+  "skills": {
+    "accessibility/accessibility": {
+      "skill": "accessibility/accessibility",
+      "path": ".agents/skills/accessibility/accessibility/SKILL.md",
+      "artifactType": "accessibility",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "accessibility artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "accessibility artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "accessibility/accessibility-design": {
+      "skill": "accessibility/accessibility-design",
+      "path": ".agents/skills/accessibility/accessibility-design/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "user flow, component or screen description, target users, platform constraints, and any accessibility requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "accessibility design guidance with barriers, remediations, validation checks, and residual risks.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "accessibility design guidance with barriers, remediations, validation checks, and residual risks."
+        ]
+      }
+    },
+    "accessibility/accessibility-testing": {
+      "skill": "accessibility/accessibility-testing",
+      "path": ".agents/skills/accessibility/accessibility-testing/SKILL.md",
+      "artifactType": "test-strategy",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "test-strategy artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "test-strategy artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "ai/agent-orchestration": {
+      "skill": "ai/agent-orchestration",
+      "path": ".agents/skills/ai/agent-orchestration/SKILL.md",
+      "artifactType": "agent",
+      "input": {
+        "description": "task description requiring multiple agents, available tools, quality requirements, latency constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "orchestration architecture + state/DAG + capability matrix + handoff contracts + approval policy + budgets + verification rubric + adversarial fixtures + trace schema.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "orchestration architecture + state/DAG + capability matrix + handoff contracts + approval policy + budgets + verification rubric + adversarial fixtures + trace schema."
+        ]
+      }
+    },
+    "ai/ai-ml-pipeline": {
+      "skill": "ai/ai-ml-pipeline",
+      "path": ".agents/skills/ai/ai-ml-pipeline/SKILL.md",
+      "artifactType": "ai",
+      "input": {
+        "description": "dataset description, problem type, performance target.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "pipeline architecture + training report + deployment checklist.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "pipeline architecture + training report + deployment checklist."
+        ]
+      }
+    },
+    "ai/ai-model-evaluation": {
+      "skill": "ai/ai-model-evaluation",
+      "path": ".agents/skills/ai/ai-model-evaluation/SKILL.md",
+      "artifactType": "model",
+      "input": {
+        "description": "model predictions, ground truth, subgroup labels, feature data.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "evaluation report with recommendation.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "evaluation report with recommendation."
+        ]
+      }
+    },
+    "ai/ai-prompt-engineering": {
+      "skill": "ai/ai-prompt-engineering",
+      "path": ".agents/skills/ai/ai-prompt-engineering/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "task description, target LLM, evaluation criteria.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "prompt library + evaluation report + recommendation.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "prompt library + evaluation report + recommendation."
+        ]
+      }
+    },
+    "ai/ai-systems-engineering": {
+      "skill": "ai/ai-systems-engineering",
+      "path": ".agents/skills/ai/ai-systems-engineering/SKILL.md",
+      "artifactType": "ai-system",
+      "input": {
+        "description": "product objective, users and affected parties, operating environment, model/provider candidates, data sources, constraints, and applicable policies.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "AISystemSpecificationArtifact containing system spec, model/data contracts, eval matrix, abuse/safety cases, serving topology, fallback policy, monitoring/change gates.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "AISystemSpecificationArtifact containing system spec, model/data contracts, eval matrix, abuse/safety cases, serving topology, fallback policy, monitoring/change gates."
+        ]
+      }
+    },
+    "ai/ai-time-series-forecasting": {
+      "skill": "ai/ai-time-series-forecasting",
+      "path": ".agents/skills/ai/ai-time-series-forecasting/SKILL.md",
+      "artifactType": "ai",
+      "input": {
+        "description": "time-series data (date + target; optional exogenous variables).",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "forecast plot + comparison + recommendation.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "forecast plot + comparison + recommendation."
+        ]
+      }
+    },
+    "ai/llm-eval": {
+      "skill": "ai/llm-eval",
+      "path": ".agents/skills/ai/llm-eval/SKILL.md",
+      "artifactType": "ai",
+      "input": {
+        "description": "model list or candidate, task description, quality bar, budget constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "benchmark suite + comparison report + harness configuration.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "benchmark suite + comparison report + harness configuration."
+        ]
+      }
+    },
+    "ai/llm-fine-tuning": {
+      "skill": "ai/llm-fine-tuning",
+      "path": ".agents/skills/ai/llm-fine-tuning/SKILL.md",
+      "artifactType": "ai",
+      "input": {
+        "description": "base model, task description, dataset description, compute constraints, performance target.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "fine-tuning plan + dataset curation report + evaluation report + deployment manifest.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "fine-tuning plan + dataset curation report + evaluation report + deployment manifest."
+        ]
+      }
+    },
+    "ai/llmops": {
+      "skill": "ai/llmops",
+      "path": ".agents/skills/ai/llmops/SKILL.md",
+      "artifactType": "ai",
+      "input": {
+        "description": "LLM application, deployment target, acceptance criteria.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "deployment manifest + monitoring config + A/B spec + prompt registry + evaluation pipeline.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "deployment manifest + monitoring config + A/B spec + prompt registry + evaluation pipeline."
+        ]
+      }
+    },
+    "ai/mlops": {
+      "skill": "ai/mlops",
+      "path": ".agents/skills/ai/mlops/SKILL.md",
+      "artifactType": "ai",
+      "input": {
+        "description": "dataset description, model class, performance target, operational constraint.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "feature store contract + model registry + data version + pipeline manifest + monitoring + trigger policy.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "feature store contract + model registry + data version + pipeline manifest + monitoring + trigger policy."
+        ]
+      }
+    },
+    "ai/multimodal-prompting": {
+      "skill": "ai/multimodal-prompting",
+      "path": ".agents/skills/ai/multimodal-prompting/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "task description, modality specs, acceptance criteria, edge cases.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "prompt library + generation contract + validation suite + fallback discipline.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "prompt library + generation contract + validation suite + fallback discipline."
+        ]
+      }
+    },
+    "ai/prompt-template-library": {
+      "skill": "ai/prompt-template-library",
+      "path": ".agents/skills/ai/prompt-template-library/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "task description, template spec, acceptance criteria, edge cases.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "template manifest + A/B spec + composition library + evaluation suite + fallback discipline.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "template manifest + A/B spec + composition library + evaluation suite + fallback discipline."
+        ]
+      }
+    },
+    "ai/rag-pipeline": {
+      "skill": "ai/rag-pipeline",
+      "path": ".agents/skills/ai/rag-pipeline/SKILL.md",
+      "artifactType": "ai",
+      "input": {
+        "description": "corpus description, query patterns, quality requirements, latency target.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "RAG architecture + chunking config + reranking config + evaluation plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "RAG architecture + chunking config + reranking config + evaluation plan."
+        ]
+      }
+    },
+    "ai/structured-output": {
+      "skill": "ai/structured-output",
+      "path": ".agents/skills/ai/structured-output/SKILL.md",
+      "artifactType": "ai",
+      "input": {
+        "description": "task description, output schema, acceptance criteria, edge cases.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "output schema + prompt + validation harness + retry discipline.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "output schema + prompt + validation harness + retry discipline."
+        ]
+      }
+    },
+    "auxiliary/execution-policy": {
+      "skill": "auxiliary/execution-policy",
+      "path": ".agents/skills/auxiliary/execution-policy/SKILL.md",
+      "artifactType": "auxiliary",
+      "input": {
+        "description": "requestedAction; skillManifest; kind; target; name; sideEffects",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "requestedAction",
+          "skillManifest",
+          "kind",
+          "target",
+          "name",
+          "sideEffects"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "auxiliary/integration-playground": {
+      "skill": "auxiliary/integration-playground",
+      "path": ".agents/skills/auxiliary/integration-playground/SKILL.md",
+      "artifactType": "auxiliary",
+      "input": {
+        "description": "fixture",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "fixture"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "auxiliary/interactive-tutorial-builder": {
+      "skill": "auxiliary/interactive-tutorial-builder",
+      "path": ".agents/skills/auxiliary/interactive-tutorial-builder/SKILL.md",
+      "artifactType": "auxiliary",
+      "input": {
+        "description": "(`inputs`):",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "auxiliary/setup-quirk-skills": {
+      "skill": "auxiliary/setup-quirk-skills",
+      "path": ".agents/skills/auxiliary/setup-quirk-skills/SKILL.md",
+      "artifactType": "auxiliary",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "backend/api-gateway": {
+      "skill": "backend/api-gateway",
+      "path": ".agents/skills/backend/api-gateway/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "backend service inventory, traffic profile, auth requirements, and SLA targets.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "gateway architecture with route rules, policies, auth configuration, and observability plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "gateway architecture with route rules, policies, auth configuration, and observability plan."
+        ]
+      }
+    },
+    "backend/backend-architecture": {
+      "skill": "backend/backend-architecture",
+      "path": ".agents/skills/backend/backend-architecture/SKILL.md",
+      "artifactType": "backend",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "backend/backend-caching": {
+      "skill": "backend/backend-caching",
+      "path": ".agents/skills/backend/backend-caching/SKILL.md",
+      "artifactType": "backend",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "backend/backend-queues": {
+      "skill": "backend/backend-queues",
+      "path": ".agents/skills/backend/backend-queues/SKILL.md",
+      "artifactType": "queue-design",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "backend/caching-advanced": {
+      "skill": "backend/caching-advanced",
+      "path": ".agents/skills/backend/caching-advanced/SKILL.md",
+      "artifactType": "backend",
+      "input": {
+        "description": "data access patterns, read/write ratio, latency requirements, consistency needs, traffic profile, and failure tolerance.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "advanced caching design with store selection, key strategy, invalidation policy, stampede prevention, consistency model, and operational runbook.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "advanced caching design with store selection, key strategy, invalidation policy, stampede prevention, consistency model, and operational runbook."
+        ]
+      }
+    },
+    "backend/distributed-tracing": {
+      "skill": "backend/distributed-tracing",
+      "path": ".agents/skills/backend/distributed-tracing/SKILL.md",
+      "artifactType": "backend",
+      "input": {
+        "description": "service inventory, request topology, observability requirements, and privacy constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "tracing architecture with instrumentation plan, sampling strategy, and backend configuration.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "tracing architecture with instrumentation plan, sampling strategy, and backend configuration."
+        ]
+      }
+    },
+    "backend/event-driven-architecture": {
+      "skill": "backend/event-driven-architecture",
+      "path": ".agents/skills/backend/event-driven-architecture/SKILL.md",
+      "artifactType": "backend",
+      "input": {
+        "description": "business workflows, service boundaries, data change frequency, and consistency requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "event architecture with topic/stream design, schema registry plan, and flow diagrams.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "event architecture with topic/stream design, schema registry plan, and flow diagrams."
+        ]
+      }
+    },
+    "backend/grpc-connect": {
+      "skill": "backend/grpc-connect",
+      "path": ".agents/skills/backend/grpc-connect/SKILL.md",
+      "artifactType": "backend",
+      "input": {
+        "description": "service interface requirements, data shapes, transport constraints, and client ecosystems.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "service contract design with proto definitions, streaming plan, and gateway configuration.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "service contract design with proto definitions, streaming plan, and gateway configuration."
+        ]
+      }
+    },
+    "backend/microservices": {
+      "skill": "backend/microservices",
+      "path": ".agents/skills/backend/microservices/SKILL.md",
+      "artifactType": "backend",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "backend/rate-limiting": {
+      "skill": "backend/rate-limiting",
+      "path": ".agents/skills/backend/rate-limiting/SKILL.md",
+      "artifactType": "backend",
+      "input": {
+        "description": "API inventory, traffic profile, client tiers, SLA targets, abuse patterns, and infrastructure capacity.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "rate limiting design with algorithm selection, limit tiers, distributed coordination, API protection rules, graceful degradation, and monitoring.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "rate limiting design with algorithm selection, limit tiers, distributed coordination, API protection rules, graceful degradation, and monitoring."
+        ]
+      }
+    },
+    "backend/serverless": {
+      "skill": "backend/serverless",
+      "path": ".agents/skills/backend/serverless/SKILL.md",
+      "artifactType": "backend",
+      "input": {
+        "description": "workload inventory, event sources, traffic profile, latency requirements, cost constraints, and failure cases.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "serverless architecture with function boundaries, event source mapping, cold start strategy, scaling policy, cost model, and failure handling.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "serverless architecture with function boundaries, event source mapping, cold start strategy, scaling policy, cost model, and failure handling."
+        ]
+      }
+    },
+    "backend/service-mesh": {
+      "skill": "backend/service-mesh",
+      "path": ".agents/skills/backend/service-mesh/SKILL.md",
+      "artifactType": "backend",
+      "input": {
+        "description": "service inventory, traffic topology, security requirements, and observability needs.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "mesh architecture with trust model, traffic policies, and observability configuration.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "mesh architecture with trust model, traffic policies, and observability configuration."
+        ]
+      }
+    },
+    "backend/websockets": {
+      "skill": "backend/websockets",
+      "path": ".agents/skills/backend/websockets/SKILL.md",
+      "artifactType": "backend",
+      "input": {
+        "description": "real-time use case, message rate, client count, latency requirements, scaling constraints, and failure tolerance.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "real-time architecture with connection strategy, scaling topology, reconnection logic, pub/sub design, backpressure handling, and monitoring.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "real-time architecture with connection strategy, scaling topology, reconnection logic, pub/sub design, backpressure handling, and monitoring."
+        ]
+      }
+    },
+    "cms/cms-access-control": {
+      "skill": "cms/cms-access-control",
+      "path": ".agents/skills/cms/cms-access-control/SKILL.md",
+      "artifactType": "cms",
+      "input": {
+        "description": "editorial roles, content types, workflow states, publishing risk, compliance constraints, and platform capabilities.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "role-permission matrix, workflow gates, audit requirements, and exception handling.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "role-permission matrix, workflow gates, audit requirements, and exception handling."
+        ]
+      }
+    },
+    "cms/cms-architecture": {
+      "skill": "cms/cms-architecture",
+      "path": ".agents/skills/cms/cms-architecture/SKILL.md",
+      "artifactType": "cms",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "cms artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "cms artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "cms/cms-content-strategy": {
+      "skill": "cms/cms-content-strategy",
+      "path": ".agents/skills/cms/cms-content-strategy/SKILL.md",
+      "artifactType": "cms",
+      "input": {
+        "description": "business goals, content inventory, audiences, editorial roles, channels, and localization or compliance needs.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "content model, taxonomy, ownership, workflow, lifecycle, and publishing guidance.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "content model, taxonomy, ownership, workflow, lifecycle, and publishing guidance."
+        ]
+      }
+    },
+    "cms/localization": {
+      "skill": "cms/localization",
+      "path": ".agents/skills/cms/localization/SKILL.md",
+      "artifactType": "cms",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "cms artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "cms artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "compilers/compiler-design": {
+      "skill": "compilers/compiler-design",
+      "path": ".agents/skills/compilers/compiler-design/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "language goals, syntax/semantics, target runtime, existing architecture, and correctness constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "pipeline design with stages, representations, invariants, diagnostics, and validation plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "pipeline design with stages, representations, invariants, diagnostics, and validation plan."
+        ]
+      }
+    },
+    "compilers/compiler-testing": {
+      "skill": "compilers/compiler-testing",
+      "path": ".agents/skills/compilers/compiler-testing/SKILL.md",
+      "artifactType": "test-strategy",
+      "input": {
+        "description": "language surface, compiler stages, existing fixtures, known bugs, and target runtime behavior.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "test matrix with fixture types, expected oracles, golden strategy, and regression checks.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "test matrix with fixture types, expected oracles, golden strategy, and regression checks."
+        ]
+      }
+    },
+    "compilers/compilers": {
+      "skill": "compilers/compilers",
+      "path": ".agents/skills/compilers/compilers/SKILL.md",
+      "artifactType": "compilers",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "compilers artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "compilers artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "cs/cs-algorithms": {
+      "skill": "cs/cs-algorithms",
+      "path": ".agents/skills/cs/cs-algorithms/SKILL.md",
+      "artifactType": "cs",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "cs artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "cs artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "cs/cs-complexity-analysis": {
+      "skill": "cs/cs-complexity-analysis",
+      "path": ".agents/skills/cs/cs-complexity-analysis/SKILL.md",
+      "artifactType": "cs",
+      "input": {
+        "description": "algorithm, pseudocode, implementation, recurrence, or data-structure operation.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "An inline structured result with time and space bounds, input model and assumptions, proof sketch, and meaningful constants or bottlenecks when relevant. Persist it as JSON and Markdown only when requested or needed for a downstream handoff.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "An inline structured result with time and space bounds, input model and assumptions, proof sketch, and meaningful constants or bottlenecks when relevant. Persist it as JSON and Markdown only when requested or needed for a downstream handoff."
+        ]
+      }
+    },
+    "cs/cs-computability": {
+      "skill": "cs/cs-computability",
+      "path": ".agents/skills/cs/cs-computability/SKILL.md",
+      "artifactType": "cs",
+      "input": {
+        "description": "formal problem statement, machine/language definitions, and any known source problem.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "An inline structured result with classification, reduction or recognizer construction, and proof sketch. Persist it only when requested or required for a downstream handoff.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "An inline structured result with classification, reduction or recognizer construction, and proof sketch. Persist it only when requested or required for a downstream handoff."
+        ]
+      }
+    },
+    "cs/cs-data-structures": {
+      "skill": "cs/cs-data-structures",
+      "path": ".agents/skills/cs/cs-data-structures/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "access patterns, operations, constraints, and expected data size.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "recommended data structure, operation complexity, invariants, and failure modes.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "recommended data structure, operation complexity, invariants, and failure modes."
+        ]
+      }
+    },
+    "data/data-catalog": {
+      "skill": "data/data-catalog",
+      "path": ".agents/skills/data/data-catalog/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "data asset inventory, domain boundaries, governance requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "catalog schema + discovery design + governance policy.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "catalog schema + discovery design + governance policy."
+        ]
+      }
+    },
+    "data/data-contracts": {
+      "skill": "data/data-contracts",
+      "path": ".agents/skills/data/data-contracts/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "data producer/consumer inventory, schema definitions, quality requirements, regulatory constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "data contract specification + schema evolution policy + registry configuration.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "data contract specification + schema evolution policy + registry configuration."
+        ]
+      }
+    },
+    "data/data-etl-pipeline": {
+      "skill": "data/data-etl-pipeline",
+      "path": ".agents/skills/data/data-etl-pipeline/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "source data descriptions, target schema, quality requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "pipeline architecture + quality rules + schema evolution.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "pipeline architecture + quality rules + schema evolution."
+        ]
+      }
+    },
+    "data/data-lineage": {
+      "skill": "data/data-lineage",
+      "path": ".agents/skil…40573 tokens truncated…ill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "routing artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "routing artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "routing/wayfinder": {
+      "skill": "routing/wayfinder",
+      "path": ".agents/skills/routing/wayfinder/SKILL.md",
+      "artifactType": "routing",
+      "input": {
+        "description": "one destination, one foggy effort, and the tracker configuration.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "a map, decision tickets, and a clear route for the next build step.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "a map, decision tickets, and a clear route for the next build step."
+        ]
+      }
+    },
+    "routing/work-item-router": {
+      "skill": "routing/work-item-router",
+      "path": ".agents/skills/routing/work-item-router/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "work item request description; request type classification",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "work item request description",
+          "request type classification"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "routing/worktree-swarm": {
+      "skill": "routing/worktree-swarm",
+      "path": ".agents/skills/routing/worktree-swarm/SKILL.md",
+      "artifactType": "orchestration",
+      "input": {
+        "description": "issueUrls: non-empty HTTPS GitHub issue URLs; baseRevision: explicit immutable base branch or revision; operationId or idempotencyKey: optional caller-supplied retry identity; dryRun: optional boolean; when true no resources are created; scope: allowed issue, branch, path, and agent limits",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "issueUrls: non-empty HTTPS GitHub issue URLs",
+          "baseRevision: explicit immutable base branch or revision",
+          "operationId or idempotencyKey: optional caller-supplied retry identity",
+          "dryRun: optional boolean; when true no resources are created",
+          "scope: allowed issue, branch, path, and agent limits"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "sec/cloud-security": {
+      "skill": "sec/cloud-security",
+      "path": ".agents/skills/sec/cloud-security/SKILL.md",
+      "artifactType": "security",
+      "input": {
+        "description": "cloud provider (AWS / GCP / Azure), workload architecture, compliance requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "cloud security architecture + IAM review + compliance matrix + CSPM runbook.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "cloud security architecture + IAM review + compliance matrix + CSPM runbook."
+        ]
+      }
+    },
+    "sec/compliance": {
+      "skill": "sec/compliance",
+      "path": ".agents/skills/sec/compliance/SKILL.md",
+      "artifactType": "sec",
+      "input": {
+        "description": "system description, applicable frameworks, existing policies and evidence.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "gap analysis + evidence pack + remediation roadmap + control matrix.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "gap analysis + evidence pack + remediation roadmap + control matrix."
+        ]
+      }
+    },
+    "sec/container-security": {
+      "skill": "sec/container-security",
+      "path": ".agents/skills/sec/container-security/SKILL.md",
+      "artifactType": "security",
+      "input": {
+        "description": "container runtime (Docker, Kubernetes, ECS, GKE), workload architecture, compliance requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "container security baseline + image scan policy + runtime rules + K8s security policies.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "container security baseline + image scan policy + runtime rules + K8s security policies."
+        ]
+      }
+    },
+    "sec/incident-forensics": {
+      "skill": "sec/incident-forensics",
+      "path": ".agents/skills/sec/incident-forensics/SKILL.md",
+      "artifactType": "sec",
+      "input": {
+        "description": "incident description, affected systems, time window, evidence sources.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "evidence inventory + timeline + root cause analysis + forensic report.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "evidence inventory + timeline + root cause analysis + forensic report."
+        ]
+      }
+    },
+    "sec/sec-cryptography-applied": {
+      "skill": "sec/sec-cryptography-applied",
+      "path": ".agents/skills/sec/sec-cryptography-applied/SKILL.md",
+      "artifactType": "sec",
+      "input": {
+        "description": "data to protect, threat model, regulatory requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "cryptographic design + implementation checklist.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "cryptographic design + implementation checklist."
+        ]
+      }
+    },
+    "sec/sec-privacy-engineering": {
+      "skill": "sec/sec-privacy-engineering",
+      "path": ".agents/skills/sec/sec-privacy-engineering/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "system architecture, data types, users, jurisdictions.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "Privacy Impact Assessment + data-flow map + compliance checklist.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "Privacy Impact Assessment + data-flow map + compliance checklist."
+        ]
+      }
+    },
+    "sec/sec-security-audit": {
+      "skill": "sec/sec-security-audit",
+      "path": ".agents/skills/sec/sec-security-audit/SKILL.md",
+      "artifactType": "security",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "audit report with severity-classified findings.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "audit report with severity-classified findings."
+        ]
+      }
+    },
+    "sec/sec-threat-modeling": {
+      "skill": "sec/sec-threat-modeling",
+      "path": ".agents/skills/sec/sec-threat-modeling/SKILL.md",
+      "artifactType": "model",
+      "input": {
+        "description": "system architecture, data flows, users, deployment environment.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "threat model document + risk register.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "threat model document + risk register."
+        ]
+      }
+    },
+    "sec/secret-management-security": {
+      "skill": "sec/secret-management-security",
+      "path": ".agents/skills/sec/secret-management-security/SKILL.md",
+      "artifactType": "security",
+      "input": {
+        "description": "secret types (API keys, database credentials, certificates, tokens), runtime environments (Kubernetes, VMs, serverless), compliance requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "secrets management architecture + rotation schedule + injection design + audit findings.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "secrets management architecture + rotation schedule + injection design + audit findings."
+        ]
+      }
+    },
+    "sec/supply-chain-security": {
+      "skill": "sec/supply-chain-security",
+      "path": ".agents/skills/sec/supply-chain-security/SKILL.md",
+      "artifactType": "security",
+      "input": {
+        "description": "software bill of materials (existing or target), build system, deployment pipeline, threat model.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "SBOM policy + signing policy + SLSA target + vulnerability response runbook.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "SBOM policy + signing policy + SLSA target + vulnerability response runbook."
+        ]
+      }
+    },
+    "sec/zero-trust": {
+      "skill": "sec/zero-trust",
+      "path": ".agents/skills/sec/zero-trust/SKILL.md",
+      "artifactType": "sec",
+      "input": {
+        "description": "current architecture, identity provider, network topology, compliance requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "zero trust architecture + identity model + segmentation policy + policy rules.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "zero trust architecture + identity model + segmentation policy + policy rules."
+        ]
+      }
+    },
+    "skill-dev/evaluate-skill": {
+      "skill": "skill-dev/evaluate-skill",
+      "path": ".agents/skills/skill-dev/evaluate-skill/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "a Skill path, a versioned evaluation manifest, fixed fixtures, and optional baseline/candidate artifacts or model snapshots.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "EvaluateSkillArtifact with versioned manifest, baseline/candidate results, per-criterion evidence, judge calibration, agreement, contamination and reward-hacking checks, trace/tool-call evidence, cost/latency, thresholds, confidence, verdict, and residual risks.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "EvaluateSkillArtifact with versioned manifest, baseline/candidate results, per-criterion evidence, judge calibration, agreement, contamination and reward-hacking checks, trace/tool-call evidence, cost/latency, thresholds, confidence, verdict, and residual risks."
+        ]
+      }
+    },
+    "skill-dev/lockfile-maintenance": {
+      "skill": "skill-dev/lockfile-maintenance",
+      "path": ".agents/skills/skill-dev/lockfile-maintenance/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "skill-dev artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "skill-dev artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "skill-dev/rule-cataloger": {
+      "skill": "skill-dev/rule-cataloger",
+      "path": ".agents/skills/skill-dev/rule-cataloger/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "the canonical Skills directory.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "rules with source Skills, frequency, type, and application area.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "rules with source Skills, frequency, type, and application area."
+        ]
+      }
+    },
+    "skill-dev/side-effect-auditor": {
+      "skill": "skill-dev/side-effect-auditor",
+      "path": ".agents/skills/skill-dev/side-effect-auditor/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "skill-dev artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "skill-dev artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "skill-dev/skill-audit": {
+      "skill": "skill-dev/skill-audit",
+      "path": ".agents/skills/skill-dev/skill-audit/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "the local Skills bundle, lockfile, symlink tree, and platform schemas.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "a concise audit report with warnings and errors ranked by impact.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "a concise audit report with warnings and errors ranked by impact."
+        ]
+      }
+    },
+    "skill-dev/skill-creator": {
+      "skill": "skill-dev/skill-creator",
+      "path": ".agents/skills/skill-dev/skill-creator/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "skill-dev artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "skill-dev artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "skill-dev/skill-dependency-graph": {
+      "skill": "skill-dev/skill-dependency-graph",
+      "path": ".agents/skills/skill-dev/skill-dependency-graph/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "the canonical Skills directory.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "Mermaid or JSON graph, cycle list, central Skills, and modularity findings.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "Mermaid or JSON graph, cycle list, central Skills, and modularity findings."
+        ]
+      }
+    },
+    "skill-dev/skill-diff-analyzer": {
+      "skill": "skill-dev/skill-diff-analyzer",
+      "path": ".agents/skills/skill-dev/skill-diff-analyzer/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "two readable `SKILL.md` files.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "frontmatter changes, content additions/removals, dependency impact, and review recommendation.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "frontmatter changes, content additions/removals, dependency impact, and review recommendation."
+        ]
+      }
+    },
+    "skill-dev/skill-optimizer": {
+      "skill": "skill-dev/skill-optimizer",
+      "path": ".agents/skills/skill-dev/skill-optimizer/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "one target skill directory or skill name; routing fixtures with expected outcomes; the current description text of that skill",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "one target skill directory or skill name",
+          "routing fixtures with expected outcomes",
+          "the current description text of that skill"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "skill-dev/skill-performance-metrics": {
+      "skill": "skill-dev/skill-performance-metrics",
+      "path": ".agents/skills/skill-dev/skill-performance-metrics/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "an execution-record directory.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "sample count, explicit duration availability, average duration, success rate, and cognitive-complexity estimates.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "sample count, explicit duration availability, average duration, success rate, and cognitive-complexity estimates."
+        ]
+      }
+    },
+    "skill-dev/skill-promoter": {
+      "skill": "skill-dev/skill-promoter",
+      "path": ".agents/skills/skill-dev/skill-promoter/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "skill name, validation report, and promotion criteria",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "promoted skill in canonical bundle, updated symlinks, updated lockfile, and promotion report",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "promoted skill in canonical bundle, updated symlinks, updated lockfile, and promotion report"
+        ]
+      }
+    },
+    "skill-dev/skill-quality-gate": {
+      "skill": "skill-dev/skill-quality-gate",
+      "path": ".agents/skills/skill-dev/skill-quality-gate/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "declared scope, immutable baseline (or an explicit baseline-absent reason), policy-as-code, gate graph, fixtures, validator commands, and permitted runtime. placeholder bodies are invalid fixture inputs and must be reported.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "SkillQualityGateArtifact with reproducibility manifest, gate graph/results, evidence ledger, baseline delta, SARIF, attestation, and PASS/FAIL/BLOCKED/NOT-RUN verdict.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "SkillQualityGateArtifact with reproducibility manifest, gate graph/results, evidence ledger, baseline delta, SARIF, attestation, and PASS/FAIL/BLOCKED/NOT-RUN verdict."
+        ]
+      }
+    },
+    "skill-dev/skill-sandbox": {
+      "skill": "skill-dev/skill-sandbox",
+      "path": ".agents/skills/skill-dev/skill-sandbox/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "skill concept, declared capabilities, fixtures, validation criteria, and explicit approval context",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "skill concept, declared capabilities, fixtures, validation criteria, and explicit approval context"
+        ]
+      },
+      "output": {
+        "description": "SkillSandboxArtifact: experimental skill directory, fixture evidence, validation report, cleanup attestation, signed artifact manifest, and PASS/FAIL/BLOCKED/NOT-RUN verdict",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "SkillSandboxArtifact: experimental skill directory, fixture evidence, validation report, cleanup attestation, signed artifact manifest, and PASS/FAIL/BLOCKED/NOT-RUN verdict"
+        ]
+      }
+    },
+    "skill-dev/skill-template-generator": {
+      "skill": "skill-dev/skill-template-generator",
+      "path": ".agents/skills/skill-dev/skill-template-generator/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "skill name, domain, description, and optional capability list.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "a non-overwriting sandbox Skill, completed frontmatter, and validation command.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "a non-overwriting sandbox Skill, completed frontmatter, and validation command."
+        ]
+      }
+    },
+    "skill-dev/skill-testing-framework": {
+      "skill": "skill-dev/skill-testing-framework",
+      "path": ".agents/skills/skill-dev/skill-testing-framework/SKILL.md",
+      "artifactType": "test-strategy",
+      "input": {
+        "description": "a Skill path and optional sandbox execution request.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "structural findings and, for sandbox Skills, execution evidence and a promotion recommendation.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "structural findings and, for sandbox Skills, execution evidence and a promotion recommendation."
+        ]
+      }
+    },
+    "skill-dev/skill-tutor": {
+      "skill": "skill-dev/skill-tutor",
+      "path": ".agents/skills/skill-dev/skill-tutor/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "learning goal, preferred skill type, available time",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "completed tutorial worksheet, created skill in sandbox, learning validation, personalized learning path",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "completed tutorial worksheet, created skill in sandbox, learning validation, personalized learning path"
+        ]
+      }
+    },
+    "skill-dev/workflow-fixture-author": {
+      "skill": "skill-dev/workflow-fixture-author",
+      "path": ".agents/skills/skill-dev/workflow-fixture-author/SKILL.md",
+      "artifactType": "skill-dev-fixture",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "fixture artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "fixture artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "skill-dev/writing-great-skills": {
+      "skill": "skill-dev/writing-great-skills",
+      "path": ".agents/skills/skill-dev/writing-great-skills/SKILL.md",
+      "artifactType": "skill-dev",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "skill-dev artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "skill-dev artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "ux/interaction-design": {
+      "skill": "ux/interaction-design",
+      "path": ".agents/skills/ux/interaction-design/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "plan artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "plan artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "ux/ux-accessibility": {
+      "skill": "ux/ux-accessibility",
+      "path": ".agents/skills/ux/ux-accessibility/SKILL.md",
+      "artifactType": "ux",
+      "input": {
+        "description": "user journey, tasks, states, constraints, and accessibility requirements or known barriers.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "flow-level accessibility guidance with barriers, interaction changes, and validation criteria.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "flow-level accessibility guidance with barriers, interaction changes, and validation criteria."
+        ]
+      }
+    },
+    "ux/ux-prototyping": {
+      "skill": "ux/ux-prototyping",
+      "path": ".agents/skills/ux/ux-prototyping/SKILL.md",
+      "artifactType": "ux",
+      "input": {
+        "description": "product question, target users, workflow, uncertainty, constraints, and available validation time.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "prototype plan with fidelity, tasks, feedback method, success criteria, and iteration plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "prototype plan with fidelity, tasks, feedback method, success criteria, and iteration plan."
+        ]
+      }
+    },
+    "ux/ux-research": {
+      "skill": "ux/ux-research",
+      "path": ".agents/skills/ux/ux-research/SKILL.md",
+      "artifactType": "research",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "research artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "research artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "web3/web3-consensus": {
+      "skill": "web3/web3-consensus",
+      "path": ".agents/skills/web3/web3-consensus/SKILL.md",
+      "artifactType": "web3",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "web3 artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "web3 artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "web3/web3-defi": {
+      "skill": "web3/web3-defi",
+      "path": ".agents/skills/web3/web3-defi/SKILL.md",
+      "artifactType": "web3",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "web3 artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "web3 artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "web3/web3-governance": {
+      "skill": "web3/web3-governance",
+      "path": ".agents/skills/web3/web3-governance/SKILL.md",
+      "artifactType": "web3",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "web3 artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "web3 artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "web3/web3-l2-scaling": {
+      "skill": "web3/web3-l2-scaling",
+      "path": ".agents/skills/web3/web3-l2-scaling/SKILL.md",
+      "artifactType": "web3",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "web3 artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "web3 artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "web3/web3-smart-contracts": {
+      "skill": "web3/web3-smart-contracts",
+      "path": ".agents/skills/web3/web3-smart-contracts/SKILL.md",
+      "artifactType": "web3",
+      "input": {
+        "description": "contract code or design, chain/environment assumptions, requested scope, and available evidence.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "Web3SmartContractsArtifact containing typed scope, threat model, invariants, verification plan/evidence, findings, operational controls, and deployment recommendation.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "Web3SmartContractsArtifact containing typed scope, threat model, invariants, verification plan/evidence, findings, operational controls, and deployment recommendation."
+        ]
+      }
+    },
+    "web3/web3-tokenomics": {
+      "skill": "web3/web3-tokenomics",
+      "path": ".agents/skills/web3/web3-tokenomics/SKILL.md",
+      "artifactType": "web3",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "web3 artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "web3 artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "xr/xr-development": {
+      "skill": "xr/xr-development",
+      "path": ".agents/skills/xr/xr-development/SKILL.md",
+      "artifactType": "xr",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "xr artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "xr artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "xr/xr-interaction-design": {
+      "skill": "xr/xr-interaction-design",
+      "path": ".agents/skills/xr/xr-interaction-design/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "user task, environment, device capabilities, input methods, comfort constraints, and safety considerations.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "XR interaction model with input mappings, feedback, comfort constraints, error recovery, and validation tasks.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "XR interaction model with input mappings, feedback, comfort constraints, error recovery, and validation tasks."
+        ]
+      }
+    },
+    "xr/xr-performance": {
+      "skill": "xr/xr-performance",
+      "path": ".agents/skills/xr/xr-performance/SKILL.md",
+      "artifactType": "xr",
+      "input": {
+        "description": "target device, runtime, scene complexity, performance targets, profiling data, and interaction requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "XR performance budget, bottleneck analysis, optimization plan, and comfort validation checks.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "XR performance budget, bottleneck analysis, optimization plan, and comfort validation checks."
+        ]
+      }
+    }
+  }
+}
