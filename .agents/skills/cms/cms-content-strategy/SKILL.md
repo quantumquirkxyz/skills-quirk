@@ -95,3 +95,7 @@ Use this skill when designing CMS content models, editorial workflows, taxonomie
 - Provide representative schema, taxonomy, preview, localization, and channel fixtures, including forbidden transitions and stale-version cases.
 - Hand off technical schema/migration and delivery contracts to `cms-architecture`; role and approval enforcement to `cms-access-control`; translation mechanics to `localization`.
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the cms-content-strategy result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the cms-content-strategy workflow so a later agent can verify the result without relying on an unstated inference.
