@@ -112,3 +112,7 @@ Design internationalization (i18n) and localization (l10n) — string management
 - Define locale fallback, collation, timezone, numbering system, calendar, and Unicode normalization rules; record ICU/CLDR version and timezone data as evidence.
 - Keep source content lifecycle separate from translation lifecycle, with stale-translation detection, glossary/context, reviewer identity, and rollback. Hand off visual/accessibility execution to accessibility skills and schema ownership to `cms-architecture`.
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the localization result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the localization workflow so a later agent can verify the result without relying on an unstated inference.
