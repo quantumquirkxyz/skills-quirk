@@ -182,3 +182,7 @@ If a planned item no longer matches the diff, stop and refresh the plan instead 
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the implement-review-fixes result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the implement-review-fixes workflow so a later agent can verify the result without relying on an unstated inference.
