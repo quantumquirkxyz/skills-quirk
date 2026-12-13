@@ -132,7 +132,16 @@ Design **stream processing** — Flink, Kafka Streams, RisingWave, windowing, st
 - Governance: define ACL and tenant boundaries, PII classification, minimization/redaction/retention, access audit events, and negative cases for cross-tenant joins, unauthorized discovery, stale consent, malformed records, and schema drift.
 - Flow control: state freshness, latency, throughput, and cost SLOs, backpressure and dead-letter/quarantine behavior, retry limits, and replay authorization.
 - Completion gate: validate duplicate, out-of-order, late, missing, corrupt, PII, ACL, replay, checkpoint recovery, and dependency outage cases; document rollback/forward-fix and residual unknowns.
-\n+## Evidence
+## Invocation
+
+- Use when: The request materially matches this data skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the stream-processing result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the stream-processing workflow so a later agent can verify the result without relying on an unstated inference.
+ 
