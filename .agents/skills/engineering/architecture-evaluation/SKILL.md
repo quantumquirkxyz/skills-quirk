@@ -82,3 +82,7 @@ Emit the `ArchitectureArtifact` envelope and payload described by `schemas/softw
 
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the architecture-evaluation result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the architecture-evaluation workflow so a later agent can verify the result without relying on an unstated inference.
