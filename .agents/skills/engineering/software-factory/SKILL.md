@@ -90,6 +90,14 @@ approvalFor: ["write-files"]
 
 # Software Factory
 
+## Invocation
+
+- Use when: The request materially matches this engineering skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Why
 
 Why software factories matter: stop writing code and start engineering the factory that writes code. A software factory is the system that builds software — the foreman agent between the human and the factory, the separate validator that never reviews its own output, the different-model critic that independently judges behavior, the MCP wiring that connects tools, the observability views that show what the factory is doing, and the convergence rules that decide when to stop.
@@ -204,3 +212,4 @@ The workflow applies the foreman, independent validator, different-model critic,
 
 ---
 @include .agents/skills/platform/contract-base.xml
+ 
