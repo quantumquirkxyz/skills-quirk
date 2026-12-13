@@ -211,3 +211,7 @@ These patterns produce tests that look like coverage but fail when you need them
 
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the tdd result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the tdd workflow so a later agent can verify the result without relying on an unstated inference.
