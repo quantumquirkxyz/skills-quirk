@@ -125,3 +125,7 @@ Flag lifecycle document + targeting rules template + flag inventory.
 - Flag rollout is tied to canary metrics and rollback criteria. Verify disablement and recovery, not only the control-plane API response.
 - Detect expired, orphaned, conflicting, or permanently enabled flags in CI and scheduled drift checks; block high-risk expiry violations and assign an owner for every exception.
 - Treat flag-service timeouts and flaky reads as unknown and fail safe to the documented default. Bounded retries do not establish successful verification.
+\n+## Evidence
+
+- Confirm that the devops-feature-flags result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the devops-feature-flags workflow so a later agent can verify the result without relying on an unstated inference.
