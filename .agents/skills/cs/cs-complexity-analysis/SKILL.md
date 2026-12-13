@@ -113,3 +113,7 @@ Use this skill when a task asks how an algorithm scales, why one approach is fas
 ## Validation Record
 
 Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`), manifest, fixture declarations, bounds/tolerances, proof obligations, accessibility/privacy/licensing checks, and unresolved assumptions.
+\n+## Evidence
+
+- Confirm that the cs-complexity-analysis result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the cs-complexity-analysis workflow so a later agent can verify the result without relying on an unstated inference.
