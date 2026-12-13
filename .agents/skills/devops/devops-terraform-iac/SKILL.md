@@ -127,3 +127,7 @@ Module definitions (HCL / TypeScript / YAML) + state rules + policy checklist + 
 - Isolate fork/untrusted plan execution from cloud write credentials; use read-only or mocked providers and separate state. Apply requires protected-environment approval and separation of duties.
 - Detect and classify drift before apply. Refresh-only evidence, timeout, or flaky provider responses are not approval to apply; retry within bounds and preserve the last known-good state.
 - Require changed-risk coverage for IAM, networking, encryption, data stores, modules, and destructive operations, with explicit review and rollback/import safeguards.
+\n+## Evidence
+
+- Confirm that the devops-terraform-iac result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the devops-terraform-iac workflow so a later agent can verify the result without relying on an unstated inference.
