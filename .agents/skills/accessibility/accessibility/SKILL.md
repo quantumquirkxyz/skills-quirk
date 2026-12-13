@@ -121,6 +121,14 @@ Design inclusive products — WCAG compliance, assistive technology support, key
 - any blockers or skipped validations are documented
 - the next consumer is identified or the work is handed off
 ---
+## Invocation
+
+- Use when: The request materially matches this accessibility skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Evidence Contract
 
 - Use WCAG 2.2 A/AA as the default target and map applicable requirements to EN 301 549; record exceptions and product-specific conformance claims.
@@ -129,3 +137,4 @@ Design inclusive products — WCAG compliance, assistive technology support, key
 - Declare a browser and assistive-technology matrix (Chromium/Firefox/WebKit with NVDA, JAWS, VoiceOver, and TalkBack as applicable) and mark untested cells unknown.
 - Hand off component interaction decisions to `accessibility-design`; hand off reproducible scans and regression evidence to `accessibility-testing`.
 @include .agents/skills/platform/contract-base.xml
+ 
