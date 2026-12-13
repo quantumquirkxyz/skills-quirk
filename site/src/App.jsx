@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import SkillCard from './SkillCard';
 import Filters from './Filters';
 import skillsData from './skills.json';
@@ -6,14 +6,7 @@ import skillsData from './skills.json';
 function App() {
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
-  const [skills, setSkills] = useState(skillsData.skills || []);
-
-  useEffect(() => {
-    fetch('/skills.json')
-      .then(r => r.json())
-      .then(data => setSkills(data.skills || []))
-      .catch(() => setSkills(skillsData.skills || []));
-  }, []);
+  const [skills] = useState(skillsData.skills || []);
 
   const categories = [...new Set(skills.map(s => s.category))].sort();
 
