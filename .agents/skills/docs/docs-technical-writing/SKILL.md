@@ -96,3 +96,7 @@ Use this skill when drafting, editing, or restructuring documentation for develo
 - Redact secrets and personal data from examples, logs, screenshots, and generated docs; document intentionally omitted evidence.
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the docs-technical-writing result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the docs-technical-writing workflow so a later agent can verify the result without relying on an unstated inference.
