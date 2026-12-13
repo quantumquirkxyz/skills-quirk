@@ -33,10 +33,11 @@ const helpers = new Function(
 const { listTestFiles, testArgs } = helpers;
 
 describe('check-all glob expansion helper', () => {
-  test('testArgs(dir) returns ["--test", ...sortedFiles] and never a glob', () => {
+  test('testArgs(dir) returns a forced-exit test command with sorted files and never a glob', () => {
     const args = testArgs(ROOT_TESTS_DIR);
     assert.equal(args[0], '--test');
-    assert.deepStrictEqual(args.slice(1), listTestFiles(ROOT_TESTS_DIR));
+    assert.equal(args[1], '--test-force-exit');
+    assert.deepStrictEqual(args.slice(2), listTestFiles(ROOT_TESTS_DIR));
     assert.ok(args.every((arg) => typeof arg === 'string' && !arg.includes('*')),
       'no --test argument may contain an unexpanded glob');
   });
