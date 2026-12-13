@@ -28,6 +28,14 @@ approvalRequired: "true"
 approvalFor: ["write-files"]
 ---
 
+## Invocation
+
+- Use when: The task involves valuation, financial modeling, risk, or market-sensitive analysis.
+- Do not use when: The request lacks sufficient data, suitability context, or risk disclosure.
+- First action: Establish timestamp, data provenance, assumptions, scenario range, and advisory boundaries.
+- Delegation: Use independent model and risk checks; never delegate irreversible financial actions.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: skill invocation with the user's request and available context.
@@ -99,3 +107,4 @@ Apply **Modern Portfolio Theory** — efficient frontier, CAPM, APT, performance
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
+ 
