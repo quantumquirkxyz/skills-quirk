@@ -33,6 +33,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The request materially matches this frontend skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: UI requirements, component inventory, and brand context.
@@ -90,3 +98,4 @@ A design system prevents drift by making the shared token and component decision
 - Specify server/client ownership for token delivery, cache boundaries for remote content, and graceful fallback for unsupported CSS or interaction APIs.
 - Create deterministic component fixtures for every state, breakpoint/theme, keyboard flow, accessible name, contrast check, and privacy-sensitive rendering.
 - Set budgets for CSS, fonts, images, rendering, and animation; stop on an accessibility invariant or budget violation.
+ 
