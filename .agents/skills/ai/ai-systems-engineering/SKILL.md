@@ -110,3 +110,7 @@ Specify telemetry for quality, safety, drift, data integrity, latency, availabil
 
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the ai-systems-engineering result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the ai-systems-engineering workflow so a later agent can verify the result without relying on an unstated inference.
