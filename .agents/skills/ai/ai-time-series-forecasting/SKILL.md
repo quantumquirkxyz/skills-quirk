@@ -115,7 +115,16 @@ Best model with evidence; limitations (exogenous availability, structural breaks
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
-\n+## Evidence
+## Invocation
+
+- Use when: The task involves model design, evaluation, prompting, RAG, MLOps, or AI system behavior.
+- Do not use when: The request is ordinary application work with no model-specific decision.
+- First action: Define task, data, model boundary, evaluation rubric, failure modes, and cost budget.
+- Delegation: Use specialized evaluators or independent baselines; one model judgment is not proof.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the ai-time-series-forecasting result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the ai-time-series-forecasting workflow so a later agent can verify the result without relying on an unstated inference.
+ 
