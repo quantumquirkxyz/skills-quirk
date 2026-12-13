@@ -278,7 +278,16 @@ When the review is attached to a tracker-backed PR, treat the linked issue metad
 - Capture exact diff, log, and validation commands with exit status and output digests as command evidence.
 - On crash or unknown remote comment result, reconcile by PR, fixed point, operation key, and finding identity before retrying; adopt matching comments and never duplicate them.
 - Terminal statuses are `completed`, `blocked`, `needs-approval`, `outcome-unknown`, `validation-failed`, and `superseded`; findings outside scope remain deferred rather than silently expanded.
-\n+## Evidence
+## Invocation
+
+- Use when: The user requests implementation, debugging, review, testing, or delivery of a repository change.
+- Do not use when: The request is purely conceptual or lacks an authorized repository scope.
+- First action: Inspect instructions, scope, acceptance criteria, and current state before changing files.
+- Delegation: Split by disjoint write scope; require changed paths and evidence from every worker.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the review-pr result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the review-pr workflow so a later agent can verify the result without relying on an unstated inference.
+ 
