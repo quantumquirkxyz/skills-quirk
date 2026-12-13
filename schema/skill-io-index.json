@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 60573)
-Total output lines: 5743
-
 {
   "schemaVersion": "1.0",
   "generatedFrom": "canonical-frontmatter-and-contract",
@@ -991,7 +988,3826 @@ Total output lines: 5743
     },
     "data/data-lineage": {
       "skill": "data/data-lineage",
-      "path": ".agents/skil…40573 tokens truncated…ill-io-value.schema.json",
+      "path": ".agents/skills/data/data-lineage/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "source systems, transformation logic, target systems, governance requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "lineage graph + impact analysis + column-level mapping.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "lineage graph + impact analysis + column-level mapping."
+        ]
+      }
+    },
+    "data/data-quality": {
+      "skill": "data/data-quality",
+      "path": ".agents/skills/data/data-quality/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "data inventory, producer/consumer map, SLAs, freshness requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "data quality framework + check suite + observability + data contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "data quality framework + check suite + observability + data contract."
+        ]
+      }
+    },
+    "data/data-streaming": {
+      "skill": "data/data-streaming",
+      "path": ".agents/skills/data/data-streaming/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "stream source descriptions, processing requirements, latency/throughput targets.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "topology design + event schema + processing rules.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "topology design + event schema + processing rules."
+        ]
+      }
+    },
+    "data/data-versioning": {
+      "skill": "data/data-versioning",
+      "path": ".agents/skills/data/data-versioning/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "data assets, reproducibility requirements, collaboration model.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "versioning strategy + branching workflow + reproducibility plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "versioning strategy + branching workflow + reproducibility plan."
+        ]
+      }
+    },
+    "data/data-warehouse-modeling": {
+      "skill": "data/data-warehouse-modeling",
+      "path": ".agents/skills/data/data-warehouse-modeling/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "source data descriptions, analytical questions, query patterns.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "warehouse schema design + query optimisation notes.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "warehouse schema design + query optimisation notes."
+        ]
+      }
+    },
+    "data/feature-store": {
+      "skill": "data/feature-store",
+      "path": ".agents/skills/data/feature-store/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "ML use cases, feature candidates, latency requirements, SLA.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "feature store architecture + feature definitions + monitoring plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "feature store architecture + feature definitions + monitoring plan."
+        ]
+      }
+    },
+    "data/semantic-layer": {
+      "skill": "data/semantic-layer",
+      "path": ".agents/skills/data/semantic-layer/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "analytical questions, source data inventory, business glossary, reporting requirements, user personas.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "semantic layer specification + dbt/Cube structure + governance documentation.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "semantic layer specification + dbt/Cube structure + governance documentation."
+        ]
+      }
+    },
+    "data/stream-processing": {
+      "skill": "data/stream-processing",
+      "path": ".agents/skills/data/stream-processing/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "stream sources, processing logic, state requirements, delivery guarantees.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "stream topology + windowing design + exactly-once plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "stream topology + windowing design + exactly-once plan."
+        ]
+      }
+    },
+    "db/db-migrations": {
+      "skill": "db/db-migrations",
+      "path": ".agents/skills/db/db-migrations/SKILL.md",
+      "artifactType": "db",
+      "input": {
+        "description": "current schema, target schema, application readers/writers, data volume, deployment process, and rollback constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "phased migration plan with forward/backward compatibility, validation queries, and rollback posture.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "phased migration plan with forward/backward compatibility, validation queries, and rollback posture."
+        ]
+      }
+    },
+    "db/db-nosql-modeling": {
+      "skill": "db/db-nosql-modeling",
+      "path": ".agents/skills/db/db-nosql-modeling/SKILL.md",
+      "artifactType": "model",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "model artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "model artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "db/db-query-optimization": {
+      "skill": "db/db-query-optimization",
+      "path": ".agents/skills/db/db-query-optimization/SKILL.md",
+      "artifactType": "db",
+      "input": {
+        "description": "query, schema, indexes, data volume/cardinality, database engine, and available plan or timing evidence.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "bottleneck analysis, recommended rewrite or index change, and validation plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "bottleneck analysis, recommended rewrite or index change, and validation plan."
+        ]
+      }
+    },
+    "db/db-relational-design": {
+      "skill": "db/db-relational-design",
+      "path": ".agents/skills/db/db-relational-design/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "domain requirements and access patterns.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "schema and migration artifact.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "schema and migration artifact."
+        ]
+      }
+    },
+    "delivery/code-review": {
+      "skill": "delivery/code-review",
+      "path": ".agents/skills/delivery/code-review/SKILL.md",
+      "artifactType": "repository-audit",
+      "input": {
+        "description": "user objective or review question; repository path and optional scope; optional specification, issue, or acceptance criteria; repository context and standards sources",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "user objective or review question",
+          "repository path and optional scope",
+          "optional specification, issue, or acceptance criteria",
+          "repository context and standards sources"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "delivery/contribution-workflow-optimizer": {
+      "skill": "delivery/contribution-workflow-optimizer",
+      "path": ".agents/skills/delivery/contribution-workflow-optimizer/SKILL.md",
+      "artifactType": "workflow",
+      "input": {
+        "description": "a pull-request base reference and changed Skill files.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "prioritized checks for contract, documentation, dependencies, tests, and examples.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "prioritized checks for contract, documentation, dependencies, tests, and examples."
+        ]
+      }
+    },
+    "delivery/diagnosing-bugs": {
+      "skill": "delivery/diagnosing-bugs",
+      "path": ".agents/skills/delivery/diagnosing-bugs/SKILL.md",
+      "artifactType": "diagnosis",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "diagnosis artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "diagnosis artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "delivery/implement": {
+      "skill": "delivery/implement",
+      "path": ".agents/skills/delivery/implement/SKILL.md",
+      "artifactType": "implementation",
+      "input": {
+        "description": "spec or ticket with concrete acceptance criteria; current repo state; explicit seams; optional feature flags",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "spec or ticket with concrete acceptance criteria",
+          "current repo state",
+          "explicit seams",
+          "optional feature flags"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "delivery/implement-review-fixes": {
+      "skill": "delivery/implement-review-fixes",
+      "path": ".agents/skills/delivery/implement-review-fixes/SKILL.md",
+      "artifactType": "review",
+      "input": {
+        "description": "type: object; type: string; type: object; type: object; type: array; type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object",
+          "type: string",
+          "type: object",
+          "type: object",
+          "type: array",
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: ImplementReviewFixesArtifact",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: ImplementReviewFixesArtifact"
+        ]
+      }
+    },
+    "delivery/loop-budget": {
+      "skill": "delivery/loop-budget",
+      "path": ".agents/skills/delivery/loop-budget/SKILL.md",
+      "artifactType": "loop-budget",
+      "input": {
+        "description": "loop step verdicts ({action, args, result}) produced by the agent; budget fields (stepLimit, costLimit, wallTimeLimitMs, maxConsecutiveFormatErrors, repeatThreshold, repeatWindow, pingPongWindow); ledger path and optional nudge callback",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "loop step verdicts ({action, args, result}) produced by the agent",
+          "budget fields (stepLimit, costLimit, wallTimeLimitMs, maxConsecutiveFormatErrors, repeatThreshold, repeatWindow, pingPongWindow)",
+          "ledger path and optional nudge callback"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "delivery/plan-review-fixes": {
+      "skill": "delivery/plan-review-fixes",
+      "path": ".agents/skills/delivery/plan-review-fixes/SKILL.md",
+      "artifactType": "review",
+      "input": {
+        "description": "operationId or idempotencyKey (optional for backward compatibility); fixedPoint (optional; review command or commit being planned); PR and review findings context",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "operationId or idempotencyKey (optional for backward compatibility)",
+          "fixedPoint (optional; review command or commit being planned)",
+          "PR and review findings context"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "delivery/prototype": {
+      "skill": "delivery/prototype",
+      "path": ".agents/skills/delivery/prototype/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "pull-request artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "pull-request artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "delivery/research": {
+      "skill": "delivery/research",
+      "path": ".agents/skills/delivery/research/SKILL.md",
+      "artifactType": "research",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "research artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "research artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "delivery/resolving-merge-conflicts": {
+      "skill": "delivery/resolving-merge-conflicts",
+      "path": ".agents/skills/delivery/resolving-merge-conflicts/SKILL.md",
+      "artifactType": "delivery",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "delivery/review-fix-loop": {
+      "skill": "delivery/review-fix-loop",
+      "path": ".agents/skills/delivery/review-fix-loop/SKILL.md",
+      "artifactType": "ReviewFixLoopArtifact",
+      "input": {
+        "description": "one PR, one fixed point, and one spec source when needed.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "ReviewFixLoopArtifact with saga checkpoints, operationId, fixed-point fence, budgets, reconciliation evidence, and either a clean review state or a blocked repair loop with a documented cause.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "ReviewFixLoopArtifact with saga checkpoints, operationId, fixed-point fence, budgets, reconciliation evidence, and either a clean review state or a blocked repair loop with a documented cause."
+        ]
+      }
+    },
+    "delivery/review-pr": {
+      "skill": "delivery/review-pr",
+      "path": ".agents/skills/delivery/review-pr/SKILL.md",
+      "artifactType": "review",
+      "input": {
+        "description": "fixed point reference (commit, branch, tag, or merge-base); diff command; originating spec or issue reference; standards sources",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/verification-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "fixed point reference (commit, branch, tag, or merge-base)",
+          "diff command",
+          "originating spec or issue reference",
+          "standards sources"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/verification-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "delivery/tdd": {
+      "skill": "delivery/tdd",
+      "path": ".agents/skills/delivery/tdd/SKILL.md",
+      "artifactType": "implementation",
+      "input": {
+        "description": "feature or bug request; current codebase state; agreed seam list",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "feature or bug request",
+          "current codebase state",
+          "agreed seam list"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "delivery/testing": {
+      "skill": "delivery/testing",
+      "path": ".agents/skills/delivery/testing/SKILL.md",
+      "artifactType": "test-strategy",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schemas/software-engineering/verification-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/verification-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "delivery/webapp-testing": {
+      "skill": "delivery/webapp-testing",
+      "path": ".agents/skills/delivery/webapp-testing/SKILL.md",
+      "artifactType": "test-strategy",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "devops/backup-disaster-recovery": {
+      "skill": "devops/backup-disaster-recovery",
+      "path": ".agents/skills/devops/backup-disaster-recovery/SKILL.md",
+      "artifactType": "devops",
+      "input": {
+        "description": "service inventory, data criticality, compliance requirements, current backup posture, recovery time targets.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "backup and DR architecture + recovery objectives matrix + backup strategy + restore testing plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "backup and DR architecture + recovery objectives matrix + backup strategy + restore testing plan."
+        ]
+      }
+    },
+    "devops/chaos-engineering": {
+      "skill": "devops/chaos-engineering",
+      "path": ".agents/skills/devops/chaos-engineering/SKILL.md",
+      "artifactType": "devops",
+      "input": {
+        "description": "service inventory, SLOs, dependency graph, production traffic patterns.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "chaos experiment plan + fault injection config + resilience report.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "chaos experiment plan + fault injection config + resilience report."
+        ]
+      }
+    },
+    "devops/cost-optimization": {
+      "skill": "devops/cost-optimization",
+      "path": ".agents/skills/devops/cost-optimization/SKILL.md",
+      "artifactType": "devops",
+      "input": {
+        "description": "current cloud spend, workload inventory, performance requirements, budget constraints, team structure.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "FinOps architecture + cost visibility design + rightsizing recommendations + budget and showback plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "FinOps architecture + cost visibility design + rightsizing recommendations + budget and showback plan."
+        ]
+      }
+    },
+    "devops/devops-ci-cd-pipeline": {
+      "skill": "devops/devops-ci-cd-pipeline",
+      "path": ".agents/skills/devops/devops-ci-cd-pipeline/SKILL.md",
+      "artifactType": "devops",
+      "input": {
+        "description": "application architecture, deployment environment, quality requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "pipeline definition + gate rules + rollback plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "pipeline definition + gate rules + rollback plan."
+        ]
+      }
+    },
+    "devops/devops-feature-flags": {
+      "skill": "devops/devops-feature-flags",
+      "path": ".agents/skills/devops/devops-feature-flags/SKILL.md",
+      "artifactType": "feature-flag",
+      "input": {
+        "description": "features to control, rollout requirements, environments.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "flag lifecycle + targeting rules + inventory.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "flag lifecycle + targeting rules + inventory."
+        ]
+      }
+    },
+    "devops/devops-k8s-orchestration": {
+      "skill": "devops/devops-k8s-orchestration",
+      "path": ".agents/skills/devops/devops-k8s-orchestration/SKILL.md",
+      "artifactType": "devops",
+      "input": {
+        "description": "application architecture, traffic patterns, availability target, resource constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "Kubernetes manifests + architecture documentation + monitoring rules.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "Kubernetes manifests + architecture documentation + monitoring rules."
+        ]
+      }
+    },
+    "devops/devops-terraform-iac": {
+      "skill": "devops/devops-terraform-iac",
+      "path": ".agents/skills/devops/devops-terraform-iac/SKILL.md",
+      "artifactType": "devops",
+      "input": {
+        "description": "infrastructure requirements (compute, storage, network, identity, policies).",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "IAC module definitions + state rules + policy checklist.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "IAC module definitions + state rules + policy checklist."
+        ]
+      }
+    },
+    "devops/gitops": {
+      "skill": "devops/gitops",
+      "path": ".agents/skills/devops/gitops/SKILL.md",
+      "artifactType": "devops",
+      "input": {
+        "description": "Kubernetes cluster configuration, Git repository structure, deployment requirements, compliance constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "GitOps architecture + sync policy + drift runbook + progressive delivery strategy.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "GitOps architecture + sync policy + drift runbook + progressive delivery strategy."
+        ]
+      }
+    },
+    "devops/incident-response": {
+      "skill": "devops/incident-response",
+      "path": ".agents/skills/devops/incident-response/SKILL.md",
+      "artifactType": "devops",
+      "input": {
+        "description": "service inventory, on-call structure, communication channels, past incident history (optional).",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "incident response plan + runbook library + postmortem process.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "incident response plan + runbook library + postmortem process."
+        ]
+      }
+    },
+    "devops/secret-management": {
+      "skill": "devops/secret-management",
+      "path": ".agents/skills/devops/secret-management/SKILL.md",
+      "artifactType": "devops",
+      "input": {
+        "description": "application secrets inventory, compliance requirements, infrastructure environment, team structure.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "secret management architecture + access policy + rotation runbook + integration plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "secret management architecture + access policy + rotation runbook + integration plan."
+        ]
+      }
+    },
+    "docs/docs-adrs": {
+      "skill": "docs/docs-adrs",
+      "path": ".agents/skills/docs/docs-adrs/SKILL.md",
+      "artifactType": "adr",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "docs/docs-knowledge-base": {
+      "skill": "docs/docs-knowledge-base",
+      "path": ".agents/skills/docs/docs-knowledge-base/SKILL.md",
+      "artifactType": "adr",
+      "input": {
+        "description": "existing docs, target audiences, repeated questions, and source-of-truth locations.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "information architecture, index entries, glossary rules, and maintenance plan.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "information architecture, index entries, glossary rules, and maintenance plan."
+        ]
+      }
+    },
+    "docs/docs-technical-writing": {
+      "skill": "docs/docs-technical-writing",
+      "path": ".agents/skills/docs/docs-technical-writing/SKILL.md",
+      "artifactType": "adr",
+      "input": {
+        "description": "documentation goal, audience, source material, and expected reader task.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "outline, edited document, or review notes with gaps and maintenance concerns.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "outline, edited document, or review notes with gaps and maintenance concerns."
+        ]
+      }
+    },
+    "engineering/agent-native-engineering": {
+      "skill": "engineering/agent-native-engineering",
+      "path": ".agents/skills/engineering/agent-native-engineering/SKILL.md",
+      "artifactType": "engineering-assessment",
+      "input": {
+        "description": "projectState: {type: object, required: true, description: \"Current repository state including AGENTS.md, open issues, specs, tickets, and recent commits\"}; agentInventory: {type: array, required: true, description: \"Available quirk Skills with their categories, maturity, dependencies, and trust tiers\"}; qualityGates: {type: object, required: true, description: \"Declared quality gate configuration including lint, typecheck, tests, and review rules\"}; contextPack: {type: object, required: false, description: \"Minimal fresh context pack with ordered reads and provenance for the current task\"}",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "projectState: {type: object, required: true, description: \"Current repository state including AGENTS.md, open issues, specs, tickets, and recent commits\"}",
+          "agentInventory: {type: array, required: true, description: \"Available quirk Skills with their categories, maturity, dependencies, and trust tiers\"}",
+          "qualityGates: {type: object, required: true, description: \"Declared quality gate configuration including lint, typecheck, tests, and review rules\"}",
+          "contextPack: {type: object, required: false, description: \"Minimal fresh context pack with ordered reads and provenance for the current task\"}"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "engineering/architecture-evaluation": {
+      "skill": "engineering/architecture-evaluation",
+      "path": ".agents/skills/engineering/architecture-evaluation/SKILL.md",
+      "artifactType": "ArchitectureArtifact",
+      "input": {
+        "description": "ArchitectureEvaluationInput object: architecture context, requirements, constraints, candidate alternatives, evidence, stakeholders, and decision authority.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/architecture-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "ArchitectureEvaluationInput object: architecture context, requirements, constraints, candidate alternatives, evidence, stakeholders, and decision authority."
+        ]
+      },
+      "output": {
+        "description": "ArchitectureArtifact object validated against schemas/software-engineering/architecture-artifact.schema.json, including evaluation, ADR candidates, fitness functions, risks, and handoffs.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/architecture-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "ArchitectureArtifact object validated against schemas/software-engineering/architecture-artifact.schema.json, including evaluation, ADR candidates, fitness functions, risks, and handoffs."
+        ]
+      }
+    },
+    "engineering/engineering-governance": {
+      "skill": "engineering/engineering-governance",
+      "path": ".agents/skills/engineering/engineering-governance/SKILL.md",
+      "artifactType": "EngineeringGovernanceArtifact",
+      "input": {
+        "description": "ownership: \"organization and team ownership, roles, delegates, and domain risk owners; riskProfile: \"risk appetite, impact tiers, reversibility, and affected assets; policies: \"approved policies, standards, controls, and review cadence; changeContext: \"proposed change, decision scope, dependencies, timeline, and urgency; evidenceContext: \"evidence records, provenance, freshness, integrity, and known gaps",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/engineering-governance-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "ownership: \"organization and team ownership, roles, delegates, and domain risk owners",
+          "riskProfile: \"risk appetite, impact tiers, reversibility, and affected assets",
+          "policies: \"approved policies, standards, controls, and review cadence",
+          "changeContext: \"proposed change, decision scope, dependencies, timeline, and urgency",
+          "evidenceContext: \"evidence records, provenance, freshness, integrity, and known gaps"
+        ]
+      },
+      "output": {
+        "description": "EngineeringGovernanceArtifact validated against schemas/software-engineering/engineering-governance-artifact.schema.json.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/engineering-governance-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "EngineeringGovernanceArtifact validated against schemas/software-engineering/engineering-governance-artifact.schema.json."
+        ]
+      }
+    },
+    "engineering/engineering-preflight": {
+      "skill": "engineering/engineering-preflight",
+      "path": ".agents/skills/engineering/engineering-preflight/SKILL.md",
+      "artifactType": "engineering-preflight",
+      "input": {
+        "description": "work request; requirements and architecture/design evidence; applicable QA, security, operations, implementation and release gates",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/engineering-preflight-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "work request",
+          "requirements and architecture/design evidence",
+          "applicable QA, security, operations, implementation and release gates"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/engineering-preflight-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "engineering/green-software-engineering": {
+      "skill": "engineering/green-software-engineering",
+      "path": ".agents/skills/engineering/green-software-engineering/SKILL.md",
+      "artifactType": "green-software-artifact",
+      "input": {
+        "description": "systemContext: {type: object, required: true, description: \"System boundary, architecture, workload units, regions, hardware, and service objectives\"}; measurements: {type: object, required: true, description: \"Energy, utilization, workload, latency, reliability, cost, and source-quality observations\"}; constraints: {type: object, required: false, description: \"Carbon, energy, SLO, budget, data residency, and change constraints\"}",
+        "source": "frontmatter",
+        "schemaRef": "schemas/green-software-artifact-schema.json",
+        "coverage": "domain",
+        "declared": [
+          "systemContext: {type: object, required: true, description: \"System boundary, architecture, workload units, regions, hardware, and service objectives\"}",
+          "measurements: {type: object, required: true, description: \"Energy, utilization, workload, latency, reliability, cost, and source-quality observations\"}",
+          "constraints: {type: object, required: false, description: \"Carbon, energy, SLO, budget, data residency, and change constraints\"}"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/green-software-artifact-schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "engineering/improve-codebase-architecture": {
+      "skill": "engineering/improve-codebase-architecture",
+      "path": ".agents/skills/engineering/improve-codebase-architecture/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "codebase path and depth threshold",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "HTML/JSON report with deepening candidates, plus selected candidate",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "HTML/JSON report with deepening candidates, plus selected candidate"
+        ]
+      }
+    },
+    "engineering/safety-critical-software": {
+      "skill": "engineering/safety-critical-software",
+      "path": ".agents/skills/engineering/safety-critical-software/SKILL.md",
+      "artifactType": "SafetyCaseArtifact",
+      "input": {
+        "description": "SafetyCriticalInput object: system boundary, intended use, hazards, requirements, architecture, failure evidence, change set, applicable profile, assurance authority, and configuration baseline.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/safety-case-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "SafetyCriticalInput object: system boundary, intended use, hazards, requirements, architecture, failure evidence, change set, applicable profile, assurance authority, and configuration baseline."
+        ]
+      },
+      "output": {
+        "description": "SafetyCaseArtifact object validated against schemas/software-engineering/safety-case-artifact.schema.json, including hazard log, safety requirements, safety case, traceability, IV&V plan, change impact, and residual risk.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/safety-case-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "SafetyCaseArtifact object validated against schemas/software-engineering/safety-case-artifact.schema.json, including hazard log, safety requirements, safety case, traceability, IV&V plan, change impact, and residual risk."
+        ]
+      }
+    },
+    "engineering/software-economics": {
+      "skill": "engineering/software-economics",
+      "path": ".agents/skills/engineering/software-economics/SKILL.md",
+      "artifactType": "SoftwareEconomicsArtifact",
+      "input": {
+        "description": "SoftwareEconomicsInput object: alternatives, team and infrastructure costs, demand forecast, risk, defects, debt, delivery metrics, horizon, evidence, and decision authority.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "SoftwareEconomicsInput object: alternatives, team and infrastructure costs, demand forecast, risk, defects, debt, delivery metrics, horizon, evidence, and decision authority."
+        ]
+      },
+      "output": {
+        "description": "SoftwareEconomicsArtifact with common envelope, TCO model, cost-of-delay analysis, option comparison, quality/debt economics, sensitivity, recommendation, blockers, and handoffs.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "SoftwareEconomicsArtifact with common envelope, TCO model, cost-of-delay analysis, option comparison, quality/debt economics, sensitivity, recommendation, blockers, and handoffs."
+        ]
+      }
+    },
+    "engineering/software-factory": {
+      "skill": "engineering/software-factory",
+      "path": ".agents/skills/engineering/software-factory/SKILL.md",
+      "artifactType": "factory-design",
+      "input": {
+        "description": "factoryConfig: {type: object, required: true, description: \"Factory configuration with factory name, model tier, and max concurrency\"}; foremanSpec: {type: object, required: true, description: \"Foreman agent specification with role, batch size, and split policy\"}; validatorConfig: {type: object, required: true, description: \"Validator agent configuration with role, quality threshold, and pass criteria\"}; mcpConnections: {type: array, required: true, description: \"MCP server connections with server id, transport, and capabilities\"}; observabilityTargets: {type: array, required: true, description: \"Observability targets with view id, metric, and sink\"}",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "factoryConfig: {type: object, required: true, description: \"Factory configuration with factory name, model tier, and max concurrency\"}",
+          "foremanSpec: {type: object, required: true, description: \"Foreman agent specification with role, batch size, and split policy\"}",
+          "validatorConfig: {type: object, required: true, description: \"Validator agent configuration with role, quality threshold, and pass criteria\"}",
+          "mcpConnections: {type: array, required: true, description: \"MCP server connections with server id, transport, and capabilities\"}",
+          "observabilityTargets: {type: array, required: true, description: \"Observability targets with view id, metric, and sink\"}"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "finance/finance-corporate-val": {
+      "skill": "finance/finance-corporate-val",
+      "path": ".agents/skills/finance/finance-corporate-val/SKILL.md",
+      "artifactType": "finance",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "finance artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "finance artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "finance/finance-dcf": {
+      "skill": "finance/finance-dcf",
+      "path": ".agents/skills/finance/finance-dcf/SKILL.md",
+      "artifactType": "finance",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "finance artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "finance artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "finance/finance-portfolio-theory": {
+      "skill": "finance/finance-portfolio-theory",
+      "path": ".agents/skills/finance/finance-portfolio-theory/SKILL.md",
+      "artifactType": "finance",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "finance artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "finance artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "foundation/agent-canvas": {
+      "skill": "foundation/agent-canvas",
+      "path": ".agents/skills/foundation/agent-canvas/SKILL.md",
+      "artifactType": "agent",
+      "input": {
+        "description": "workspace config, session goals, agent roles",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "workspace state, session report, export package",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "workspace state, session report, export package"
+        ]
+      }
+    },
+    "foundation/agent-card": {
+      "skill": "foundation/agent-card",
+      "path": ".agents/skills/foundation/agent-card/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "skill-path: relative path to the skill directory (e.g., .agents/skills/{category}/{skill}); skill-frontmatter: parsed frontmatter from SKILL.md",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "skill-path: relative path to the skill directory (e.g., .agents/skills/{category}/{skill})",
+          "skill-frontmatter: parsed frontmatter from SKILL.md"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "foundation/agent-memory": {
+      "skill": "foundation/agent-memory",
+      "path": ".agents/skills/foundation/agent-memory/SKILL.md",
+      "artifactType": "memory-state",
+      "input": {
+        "description": "a session that needs state to survive compaction, reset, or handoff; the repository's CONTEXT.md and ADRs (the repo-local vocabulary); the current task and its artifacts",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "a session that needs state to survive compaction, reset, or handoff",
+          "the repository's CONTEXT.md and ADRs (the repo-local vocabulary)",
+          "the current task and its artifacts"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "foundation/agent-observability": {
+      "skill": "foundation/agent-observability",
+      "path": ".agents/skills/foundation/agent-observability/SKILL.md",
+      "artifactType": "agent",
+      "input": {
+        "description": "|",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "|"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "foundation/api-design": {
+      "skill": "foundation/api-design",
+      "path": ".agents/skills/foundation/api-design/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "foundation/codebase-design": {
+      "skill": "foundation/codebase-design",
+      "path": ".agents/skills/foundation/codebase-design/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schemas/software-engineering/design-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/design-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "foundation/context-compaction": {
+      "skill": "foundation/context-compaction",
+      "path": ".agents/skills/foundation/context-compaction/SKILL.md",
+      "artifactType": "compaction-report",
+      "input": {
+        "description": "a session under context pressure and the artifacts it already produced.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "foundation/context-engine": {
+      "skill": "foundation/context-engine",
+      "path": ".agents/skills/foundation/context-engine/SKILL.md",
+      "artifactType": "foundation",
+      "input": {
+        "description": "a typed `ContextEngineInput` containing query, source list, freshness policy, and context budget.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "foundation/domain-modeling": {
+      "skill": "foundation/domain-modeling",
+      "path": ".agents/skills/foundation/domain-modeling/SKILL.md",
+      "artifactType": "DesignArtifact",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/design-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/design-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "foundation/mcp-server": {
+      "skill": "foundation/mcp-server",
+      "path": ".agents/skills/foundation/mcp-server/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "skill-registry-paths: .agents/skills/ and .claude/skills/; transport: stdio or sse; endpoint: for sse transport",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "skill-registry-paths: .agents/skills/ and .claude/skills/",
+          "transport: stdio or sse",
+          "endpoint: for sse transport"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "foundation/observability": {
+      "skill": "foundation/observability",
+      "path": ".agents/skills/foundation/observability/SKILL.md",
+      "artifactType": "foundation",
+      "input": {
+        "description": "system surface, production risk, operational context, and available telemetry.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/operations-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "SLI/SLO spec, dashboard design, alert rules, incident runbook, and signal ownership.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/operations-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "SLI/SLO spec, dashboard design, alert rules, incident runbook, and signal ownership."
+        ]
+      }
+    },
+    "foundation/skill-composition": {
+      "skill": "foundation/skill-composition",
+      "path": ".agents/skills/foundation/skill-composition/SKILL.md",
+      "artifactType": "skill-chain-report",
+      "input": {
+        "description": "an ordered set of skills forming a workflow; the artifact contract at each edge (producer outputs, consumer inputs); the declared budget for the whole chain",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "an ordered set of skills forming a workflow",
+          "the artifact contract at each edge (producer outputs, consumer inputs)",
+          "the declared budget for the whole chain"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "foundation/subagent-swarm": {
+      "skill": "foundation/subagent-swarm",
+      "path": ".agents/skills/foundation/subagent-swarm/SKILL.md",
+      "artifactType": "agent",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "foundation/verify-delegation": {
+      "skill": "foundation/verify-delegation",
+      "path": ".agents/skills/foundation/verify-delegation/SKILL.md",
+      "artifactType": "agent",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schemas/software-engineering/verification-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "VerificationVerdict JSON + Markdown.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/verification-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "VerificationVerdict JSON + Markdown."
+        ]
+      }
+    },
+    "frontend/astro": {
+      "skill": "frontend/astro",
+      "path": ".agents/skills/frontend/astro/SKILL.md",
+      "artifactType": "frontend",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "frontend/design-system": {
+      "skill": "frontend/design-system",
+      "path": ".agents/skills/frontend/design-system/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "frontend/frontend-design": {
+      "skill": "frontend/frontend-design",
+      "path": ".agents/skills/frontend/frontend-design/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "frontend/frontend-testing": {
+      "skill": "frontend/frontend-testing",
+      "path": ".agents/skills/frontend/frontend-testing/SKILL.md",
+      "artifactType": "test-strategy",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "frontend/mobile": {
+      "skill": "frontend/mobile",
+      "path": ".agents/skills/frontend/mobile/SKILL.md",
+      "artifactType": "frontend",
+      "input": {
+        "description": "mobile brief, device constraints, platform targets, and interaction context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "mobile architecture covering platform choice, offline model, sync, notifications, deep linking, and platform UX.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "mobile architecture covering platform choice, offline model, sync, notifications, deep linking, and platform UX."
+        ]
+      }
+    },
+    "frontend/nextjs": {
+      "skill": "frontend/nextjs",
+      "path": ".agents/skills/frontend/nextjs/SKILL.md",
+      "artifactType": "frontend",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "frontend/react": {
+      "skill": "frontend/react",
+      "path": ".agents/skills/frontend/react/SKILL.md",
+      "artifactType": "frontend",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "frontend/remix": {
+      "skill": "frontend/remix",
+      "path": ".agents/skills/frontend/remix/SKILL.md",
+      "artifactType": "frontend",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "frontend/state-management": {
+      "skill": "frontend/state-management",
+      "path": ".agents/skills/frontend/state-management/SKILL.md",
+      "artifactType": "frontend",
+      "input": {
+        "description": "application data flow, component tree, read/write patterns, and server interaction needs.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "state architecture with primitive choices, state boundaries, and data flow diagram.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "state architecture with primitive choices, state boundaries, and data flow diagram."
+        ]
+      }
+    },
+    "frontend/styling": {
+      "skill": "frontend/styling",
+      "path": ".agents/skills/frontend/styling/SKILL.md",
+      "artifactType": "frontend",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "graph/graph-skill-routing": {
+      "skill": "graph/graph-skill-routing",
+      "path": ".agents/skills/graph/graph-skill-routing/SKILL.md",
+      "artifactType": "graph-routing",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "graph/skill-graph-engineering": {
+      "skill": "graph/skill-graph-engineering",
+      "path": ".agents/skills/graph/skill-graph-engineering/SKILL.md",
+      "artifactType": "skill-graph",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "graphic-design/brand-identity": {
+      "skill": "graphic-design/brand-identity",
+      "path": ".agents/skills/graphic-design/brand-identity/SKILL.md",
+      "artifactType": "graphic-design",
+      "input": {
+        "description": "brand strategy brief, audience, market context, and existing visual assets.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "brand identity artifact covering strategy, logo system, color, typography, imagery, iconography, and usage governance.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "brand identity artifact covering strategy, logo system, color, typography, imagery, iconography, and usage governance."
+        ]
+      }
+    },
+    "graphic-design/design-system-visual": {
+      "skill": "graphic-design/design-system-visual",
+      "path": ".agents/skills/graphic-design/design-system-visual/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "brand constraints, platform targets (web, mobile, print, outdoor), accessibility requirements, and existing visual assets.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "visual design system artifact with token taxonomy, component patterns, accessibility rules, and cross-channel guidelines.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "visual design system artifact with token taxonomy, component patterns, accessibility rules, and cross-channel guidelines."
+        ]
+      }
+    },
+    "graphic-design/graphic-design-accessibility": {
+      "skill": "graphic-design/graphic-design-accessibility",
+      "path": ".agents/skills/graphic-design/graphic-design-accessibility/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "design brief, visual content requirements, WCAG level target, and accessibility constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "accessible design specification with compliance report and remediation guidance.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "accessible design specification with compliance report and remediation guidance."
+        ]
+      }
+    },
+    "graphic-design/graphic-design-advertising": {
+      "skill": "graphic-design/graphic-design-advertising",
+      "path": ".agents/skills/graphic-design/graphic-design-advertising/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "campaign goals, target audience, brand guidelines, platform specifications, and format requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "creative layout specification with brand-consistent design, copy hierarchy, and platform-compliant dimensions.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "creative layout specification with brand-consistent design, copy hierarchy, and platform-compliant dimensions."
+        ]
+      }
+    },
+    "graphic-design/graphic-design-data-viz": {
+      "skill": "graphic-design/graphic-design-data-viz",
+      "path": ".agents/skills/graphic-design/graphic-design-data-viz/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "a structured artifact or guidance aligned to the skill's declared outputs.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "a structured artifact or guidance aligned to the skill's declared outputs."
+        ]
+      }
+    },
+    "graphic-design/graphic-design-editorial": {
+      "skill": "graphic-design/graphic-design-editorial",
+      "path": ".agents/skills/graphic-design/graphic-design-editorial/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "content type, audience, publication format, and any brand or production constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "paginated layout specification with grid system, typography hierarchy, and image treatment.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "paginated layout specification with grid system, typography hierarchy, and image treatment."
+        ]
+      }
+    },
+    "graphic-design/graphic-design-foundations": {
+      "skill": "graphic-design/graphic-design-foundations",
+      "path": ".agents/skills/graphic-design/graphic-design-foundations/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "visual brief, audience description, distribution channel, and any brand constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "graphic design artifact covering composition, hierarchy, color, typography, and production requirements.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "graphic design artifact covering composition, hierarchy, color, typography, and production requirements."
+        ]
+      }
+    },
+    "graphic-design/graphic-design-motion": {
+      "skill": "graphic-design/graphic-design-motion",
+      "path": ".agents/skills/graphic-design/graphic-design-motion/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "a structured artifact or guidance aligned to the skill's declared outputs.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "a structured artifact or guidance aligned to the skill's declared outputs."
+        ]
+      }
+    },
+    "graphic-design/graphic-design-packaging": {
+      "skill": "graphic-design/graphic-design-packaging",
+      "path": ".agents/skills/graphic-design/graphic-design-packaging/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "a structured artifact or guidance aligned to the skill's declared outputs.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "a structured artifact or guidance aligned to the skill's declared outputs."
+        ]
+      }
+    },
+    "graphic-design/graphic-design-photo-direction": {
+      "skill": "graphic-design/graphic-design-photo-direction",
+      "path": ".agents/skills/graphic-design/graphic-design-photo-direction/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "visual concept brief, brand guidelines, product or subject details, and technical constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "shot list, lighting and composition specs, and post-production retouching workflow.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "shot list, lighting and composition specs, and post-production retouching workflow."
+        ]
+      }
+    },
+    "graphic-design/graphic-design-project-management": {
+      "skill": "graphic-design/graphic-design-project-management",
+      "path": ".agents/skills/graphic-design/graphic-design-project-management/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "project brief, stakeholder map, deliverable list, timeline constraints, and quality requirements.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "graphic design project management artifact with project plan, iteration schedule, review gates, and handoff standards.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "graphic design project management artifact with project plan, iteration schedule, review gates, and handoff standards."
+        ]
+      }
+    },
+    "graphic-design/graphic-design-tools": {
+      "skill": "graphic-design/graphic-design-tools",
+      "path": ".agents/skills/graphic-design/graphic-design-tools/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "tool inventory, team workflow, security constraints, and integration goals.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "graphic design tools artifact covering tool selection, authentication, use-case mapping, data flow, and safety boundaries.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "graphic design tools artifact covering tool selection, authentication, use-case mapping, data flow, and safety boundaries."
+        ]
+      }
+    },
+    "integrations/api-contracts": {
+      "skill": "integrations/api-contracts",
+      "path": ".agents/skills/integrations/api-contracts/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "API contract brief, consumer context, compatibility constraints, and versioning goals.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "contract design covering endpoints, schemas, versioning, breaking change policy, and consumer obligations.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "contract design covering endpoints, schemas, versioning, breaking change policy, and consumer obligations."
+        ]
+      }
+    },
+    "integrations/auth": {
+      "skill": "integrations/auth",
+      "path": ".agents/skills/integrations/auth/SKILL.md",
+      "artifactType": "authentication",
+      "input": {
+        "description": "auth brief, identity context, and security constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "AuthArtifact with typed actors, trust boundaries, protocol/profile decisions, token and session state machines, recovery and consent policy, threat model, conformance fixtures, evidence gaps, and handoff decisions.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "AuthArtifact with typed actors, trust boundaries, protocol/profile decisions, token and session state machines, recovery and consent policy, threat model, conformance fixtures, evidence gaps, and handoff decisions."
+        ]
+      }
+    },
+    "integrations/browser-automation": {
+      "skill": "integrations/browser-automation",
+      "path": ".agents/skills/integrations/browser-automation/SKILL.md",
+      "artifactType": "browser-task-report",
+      "input": {
+        "description": "a page objective (URL, intent, success condition); credentials or session context when the task requires an authenticated state; the action policy: which actions are reversible, which need approval",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "a page objective (URL, intent, success condition)",
+          "credentials or session context when the task requires an authenticated state",
+          "the action policy: which actions are reversible, which need approval"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "integrations/issue-operations": {
+      "skill": "integrations/issue-operations",
+      "path": ".agents/skills/integrations/issue-operations/SKILL.md",
+      "artifactType": "integrations",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "integrations artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "integrations artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "integrations/payments": {
+      "skill": "integrations/payments",
+      "path": ".agents/skills/integrations/payments/SKILL.md",
+      "artifactType": "payment",
+      "input": {
+        "description": "payments brief, money flow, provider options, and compliance constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "PaymentsArtifact with typed money states, ledger invariants, webhook/replay evidence, idempotency records, settlement and reconciliation controls, refunds/disputes, provider failover, PCI evidence boundaries, fraud/approval states, and residual unknowns.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "PaymentsArtifact with typed money states, ledger invariants, webhook/replay evidence, idempotency records, settlement and reconciliation controls, refunds/disputes, provider failover, PCI evidence boundaries, fraud/approval states, and residual unknowns."
+        ]
+      }
+    },
+    "integrations/pr-operations": {
+      "skill": "integrations/pr-operations",
+      "path": ".agents/skills/integrations/pr-operations/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "pull-request artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "pull-request artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "integrations/search": {
+      "skill": "integrations/search",
+      "path": ".agents/skills/integrations/search/SKILL.md",
+      "artifactType": "integrations",
+      "input": {
+        "description": "search brief, retrieval context, corpus characteristics, and relevance constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "search design covering architecture, indexing, ranking, synonyms, analytics, and observability.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "search design covering architecture, indexing, ranking, synonyms, analytics, and observability."
+        ]
+      }
+    },
+    "iot/iot-embedded": {
+      "skill": "iot/iot-embedded",
+      "path": ".agents/skills/iot/iot-embedded/SKILL.md",
+      "artifactType": "iot",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "iot artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "iot artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "loop/loop-engineering": {
+      "skill": "loop/loop-engineering",
+      "path": ".agents/skills/loop/loop-engineering/SKILL.md",
+      "artifactType": "LoopEngineeringArtifact",
+      "input": {
+        "description": "loop spec: {loopId, goal, maxIterations, maxCost, maxWallTimeMs, repeatThreshold, repeatWindow}; desired state predicate: returns {progress: boolean, evidence: string} per iteration; progress measure: numeric or hash-based measure checked each iteration",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "loop spec: {loopId, goal, maxIterations, maxCost, maxWallTimeMs, repeatThreshold, repeatWindow}",
+          "desired state predicate: returns {progress: boolean, evidence: string} per iteration",
+          "progress measure: numeric or hash-based measure checked each iteration"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "loop/retry-backoff": {
+      "skill": "loop/retry-backoff",
+      "path": ".agents/skills/loop/retry-backoff/SKILL.md",
+      "artifactType": "RetryBackoffArtifact",
+      "input": {
+        "description": "action: {type: string, required: true, description: \"Agent action or tool being executed\"}; errorType: {type: string, required: true, description: \"Classified error type\"}; attemptCount: {type: integer, required: true, description: \"Current attempt number (1-based)\"}; idempotencyKey: {type: string, required: true, description: \"Client-generated idempotency key for write actions\"}; circuitBreakerState: {type: string, required: true, description: \"Current circuit breaker state\"}",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "action: {type: string, required: true, description: \"Agent action or tool being executed\"}",
+          "errorType: {type: string, required: true, description: \"Classified error type\"}",
+          "attemptCount: {type: integer, required: true, description: \"Current attempt number (1-based)\"}",
+          "idempotencyKey: {type: string, required: true, description: \"Client-generated idempotency key for write actions\"}",
+          "circuitBreakerState: {type: string, required: true, description: \"Current circuit breaker state\"}"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "math/math-computation-reproducible": {
+      "skill": "math/math-computation-reproducible",
+      "path": ".agents/skills/math/math-computation-reproducible/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "mathematical computation (symbolic / numeric) and target CAS.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "versioned script + container + manifest.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "versioned script + container + manifest."
+        ]
+      }
+    },
+    "math/math-computational": {
+      "skill": "math/math-computational",
+      "path": ".agents/skills/math/math-computational/SKILL.md",
+      "artifactType": "math",
+      "input": {
+        "description": "a numerical or symbolic mathematical problem.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "Markdown artifact with algorithm choice, error analysis, computation, and verification.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "Markdown artifact with algorithm choice, error analysis, computation, and verification."
+        ]
+      }
+    },
+    "math/math-cryptography": {
+      "skill": "math/math-cryptography",
+      "path": ".agents/skills/math/math-cryptography/SKILL.md",
+      "artifactType": "math",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "math artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "math artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "math/math-formal-proof": {
+      "skill": "math/math-formal-proof",
+      "path": ".agents/skills/math/math-formal-proof/SKILL.md",
+      "artifactType": "MathFormalProofArtifact",
+      "input": {
+        "description": "mathematical statement to prove and target proof assistant.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "verified source + Markdown narrative.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "verified source + Markdown narrative."
+        ]
+      }
+    },
+    "math/math-grant-structure": {
+      "skill": "math/math-grant-structure",
+      "path": ".agents/skills/math/math-grant-structure/SKILL.md",
+      "artifactType": "math",
+      "input": {
+        "description": "research programme + target agency.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "structured proposal draft + reviewer critique.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "structured proposal draft + reviewer critique."
+        ]
+      }
+    },
+    "math/math-linear-algebra": {
+      "skill": "math/math-linear-algebra",
+      "path": ".agents/skills/math/math-linear-algebra/SKILL.md",
+      "artifactType": "math",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "A structured linear-algebra result with matrix properties, method, computation or derivation, residual or validation evidence, assumptions, and domain interpretation; return inline unless a downstream handoff requires a saved artifact.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "A structured linear-algebra result with matrix properties, method, computation or derivation, residual or validation evidence, assumptions, and domain interpretation; return inline unless a downstream handoff requires a saved artifact."
+        ]
+      }
+    },
+    "math/math-literature-track": {
+      "skill": "math/math-literature-track",
+      "path": ".agents/skills/math/math-literature-track/SKILL.md",
+      "artifactType": "math",
+      "input": {
+        "description": "researcher's keywords, authors, categories, and time window.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "Markdown digest and optional BibTeX/CSV.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "Markdown digest and optional BibTeX/CSV."
+        ]
+      }
+    },
+    "math/math-optimization": {
+      "skill": "math/math-optimization",
+      "path": ".agents/skills/math/math-optimization/SKILL.md",
+      "artifactType": "math",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "math artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "math artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "math/math-paper-collaboration": {
+      "skill": "math/math-paper-collaboration",
+      "path": ".agents/skills/math/math-paper-collaboration/SKILL.md",
+      "artifactType": "math",
+      "input": {
+        "description": "paper title, co-authors, citation database, computation artifacts.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "shared repo + collaboration rules + arXiv package.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "shared repo + collaboration rules + arXiv package."
+        ]
+      }
+    },
+    "math/math-presentation-beamer": {
+      "skill": "math/math-presentation-beamer",
+      "path": ".agents/skills/math/math-presentation-beamer/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "talk content (topic, audience, duration), and any figures.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "Beamer source + speaker notes + accessibility checklist.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "Beamer source + speaker notes + accessibility checklist."
+        ]
+      }
+    },
+    "math/math-probability-models": {
+      "skill": "math/math-probability-models",
+      "path": ".agents/skills/math/math-probability-models/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "pull-request artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "pull-request artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "math/math-pure-proofs": {
+      "skill": "math/math-pure-proofs",
+      "path": ".agents/skills/math/math-pure-proofs/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "a mathematical statement to prove (or a set of statements to evaluate).",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "a Markdown proof artifact saved to the repo, with statement, strategy, steps, verification, and theorem citations.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "a Markdown proof artifact saved to the repo, with statement, strategy, steps, verification, and theorem citations."
+        ]
+      }
+    },
+    "math/math-teaching-problem-set": {
+      "skill": "math/math-teaching-problem-set",
+      "path": ".agents/skills/math/math-teaching-problem-set/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "topic(s), audience level, problem count.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "LaTeX problem set + rubric + variants.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "LaTeX problem set + rubric + variants."
+        ]
+      }
+    },
+    "networking/networking": {
+      "skill": "networking/networking",
+      "path": ".agents/skills/networking/networking/SKILL.md",
+      "artifactType": "networking",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "networking artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "networking artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "networking/networking-protocols": {
+      "skill": "networking/networking-protocols",
+      "path": ".agents/skills/networking/networking-protocols/SKILL.md",
+      "artifactType": "networking",
+      "input": {
+        "description": "protocol, actors, message sequence, network assumptions, captures/logs if available, and observed behavior.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "protocol explanation, state machine or flow, timing assumptions, and likely failure modes.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "protocol explanation, state machine or flow, timing assumptions, and likely failure modes."
+        ]
+      }
+    },
+    "networking/networking-security": {
+      "skill": "networking/networking-security",
+      "path": ".agents/skills/networking/networking-security/SKILL.md",
+      "artifactType": "security",
+      "input": {
+        "description": "network topology, assets, identities, allowed flows, threat model, and operational constraints.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "trust-zone model, allowed/blocked flows, control recommendations, and residual risk.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "trust-zone model, allowed/blocked flows, control recommendations, and residual risk."
+        ]
+      }
+    },
+    "os/os-kernel": {
+      "skill": "os/os-kernel",
+      "path": ".agents/skills/os/os-kernel/SKILL.md",
+      "artifactType": "os",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "os artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "os artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "os/os-memory": {
+      "skill": "os/os-memory",
+      "path": ".agents/skills/os/os-memory/SKILL.md",
+      "artifactType": "os",
+      "input": {
+        "description": "workload, memory layout, allocation pattern, OS constraints, resource limits, and observed metrics or symptoms.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "memory-behavior analysis with protection, paging, allocation, locality, and mitigation options.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "memory-behavior analysis with protection, paging, allocation, locality, and mitigation options."
+        ]
+      }
+    },
+    "os/os-processes": {
+      "skill": "os/os-processes",
+      "path": ".agents/skills/os/os-processes/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "OS context, process model, workload, synchronization needs, and observed symptoms or design goal.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "process-state analysis, scheduling/IPC design, and failure or race-condition notes.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "process-state analysis, scheduling/IPC design, and failure or race-condition notes."
+        ]
+      }
+    },
+    "physics/physics-astro": {
+      "skill": "physics/physics-astro",
+      "path": ".agents/skills/physics/physics-astro/SKILL.md",
+      "artifactType": "physics",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "physics artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "physics artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "physics/physics-career-postdoc": {
+      "skill": "physics/physics-career-postdoc",
+      "path": ".agents/skills/physics/physics-career-postdoc/SKILL.md",
+      "artifactType": "physics",
+      "input": {
+        "description": "career stage, target positions (postdoc / faculty / institute).",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "application package + timeline + negotiation notes.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "application package + timeline + negotiation notes."
+        ]
+      }
+    },
+    "physics/physics-classical": {
+      "skill": "physics/physics-classical",
+      "path": ".agents/skills/physics/physics-classical/SKILL.md",
+      "artifactType": "physics",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "physics artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "physics artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "physics/physics-data-analysis-root": {
+      "skill": "physics/physics-data-analysis-root",
+      "path": ".agents/skills/physics/physics-data-analysis-root/SKILL.md",
+      "artifactType": "data",
+      "input": {
+        "description": "experimental data file(s), calibration constants, analysis goal.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "analysis script + report.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "analysis script + report."
+        ]
+      }
+    },
+    "physics/physics-experimental-notebook": {
+      "skill": "physics/physics-experimental-notebook",
+      "path": ".agents/skills/physics/physics-experimental-notebook/SKILL.md",
+      "artifactType": "PhysicsExperimentalNotebookArtifact",
+      "input": {
+        "description": "experiment setup, measurements, calibration data.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "digital notebook entry + FAIR checklist.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "digital notebook entry + FAIR checklist."
+        ]
+      }
+    },
+    "physics/physics-literature-search": {
+      "skill": "physics/physics-literature-search",
+      "path": ".agents/skills/physics/physics-literature-search/SKILL.md",
+      "artifactType": "physics",
+      "input": {
+        "description": "physics subfield, authors, keywords, time window.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "digest + optional BibTeX.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "digest + optional BibTeX."
+        ]
+      }
+    },
+    "physics/physics-quantum": {
+      "skill": "physics/physics-quantum",
+      "path": ".agents/skills/physics/physics-quantum/SKILL.md",
+      "artifactType": "physics",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "physics artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "physics artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "physics/physics-reproducibility-archive": {
+      "skill": "physics/physics-reproducibility-archive",
+      "path": ".agents/skills/physics/physics-reproducibility-archive/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "physics result, data, and code.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "pull-request artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "pull-request artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "physics/physics-simulation-setup": {
+      "skill": "physics/physics-simulation-setup",
+      "path": ".agents/skills/physics/physics-simulation-setup/SKILL.md",
+      "artifactType": "physics",
+      "input": {
+        "description": "physical system description and simulation goal.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "parameter files + container + verification report.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "parameter files + container + verification report."
+        ]
+      }
+    },
+    "physics/physics-talk-design": {
+      "skill": "physics/physics-talk-design",
+      "path": ".agents/skills/physics/physics-talk-design/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "talk/poster topic, audience, duration / size.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "source + notes + checklist.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "source + notes + checklist."
+        ]
+      }
+    },
+    "physics/physics-thermo": {
+      "skill": "physics/physics-thermo",
+      "path": ".agents/skills/physics/physics-thermo/SKILL.md",
+      "artifactType": "physics",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "physics artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "physics artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "physics/physics-writing-revtex": {
+      "skill": "physics/physics-writing-revtex",
+      "path": ".agents/skills/physics/physics-writing-revtex/SKILL.md",
+      "artifactType": "physics",
+      "input": {
+        "description": "paper content, journal choice.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "compiled PDF + source package + figure checklist.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "compiled PDF + source package + figure checklist."
+        ]
+      }
+    },
+    "product/brainstorming": {
+      "skill": "product/brainstorming",
+      "path": ".agents/skills/product/brainstorming/SKILL.md",
+      "artifactType": "BrainstormingArtifact",
+      "input": {
+        "description": "a goal or problem statement, constraints, audience, available evidence, and decision horizon.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/brainstorming-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "brainstorm brief, idea inventory, decision matrix, next-step experiments",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/brainstorming-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "brainstorm brief, idea inventory, decision matrix, next-step experiments"
+        ]
+      }
+    },
+    "product/prod-ab-testing": {
+      "skill": "product/prod-ab-testing",
+      "path": ".agents/skills/product/prod-ab-testing/SKILL.md",
+      "artifactType": "ExperimentArtifact",
+      "input": {
+        "description": "feature change, user segment, metric of interest.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/experiment-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "ExperimentArtifact with a versioned test manifest, power analysis, evidence ledger, and rollback rules.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/experiment-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "ExperimentArtifact with a versioned test manifest, power analysis, evidence ledger, and rollback rules."
+        ]
+      }
+    },
+    "product/prod-okr-planning": {
+      "skill": "product/prod-okr-planning",
+      "path": ".agents/skills/product/prod-okr-planning/SKILL.md",
+      "artifactType": "OkrArtifact",
+      "input": {
+        "description": "team mission, company OKRs, current quarter / cycle.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/okr-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "OkrArtifact with team OKR document, initiative mapping, measurement evidence, and work-item metadata.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/okr-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "OkrArtifact with team OKR document, initiative mapping, measurement evidence, and work-item metadata."
+        ]
+      }
+    },
+    "product/prod-prd-writing": {
+      "skill": "product/prod-prd-writing",
+      "path": ".agents/skills/product/prod-prd-writing/SKILL.md",
+      "artifactType": "ProductRequirementsArtifact",
+      "input": {
+        "description": "product idea, user feedback, business problem, stakeholder input.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/requirements-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "RequirementsArtifact with problem, goals, user stories, acceptance criteria, metrics, timeline, and work-item metadata.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/requirements-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "RequirementsArtifact with problem, goals, user stories, acceptance criteria, metrics, timeline, and work-item metadata."
+        ]
+      }
+    },
+    "professional/pro-market-analysis": {
+      "skill": "professional/pro-market-analysis",
+      "path": ".agents/skills/professional/pro-market-analysis/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "pull-request artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "pull-request artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "professional/professional-communication": {
+      "skill": "professional/professional-communication",
+      "path": ".agents/skills/professional/professional-communication/SKILL.md",
+      "artifactType": "pull-request",
+      "input": {
+        "description": "audience, context, desired outcome, constraints, and any facts that must be included.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "polished message or critique with intent, tone, and next action.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "polished message or critique with intent, tone, and next action."
+        ]
+      }
+    },
+    "professional/professional-project-management": {
+      "skill": "professional/professional-project-management",
+      "path": ".agents/skills/professional/professional-project-management/SKILL.md",
+      "artifactType": "ProjectPlanArtifact",
+      "input": {
+        "description": "project goal, constraints, stakeholders, deadline, current status, and known work items.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/project-plan-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "scope, milestones, ownership, risks, dependencies, and communication cadence.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/project-plan-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "scope, milestones, ownership, risks, dependencies, and communication cadence."
+        ]
+      }
+    },
+    "project/analyze-artifacts": {
+      "skill": "project/analyze-artifacts",
+      "path": ".agents/skills/project/analyze-artifacts/SKILL.md",
+      "artifactType": "ArtifactAnalysisReport",
+      "input": {
+        "description": "the spec artifact of one work item; the plan artifact for that work item; the ticket set sliced from the plan; the canonical work-item metadata of the work item",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/artifact-analysis-report.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "the spec artifact of one work item",
+          "the plan artifact for that work item",
+          "the ticket set sliced from the plan",
+          "the canonical work-item metadata of the work item"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/artifact-analysis-report.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "project/docs-management": {
+      "skill": "project/docs-management",
+      "path": ".agents/skills/project/docs-management/SKILL.md",
+      "artifactType": "DocumentationGuidanceArtifact",
+      "input": {
+        "description": "docs brief, repository context, and change scope.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "docs guidance, ADR guidance, and context coherence notes.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "docs guidance, ADR guidance, and context coherence notes."
+        ]
+      }
+    },
+    "project/make-project": {
+      "skill": "project/make-project",
+      "path": ".agents/skills/project/make-project/SKILL.md",
+      "artifactType": "MakeProjectArtifact",
+      "input": {
+        "description": "owner, title, and explicit board scope; operationId or idempotencyKey: optional retry identity; fixedPoint: optional tracker snapshot revision; dryRun: optional boolean; approval: separate decisions for each declared side effect",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/make-project-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "owner, title, and explicit board scope",
+          "operationId or idempotencyKey: optional retry identity",
+          "fixedPoint: optional tracker snapshot revision",
+          "dryRun: optional boolean",
+          "approval: separate decisions for each declared side effect"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/make-project-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "project/project-development": {
+      "skill": "project/project-development",
+      "path": ".agents/skills/project/project-development/SKILL.md",
+      "artifactType": "ProjectAssessmentArtifact",
+      "input": {
+        "description": "project brief, repo state, and target stack.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/architecture-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "projectFitAssessment; projectShapeClassification; flowRecommendation; thinnestSafePath",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/architecture-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "projectFitAssessment",
+          "projectShapeClassification",
+          "flowRecommendation",
+          "thinnestSafePath"
+        ]
+      }
+    },
+    "project/project-viability": {
+      "skill": "project/project-viability",
+      "path": ".agents/skills/project/project-viability/SKILL.md",
+      "artifactType": "ViabilityArtifact",
+      "input": {
+        "description": "repository with `CONTEXT.md`, ADRs, source code, and automated baseline.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/viability-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/viability-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "project/requirements-engineering": {
+      "skill": "project/requirements-engineering",
+      "path": ".agents/skills/project/requirements-engineering/SKILL.md",
+      "artifactType": "RequirementsArtifact",
+      "input": {
+        "description": "untrusted stakeholder, business, system, policy, and user research statements; approved product, domain, architecture, security, privacy, accessibility, safety, and testing context; prior RequirementsArtifact baseline and requested changes, when present",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/requirements-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "untrusted stakeholder, business, system, policy, and user research statements",
+          "approved product, domain, architecture, security, privacy, accessibility, safety, and testing context",
+          "prior RequirementsArtifact baseline and requested changes, when present"
+        ]
+      },
+      "output": {
+        "description": "type: RequirementsArtifact",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/requirements-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: RequirementsArtifact"
+        ]
+      }
+    },
+    "project/software-maintenance-evolution": {
+      "skill": "project/software-maintenance-evolution",
+      "path": ".agents/skills/project/software-maintenance-evolution/SKILL.md",
+      "artifactType": "MaintenanceArtifact",
+      "input": {
+        "description": "inventory of components, services, interfaces, data stores, versions, and owners; defects, incidents, support signals, technical-debt records, and reliability/security findings; dependency graph, compatibility constraints, contracts, requirements, architecture decisions, metrics, and delivery constraints",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "inventory of components, services, interfaces, data stores, versions, and owners",
+          "defects, incidents, support signals, technical-debt records, and reliability/security findings",
+          "dependency graph, compatibility constraints, contracts, requirements, architecture decisions, metrics, and delivery constraints"
+        ]
+      },
+      "output": {
+        "description": "type: MaintenanceArtifact",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: MaintenanceArtifact"
+        ]
+      }
+    },
+    "project/spec-driven-development": {
+      "skill": "project/spec-driven-development",
+      "path": ".agents/skills/project/spec-driven-development/SKILL.md",
+      "artifactType": "SpecDrivenArtifact",
+      "input": {
+        "description": "the user's intent for a feature or change; the repository constitution (or the intent to create one); the existing stack, tracker, and validation commands",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/spec-driven-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "the user's intent for a feature or change",
+          "the repository constitution (or the intent to create one)",
+          "the existing stack, tracker, and validation commands"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/spec-driven-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "project/to-spec": {
+      "skill": "project/to-spec",
+      "path": ".agents/skills/project/to-spec/SKILL.md",
+      "artifactType": "RequirementsArtifact",
+      "input": {
+        "description": "current conversation context; codebase understanding; repo conventions",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/requirements-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "current conversation context",
+          "codebase understanding",
+          "repo conventions"
+        ]
+      },
+      "output": {
+        "description": "type: object; title; goals; acceptanceCriteria",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/requirements-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object",
+          "title",
+          "goals",
+          "acceptanceCriteria"
+        ]
+      }
+    },
+    "project/to-tickets": {
+      "skill": "project/to-tickets",
+      "path": ".agents/skills/project/to-tickets/SKILL.md",
+      "artifactType": "TicketArtifact",
+      "input": {
+        "description": "a plan; a spec; conversation context; operationId or idempotencyKey (optional for backward compatibility); baseRevision (optional; required when publishing against a mutable remote)",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/requirements-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "a plan",
+          "a spec",
+          "conversation context",
+          "operationId or idempotencyKey (optional for backward compatibility)",
+          "baseRevision (optional; required when publishing against a mutable remote)"
+        ]
+      },
+      "output": {
+        "description": "type: array",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/requirements-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: array"
+        ]
+      }
+    },
+    "qa/performance-testing": {
+      "skill": "qa/performance-testing",
+      "path": ".agents/skills/qa/performance-testing/SKILL.md",
+      "artifactType": "TestStrategyArtifact",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "test-strategy artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "test-strategy artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "qa/qa-automation": {
+      "skill": "qa/qa-automation",
+      "path": ".agents/skills/qa/qa-automation/SKILL.md",
+      "artifactType": "QaArtifact",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "qa artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "qa artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "qa/qa-manual-testing": {
+      "skill": "qa/qa-manual-testing",
+      "path": ".agents/skills/qa/qa-manual-testing/SKILL.md",
+      "artifactType": "TestStrategyArtifact",
+      "input": {
+        "description": "feature or bug scope, environment, build/version, target users, and known risk areas.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "test charter, executed paths, findings, reproduction notes, and residual risk.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "test charter, executed paths, findings, reproduction notes, and residual risk."
+        ]
+      }
+    },
+    "qa/qa-security-testing": {
+      "skill": "qa/qa-security-testing",
+      "path": ".agents/skills/qa/qa-security-testing/SKILL.md",
+      "artifactType": "TestStrategyArtifact",
+      "input": {
+        "description": "target scope, explicit authorization, isolated environment, roles/accounts, auth model, secrets policy, and risk areas.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "reproducible security test artifact with manifest, hashes, adversarial fixtures, redacted evidence, SARIF/attestation outputs, baseline comparison, and PASS/FAIL/BLOCKED/NOT-RUN status.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "reproducible security test artifact with manifest, hashes, adversarial fixtures, redacted evidence, SARIF/attestation outputs, baseline comparison, and PASS/FAIL/BLOCKED/NOT-RUN status."
+        ]
+      }
+    },
+    "quant/quant-backtest": {
+      "skill": "quant/quant-backtest",
+      "path": ".agents/skills/quant/quant-backtest/SKILL.md",
+      "artifactType": "test-strategy",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "Reproducible backtest audit with immutable manifests, leakage controls, validation, replay, risk/cost evidence, and PASS/FAIL/BLOCKED/NOT-RUN verdict.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "Reproducible backtest audit with immutable manifests, leakage controls, validation, replay, risk/cost evidence, and PASS/FAIL/BLOCKED/NOT-RUN verdict."
+        ]
+      }
+    },
+    "quant/quant-credit-risk": {
+      "skill": "quant/quant-credit-risk",
+      "path": ".agents/skills/quant/quant-credit-risk/SKILL.md",
+      "artifactType": "quant",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "quant artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "quant artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "quant/quant-derivatives-pricing": {
+      "skill": "quant/quant-derivatives-pricing",
+      "path": ".agents/skills/quant/quant-derivatives-pricing/SKILL.md",
+      "artifactType": "quant",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "quant artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "quant artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "quant/quant-factors": {
+      "skill": "quant/quant-factors",
+      "path": ".agents/skills/quant/quant-factors/SKILL.md",
+      "artifactType": "quant",
+      "input": {
+        "description": "factor concept and universe definition.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "Markdown backtest artifact.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "Markdown backtest artifact."
+        ]
+      }
+    },
+    "quant/quant-market-micro": {
+      "skill": "quant/quant-market-micro",
+      "path": ".agents/skills/quant/quant-market-micro/SKILL.md",
+      "artifactType": "quant",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "quant artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "quant artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "quant/quant-portfolio-opt": {
+      "skill": "quant/quant-portfolio-opt",
+      "path": ".agents/skills/quant/quant-portfolio-opt/SKILL.md",
+      "artifactType": "quant",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "quant artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "quant artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "quant/quant-risk-modeling": {
+      "skill": "quant/quant-risk-modeling",
+      "path": ".agents/skills/quant/quant-risk-modeling/SKILL.md",
+      "artifactType": "model",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "model artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "model artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "research/empirical-software-engineering": {
+      "skill": "research/empirical-software-engineering",
+      "path": ".agents/skills/research/empirical-software-engineering/SKILL.md",
+      "artifactType": "research",
+      "input": {
+        "description": "an empirical software-engineering question, context, available evidence, population, constraints, and intended decision.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "EmpiricalStudyArtifact with protocol, data provenance, analysis plan, uncertainty, validity threats, and decision report.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "EmpiricalStudyArtifact with protocol, data provenance, analysis plan, uncertainty, validity threats, and decision report."
+        ]
+      }
+    },
+    "research/github-project-analysis": {
+      "skill": "research/github-project-analysis",
+      "path": ".agents/skills/research/github-project-analysis/SKILL.md",
+      "artifactType": "research-report",
+      "input": {
+        "description": "the target project's goal, technology constraints, maturity, and comparison questions.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "source register, repository profiles, structure comparison, adaptation recommendations, evidence gaps",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "source register, repository profiles, structure comparison, adaptation recommendations, evidence gaps"
+        ]
+      }
+    },
+    "research/research-data-archiving": {
+      "skill": "research/research-data-archiving",
+      "path": ".agents/skills/research/research-data-archiving/SKILL.md",
+      "artifactType": "ResearchDataArchivingArtifact",
+      "input": {
+        "description": "dataset inventory, file formats, provenance, privacy/compliance constraints, repository target, and reuse goals.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "archive plan with metadata schema, storage layout, provenance, access policy, retention, and reproducibility checks.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "archive plan with metadata schema, storage layout, provenance, access policy, retention, and reproducibility checks."
+        ]
+      }
+    },
+    "research/research-literature-review": {
+      "skill": "research/research-literature-review",
+      "path": ".agents/skills/research/research-literature-review/SKILL.md",
+      "artifactType": "ResearchLiteratureReviewArtifact",
+      "input": {
+        "description": "research question, domain, databases/sources, time range, inclusion/exclusion criteria, and desired review depth.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "search protocol, screened evidence set, synthesis, limitations, and citation/provenance notes.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "search protocol, screened evidence set, synthesis, limitations, and citation/provenance notes."
+        ]
+      }
+    },
+    "research/scientific-hypothesis": {
+      "skill": "research/scientific-hypothesis",
+      "path": ".agents/skills/research/scientific-hypothesis/SKILL.md",
+      "artifactType": "research",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "research artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "research artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "routing/artifact-handoff": {
+      "skill": "routing/artifact-handoff",
+      "path": ".agents/skills/routing/artifact-handoff/SKILL.md",
+      "artifactType": "routing",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "routing artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "routing artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "routing/ask-to": {
+      "skill": "routing/ask-to",
+      "path": ".agents/skills/routing/ask-to/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "ambiguous work request; available workflows; current project context",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "ambiguous work request",
+          "available workflows",
+          "current project context"
+        ]
+      },
+      "output": {
+        "description": "type: object; currentState; selectedTransition; nextSkill; workflow",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object",
+          "currentState",
+          "selectedTransition",
+          "nextSkill",
+          "workflow"
+        ]
+      }
+    },
+    "routing/automatic-refinement": {
+      "skill": "routing/automatic-refinement",
+      "path": ".agents/skills/routing/automatic-refinement/SKILL.md",
+      "artifactType": "refinement",
+      "input": {
+        "description": "an object containing `idea` and `objective`, with optional context, documents, domain, constraints, and success criteria.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "RefinementArtifact with provenance, invocation trace, evidence, decisions, assumptions, risks, open questions, proposed artifacts, verification, and approval status.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "RefinementArtifact with provenance, invocation trace, evidence, decisions, assumptions, risks, open questions, proposed artifacts, verification, and approval status."
+        ]
+      }
+    },
+    "routing/capability-router": {
+      "skill": "routing/capability-router",
+      "path": ".agents/skills/routing/capability-router/SKILL.md",
+      "artifactType": "plan",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "routing/context-pack": {
+      "skill": "routing/context-pack",
+      "path": ".agents/skills/routing/context-pack/SKILL.md",
+      "artifactType": "routing",
+      "input": {
+        "description": "JSON input accepted by the skill contract; refine with a domain schema when available.",
+        "source": "inferred",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "routing/grill": {
+      "skill": "routing/grill",
+      "path": ".agents/skills/routing/grill/SKILL.md",
+      "artifactType": "routing",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "routing artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "routing artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "routing/grill-me": {
+      "skill": "routing/grill-me",
+      "path": ".agents/skills/routing/grill-me/SKILL.md",
+      "artifactType": "routing",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "routing artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "routing artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "routing/grill-with-docs": {
+      "skill": "routing/grill-with-docs",
+      "path": ".agents/skills/routing/grill-with-docs/SKILL.md",
+      "artifactType": "adr",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "GrillWithDocsArtifact validated against references/grill-with-docs-artifact.schema.json, containing objective, context, documents, constraints, evidence, decisions, residual risks, provenance, and next consumer.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "GrillWithDocsArtifact validated against references/grill-with-docs-artifact.schema.json, containing objective, context, documents, constraints, evidence, decisions, residual risks, provenance, and next consumer."
+        ]
+      }
+    },
+    "routing/grilling": {
+      "skill": "routing/grilling",
+      "path": ".agents/skills/routing/grilling/SKILL.md",
+      "artifactType": "routing",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic"
+      },
+      "output": {
+        "description": "routing artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract.",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "routing artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
+        ]
+      }
+    },
+    "routing/handoff": {
+      "skill": "routing/handoff",
+      "path": ".agents/skills/routing/handoff/SKILL.md",
+      "artifactType": "routing",
+      "input": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "routing/knowledge-curator": {
+      "skill": "routing/knowledge-curator",
+      "path": ".agents/skills/routing/knowledge-curator/SKILL.md",
+      "artifactType": "routing",
+      "input": {
+        "description": "candidate updates, existing context, and ADRs.",
+        "source": "contract",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain"
+      },
+      "output": {
+        "description": "the minimal durable update that preserves consistency.",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/maintenance-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "the minimal durable update that preserves consistency."
+        ]
+      }
+    },
+    "routing/parallel-issue-fleet": {
+      "skill": "routing/parallel-issue-fleet",
+      "path": ".agents/skills/routing/parallel-issue-fleet/SKILL.md",
+      "artifactType": "fleet-run",
+      "input": {
+        "description": "TicketArtifact JSON with concrete acceptance criteria and blocking edges; explicit base branch or immutable base revision; provider configuration for local-worktree or vm-pool execution; a portable worker profile naming the agent, model arguments, prompt delivery, and required environment names; explicit concurrency timeout cleanup and integration policies",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "TicketArtifact JSON with concrete acceptance criteria and blocking edges",
+          "explicit base branch or immutable base revision",
+          "provider configuration for local-worktree or vm-pool execution",
+          "a portable worker profile naming the agent, model arguments, prompt delivery, and required environment names",
+          "explicit concurrency timeout cleanup and integration policies"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "routing/publish-open-pr": {
+      "skill": "routing/publish-open-pr",
+      "path": ".agents/skills/routing/publish-open-pr/SKILL.md",
+      "artifactType": "publish-open-pr",
+      "input": {
+        "description": "operationId or idempotencyKey (optional for backward compatibility); fixedPoint (optional legacy alias for the prepared branch revision); validated issue branch, linked issue identity/metadata, PR bundle metadata, and quality gate results",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "operationId or idempotencyKey (optional for backward compatibility)",
+          "fixedPoint (optional legacy alias for the prepared branch revision)",
+          "validated issue branch, linked issue identity/metadata, PR bundle metadata, and quality gate results"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "routing/qslp-autopilot": {
+      "skill": "routing/qslp-autopilot",
+      "path": ".agents/skills/routing/qslp-autopilot/SKILL.md",
+      "artifactType": "autopilot",
+      "input": {
+        "description": "exact trigger: QSLP or Activate QSLP; campaign profile and scope permitted by that profile; all-skills is required for full bundle audits and release trains; explicit campaign objective: evaluate-all or modify-all, recorded separately from profile and runner mode; repository context, policy, host capabilities, and prior QSLP campaign artifacts; CLI bootstrap: node scripts/qslp-autopilot.mjs run-all [--profile <profile>]",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "exact trigger: QSLP or Activate QSLP",
+          "campaign profile and scope permitted by that profile; all-skills is required for full bundle audits and release trains",
+          "explicit campaign objective: evaluate-all or modify-all, recorded separately from profile and runner mode",
+          "repository context, policy, host capabilities, and prior QSLP campaign artifacts",
+          "CLI bootstrap: node scripts/qslp-autopilot.mjs run-all [--profile <profile>]"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schema/skill-io-value.schema.json",
+        "coverage": "generic",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "routing/ship-subissue": {
+      "skill": "routing/ship-subissue",
+      "path": ".agents/skills/routing/ship-subissue/SKILL.md",
+      "artifactType": "ship-subissue",
+      "input": {
+        "description": "operationId or idempotencyKey (optional for backward compatibility); fixedPoint (optional; identifies the reviewed PR/commit state); approved PR, linked issue, review result, and repository context",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/release-candidate-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "operationId or idempotencyKey (optional for backward compatibility)",
+          "fixedPoint (optional; identifies the reviewed PR/commit state)",
+          "approved PR, linked issue, review result, and repository context"
+        ]
+      },
+      "output": {
+        "description": "type: object",
+        "source": "frontmatter",
+        "schemaRef": "schemas/software-engineering/release-candidate-artifact.schema.json",
+        "coverage": "domain",
+        "declared": [
+          "type: object"
+        ]
+      }
+    },
+    "routing/triage": {
+      "skill": "routing/triage",
+      "path": ".agents/skills/routing/triage/SKILL.md",
+      "artifactType": "routing",
+      "input": {
+        "description": "skill invocation with the user's request and available context.",
+        "source": "contract",
+        "schemaRef": "schema/skill-io-value.schema.json",
         "coverage": "generic"
       },
       "output": {
