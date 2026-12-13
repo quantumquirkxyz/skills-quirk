@@ -138,3 +138,7 @@ Design a **GitOps** workflow using ArgoCD or Flux with declarative sync, drift d
 - Detect drift with source, timestamp, desired/live digests, and severity. Auto-remediation is allowed only for pre-approved classes; production drift requires investigation and an auditable decision.
 - Progressive delivery must verify canary metrics and rollback execution. Sync, health-check, provider, or metric timeouts are inconclusive and pause promotion; bounded retries never become a green result.
 - Record flag expiry/owner state, sync approvals, policy decisions, image verification, and rollback evidence for every protected-environment promotion.
+\n+## Evidence
+
+- Confirm that the gitops result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the gitops workflow so a later agent can verify the result without relying on an unstated inference.
