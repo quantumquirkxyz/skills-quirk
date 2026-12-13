@@ -33,6 +33,14 @@ approvalRequired: "true"
 approvalFor: ["write-files", "write-docs"]
 ---
 
+## Invocation
+
+- Use when: The task concerns agent context, memory, composition, observability, schemas, or portable foundations.
+- Do not use when: The task is a domain implementation better handled by a specialist category.
+- First action: Declare context sources, budget, authority, lifecycle state, and artifact contract.
+- Delegation: Delegate independent design or verification only with typed handoffs and bounded context.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Normative Rules
 
 - Emit a `DesignArtifact` validated against `schemas/software-engineering/design-artifact.schema.json`; place the domain model, resolved terms, scenarios, and ADR-ready decisions in `payload`.
@@ -152,3 +160,4 @@ If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](
 - the fixed point, requirements digest, quality-attribute scenarios, risks, owner, next consumer, and verification plan are present
 ---
 @include .agents/skills/platform/contract-base.xml
+ 
