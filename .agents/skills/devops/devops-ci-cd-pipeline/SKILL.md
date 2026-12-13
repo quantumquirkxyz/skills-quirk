@@ -126,7 +126,16 @@ Pipeline file (YAML / JSON / script), gate rules, rollback plan, environment par
 - Inputs declare source, builder, trust roots, environments, approvals, data classification, and rollback target. Outputs include gate evidence, refused actions, mutation log, rollback rehearsal, and residual unknowns.
 - Require explicit approval for production, privilege, signing, secret access, migrations, and policy exceptions. Add refusal/non-action and adversarial mutation fixtures.
 - Stop on failed verification, injection, secret exposure, missing approval, drifted provenance, or untested rollback; do not describe recommendations as legal compliance.
-\n+## Evidence
+## Invocation
+
+- Use when: The request materially matches this devops skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the devops-ci-cd-pipeline result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the devops-ci-cd-pipeline workflow so a later agent can verify the result without relying on an unstated inference.
+ 
