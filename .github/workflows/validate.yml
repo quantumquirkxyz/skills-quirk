@@ -88,6 +88,9 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           git diff --exit-code -- CATALOG.md llms.txt .claude-plugin/marketplace.json .claude/skills
 
+      - name: Audit skill quality contract
+        run: node scripts/skill-quality-audit.mjs --json
+
       - name: Generate metrics
         run: |
           set -o pipefail
@@ -117,6 +120,9 @@ jobs:
           set -o pipefail
           cd "$GITHUB_WORKSPACE"
           node scripts/generate-site-data.mjs --write 2>&1 | tee "$(mktemp)"
+
+      - name: Build discovery site
+        run: npm --prefix site run build
 
       - name: Verify site data drift
         run: |
