@@ -104,3 +104,7 @@ Design a **NoSQL data model** — document, key-value, wide-column, graph, time-
 - Reliability: include timeout, duplicate, crash/restart, replay, lock/contention, replica lag, and dependency outage fixtures; specify reconciliation evidence and when rollback is unsafe.
 - SLOs and evidence: state query latency, error rate, throughput, and cost SLOs; capture a baseline with schema digest, cardinality samples, query plans, replication metrics, and backup/restore evidence.
 - Provenance and completion: record engine/version, migration IDs, fixture IDs, evidence timestamps, assumptions, and residual unknowns; validate positive and negative cases before completion.
+\n+## Evidence
+
+- Confirm that the db-nosql-modeling result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the db-nosql-modeling workflow so a later agent can verify the result without relying on an unstated inference.
