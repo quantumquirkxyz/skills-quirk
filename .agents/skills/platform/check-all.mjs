@@ -106,6 +106,7 @@ function testArgs(dir) {
 }
 
 const checks = [
+  ['node', ['scripts/validate-skill-contract.mjs']],
   ['node', ['.agents/skills/platform/validate-skills.mjs']],
   ['node', ['.agents/skills/platform/validate-traceability.mjs']],
   ['node', ['.agents/skills/platform/audit-semantics.mjs']],
