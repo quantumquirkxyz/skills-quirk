@@ -135,3 +135,7 @@ The companion evidence is the loop ledger (default `.scratch/loop-ledger.jsonl`)
 
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the loop-budget result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the loop-budget workflow so a later agent can verify the result without relying on an unstated inference.
