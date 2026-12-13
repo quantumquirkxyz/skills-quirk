@@ -132,3 +132,7 @@ Manifests (YAML) + architecture diagram + monitoring rules + deployment runbook 
 - Define changed-risk coverage for manifests, CRDs, admission policies, network rules, and data migrations; high-risk changes require staging validation and named approval.
 - Canary promotion must verify readiness, SLO/error/latency/saturation metrics, and rollback execution against the prior image digest. Timeouts or flaky probes pause promotion.
 - Record cluster drift, policy decisions, image digests, approvals, and rollback evidence; never treat an out-of-band mutation as reconciled without review.
+\n+## Evidence
+
+- Confirm that the devops-k8s-orchestration result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the devops-k8s-orchestration workflow so a later agent can verify the result without relying on an unstated inference.
