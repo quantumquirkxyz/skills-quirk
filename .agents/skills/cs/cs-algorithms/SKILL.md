@@ -121,3 +121,7 @@ Design, analyse, and verify an **algorithm** — its correctness, complexity, st
 ## Validation Record
 
 Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`), manifest, fixture declarations, bounds/tolerances, proof obligations, accessibility/privacy/licensing checks, and unresolved assumptions.
+\n+## Evidence
+
+- Confirm that the cs-algorithms result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the cs-algorithms workflow so a later agent can verify the result without relying on an unstated inference.
