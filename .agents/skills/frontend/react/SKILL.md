@@ -33,6 +33,14 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The request materially matches this frontend skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Contract
 
 - Input: React brief, component tree, and state shape.
@@ -91,3 +99,4 @@ A clean component seam keeps the UI refactor-friendly and testable. Without it, 
 7. Provide deterministic fixtures for each state and interaction, including visual/a11y assertions, browser targets, and performance budgets.
 
 **Completion criterion:** ownership seams, fallback states, deterministic fixtures, browser/a11y coverage, budgets, and stop conditions are explicit.
+ 
