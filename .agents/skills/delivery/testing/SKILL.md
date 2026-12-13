@@ -35,6 +35,14 @@ approvalRequired: false
 approvalFor: []
 ---
 
+## Invocation
+
+- Use when: The user requests implementation, debugging, review, testing, or delivery of a repository change.
+- Do not use when: The request is purely conceptual or lacks an authorized repository scope.
+- First action: Inspect instructions, scope, acceptance criteria, and current state before changing files.
+- Delegation: Split by disjoint write scope; require changed paths and evidence from every worker.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
 ## Normative Rules
 
 - Test public, observable behavior, not private implementation details; inventory every in-scope behavior slice with its outcome and preconditions.
@@ -224,3 +232,4 @@ The test pyramid keeps most tests at unit level, fewer at integration level, and
 - The next consumer is identified or the work is handed off.
 ---
 @include .agents/skills/platform/contract-base.xml
+ 
