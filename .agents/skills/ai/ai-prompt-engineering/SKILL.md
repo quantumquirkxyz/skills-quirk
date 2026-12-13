@@ -127,3 +127,7 @@ State the best variant with evidence; document when it fails; provide fallback r
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the ai-prompt-engineering result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the ai-prompt-engineering workflow so a later agent can verify the result without relying on an unstated inference.
