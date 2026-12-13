@@ -113,3 +113,7 @@ Design content management systems — content models, editorial workflows, publi
 - Specify preview as an isolated read model with draft-aware caching, authorization, noindex/no-store policy, environment parity, and explicit stale-preview behavior.
 - Threat-model API and authoring boundaries: tenant isolation, authorization, webhook signing/replay, untrusted rich text/media, SSRF, secrets, and cache poisoning. Hand off permission decisions to `cms-access-control`, editorial governance to `cms-content-strategy`, and locale behavior to `localization`.
 @include .agents/skills/platform/contract-base.xml
+\n+## Evidence
+
+- Confirm that the cms-architecture result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
+- Preserve evidence for the cms-architecture workflow so a later agent can verify the result without relying on an unstated inference.
