@@ -193,7 +193,16 @@ Tell the user the setup is complete and which engineering skills will now read f
 - setup manifest records provider, permissions, operationId, idempotency result, generated projections, and rollback evidence
 ---
 @include .agents/skills/platform/contract-base.xml
-\n+## Evidence
+## Invocation
+
+- Use when: The request materially matches this auxiliary skill's declared capability and requires its procedure or artifact.
+- Do not use when: The request is only adjacent, asks for a different artifact, or lacks the context required by this skill.
+- First action: State the matched objective, inspect declared inputs, and report missing context before acting.
+- Delegation: Delegate only bounded independent work with an explicit output, scope, and verification contract.
+- Evidence: return the declared artifact, validation result, blockers, and next consumer; never claim execution that did not occur.
+
+## Evidence
 
 - Confirm that the setup-quirk-skills result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the setup-quirk-skills workflow so a later agent can verify the result without relying on an unstated inference.
+ 
