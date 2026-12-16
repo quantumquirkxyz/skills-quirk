@@ -2779,14 +2779,13 @@
       "tier": "4",
       "artifactType": "autopilot",
       "capabilities": [
-        "govern profile-scoped QSLP campaigns, including all-skills campaigns",
-        "inventory every canonical Skill in the campaign's declared scope and owned evidence",
-        "coordinate typed, fixed-point-bound campaign handoffs",
-        "distinguish scaffolded or unassessed evidence from executed pass evidence",
-        "preserve authority, approvals, provenance, recovery, and bounded-loop state",
-        "fail closed on omission, ambiguity, stale state, unsupported capability, or unknown outcome"
+        "audit the complete canonical Skill inventory",
+        "research and improve Skills one at a time through their own workflows",
+        "coordinate graph-backed subagents and independent verification",
+        "carry approved changes through issue, branch, PR, version, changelog, tag, and release gates",
+        "preserve fixed points, evidence, approvals, checkpoints, and unresolved blockers"
       ],
-      "description": "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts.",
+      "description": "Use when asked to run a governed campaign to research, improve, validate, and release repository Skills individually.",
       "path": ".agents/skills/routing/qslp-autopilot"
     },
     "ship-subissue": {
@@ -3880,19 +3879,37 @@
     },
     {
       "from": "qslp-autopilot",
-      "to": "review-pr",
-      "type": "depends-on",
-      "weight": 1
-    },
-    {
-      "from": "qslp-autopilot",
-      "to": "code-review",
-      "type": "depends-on",
-      "weight": 1
-    },
-    {
-      "from": "qslp-autopilot",
       "to": "research",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "github-project-analysis",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "skill-graph-engineering",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "agent-orchestration",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "subagent-swarm",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "verify-delegation",
       "type": "depends-on",
       "weight": 1
     },
@@ -3916,13 +3933,25 @@
     },
     {
       "from": "qslp-autopilot",
-      "to": "testing",
+      "to": "review-pr",
       "type": "depends-on",
       "weight": 1
     },
     {
       "from": "qslp-autopilot",
-      "to": "skill-quality-gate",
+      "to": "review-fix-loop",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "issue-operations",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "pr-operations",
       "type": "depends-on",
       "weight": 1
     },
@@ -3935,6 +3964,48 @@
     {
       "from": "qslp-autopilot",
       "to": "ship-subissue",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "writing-great-skills",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "skill-testing-framework",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "evaluate-skill",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "side-effect-auditor",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "lockfile-maintenance",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "loop-engineering",
+      "type": "depends-on",
+      "weight": 1
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "skill-quality-gate",
       "type": "depends-on",
       "weight": 1
     },
@@ -5590,31 +5661,31 @@
     },
     {
       "from": "qslp-autopilot",
-      "to": "review-pr",
-      "type": "compatible",
-      "weight": 0.4
-    },
-    {
-      "from": "qslp-autopilot",
-      "to": "code-review",
-      "type": "compatible",
-      "weight": 0.4
-    },
-    {
-      "from": "qslp-autopilot",
       "to": "research",
       "type": "compatible",
       "weight": 0.4
     },
     {
       "from": "qslp-autopilot",
-      "to": "to-spec",
+      "to": "github-project-analysis",
       "type": "compatible",
       "weight": 0.4
     },
     {
       "from": "qslp-autopilot",
-      "to": "to-tickets",
+      "to": "skill-graph-engineering",
+      "type": "compatible",
+      "weight": 0.4
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "agent-orchestration",
+      "type": "compatible",
+      "weight": 0.4
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "subagent-swarm",
       "type": "compatible",
       "weight": 0.4
     },
@@ -5626,19 +5697,37 @@
     },
     {
       "from": "qslp-autopilot",
-      "to": "testing",
-      "type": "compatible",
-      "weight": 0.4
-    },
-    {
-      "from": "qslp-autopilot",
       "to": "publish-open-pr",
       "type": "compatible",
       "weight": 0.4
     },
     {
       "from": "qslp-autopilot",
+      "to": "review-pr",
+      "type": "compatible",
+      "weight": 0.4
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "review-fix-loop",
+      "type": "compatible",
+      "weight": 0.4
+    },
+    {
+      "from": "qslp-autopilot",
       "to": "ship-subissue",
+      "type": "compatible",
+      "weight": 0.4
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "issue-operations",
+      "type": "compatible",
+      "weight": 0.4
+    },
+    {
+      "from": "qslp-autopilot",
+      "to": "pr-operations",
       "type": "compatible",
       "weight": 0.4
     },
@@ -5837,12 +5926,6 @@
     {
       "from": "publish-open-pr",
       "to": "ship-subissue",
-      "type": "handoff",
-      "weight": 0.8
-    },
-    {
-      "from": "qslp-autopilot",
-      "to": "publish-open-pr",
       "type": "handoff",
       "weight": 0.8
     },

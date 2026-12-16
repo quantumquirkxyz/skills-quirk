@@ -2,7 +2,7 @@
   "skill": "routing/qslp-autopilot",
   "version": 1,
   "generatedFrom": "frontmatter",
-  "frontmatterHash": "9f183a4f1ec7dcfb9ce03dd28365f458e537e8e8718de1dbf533c65d3b48fc90",
+  "frontmatterHash": "d428aba14d301d59b74d1ec68d3153b6ec2b2ca66a93c5792ac22661e2d1337a",
   "role": "workflow",
   "router": {
     "positive": [],
@@ -12,7 +12,7 @@
   "execution": {
     "defaultAgent": "general",
     "isolation": "none",
-    "maxTurns": 12,
+    "maxTurns": 512,
     "modelTier": "router",
     "tools": {
       "allow": [

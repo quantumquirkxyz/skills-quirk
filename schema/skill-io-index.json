@@ -4753,25 +4753,24 @@
       "path": ".agents/skills/routing/qslp-autopilot/SKILL.md",
       "artifactType": "autopilot",
       "input": {
-        "description": "exact trigger: QSLP or Activate QSLP; campaign profile and scope permitted by that profile; all-skills is required for full bundle audits and release trains; explicit campaign objective: evaluate-all or modify-all, recorded separately from profile and runner mode; repository context, policy, host capabilities, and prior QSLP campaign artifacts; CLI bootstrap: node scripts/qslp-autopilot.mjs run-all [--profile <profile>]",
+        "description": "trigger: QSLP or Activate QSLP; profile defaults to all-skills; scoped profiles require explicit scope and rationale; objective defaults to modify-all; evaluate-all requires an explicit request; repository context, policy, available skills/tools, and prior campaign artifacts",
         "source": "frontmatter",
-        "schemaRef": "schema/skill-io-value.schema.json",
-        "coverage": "generic",
+        "schemaRef": "schemas/qslp/qslp-campaign.schema.json",
+        "coverage": "domain",
         "declared": [
-          "exact trigger: QSLP or Activate QSLP",
-          "campaign profile and scope permitted by that profile; all-skills is required for full bundle audits and release trains",
-          "explicit campaign objective: evaluate-all or modify-all, recorded separately from profile and runner mode",
-          "repository context, policy, host capabilities, and prior QSLP campaign artifacts",
-          "CLI bootstrap: node scripts/qslp-autopilot.mjs run-all [--profile <profile>]"
+          "trigger: QSLP or Activate QSLP",
+          "profile defaults to all-skills; scoped profiles require explicit scope and rationale",
+          "objective defaults to modify-all; evaluate-all requires an explicit request",
+          "repository context, policy, available skills/tools, and prior campaign artifacts"
         ]
       },
       "output": {
-        "description": "type: object",
+        "description": "QslpCampaignArtifact validated against schemas/qslp/qslp-campaign.schema.json, linked to per-skill plans, implementations, verifications, and release evidence",
         "source": "frontmatter",
-        "schemaRef": "schema/skill-io-value.schema.json",
-        "coverage": "generic",
+        "schemaRef": "schemas/qslp/qslp-campaign.schema.json",
+        "coverage": "domain",
         "declared": [
-          "type: object"
+          "QslpCampaignArtifact validated against schemas/qslp/qslp-campaign.schema.json, linked to per-skill plans, implementations, verifications, and release evidence"
         ]
       }
     },
