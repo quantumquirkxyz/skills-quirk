@@ -62,8 +62,7 @@ function sha256OfFile(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
 
-// Whole-tree snapshot: relative path -> content hash. index.json carries a
-// wall-clock generatedAt, so it is compared structurally instead of by bytes.
+// Whole-tree snapshot: every generated file is deterministic and compared by hash.
 function snapshotTree(dir) {
   const snapshot = {};
   const walk = (current, prefix) => {
@@ -71,11 +70,7 @@ function snapshotTree(dir) {
       const target = path.join(current, entry.name);
       const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
       if (entry.isDirectory()) walk(target, rel);
-      else if (entry.name === 'index.json') {
-        const index = JSON.parse(fs.readFileSync(target, 'utf8'));
-        delete index.generatedAt;
-        snapshot[rel] = JSON.stringify(index);
-      } else snapshot[rel] = sha256OfFile(target);
+      else snapshot[rel] = sha256OfFile(target);
     }
   };
   walk(dir, '');
