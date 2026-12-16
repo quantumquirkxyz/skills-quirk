@@ -14,7 +14,7 @@ test('QSLP guardrails are available in the compacted prefix', () => {
   const source = fs.readFileSync(skillPath, 'utf8');
   const prefix = source.split(/\r?\n/).slice(0, 190).join('\n');
 
-  assert.match(source, /^version: 14$/m);
+  assert.match(source, /^version: 15$/m);
   assert.match(prefix, /^## Guardrails$/m);
   assert.match(prefix, /This high-trust Skill is not exposed over MCP/);
   for (const rule of [
@@ -47,6 +47,9 @@ test('QSLP directs an agent-led per-skill update and gated release lifecycle', (
   const contract = `${source}\n${references}`;
 
   assert.match(source, /^## Process$/m);
+  assert.match(source, /Invocation is an execution request/);
+  assert.match(source, /begin the campaign intake/);
+  assert.match(source, /## First Action/);
   assert.match(source, /assess every Skill/);
   assert.match(source, /Research current practice/);
   assert.match(source, /skill-graph-engineering/);
@@ -72,10 +75,11 @@ test('QSLP directs an agent-led per-skill update and gated release lifecycle', (
   const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
   const commonSchema = JSON.parse(fs.readFileSync(commonSchemaPath, 'utf8'));
   const campaignSchema = JSON.parse(fs.readFileSync(campaignSchemaPath, 'utf8'));
-  assert.equal(fixture.skillVersion, '14');
-  assert.equal(fixture.fixtureVersion, '5');
+  assert.equal(fixture.skillVersion, '15');
+  assert.equal(fixture.fixtureVersion, '6');
   assert.match(fixture.context[0], /agent Skill/);
   assert.equal(fixture.artifactCases.length, 8);
+  assert.equal(fixture.artifactCases[0].expectedOutput.campaignStarted, true);
   assert.deepEqual(fixture.cites.slice(-4), ['QSLP-AUTOPILOT-5', 'QSLP-AUTOPILOT-6', 'QSLP-AUTOPILOT-7', 'QSLP-AUTOPILOT-8']);
   const clauseIds = new Set([...source.matchAll(/^  - id: (QSLP-AUTOPILOT-\d+)$/gm)].map((match) => match[1]));
   const validStatuses = new Set(commonSchema.$defs.status.enum);

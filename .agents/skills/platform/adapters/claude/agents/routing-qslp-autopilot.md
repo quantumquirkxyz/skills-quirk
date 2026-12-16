@@ -1,6 +1,6 @@
 ---
 name: qslp-autopilot
-description: "Use when asked to run a governed campaign to research, improve, validate, and release repository Skills individually."
+description: "When invoked as QSLP or an all-Skills update request, immediately execute the governed modify-all campaign: inventory, research, plan, delegate, implement, verify, review, and release each reposito..."
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 model: sonnet
 ---
