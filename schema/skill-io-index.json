@@ -4753,7 +4753,7 @@
       "path": ".agents/skills/routing/qslp-autopilot/SKILL.md",
       "artifactType": "autopilot",
       "input": {
-        "description": "trigger: QSLP or Activate QSLP; profile defaults to all-skills; scoped profiles require explicit scope and rationale; objective defaults to modify-all; evaluate-all requires an explicit request; repository context, policy, available skills/tools, and prior campaign artifacts",
+        "description": "trigger: QSLP or Activate QSLP; profile defaults to all-skills; scoped profiles require explicit scope and rationale; objective defaults to modify-all; evaluate-all requires an explicit request; repository context, policy, available skills/tools, and prior campaign artifacts; invocation immediately starts the campaign unless an explicit evaluate-all objective or blocker is supplied",
         "source": "frontmatter",
         "schemaRef": "schemas/qslp/qslp-campaign.schema.json",
         "coverage": "domain",
@@ -4761,7 +4761,8 @@
           "trigger: QSLP or Activate QSLP",
           "profile defaults to all-skills; scoped profiles require explicit scope and rationale",
           "objective defaults to modify-all; evaluate-all requires an explicit request",
-          "repository context, policy, available skills/tools, and prior campaign artifacts"
+          "repository context, policy, available skills/tools, and prior campaign artifacts",
+          "invocation immediately starts the campaign unless an explicit evaluate-all objective or blocker is supplied"
         ]
       },
       "output": {

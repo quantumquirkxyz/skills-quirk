@@ -10,6 +10,11 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Made QSLP invocation executable by default: normal activation starts intake, fixed-point checkpointing, inventory, DAG construction, and the first research/analysis operation in the same turn instead of returning a plan-only explanation.
+
+## [4.5.2] - 2026-12-16
+
+- Made QSLP invocation executable by default and added regression coverage for immediate campaign startup.
 - Fixed duplicate package scripts, completed quality/tool-risk metadata, made agent-card projections deterministic, and synchronized generated evidence.
 
 ## [4.5.1] - 2026-12-16

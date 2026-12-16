@@ -1,9 +1,9 @@
 ---
-description: "Use when asked to run a governed campaign to research, improve, validate, and release repository Skills individually."
+description: "When invoked as QSLP or an all-Skills update request, immediately execute the governed modify-all campaign: inventory, research, plan, delegate, implement, verify, review, and release each repository Skill individually. Do not return a plan-only explanation."
 ---
 # qslp-autopilot
 
-When to use: Use when asked to run a governed campaign to research, improve, validate, and release repository Skills individually.
+When to use: When invoked as QSLP or an all-Skills update request, immediately execute the governed modify-all campaign: inventory, research, plan, delegate, implement, verify, review, and release each repository Skill individually. Do not return a plan-only explanation.
 
 ## Workflow
 

@@ -1,9 +1,9 @@
 ---
 name: qslp-autopilot
-description: "Use when asked to run a governed campaign to research, improve, validate, and release repository Skills individually."
+description: "When invoked as QSLP or an all-Skills update request, immediately execute the governed modify-all campaign: inventory, research, plan, delegate, implement, verify, review, and release each repository Skill individually. Do not return a plan-only explanation."
 category: routing
 maturity: stable
-version: 14
+version: 15
 license: MIT
 capabilities:
   - audit the complete canonical Skill inventory
@@ -16,6 +16,7 @@ inputs:
   - profile defaults to all-skills; scoped profiles require explicit scope and rationale
   - objective defaults to modify-all; evaluate-all requires an explicit request
   - repository context, policy, available skills/tools, and prior campaign artifacts
+  - invocation immediately starts the campaign unless an explicit evaluate-all objective or blocker is supplied
 outputs:
   - QslpCampaignArtifact validated against schemas/qslp/qslp-campaign.schema.json, linked to per-skill plans, implementations, verifications, and release evidence
 sideEffects:
@@ -127,9 +128,19 @@ reloadPolicy: always
 
 ## Invocation
 
-Activate this Skill when asked to QSLP or update all repository Skills. It runs a full agent-led campaign that analyzes, researches, improves, validates, and releases Skills one at a time. It invokes other Skills as procedures, deploys a graph-backed subagent swarm, and integrates their evidence; it is not a plan-only workflow.
+Activate this Skill when asked to QSLP or update all repository Skills. **Invocation is an execution request, not a request to explain this Skill.** In the same turn, begin the campaign intake, establish the fixed point, create the first checkpoint, and schedule the first `all-skills`/`modify-all` operation. Continue through the campaign one Skill at a time; do not return only the procedure, a menu, or a plan. The Skill runs a full agent-led campaign that analyzes, researches, improves, validates, and releases Skills one at a time. It invokes other Skills as procedures, deploys a graph-backed subagent swarm, and integrates their evidence.
 
 The default objective is `modify-all`. Use `evaluate-all` only when explicitly requested; it assesses every Skill but makes no edits or release. A full update uses the immutable `all-skills` inventory. Never execute a Skill file as code.
+
+### First Action
+
+On every normal invocation, perform these actions before producing a user-facing summary:
+
+1. Resolve `profile` and `objective`; default to `all-skills` and `modify-all`.
+2. Read the governing protocol and create or resume the campaign fixed-point/checkpoint record.
+3. Run the canonical inventory and build the campaign DAG.
+4. Dispatch the first bounded research/analysis roles through `subagent-swarm`, or return a schema-valid `BLOCKED` checkpoint if the required capability is unavailable.
+5. Return only the current typed campaign state, evidence references, next active operation, or exact blocker; never return this Skill's instructions as if they were the campaign result.
 
 ## Contract
 
