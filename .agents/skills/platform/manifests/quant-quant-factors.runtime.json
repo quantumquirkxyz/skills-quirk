@@ -20,7 +20,9 @@
         "Grep",
         "Glob",
         "Edit",
-        "Write"
+        "Write",
+        "WebFetch",
+        "WebSearch"
       ],
       "deny": []
     }

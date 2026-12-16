@@ -1,7 +1,7 @@
 ---
 name: quant-portfolio-opt
 description: "Construct and optimise portfolios — mean-variance, Black-Litterman, risk-parity, factor — with explicit objectives, constraints, and robustness checks."
-tools: Read, Grep, Glob, Edit, Write
+tools: Read, Grep, Glob, Edit, Write, WebFetch, WebSearch
 model: opus
 permissionMode: default
 ---

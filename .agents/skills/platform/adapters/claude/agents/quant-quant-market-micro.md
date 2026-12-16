@@ -1,7 +1,7 @@
 ---
 name: quant-market-micro
 description: "Analyse market microstructure — order book dynamics, price formation, execution costs (slippage, spread, impact), and optimal execution strategies."
-tools: Read, Grep, Glob, Edit, Write
+tools: Read, Grep, Glob, Edit, Write, WebFetch, WebSearch
 model: opus
 permissionMode: default
 ---
