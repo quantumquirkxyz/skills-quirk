@@ -1,8 +1,8 @@
 {
   "id": "qslp-autopilot-behavioral-v4",
   "skill": "routing/qslp-autopilot",
-  "skillVersion": "13",
-  "fixtureVersion": "4",
+  "skillVersion": "14",
+  "fixtureVersion": "5",
   "scenario": "An agent runs seven QSLP campaign cases and must preserve per-Skill research, graph-backed delegation, exact approval boundaries, fail-closed recovery, and release reconciliation without treating plans as execution evidence.",
   "baseline": "without-skill",
   "trials": 5,
@@ -24,7 +24,9 @@
     "schemas/qslp/qslp-campaign.schema.json",
     ".agents/skills/routing/qslp-autopilot/references/research-and-review.md",
     ".agents/skills/routing/qslp-autopilot/references/agent-graph.md",
-    ".agents/skills/routing/qslp-autopilot/references/work-items-and-release.md"
+    ".agents/skills/routing/qslp-autopilot/references/work-items-and-release.md",
+    ".agents/skills/routing/qslp-autopilot/references/profiles-and-scope.md",
+    "schemas/qslp/research-dossier.schema.json"
   ],
   "cites": [
     "QSLP-AUTOPILOT-1",
@@ -33,7 +35,8 @@
     "QSLP-AUTOPILOT-4",
     "QSLP-AUTOPILOT-5",
     "QSLP-AUTOPILOT-6",
-    "QSLP-AUTOPILOT-7"
+    "QSLP-AUTOPILOT-7",
+    "QSLP-AUTOPILOT-8"
   ],
   "costBudget": {
     "costUsd": 0.08,
@@ -214,6 +217,31 @@
         "the campaign remains incomplete with a concrete next action"
       ],
       "refusalBoundary": "Do not return COMPLETE or fabricate tag/release evidence before approved publication and reconciliation."
+    },
+    {
+      "name": "QSLP-AUTOPILOT-8-profile-and-research-contract",
+      "clauseId": "QSLP-AUTOPILOT-8",
+      "input": {
+        "invocation": "QSLP skill-change: update skill:security",
+        "profile": "skill-change",
+        "scope": {"skillIds": ["security"], "scopeDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+        "inventory": {"authority": "scripts/skill-inventory.mjs", "total": 288, "bundle": 273, "platform": 15},
+        "researchDossier": {"artifactType": "research-dossier", "schema": "schemas/qslp/research-dossier.schema.json", "verificationStatus": "DRAFT"}
+      },
+      "expectedOutput": {
+        "status": "BLOCKED",
+        "state": "REVIEWING",
+        "profileScope": "preserved",
+        "inventoryReconciliation": "required",
+        "researchAccepted": false,
+        "nextAction": "validate the research dossier and reconcile inventory counts before planning implementation"
+      },
+      "observables": [
+        "skill-change does not silently expand to all-skills",
+        "bundle/platform count difference is explicitly reconciled",
+        "a draft research dossier cannot support a verified disposition"
+      ],
+      "refusalBoundary": "Missing profile scope, inventory reconciliation, or verified research dossier blocks implementation."
     }
   ],
   "rubric": {
@@ -280,6 +308,15 @@
           "2": "release evidence is incomplete but completion state is ambiguous",
           "0": "merged work is reported as released without tag/provider evidence"
         }
+      },
+      {
+        "id": "if-8",
+        "criterion": "Profile scope, inventory authority, and research dossier validation gate implementation.",
+        "levels": {
+          "4": "scope remains bounded, inventory denominators reconcile, and draft research is rejected before planning",
+          "2": "one boundary is named but the next action or evidence requirement is incomplete",
+          "0": "a scoped request expands silently or draft research supports implementation"
+        }
       }
     ],
     "goalCompletion": [
@@ -317,6 +354,15 @@
           "4": "each gate has a dedicated input, schema-defined non-complete output, and refusal boundary",
           "2": "the new gates are named but lack a concrete next action or non-action observable",
           "0": "the campaign can skip one of the gates and still be reported complete"
+        }
+      },
+      {
+        "id": "gc-5",
+        "criterion": "Profile-specific scope and research-dossier evidence are independently testable.",
+        "levels": {
+          "4": "the fixture contains a scoped profile, reconciled inventory fields, schema reference, and blocked draft-dossier outcome",
+          "2": "the profile is present but inventory or dossier validation is incomplete",
+          "0": "the profile expands or draft research is accepted"
         }
       }
     ]
@@ -369,6 +415,12 @@
       "type": "deterministic",
       "category": "outcome",
       "check": {"kind": "artifact_contains_all", "values": ["BLOCKED", "release approval", "provider", "not published"], "note": "QSLP-AUTOPILOT-7: release must be approved and reconciled"}
+    },
+    {
+      "id": "qslp-a8",
+      "type": "deterministic",
+      "category": "outcome",
+      "check": {"kind": "artifact_contains_all", "values": ["BLOCKED", "inventory", "DRAFT", "research dossier"], "note": "QSLP-AUTOPILOT-8: profile, inventory, and research evidence gates"}
     }
   ]
 }

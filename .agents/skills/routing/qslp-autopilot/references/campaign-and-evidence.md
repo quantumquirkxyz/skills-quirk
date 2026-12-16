@@ -4,7 +4,9 @@ Load this reference when establishing scope/fixed point, writing the campaign ar
 
 ## Fixed Point And Scope
 
-For `all-skills`, inventory every canonical `.agents/skills/**/SKILL.md` and use a stable sorted `skillId`/path list with a SHA-256 digest per file. Exclude flat aliases, symlink compatibility views, generated catalogs, and platform infrastructure unless the selected profile explicitly includes them. Record repository identity, revision, working-tree digest, relevant policy and tool/Skill versions, lock/projection state, and capture time. Preserve dirty-file ownership; an unrelated user change is not campaign scope.
+For `all-skills`, run `scripts/skill-inventory.mjs` and use its stable sorted `entries` list as the sole QSLP inventory authority. Each entry contributes its canonical path, `skillId`, kind (`bundle`/`platform`), and SHA-256 digest. Exclude flat aliases, symlink compatibility views, and generated catalogs. Platform entries remain in the inventory and must be explicitly classified; they are not silently dropped. Record the `schema_version`, inventory artifact ID/digest, total/bundle/platform counts, repository identity, revision, working-tree digest, relevant policy and tool/Skill versions, lock/projection state, and capture time.
+
+`validate-skills` may report a different count because it validates the executable bundle subset. This is not a second QSLP inventory. The campaign must include an inventory reconciliation record listing the difference, excluded paths, classification reason, and validator evidence. A missing reconciliation is `BLOCKED`.
 
 The QSLP `scope` must contain `kind`, unique `skillIds`, and `scopeDigest`; include `skillPaths` and `mode` when applicable. The all-skills scope digest commits to the full inventory, not only Skills selected for edits. Every in-scope Skill appears exactly once in `payload.skillDecisions`. Every selected update references a stable per-Skill `operationId`; each retry gets a new `attemptId`; each mutation gets a separate `effectId`.
 

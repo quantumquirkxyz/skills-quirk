@@ -10,6 +10,7 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Hardened `qslp-autopilot` with explicit profile contracts, canonical inventory reconciliation, schema-validated research dossiers, and a graph-visible `release-management` dependency.
 - Expanded `qslp-autopilot` into a direct agent-orchestrated all-Skills campaign with claim-level research provenance, typed graph-backed delegation, per-Skill Issues and branches, independent verification, recovery checkpoints, and synchronized release evidence.
 - Added QSLP research, agent-graph, work-item/release, campaign-evidence, and recovery reference procedures plus behavioral coverage for untrusted research, unavailable swarms, and unreconciled releases.
 - Added a deterministic, read-only skill-quality audit covering discovery metadata, procedure sections, evidence language, routing budget, duplicate identities, and hidden-reasoning hazards.
