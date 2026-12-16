@@ -1,6 +1,6 @@
 {
   "totalCards": 273,
-  "generatedAt": "2026-12-16T03:42:36.741Z",
+  "generatedAt": "2026-12-16T18:57:20.572Z",
   "cards": [
     {
       "name": "accessibility",
@@ -7103,7 +7103,7 @@
       "name": "qslp-autopilot",
       "description": "Use when asked to run a governed campaign to research, improve, validate, and release repository Skills individually.",
       "url": "https://github.com/quantumquirkxyz/skills-quirk/blob/main/.agents/skills/routing/qslp-autopilot/SKILL.md",
-      "version": "13",
+      "version": "14",
       "capabilities": {
         "skillInvocation": true,
         "artifactProduction": true,
