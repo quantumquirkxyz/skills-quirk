@@ -11,7 +11,7 @@ capabilities:
   - produce and validate a foundation artifact with evidence, decisions, and next steps
 inputs: ""
 outputs: "workspace state, session report, export package"
-sideEffects: ""
+sideEffects: []
 dependencies: []
 stopCondition: "Workspace defined, session has explicit finish line, and state is recorded."
 risk: "low"
@@ -98,4 +98,4 @@ Emit `AgentCanvasArtifact` as both:
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+

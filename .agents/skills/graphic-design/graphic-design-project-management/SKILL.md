@@ -10,7 +10,7 @@ capabilities:
   - analyze manage graphic design projects — briefs, iterations, reviews, asset handoff, versioning, and delivery — with explicit scope, timelines, and quality gates with assumptions, constraints, and failure modes
   - produce and validate a graphic-design artifact with evidence, decisions, and next steps
 outputs: "graphic design project management artifact with project plan, iteration schedule, review gates, and handoff standards."
-sideEffects: ""
+sideEffects: []
 dependencies: []
 stopCondition: "Graphic design project management plan complete; scope, timeline, iterations, reviews, and handoff standards explicit."
 risk: "low"
@@ -154,4 +154,4 @@ Use this skill when a graphic design project needs explicit scope, timeline, ite
 - Stop as blocked on critical fixture failure, licensing/privacy uncertainty, unsupported claim, SRM or guardrail breach, accessibility/print failure, stale source beyond SLA, or unreproducible ledger/manifest; resume only with named-owner remediation evidence and rerun.
 
 @include .agents/skills/platform/contract-base.xml
- 
+

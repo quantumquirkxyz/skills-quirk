@@ -16,6 +16,8 @@ outputs: "VerificationVerdict JSON + Markdown."
 approvalRequired: "false"
 approvalFor: []
 sideEffects: []
+dependencies: []
+evaluators: ["behavioral", "regression"]
 compatibility: ["subagent-swarm", "agent-observability", "skill-testing-framework"]
 fixturesPath: "evals/behavioral/verify-delegation.json"
 stopCondition: "Black-box verification complete; evidence reviewed; capability inventory confirmed; fixed-point digest matches; refusal issued when evidence insufficient."
@@ -109,4 +111,4 @@ Validate the JSON against the declared output shape before returning it. Include
 
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+

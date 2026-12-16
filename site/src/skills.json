@@ -3136,7 +3136,7 @@
       "name": "qslp-autopilot",
       "category": "routing",
       "description": "Use when asked to run a governed campaign to research, improve, validate, and release repository Skills individually.",
-      "version": "13",
+      "version": "14",
       "maturity": "stable",
       "risk": "high",
       "trustTier": "4",

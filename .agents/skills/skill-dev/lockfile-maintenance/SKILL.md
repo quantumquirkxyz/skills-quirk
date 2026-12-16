@@ -12,7 +12,7 @@ capabilities:
 outputs: "skill-dev artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
 sideEffects:
   - write-files
-dependencies: ""
+dependencies: []
 stopCondition: "Lockfile entries match the current skill tree or every drift item has a stated blocker and recommended repair."
 risk: "low"
 trustTier: "2"
@@ -111,4 +111,4 @@ The dry run reports added, updated, and removed lock entries without changing fi
 - Compare semantic content and provenance (source digest, signer/attestation, generated-view integrity), not formatting alone; preserve an auditable diff.
 - Use adversarial, mutation, property, and flaky/replay fixtures for tampered paths, symlinks, duplicate entries, nondeterministic ordering, and partial writes.
 - Least agency: default read-only; require explicit approval for lockfile writes and never regenerate unrelated projections. Stop on authority, signature, or integrity mismatch.
- 
+

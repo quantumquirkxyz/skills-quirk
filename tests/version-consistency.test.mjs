@@ -92,6 +92,14 @@ test('marketplace generation keeps diagnostic-looking descriptions inside valid 
   assert.match(document, /^\{\n/);
 });
 
+test('package scripts do not contain duplicate keys', () => {
+  const source = fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8');
+  const scriptsBlock = source.match(/"scripts"\s*:\s*\{([\s\S]*?)\n\s*\},\n\s*"/);
+  assert.ok(scriptsBlock, 'package.json must contain a scripts object');
+  const names = [...scriptsBlock[1].matchAll(/^\s+"([^"\n]+)":/gm)].map((match) => match[1]);
+  assert.equal(new Set(names).size, names.length);
+});
+
 test('atomic marketplace writes preserve the previous document when serialization fails', async () => {
   const directory = await mkdtemp(path.join(REPO_ROOT, '.tmp-version-consistency-'));
   const marketplacePath = path.join(directory, 'marketplace.json');

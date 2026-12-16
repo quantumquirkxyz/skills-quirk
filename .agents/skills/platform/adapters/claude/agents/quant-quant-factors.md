@@ -1,7 +1,7 @@
 ---
 name: quant-factors
 description: "Define, test, and stress-test a quantitative factor (momentum, value, carry, quality) with explicit universe, signal, weighting, and statistical checks."
-tools: Read, Grep, Glob, Edit, Write
+tools: Read, Grep, Glob, Edit, Write, WebFetch, WebSearch
 model: opus
 permissionMode: default
 ---

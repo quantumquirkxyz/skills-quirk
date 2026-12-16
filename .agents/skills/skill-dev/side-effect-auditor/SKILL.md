@@ -11,7 +11,7 @@ capabilities:
   - produce and validate a skill-dev artifact with evidence, decisions, and next steps
 outputs: "skill-dev artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
 sideEffects: []
-dependencies: ""
+dependencies: []
 stopCondition: "Side-effect mismatches are classified with recommended frontmatter changes or the audited skills are confirmed consistent."
 risk: "low"
 trustTier: "1"
@@ -138,4 +138,4 @@ Rules that bind the audit:
 - Require secret/PII redaction, signed provenance, SBOM/VEX/SLSA/Sigstore evidence, sandbox-boundary evidence, refusal/non-action fixtures, adversarial mutation tests, rollback, and audit evidence when applicable.
 - Inputs declare the skill, workflow trace, authority, data classification, tools, and approval context. Outputs classify under/over-declaration, list exact evidence and mutations, propose metadata corrections, and state residual unknowns.
 - Stop promotion when a side effect is under-declared, approval is missing, sensitive data is exposed, provenance is unverifiable, or rollback/cleanup cannot be demonstrated.
- 
+

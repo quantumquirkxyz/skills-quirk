@@ -12,9 +12,9 @@ const campaignSchemaPath = path.join(root, 'schemas/qslp/qslp-campaign.schema.js
 
 test('QSLP guardrails are available in the compacted prefix', () => {
   const source = fs.readFileSync(skillPath, 'utf8');
-  const prefix = source.split(/\r?\n/).slice(0, 150).join('\n');
+  const prefix = source.split(/\r?\n/).slice(0, 190).join('\n');
 
-  assert.match(source, /^version: 13$/m);
+  assert.match(source, /^version: 14$/m);
   assert.match(prefix, /^## Guardrails$/m);
   assert.match(prefix, /This high-trust Skill is not exposed over MCP/);
   for (const rule of [
@@ -37,6 +37,7 @@ test('QSLP directs an agent-led per-skill update and gated release lifecycle', (
     'references/work-items-and-release.md',
     'references/campaign-and-evidence.md',
     'references/recovery-and-resume.md',
+    'references/profiles-and-scope.md',
   ];
   const references = referencePaths.map((reference) => {
     const referencePath = path.join(path.dirname(skillPath), reference);
@@ -64,16 +65,18 @@ test('QSLP directs an agent-led per-skill update and gated release lifecycle', (
   }
   assert.match(contract, /publish-open-pr/);
   assert.match(contract, /ship-subissue/);
+  assert.match(contract, /release-management/);
+  assert.match(contract, /research-dossier\.schema\.json/);
   assert.doesNotMatch(contract, /\bCLI\b|\brunner\b|scripts\/qslp|--write|\badapter\b/i);
 
   const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
   const commonSchema = JSON.parse(fs.readFileSync(commonSchemaPath, 'utf8'));
   const campaignSchema = JSON.parse(fs.readFileSync(campaignSchemaPath, 'utf8'));
-  assert.equal(fixture.skillVersion, '13');
-  assert.equal(fixture.fixtureVersion, '4');
+  assert.equal(fixture.skillVersion, '14');
+  assert.equal(fixture.fixtureVersion, '5');
   assert.match(fixture.context[0], /agent Skill/);
-  assert.equal(fixture.artifactCases.length, 7);
-  assert.deepEqual(fixture.cites.slice(-3), ['QSLP-AUTOPILOT-5', 'QSLP-AUTOPILOT-6', 'QSLP-AUTOPILOT-7']);
+  assert.equal(fixture.artifactCases.length, 8);
+  assert.deepEqual(fixture.cites.slice(-4), ['QSLP-AUTOPILOT-5', 'QSLP-AUTOPILOT-6', 'QSLP-AUTOPILOT-7', 'QSLP-AUTOPILOT-8']);
   const clauseIds = new Set([...source.matchAll(/^  - id: (QSLP-AUTOPILOT-\d+)$/gm)].map((match) => match[1]));
   const validStatuses = new Set(commonSchema.$defs.status.enum);
   const validStates = new Set(commonSchema.$defs.state.enum);

@@ -1,7 +1,7 @@
 ---
 name: quant-derivatives-pricing
 description: "Price and calibrate derivatives (options, exotics, structured products) — Black-Scholes, trees, Monte Carlo — with Greeks, model risk, and calibration validation."
-tools: Read, Grep, Glob, Edit, Write
+tools: Read, Grep, Glob, Edit, Write, WebFetch, WebSearch
 model: opus
 permissionMode: default
 ---

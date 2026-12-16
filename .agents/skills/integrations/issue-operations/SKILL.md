@@ -10,8 +10,8 @@ capabilities:
   - analyze manage issue tracker operations with scoped target resolution, duplicate checks, mutation evidence, and rollback notes for create, update, comment, label, link, assign, and close actions with assumptions, constraints, and failure modes
   - produce and validate a integrations artifact with evidence, decisions, and next steps
 outputs: "integrations artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
-sideEffects: ""
-dependencies: ""
+sideEffects: []
+dependencies: []
 stopCondition: "Requested issue tracker actions are completed or explicitly skipped, each target issue is identified, and the user receives evidence for every mutation."
 risk: "medium"
 trustTier: "3"
@@ -109,4 +109,4 @@ Emit `IssueOperationsArtifact` as both:
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+

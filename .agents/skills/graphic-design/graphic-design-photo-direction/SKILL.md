@@ -12,6 +12,8 @@ license: "MIT"
 promptVersion: "2.0"
 artifactType: "plan"
 outputs: "shot list, lighting and composition specs, and post-production retouching workflow."
+sideEffects: []
+dependencies: []
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
 fixturesPath: "tests/skill-output-migration-accessibility-graphic-os-platform-xr.test.mjs"
@@ -120,4 +122,4 @@ Use this skill when the user asks for:
 - Stop as blocked on critical fixture failure, licensing/privacy uncertainty, unsupported claim, SRM or guardrail breach, accessibility/print failure, stale source beyond SLA, or unreproducible ledger/manifest; resume only with named-owner remediation evidence and rerun.
 
 @include .agents/skills/platform/contract-base.xml
- 
+

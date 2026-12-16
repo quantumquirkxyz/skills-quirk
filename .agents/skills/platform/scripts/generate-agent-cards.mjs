@@ -189,7 +189,6 @@ async function writeCorpus(pairs, outDir, options = {}) {
   }
   const indexDoc = {
     totalCards: cards.length,
-    generatedAt: new Date().toISOString(),
     cards
   };
   await fs.writeFile(path.join(outDir, INDEX_FILENAME), JSON.stringify(indexDoc, null, 2) + '\n');
