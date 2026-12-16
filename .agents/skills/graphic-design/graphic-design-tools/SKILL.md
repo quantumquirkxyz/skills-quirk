@@ -10,7 +10,7 @@ capabilities:
   - analyze connect graphic design tools — figma, adobe creative cloud, canva, and local production tools — to agent workflows with explicit authentication, scopes, and safety boundaries with assumptions, constraints, and failure modes
   - produce and validate a graphic-design artifact with evidence, decisions, and next steps
 outputs: "graphic design tools artifact covering tool selection, authentication, use-case mapping, data flow, and safety boundaries."
-sideEffects: ""
+sideEffects: []
 dependencies: []
 stopCondition: "Graphic design tools integration plan complete; tool selection, authentication, use cases, and safety boundaries explicit."
 risk: "medium"
@@ -144,4 +144,3 @@ For each tool, document:
 - Stop as blocked on critical fixture failure, licensing/privacy uncertainty, unsupported claim, SRM or guardrail breach, accessibility/print failure, stale source beyond SLA, or unreproducible ledger/manifest; resume only with named-owner remediation evidence and rerun.
 
 @include .agents/skills/platform/contract-base.xml
- 

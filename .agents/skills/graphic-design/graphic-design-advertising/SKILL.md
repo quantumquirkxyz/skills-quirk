@@ -12,6 +12,8 @@ license: "MIT"
 promptVersion: "2.0"
 artifactType: "plan"
 outputs: "creative layout specification with brand-consistent design, copy hierarchy, and platform-compliant dimensions."
+sideEffects: []
+dependencies: []
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
 fixturesPath: "tests/skill-output-migration-accessibility-graphic-os-platform-xr.test.mjs"
@@ -128,4 +130,4 @@ Load the appropriate reference files into context before executing the workflow:
 - Stop as blocked on critical fixture failure, licensing/privacy uncertainty, unsupported claim, SRM or guardrail breach, accessibility/print failure, stale source beyond SLA, or unreproducible ledger/manifest; resume only with named-owner remediation evidence and rerun.
 
 @include .agents/skills/platform/contract-base.xml
- 
+

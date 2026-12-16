@@ -12,7 +12,7 @@ capabilities:
   - validate engineering outcomes with evidence, assumptions, and explicit next steps
 inputs: ""
 outputs: "HTML/JSON report with deepening candidates, plus selected candidate"
-sideEffects: ""
+sideEffects: []
 dependencies: []
 stopCondition: "Report generated and a candidate is selected or explicitly deferred."
 risk: "low"
@@ -107,4 +107,4 @@ Use `code-review` to establish how the current system actually behaves before pr
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+

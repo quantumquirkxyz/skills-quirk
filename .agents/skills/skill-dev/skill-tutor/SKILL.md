@@ -10,8 +10,8 @@ capabilities:
   - analyze interactive tutorial that guides users through creating their first quirk skill using structured worksheets and hands-on with assumptions, constraints, and failure modes
   - produce and validate a skill-dev artifact with evidence, decisions, and next steps
 outputs: "completed tutorial worksheet, created skill in sandbox, learning validation, personalized learning path"
-sideEffects: ""
-dependencies: ""
+sideEffects: []
+dependencies: []
 stopCondition: "The learner has created a valid sandbox skill, reflected on the process, and identified next steps."
 risk: "low"
 trustTier: "2"
@@ -109,7 +109,7 @@ What is its stop condition? _______________________________
 #### Worksheet 2.1: Choosing Your First Skill Project
 ```
 Think of a small, repetitive task you do when working with code.
-Examples: checking file naming conventions, validating TODO comments, 
+Examples: checking file naming conventions, validating TODO comments,
 ensuring consistent imports, etc.
 
 What small task would you like to automate with a skill?
@@ -277,4 +277,4 @@ This tutorial connects to the broader quirk learning ecosystem:
 - Learner safety is mandatory: use sanitized fixtures, least agency, read-only defaults, explicit approvals, reversible mutations, and no credential/network assumptions.
 - Include adversarial prompt/tool-injection, mutation/property, flaky/replay, provenance/signature, generated-view integrity, and routing anti-gaming exercises with observable rubrics.
 - Stop on unsafe instructions, secret exposure, unexplained side effects, missing provenance, or an evaluator that rewards bypassing the stated contract.
- 
+
