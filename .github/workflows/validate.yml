@@ -122,6 +122,9 @@ jobs:
           node scripts/generate-site-data.mjs --write 2>&1 | tee "$(mktemp)"
 
       - name: Build discovery site
+        run: npm --prefix site ci
+
+      - name: Build discovery site
         run: npm --prefix site run build
 
       - name: Verify site data drift
