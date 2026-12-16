@@ -1,6 +1,6 @@
 <p align="center">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square&labelColor=0f172a" />
-  <img alt="Version" src="https://img.shields.io/badge/version-4.4.0-facc15?style=flat-square&labelColor=0f172a" />
+  <img alt="Version" src="https://img.shields.io/badge/version-4.5.0-facc15?style=flat-square&labelColor=0f172a" />
   <img alt="Mode" src="https://img.shields.io/badge/mode-8--bit-38bdf8?style=flat-square&labelColor=0f172a" />
 </p>
 
@@ -292,7 +292,7 @@ npm run check
 
 ### Current validation posture
 
-The full gate is expected to pass before the bundle is treated as ready. At release time, `check-all.mjs` should report `failed: 0`, `totalWarnings: 0`, and `totalErrors: 0`. Run the gate locally rather than relying on badges or version strings.
+The full gate is expected to pass before the bundle is treated as ready. At release time, `check-all.mjs` must report `failed: 0` and `totalErrors: 0`; report-only warnings remain visible, budgeted, and documented rather than being treated as execution failures. Run the gate locally rather than relying on badges or version strings.
 
 ### Quality scoring
 

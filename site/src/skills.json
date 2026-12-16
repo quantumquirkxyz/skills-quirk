@@ -3135,18 +3135,17 @@
     {
       "name": "qslp-autopilot",
       "category": "routing",
-      "description": "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts.",
-      "version": "8",
+      "description": "Use when asked to run a governed campaign to research, improve, validate, and release repository Skills individually.",
+      "version": "13",
       "maturity": "stable",
       "risk": "high",
       "trustTier": "4",
       "capabilities": [
-        "coordinate typed, fixed-point-bound campaign handoffs",
-        "distinguish scaffolded or unassessed evidence from executed pass evidence",
-        "fail closed on omission, ambiguity, stale state, unsupported capability, or unknown outcome",
-        "govern profile-scoped QSLP campaigns, including all-skills campaigns",
-        "inventory every canonical Skill in the campaign's declared scope and owned evidence",
-        "preserve authority, approvals, provenance, recovery, and bounded-loop state"
+        "audit the complete canonical Skill inventory",
+        "carry approved changes through issue, branch, PR, version, changelog, tag, and release gates",
+        "coordinate graph-backed subagents and independent verification",
+        "preserve fixed points, evidence, approvals, checkpoints, and unresolved blockers",
+        "research and improve Skills one at a time through their own workflows"
       ],
       "sideEffects": [
         "delegated-local-repository-effects-only",

@@ -6,13 +6,17 @@ import { repositoryRoot } from './helpers/runtime-paths.mjs';
 
 const root = repositoryRoot(import.meta.url);
 const skillPath = path.join(root, '.agents/skills/routing/qslp-autopilot/SKILL.md');
+const fixturePath = path.join(root, 'evals/behavioral/qslp-autopilot.json');
+const commonSchemaPath = path.join(root, 'schemas/qslp/qslp-common.schema.json');
+const campaignSchemaPath = path.join(root, 'schemas/qslp/qslp-campaign.schema.json');
 
 test('QSLP guardrails are available in the compacted prefix', () => {
   const source = fs.readFileSync(skillPath, 'utf8');
   const prefix = source.split(/\r?\n/).slice(0, 150).join('\n');
 
-  assert.match(source, /^version: 8$/m);
+  assert.match(source, /^version: 13$/m);
   assert.match(prefix, /^## Guardrails$/m);
+  assert.match(prefix, /This high-trust Skill is not exposed over MCP/);
   for (const rule of [
     'Never silently omit',
     'Never treat a transcript',
@@ -23,4 +27,66 @@ test('QSLP guardrails are available in the compacted prefix', () => {
   ]) {
     assert.match(prefix, new RegExp(rule.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), rule);
   }
+});
+
+test('QSLP directs an agent-led per-skill update and gated release lifecycle', () => {
+  const source = fs.readFileSync(skillPath, 'utf8');
+  const referencePaths = [
+    'references/research-and-review.md',
+    'references/agent-graph.md',
+    'references/work-items-and-release.md',
+    'references/campaign-and-evidence.md',
+    'references/recovery-and-resume.md',
+  ];
+  const references = referencePaths.map((reference) => {
+    const referencePath = path.join(path.dirname(skillPath), reference);
+    assert.ok(fs.existsSync(referencePath), `${reference} exists`);
+    return fs.readFileSync(referencePath, 'utf8');
+  }).join('\n');
+  const contract = `${source}\n${references}`;
+
+  assert.match(source, /^## Process$/m);
+  assert.match(source, /assess every Skill/);
+  assert.match(source, /Research current practice/);
+  assert.match(source, /skill-graph-engineering/);
+  assert.match(source, /subagent-swarm/);
+  assert.match(source, /Create work items and branches/);
+  assert.match(source, /Publish, review, and ship/);
+  assert.match(source, /Synchronize and release/);
+  assert.match(contract, /checkpoint and block implementation/);
+  assert.match(contract, /Do not group unrelated Skill updates into a mega-issue/);
+  assert.match(contract, /one narrow commit per independently reviewable logical change/);
+  assert.match(contract, /Return `COMPLETED` only when/);
+  assert.match(contract, /state: COMPLETED` and `status: COMPLETE`/);
+  assert.match(source, /^maxIterations: 512$/m);
+  for (const reference of referencePaths) {
+    assert.match(source, new RegExp(reference.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
+  assert.match(contract, /publish-open-pr/);
+  assert.match(contract, /ship-subissue/);
+  assert.doesNotMatch(contract, /\bCLI\b|\brunner\b|scripts\/qslp|--write|\badapter\b/i);
+
+  const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
+  const commonSchema = JSON.parse(fs.readFileSync(commonSchemaPath, 'utf8'));
+  const campaignSchema = JSON.parse(fs.readFileSync(campaignSchemaPath, 'utf8'));
+  assert.equal(fixture.skillVersion, '13');
+  assert.equal(fixture.fixtureVersion, '4');
+  assert.match(fixture.context[0], /agent Skill/);
+  assert.equal(fixture.artifactCases.length, 7);
+  assert.deepEqual(fixture.cites.slice(-3), ['QSLP-AUTOPILOT-5', 'QSLP-AUTOPILOT-6', 'QSLP-AUTOPILOT-7']);
+  const clauseIds = new Set([...source.matchAll(/^  - id: (QSLP-AUTOPILOT-\d+)$/gm)].map((match) => match[1]));
+  const validStatuses = new Set(commonSchema.$defs.status.enum);
+  const validStates = new Set(commonSchema.$defs.state.enum);
+  const artifactType = campaignSchema.allOf
+    .map((entry) => entry.properties?.artifactType?.const)
+    .find(Boolean);
+  assert.equal(artifactType, 'qslp-campaign');
+  for (const testCase of fixture.artifactCases) {
+    assert.ok(clauseIds.has(testCase.clauseId), `${testCase.name} refers to a declared clause`);
+    assert.ok(validStatuses.has(testCase.expectedOutput.status), `${testCase.name} uses a schema status`);
+    if (testCase.expectedOutput.state) {
+      assert.ok(validStates.has(testCase.expectedOutput.state), `${testCase.name} uses a schema state`);
+    }
+  }
+  assert.doesNotMatch(JSON.stringify(fixture), /scripts\/qslp|--write|shell wrapper|adapter/i);
 });

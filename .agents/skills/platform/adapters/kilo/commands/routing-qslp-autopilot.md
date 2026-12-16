@@ -1,17 +1,24 @@
 ---
-description: "Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts."
+description: "Use when asked to run a governed campaign to research, improve, validate, and release repository Skills individually."
 ---
 # qslp-autopilot
 
-When to use: Run vendor-neutral QSLP campaign profiles with fixed-point-bound inventory, approvals, typed handoffs, fail-closed recovery, and auditable artifacts.
+When to use: Use when asked to run a governed campaign to research, improve, validate, and release repository Skills individually.
 
 ## Workflow
 
-1. Read the canonical skill at .agents/skills/routing/qslp-autopilot/SKILL.md and execute its Process.
+1. **Establish the fixed point.** Read `docs/reference/agents/index.md`, repository policies, the QSLP schemas, and prior campaign artifacts. Record repository/revision, working-tree digest, canonical Skill paths and digests, generated-view...
+2. **Inventory and assess every Skill.** Enumerate canonical `.agents/skills/**/SKILL.md` files, not aliases or generated catalogs. Review each Skill's complete body, references, tests/evals, dependency/consumer context, history, and prior...
+3. **Research current practice.** For each Skill, formulate specific questions and invoke `research`, relevant research Skills (including `github-project-analysis` when comparing repositories), and the agent's own web/repository search. Pre...
+4. **Decide and plan individually.** Assign each Skill exactly one disposition: `adopt`, `improve`, `defer`, `reject`, `investigate`, `no-change`, or `blocked`. For `adopt`/`improve`, define acceptance criteria, exact files, non-goals, depe...
+5. **Create work items and branches.** Run `work-item-router` and the required engineering preflight. Create/reconcile the campaign parent Issue with `issue-operations`; use `to-spec` for the bounded campaign spec and `to-tickets` for indep...
+6. **Build and deploy the agent graph.** Use `skill-graph-engineering` to produce an acyclic, goal-complete DAG and `agent-orchestration` to define coordinator, researcher/analyst, implementer, and independent verifier roles. Dispatch typed...
+7. **Implement and validate one Skill at a time.** Give the implementer only the approved plan and exact Skill path scope. Use `skill-testing-framework` for structural and adversarial checks, `evaluate-skill` for routing/behavior regression...
+8. **Publish, review, and ship.** After local gates pass, use `publish-open-pr` for the explicitly approved push and PR; use `pr-operations` to reconcile provider state. Run independent `review-pr`; repair findings with `review-fix-loop`/`i...
 
 ## Deliverables
 
-- autopilot artifact
+- QslpCampaignArtifact validated against schemas/qslp/qslp-campaign.schema.json, linked to per-skill plans, implementations, verifications, and release evidence
 
 ## Guardrails
 
@@ -19,4 +26,4 @@ When to use: Run vendor-neutral QSLP campaign profiles with fixed-point-bound in
 - side effects: delegated-local-repository-effects-only, delegated-remote-effects-only-with-explicit-effect-approval
 - isolation: none; model tier: router
 
-Stop when: Return one schema-valid QSLP campaign artifact when every in-scope canonical Skill has an explicit disposition and required waves are evidenced, or at a declared approval, blocker, stale point, unknown outcome, bounded-budget stop, or other terminal state; never silently omit an in-scope Skill or continue after a terminal condition.
+Stop when: Return state COMPLETED and status COMPLETE only after every in-scope Skill has an evidence-backed disposition, every selected update is independently verified, all required PR gates pass, and either the approved release is reconciled or a no-release decision is evidence-backed because no candidate exists. Otherwise checkpoint as BLOCKED, STALE, VALIDATION_FAILED, or OUTCOME_UNKNOWN with an exact next action.

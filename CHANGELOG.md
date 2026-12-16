@@ -10,10 +10,18 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Expanded `qslp-autopilot` into a direct agent-orchestrated all-Skills campaign with claim-level research provenance, typed graph-backed delegation, per-Skill Issues and branches, independent verification, recovery checkpoints, and synchronized release evidence.
+- Added QSLP research, agent-graph, work-item/release, campaign-evidence, and recovery reference procedures plus behavioral coverage for untrusted research, unavailable swarms, and unreconciled releases.
 - Added a deterministic, read-only skill-quality audit covering discovery metadata, procedure sections, evidence language, routing budget, duplicate identities, and hidden-reasoning hazards.
 - Added a cross-tool skill quality contract and a dated research note translating recent agent customization trends into vendor-neutral repository rules.
 - Added a trace process verifier that separates final task success from required-step adherence and forbidden actions.
 - Added category invocation profiles and a category audit for activation boundaries, first actions, and delegation policy.
+
+## [4.5.0] - 2026-12-16
+
+- Expanded `qslp-autopilot` into a direct agent-orchestrated all-Skills campaign with claim-level research provenance, typed graph-backed delegation, per-Skill Issues and branches, independent verification, recovery checkpoints, and synchronized release evidence.
+- Added QSLP research, agent-graph, work-item/release, campaign-evidence, and recovery reference procedures plus behavioral coverage for untrusted research, unavailable swarms, and unreconciled releases.
+- Synchronized Skill v13 metadata, lock hashes, runtime manifests, agent cards, graph projections, catalogs, and release documentation.
 
 ## [4.4.0] - 2026-12-08
 
