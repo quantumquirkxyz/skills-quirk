@@ -23,6 +23,10 @@ export async function appendLedgerEvent(file, event) {
     const events = await readLedger(file);
     const integrity = verifyLedger(events);
     if (!integrity.valid) throw new Error(`QSLP_LEDGER_INVALID: ${integrity.reason}`);
+    if (event.idempotencyKey) {
+      const previous = events.find(item => item.idempotencyKey === event.idempotencyKey);
+      if (previous) return previous;
+    }
     const unsigned = { sequence: events.length + 1, previousDigest: integrity.digest ?? null, ...event };
     const record = { ...unsigned, digest: digest(unsigned) };
     await fs.appendFile(file, `${JSON.stringify(record)}\n`, { flag: 'a' });
