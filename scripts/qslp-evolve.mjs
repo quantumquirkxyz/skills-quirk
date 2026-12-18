@@ -17,6 +17,11 @@ const digest = value => `sha256:${hash(typeof value === 'string' ? value : JSON.
 const git = (...args) => { try { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
 const now = () => new Date().toISOString();
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
+async function writeJsonAtomically(file, value) {
+  const temporary = `${file}.tmp-${process.pid}`;
+  await fs.writeFile(temporary, json(value), { flag: 'wx' });
+  await fs.rename(temporary, file);
+}
 const safeRead = async rel => fs.readFile(path.join(root, rel), 'utf8');
 
 async function canonicalSkills() {
@@ -62,8 +67,25 @@ function implementationPlan(item, campaign) {
 function backlogPayload(campaign) {
   return { scope: campaign.scope, items: campaign.backlog.map(item => ({ itemId: item.itemId, skillId: item.skillId, title: `Improve ${item.skillId}`, problem: item.rationale, decision: item.decision, priority: item.priority, acceptanceCriteria: ['Complete evidence-backed review', 'Validate canonical and generated projections'], dependencies: [], evidenceRefs: item.evidenceRefs })), prioritizationMethod: 'fail-closed evidence completeness and bounded risk ordering', evidence: [], limitations: ['Items remain blocked until review and research evidence are independently verified.'] };
 }
-function reviewPayload(campaign) {
-  return { campaignId: campaign.campaignId, scope: campaign.scope, reviews: campaign.reviews, skillDecisions: campaign.backlog.map(item => ({ skillId: item.skillId, decision: item.decision, rationale: item.rationale })), checks: [], evidence: [], approvals: [], limitations: ['Review perspectives are unassessed scaffolds and cannot satisfy review gates.'] };
+export function reviewPayload(campaign) {
+  return {
+    campaignId: campaign.campaignId,
+    scope: campaign.scope,
+    reviews: campaign.reviews.map(review => ({
+      reviewId: review.reviewId,
+      skillId: review.skillId,
+      reviewer: 'qslp-pending-reviewer',
+      reviewedAt: campaign.createdAt,
+      verdict: 'not-reviewed',
+      findings: ['Independent review evidence has not been supplied.'],
+      evidenceRefs: []
+    })),
+    skillDecisions: campaign.backlog.map(item => ({ skillId: item.skillId, decision: item.decision, rationale: item.rationale })),
+    checks: [],
+    evidence: [],
+    approvals: [],
+    limitations: ['Review perspectives are unassessed scaffolds and cannot satisfy review gates.']
+  };
 }
 function researchPayload(campaign) {
   const timestamp = campaign.createdAt;
@@ -129,7 +151,7 @@ export async function buildEvolutionCampaign({ mode = 'audit_only', write = fals
   const verifications = skills.map(skill => ({ verificationId: `verification-${hash(skill.skillId).slice(0, 20)}`, skillId: skill.skillId, fixedPointDigest: fixed.workingTreeDigest, verifier: null, independence: 'unverified', verdict: 'unknown', checks: ['schema','contract','security','routing','behavioral','projections','lockfile'].map(kind => ({ checkId: `${kind}-${hash(skill.skillId).slice(0, 12)}`, kind, status: 'planned', evidenceRefs: [], limitation: 'No independent execution evidence supplied.' })), blockers: ['INDEPENDENT_VERIFICATION_REQUIRED'] }));
   const research = skills.map(skill => ({ researchId: `research-${hash(skill.skillId).slice(0, 20)}`, skillId: skill.skillId, status: 'lead-only', sources: [{ url: `https://github.com/quantumquirkxyz/skills-quirk/tree/main/${skill.canonicalPath}`, classification: 'repository-primary', status: 'lead-only', digest: null, retrievedAt: null }], corroboration: [], contradictions: [], limitations: ['No external source was retrieved or independently corroborated in this local run.'] }));
   const backlog = skills.map((skill, index) => synthesize(skill, analyses[index], research[index]));
-  const implementationPlanNodes = backlog.map(item => implementationPlan(item, { campaignId, fixedPoint }));
+  const implementationPlanNodes = backlog.map(item => implementationPlan(item, { campaignId, fixedPoint: fixed }));
   const graphs = [
     { graphId: 'inventory-graph', objective: 'authoritative canonical skill inventory', nodes: [node('repository-preflight', 'repository-preflight'), node('canonical-skill-discovery', 'canonical-skill-discovery', ['repository-preflight']), node('projection-integrity', 'generated-projection-integrity', ['canonical-skill-discovery']), node('lockfile-integrity', 'lockfile-integrity', ['canonical-skill-discovery'])] },
     { graphId: 'skill-analysis-graph', objective: 'per-skill contract and quality analysis', nodes: [node('contract-analysis', 'skill-contract-analysis', ['canonical-skill-discovery']), node('security-analysis', 'security-authority-analysis', ['canonical-skill-discovery']), node('routing-analysis', 'agent-routing-analysis', ['canonical-skill-discovery']), node('evaluation-analysis', 'evaluation-quality-analysis', ['canonical-skill-discovery'])] },
@@ -193,24 +215,26 @@ async function main(argv) {
     await fs.mkdir(dir, { recursive: true });
     const preflight = { ...campaign, artifactType: 'preflight-artifact', artifactId: `${campaign.campaignId}:preflight`, payload: preflightPayload(campaign) };
     assertPersistableArtifact(preflight);
-    await fs.writeFile(path.join(dir, 'preflight.json'), json(preflight));
-    await fs.writeFile(path.join(dir, 'graph-plan.json'), json(campaign));
-    if (graphResults) await fs.writeFile(path.join(dir, 'graph-results.json'), json(graphResults));
-    await fs.writeFile(path.join(dir, 'skill-analysis.json'), json(campaign.analyses));
     const reviewMatrix = { ...campaign, artifactType: 'skill-review-artifact', artifactId: `${campaign.campaignId}:skill-review`, status: 'BLOCKED', state: 'REVIEWING', payload: reviewPayload(campaign) };
     assertPersistableArtifact(reviewMatrix);
-    await fs.writeFile(path.join(dir, 'skill-review-matrix.json'), json(reviewMatrix));
     const verification = { ...campaign, artifactType: 'verification-artifact', artifactId: `${campaign.campaignId}:verification`, status: 'BLOCKED', state: 'VALIDATING', payload: verificationPayload(campaign) };
     assertPersistableArtifact(verification);
-    await fs.writeFile(path.join(dir, 'verification.json'), json(verification));
     const researchDossier = { ...campaign, artifactType: 'research-dossier', artifactId: `${campaign.campaignId}:research`, status: 'BLOCKED', state: 'RESEARCHING', payload: researchPayload(campaign) };
     const improvementBacklog = { ...campaign, artifactType: 'improvement-backlog', artifactId: `${campaign.campaignId}:improvement-backlog`, status: 'BLOCKED', state: 'PRIORITIZING', payload: backlogPayload(campaign) };
     assertPersistableArtifact(researchDossier);
     assertPersistableArtifact(improvementBacklog);
-    await fs.writeFile(path.join(dir, 'research-dossier.json'), json(researchDossier));
-    await fs.writeFile(path.join(dir, 'improvement-backlog.json'), json(improvementBacklog));
-    await fs.writeFile(path.join(dir, 'implementation-plan.json'), json({ artifactType: 'implementation-plan', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'blocked', ...campaign.implementationPlan }));
-    await fs.writeFile(path.join(dir, 'skill-evolution-proposals.json'), json(campaign.inventory.skills.map(skill => ({ artifactType: 'skill-evolution-proposal', proposalId: `proposal-${hash(`${campaign.campaignId}:${skill.skillId}`).slice(0, 20)}`, campaignId: campaign.campaignId, skillId: skill.skillId, baselineDigest: skill.digest ?? null, status: 'unassessed', decision: 'investigate', evidence: [], limitations: ['No research or implementation evidence has been supplied yet.'] }))));
+    const implementationPlan = { artifactType: 'implementation-plan', campaignId: campaign.campaignId, fixedPoint: campaign.fixedPoint, status: 'blocked', ...campaign.implementationPlan };
+    const proposals = campaign.inventory.skills.map(skill => ({ artifactType: 'skill-evolution-proposal', proposalId: `proposal-${hash(`${campaign.campaignId}:${skill.skillId}`).slice(0, 20)}`, campaignId: campaign.campaignId, skillId: skill.skillId, baselineDigest: skill.digest ?? null, status: 'unassessed', decision: 'investigate', evidence: [], limitations: ['No research or implementation evidence has been supplied yet.'] }));
+    await writeJsonAtomically(path.join(dir, 'preflight.json'), preflight);
+    await writeJsonAtomically(path.join(dir, 'graph-plan.json'), campaign);
+    if (graphResults) await writeJsonAtomically(path.join(dir, 'graph-results.json'), graphResults);
+    await writeJsonAtomically(path.join(dir, 'skill-analysis.json'), campaign.analyses);
+    await writeJsonAtomically(path.join(dir, 'skill-review-matrix.json'), reviewMatrix);
+    await writeJsonAtomically(path.join(dir, 'verification.json'), verification);
+    await writeJsonAtomically(path.join(dir, 'research-dossier.json'), researchDossier);
+    await writeJsonAtomically(path.join(dir, 'improvement-backlog.json'), improvementBacklog);
+    await writeJsonAtomically(path.join(dir, 'implementation-plan.json'), implementationPlan);
+    await writeJsonAtomically(path.join(dir, 'skill-evolution-proposals.json'), proposals);
     await appendLedgerEvent(path.join(dir, 'events.jsonl'), { campaignId: campaign.campaignId, operationId: campaign.campaignId, predecessor: 'INTAKE', successor: campaign.state, fixedPointDigest: campaign.fixedPoint.workingTreeDigest, reason: 'evolution preflight persisted', nextConsumer: campaign.nextAction.owner });
   }
   process.stdout.write(json(campaign));
