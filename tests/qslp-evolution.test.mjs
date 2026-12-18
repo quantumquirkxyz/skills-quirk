@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { buildEvolutionCampaign, validateGraphs, reviewVerdict, researchStatus } from '../scripts/qslp-evolve.mjs';
+import { buildEvolutionCampaign, validateGraphs, reviewVerdict, researchStatus, reviewPayload } from '../scripts/qslp-evolve.mjs';
 
 test('review scaffolds cannot become pass without reviewer evidence and signoff', () => {
   assert.equal(reviewVerdict({ verdict: 'passed', reviewer: null, rationale: 'x', evidenceRefs: ['e'] }), 'unassessed');
@@ -12,6 +12,16 @@ test('research remains lead-only until two verified sources are corroborated', (
   const source = { observation: { status: 'verified', digest: 'sha256:x' } };
   assert.equal(researchStatus({ sources: [source, source], corroboration: [] }), 'lead-only');
   assert.equal(researchStatus({ sources: [source, source], corroboration: ['c'] }), 'verified');
+});
+
+test('persisted review rows match the normative QSLP review schema', async () => {
+  const campaign = await buildEvolutionCampaign({ mode: 'audit_only' });
+  const payload = reviewPayload(campaign);
+  assert.equal(payload.reviews.length, campaign.reviews.length);
+  assert.ok(payload.reviews.every(review => review.verdict === 'not-reviewed'));
+  assert.ok(payload.reviews.every(review => review.reviewedAt === campaign.createdAt));
+  assert.ok(payload.reviews.every(review => Array.isArray(review.findings) && Array.isArray(review.evidenceRefs)));
+  assert.ok(payload.reviews.every(review => !Object.hasOwn(review, 'perspective')));
 });
 
 test('evolution campaign builds bounded dynamic graphs from the canonical inventory', async () => {
@@ -43,6 +53,7 @@ test('evolution campaign builds bounded dynamic graphs from the canonical invent
   assert.ok(campaign.backlog.every(item => item.decision === 'investigate' && item.status === 'blocked'));
   assert.equal(campaign.implementationPlan.nodes.length, campaign.inventory.count);
   assert.ok(campaign.implementationPlan.nodes.every(node => node.status === 'blocked' && node.approvalRequired === true && node.rollback.required === true));
+  assert.ok(campaign.implementationPlan.nodes.every(node => node.fixedPointDigest === campaign.fixedPoint.workingTreeDigest));
   assert.ok(campaign.fixedPoint.inputs.length > campaign.inventory.count);
   assert.deepEqual(campaign.graphs.map(graph => graph.graphId), ['inventory-graph', 'skill-analysis-graph', 'research-graph', 'contrast-and-synthesis-graph', 'implementation-graph', 'validation-graph']);
   assert.ok(campaign.graphs.flatMap(graph => graph.nodes).every(node => node.limits.maxAttempts === 1));
