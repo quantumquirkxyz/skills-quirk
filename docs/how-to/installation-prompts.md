@@ -2,7 +2,7 @@
 
 This document contains the canonical, provider-neutral prompts for adopting the Quirk Skills bundle. They are designed for a coding agent or human operator working inside the target repository, without assuming a specific agent product or provider.
 
-The prompts use Git, Node.js, and the host shell available in the target environment. They do not use npm, npx, package publication, or a package registry. Node.js `>=20.11.0` is the supported runtime declared by `package.json`; CI verifies `20.11.1` and `22.23.4`, and release verification uses `22.23.4`.
+The prompts use Git, Node.js, and the host shell available in the target environment. They do not use npm, npx, package publication, or a package registry. Node.js `>=22.14.0` is the supported runtime declared by `package.json`; CI verifies Node.js 22, 24, and 26 compatibility.
 
 ## Operating contract
 
@@ -33,7 +33,7 @@ You are installing the Quirk Skills bundle into the current repository for the f
 
 CANONICAL_REPOSITORY = https://github.com/quantumquirkxyz/skills-quirk.git
 
-Work automatically inside the current repository. Use English for every file you create or modify, every commit message, and every final summary. Do not use npm, npx, package installation, or a registry. Use only Git, the host shell, Node.js `>=20.11.0`, and the scripts shipped by the canonical repository; do not assume a provider-specific agent API.
+Work automatically inside the current repository. Use English for every file you create or modify, every commit message, and every final summary. Do not use npm, npx, package installation, or a registry. Use only Git, the host shell, Node.js `>=22.14.0`, and the scripts shipped by the canonical repository; do not assume a provider-specific agent API.
 
 Objective:
 Install a valid, reproducible Quirk Skills bundle, preserve the target repository's project-specific content, validate the installation, create one English commit, and push it to the current branch only when publication is authorized and the remote and credentials permit.
@@ -96,7 +96,7 @@ You are updating an existing Quirk Skills installation in the current repository
 
 CANONICAL_REPOSITORY = https://github.com/quantumquirkxyz/skills-quirk.git
 
-Work automatically inside the current repository. Use English for every file you create or modify, every commit message, and every final summary. Do not use npm, npx, package installation, or a registry. Use only Git, the host shell, Node.js `>=20.11.0`, and the scripts shipped by the canonical repository; do not assume a provider-specific agent API.
+Work automatically inside the current repository. Use English for every file you create or modify, every commit message, and every final summary. Do not use npm, npx, package installation, or a registry. Use only Git, the host shell, Node.js `>=22.14.0`, and the scripts shipped by the canonical repository; do not assume a provider-specific agent API.
 
 Objective:
 Synchronize only missing or changed canonical skills and their generated compatibility/integrity metadata. Identical files must remain untouched. Preserve local skills, local modifications, project documentation, ADRs, CONTEXT.md, and product code. Create one English commit and push it to the current branch only when publication is authorized and the remote and credentials permit.
