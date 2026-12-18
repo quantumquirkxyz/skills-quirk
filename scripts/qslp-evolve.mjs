@@ -236,7 +236,7 @@ async function main(argv) {
     await writeJsonAtomically(path.join(dir, 'improvement-backlog.json'), improvementBacklog);
     await writeJsonAtomically(path.join(dir, 'implementation-plan.json'), implementationPlan);
     await writeJsonAtomically(path.join(dir, 'skill-evolution-proposals.json'), proposals);
-    await appendLedgerEvent(path.join(dir, 'events.jsonl'), { campaignId: campaign.campaignId, operationId: campaign.campaignId, predecessor: 'INTAKE', successor: campaign.state, fixedPointDigest: campaign.fixedPoint.workingTreeDigest, reason: 'evolution preflight persisted', nextConsumer: campaign.nextAction.owner });
+    await appendLedgerEvent(path.join(dir, 'events.jsonl'), { campaignId: campaign.campaignId, operationId: campaign.campaignId, idempotencyKey: `${campaign.campaignId}:preflight`, predecessor: 'INTAKE', successor: campaign.state, fixedPointDigest: campaign.fixedPoint.workingTreeDigest, reason: 'evolution preflight persisted', nextConsumer: campaign.nextAction.owner });
   }
   process.stdout.write(json(campaign));
   return campaign.status === 'BLOCKED' ? 1 : 0;
