@@ -4,7 +4,7 @@ import path from 'node:path';
 import { validateJson } from '../.agents/skills/platform/json-schema-validator.mjs';
 
 const statuses = new Set(['DRAFT','IN_PROGRESS','READY','APPROVED','BLOCKED','FAILED','STALE','ABORTED','COMPLETE','SUPERSEDED','EXPIRED','ROLLED_BACK','OUTCOME_UNKNOWN','VALIDATION_FAILED','PLANNED','UNKNOWN']);
-const states = new Set(['INTAKE','PREFLIGHT','RECEIVED','INVENTORYING','REVIEWING','RESEARCHING','PRIORITIZING','ISSUE_SLICING','DEPENDENCY_WAVES','CAPABILITY_ROUTING','IMPLEMENTING','VALIDATING','VERSIONING','RELEASE_READY','PUBLISHING','POST_RELEASE_VERIFYING','COMPLETED','BLOCKED','STALE','VALIDATION_FAILED','OUTCOME_UNKNOWN','ROLLED_BACK','ABORTED']);
+const states = new Set(['INTAKE','PREFLIGHT','PREFLIGHTED','RECEIVED','INVENTORYING','REVIEWING','RESEARCHING','PRIORITIZING','ISSUE_SLICING','DEPENDENCY_WAVES','CAPABILITY_ROUTING','IMPLEMENTING','VALIDATING','VERSIONING','RELEASE_READY','PUBLISHING','POST_RELEASE_VERIFYING','COMPLETED','BLOCKED','STALE','VALIDATION_FAILED','OUTCOME_UNKNOWN','ROLLED_BACK','ABORTED']);
 const digest = /^sha256:[a-f0-9]{64}$/;
 const required = ['schemaVersion','protocol','artifactType','artifactId','campaignId','operationId','status','state','fixedPoint','provenance','approvals','checks','evidence','limitations','blockers','noFalsePass','producer','owner','nextConsumer','sourceArtifacts','sourceDigests','createdAt','updatedAt','payload'];
 const schemaNames = new Map([
@@ -19,7 +19,19 @@ export function validateAgainstQslpSchema(record, root = process.cwd()) {
     // validates only its declared fields and payload.
     const envelopeFields = new Set(['schemaVersion','protocol','artifactType','artifactId','traceId','campaignId','operationId','attemptId','effectId','status','state','fixedPoint','provenance','policy','approvals','checks','evidence','limitations','blockers','nextAction','noFalsePass','producer','owner','nextConsumer','sourceArtifacts','sourceDigests','createdAt','updatedAt','expiresAt','payload']);
     const normalized = Object.fromEntries(Object.entries(record).filter(([key]) => envelopeFields.has(key)));
-    return validateJson(schema, normalized);
+    const cache = new Map([[filename, schema]]);
+    const resolveRef = (reference) => {
+      const [relativeFile, fragment = ''] = reference.split('#');
+      const targetFile = relativeFile ? path.normalize(path.join('schemas', 'qslp', relativeFile)) : filename;
+      const targetName = path.basename(targetFile);
+      let target = cache.get(targetName);
+      if (!target) {
+        target = JSON.parse(fs.readFileSync(path.join(root, targetFile), 'utf8'));
+        cache.set(targetName, target);
+      }
+      return { schema: target, fragment: fragment ? `#${fragment}` : '' };
+    };
+    return validateJson(schema, normalized, { resolveRef });
   } catch (error) { return [`schema-unavailable:${filename}:${error.message}`]; }
 }
 export function assertPersistableArtifact(record, root = process.cwd()) {
