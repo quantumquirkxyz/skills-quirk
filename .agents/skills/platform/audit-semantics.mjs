@@ -7,7 +7,7 @@ const repoRoot = process.cwd();
 const skillsRoot = path.join(repoRoot, '.agents', 'skills');
 const docsRoot = path.join(repoRoot, 'docs');
 const lockPath = path.join(repoRoot, 'skills-lock.json');
-const allowedRetiredTermFiles = new Set(['docs/agents/provenance.md']);
+const allowedRetiredTermFiles = new Set(['docs/reference/skill-quality-contract.md']);
 
 const retiredPatterns = [
   /\bask-matt\b/,

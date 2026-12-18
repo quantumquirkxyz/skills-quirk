@@ -7,7 +7,7 @@ description: "Design, evaluate, and refine prompts for LLMs (GPT-4, Claude, Llam
 license: "MIT"
 capabilities:
   - apply ai prompt engineering methods within explicit ai boundaries
-  - analyze design, evaluate, and refine prompts for llms (gpt-4, claude, llama, mistral) with chain-of-thought, few-shot, rag, and evaluation metrics with assumptions, constraints, and failure modes
+  - analyze design, evaluate, and refine prompts for llms (gpt-4, claude, llama, mistral) with reasoning-aware, few-shot, rag, and evaluation metrics with assumptions, constraints, and failure modes
   - produce and validate a ai artifact with evidence, decisions, and next steps
 outputs: "prompt library + evaluation report + recommendation."
 sideEffects: []
@@ -77,7 +77,7 @@ Structure with clear sections:
 - **System message:** role and constraints (e.g. "You are a careful mathematician.").
 - **Context:** background, relevant data, rules.
 - **Instruction:** what to do; format of output.
-- **Examples:** zero-shot, few-shot (2–5 examples with input/output pairs), chain-of-thought (show reasoning steps before answer).
+- **Examples:** zero-shot, few-shot (2–5 examples with input/output pairs), and reasoning-aware patterns that request concise conclusions or evidence rather than private chain-of-thought.
 - **Constraints:** length, tone, forbidden content.
 - **Output format:** JSON, Markdown, list, single paragraph.
 

@@ -102,6 +102,10 @@ Default to read-only analysis and proposal output. `dryRun` must be preserved an
 7. **Feed back.** Link findings to requirements, architecture decisions, contracts, tests, runbooks, release plans, and follow-up tickets in both directions.
 8. **Validate.** Validate the entire envelope against the schema and preserve blockers, residual unknowns, provenance, and approval state.
 
+## Completion
+
+The skill is complete only when every finding has an accountable owner and an explicit closure state, evidence and fixed-point provenance are preserved, unresolved ownership or verification gaps remain blocked, and the corrective next consumer is named.
+
 ### Required payload
 
 Within `payload`, include `findings`, `maintenanceClasses`, `evidence`, `affectedComponents`, `consumerImpact`, `compatibility`, `dependencyImpact`, `dataImpact`, `metrics`, `constraints`, `ownership`, `proposedActions`, `migrationOrRetirementPlan`, `rollback`, `feedback`, `approval`, `closure`, `nonGoals`, `risks`, and `residualUnknowns` when supported by the schema. Keep exact blockers in the envelope `blockers`; do not hide them in prose.

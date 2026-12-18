@@ -83,7 +83,7 @@ Chain-of-thought: reasoning with image, audio, video, generation.
 RAG: retrieval from image, audio, video, generation corpus.
 Composition: prompt chain, retrieval, generation, validation.
 
-**Completion criterion:** chain-of-thought or RAG with composition and validation.
+**Completion criterion:** reasoning-aware prompting or RAG with composition and validation; do not request private chain-of-thought.
 
 ### 4. Validation suite
 Acceptance: human check, machine check, acceptance metric.

@@ -35,8 +35,11 @@ fixturesPath: ".agents/skills/platform/fixtures/behavioral/resolving-merge-confl
 diataxis: "how-to"
 tags: ["delivery"]
 compatibility: []
-approvalRequired: false
-approvalFor: []
+approvalRequired: true
+approvalFor:
+  - write-code
+  - commit-git
+  - continue-merge-or-rebase
 ---
 
 ## Vocabulary
@@ -76,6 +79,7 @@ The following terms are defined in [CONTEXT.md](../../../../CONTEXT.md) and used
 - Rule: never discard unrelated user changes while resolving conflicts; only resolve the conflicting hunks.
 - Rule: run the relevant checks after resolution and before committing; use a minimal English conventional commit, split independently reviewable units, and record rationale if one inseparable commit is necessary.
 - Rule: finish the merge or rebase process completely; do not leave the branch half-resolved.
+- Rule: modifying protected instruction, identity, lock, or governance paths (`AGENTS.md`, `SKILL.md`, `skills-lock.json`, policy, or workflow rules) requires separate explicit approval.
 
 ## Provenance
 

@@ -104,6 +104,10 @@ Refuse to approve a requirement if its outcome cannot be observed or measured, i
 6. **Baseline or change.** Record approval only when explicitly supplied; otherwise use `ready`. For changes, compare revisions and enumerate impacts and rollback. Completion: immutable revision, approval evidence, or exact blocker is present.
 7. **Validate and hand off.** Validate the complete envelope against the schema and report status, risks, residual unknowns, and next consumer. Completion: invalid output is rejected; valid output names the next consumer and does not overclaim compliance.
 
+## Completion
+
+The skill is complete only when the requirements artifact is schema-valid, every non-blocked requirement has an observable verification oracle and bidirectional trace links, unresolved ambiguity or unsupported authority is represented as a blocker, and the next consumer is explicitly named.
+
 ## Consumers And Handoff
 
 `to-spec` and `prod-prd-writing` provide context; `domain-modeling` provides vocabulary; `analyze-artifacts` checks drift; `architecture-evaluation` consumes constraints; `to-tickets` slices only `ready`/`approved` requirements; `testing` consumes acceptance and trace links; `sec-threat-modeling` consumes security/privacy omissions; operations and release workflows consume approved impact analysis. Do not hand blocked requirements to implementation or ticketing.

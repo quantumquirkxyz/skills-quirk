@@ -72,7 +72,7 @@ Design an **LLM evaluation harness** — benchmark design, model comparison, aut
 
 ### 2. Benchmark design
 - Task set (size, difficulty distribution, contamination checks).
-- Prompt templates (system, few-shot, chain-of-thought variants).
+- Prompt templates (system, few-shot, and reasoning-aware variants that evaluate concise evidence without requiring private chain-of-thought).
 - Golden answers or reference outputs (human-written or high-quality model outputs).
 - Input formatting and sanitisation.
 

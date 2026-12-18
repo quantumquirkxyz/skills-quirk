@@ -25,7 +25,7 @@ After installation, the repository is ready to run the canonical flow: engineeri
 Before installing the bundle, verify that the target repository meets the following:
 
 - **Git** available in PATH (git --version must work).
-- **Node.js** 18+ installed (required to run check-all.mjs and other platform scripts).
+- **Node.js** >=20.11.0 installed (required to run check-all.mjs and other platform scripts).
 - **Bash** available as shell (installation scripts use bash).
 - Write permissions in the target repository root directory.
 - The target repository must be a valid Git repository (git rev-parse --git-dir must work).

@@ -192,9 +192,9 @@ flowchart LR
 <details>
 <summary>Runtime layer</summary>
 
-- **MCP server** — `mcp-server/mcp-skills-server.mjs`
-- **OTEL instrumentation** — `otel-skill-instrumentation.mjs`
-- **Execution analytics** — `record-execution.mjs`
+- **MCP server** — `.agents/skills/platform/mcp-server/mcp-skills-server.mjs`
+- **OTEL instrumentation** — `.agents/skills/platform/otel-skill-instrumentation.mjs`
+- **Execution analytics** — `.agents/skills/platform/record-execution.mjs`
 
 </details>
 

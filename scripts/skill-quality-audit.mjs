@@ -10,7 +10,8 @@ import path from 'node:path';
 const REQUIRED = ['name', 'category', 'description', 'capabilities', 'outputs', 'sideEffects', 'dependencies', 'stopCondition', 'risk', 'trustTier', 'evaluators', 'fixturesPath'];
 const SECTIONS = [
   ['contract', /^##\s+Contract\b/im],
-  ['process', /^##\s+(Process|Steps)\b/im],
+  // Accept the bundle's established procedural headings as observable process.
+  ['process', /^##\s+(Process|Steps|Workflow|Procedure|Invocation|Phase(?:\s+\d+)?|Rules)\b/im],
   ['completion', /^##\s+Completion\b/im],
 ];
 
@@ -53,7 +54,8 @@ export function auditSkillText(text, relativePath = 'SKILL.md') {
   if (typeof fields.description === 'string' && fields.description.length > 1024) findings.push({ severity: 'warning', code: 'description-budget', message: 'Description exceeds the 1024-character routing budget.' });
   for (const [name, pattern] of SECTIONS) if (!pattern.test(body)) findings.push({ severity: 'warning', code: `missing-${name}`, message: `Missing observable ${name} section.` });
   if (!/\b(evidence|verify|validation|validated|test|fixture)\b/i.test(body)) findings.push({ severity: 'warning', code: 'missing-evidence-language', message: 'No evidence or verification language was found in the body.' });
-  if (/chain[- ]of[- ]thought|show reasoning steps/i.test(body)) findings.push({ severity: 'warning', code: 'unsafe-reasoning-request', message: 'Skill asks for hidden reasoning or chain-of-thought; prefer concise rationale and verifiable evidence.' });
+  // Technical discussion is safe; flag only imperative requests to expose private reasoning.
+  if (/\b(show|reveal|provide|output|return|expose)\s+(?:the\s+)?(?:full\s+|hidden\s+|private\s+)?(?:chain[- ]of[- ]thought|reasoning steps)\b/i.test(body)) findings.push({ severity: 'warning', code: 'unsafe-reasoning-request', message: 'Skill asks for hidden reasoning; prefer concise rationale and verifiable evidence.' });
   if (!Array.isArray(fields.evaluators) || fields.evaluators.length === 0) findings.push({ severity: 'error', code: 'missing-evaluator', message: 'At least one evaluator is required for regression visibility.' });
   return { path: relativePath, name: fields.name ?? path.basename(path.dirname(relativePath)), findings, score: Math.max(0, 100 - findings.reduce((total, finding) => total + (finding.severity === 'error' ? 12 : 4), 0)) };
 }

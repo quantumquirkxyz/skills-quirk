@@ -56,7 +56,7 @@
       "sourceType": "local"
     },
     "ai-prompt-engineering": {
-      "hash": "df95c5913d0251a3d1c2aaed80aec74474d74aa556dee68a272350ac017af1cb",
+      "hash": "9de7160da7a67505e0a7464f5faa0c6d6cb4d459cf4246a9225b0c0d07590ce7",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -646,7 +646,7 @@
       "sourceType": "local"
     },
     "llm-eval": {
-      "hash": "9a4cb9e53c9a83af7b7a56196d0077e6f3e5685b5c8140002caab49f4e5aa276",
+      "hash": "d902204db98d7d7a5b28a95373bec1c11b04629465d412fbc6661e85937f58ce",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -771,7 +771,7 @@
       "sourceType": "local"
     },
     "multimodal-prompting": {
-      "hash": "752b9869065800d1659002e7211c02f0007330ca57c2b25a68590a3a79c8f735",
+      "hash": "be75f480bca5531fbe5c49e4b90514548ec38b8174cc187b78a9214a5971b33c",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1051,7 +1051,7 @@
       "sourceType": "local"
     },
     "requirements-engineering": {
-      "hash": "0d7c8d167cdae37c85f33e642ca737050a185db46894f9dc885838f63e684f0d",
+      "hash": "1697eff1852b2c241ad7ace74324da29f9fe2de59f8b911354b5758a13629768",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1071,7 +1071,7 @@
       "sourceType": "local"
     },
     "resolving-merge-conflicts": {
-      "hash": "2115d6599ec1cc4e592f99d0b0faba66b17f1a0ea859ac948f22f507d55df6ae",
+      "hash": "e2528b6cb36c3ed39e2cb5bbd63c30cce62902bacecf67d9863ce42202bddc1d",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1251,7 +1251,7 @@
       "sourceType": "local"
     },
     "software-maintenance-evolution": {
-      "hash": "5b0fb87ced85a7ffea184467b48b281bbf7c15e240615489e04167f95856f963",
+      "hash": "5d7d1eee24a118ac1f2f42e8a551ca848d68ba9760dbbad4e6d98841967a4a85",
       "revision": "working-tree",
       "sourceType": "local"
     },
