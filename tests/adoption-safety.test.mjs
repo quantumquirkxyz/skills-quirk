@@ -33,6 +33,26 @@ test('dry-run leaves target unchanged', async t => {
   await assert.rejects(readFile(path.join(target, 'skills-lock.json')));
 });
 
+test('changed skills report referenced external dependencies without copying them', async t => {
+  const { source, target } = await fixture(t);
+  const skillPath = path.join(source, '.agents', 'skills', 'domain', 'sample', 'SKILL.md');
+  await writeFile(skillPath, '# Sample\nSee `evals/behavioral/sample.json`, `schemas/sample.schema.json`, and `tests/sample.test.mjs`.\n');
+  await mkdir(path.join(source, 'evals', 'behavioral'), { recursive: true });
+  await mkdir(path.join(source, 'schemas'), { recursive: true });
+  await mkdir(path.join(source, 'tests'), { recursive: true });
+  for (const file of ['evals/behavioral/sample.json', 'schemas/sample.schema.json', 'tests/sample.test.mjs']) {
+    await writeFile(path.join(source, file), '{}\n');
+  }
+  const result = run(source, target);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const deps = JSON.parse(result.stdout).report.transitiveDependencies;
+  assert.deepEqual(deps.map(({ path: dependency }) => dependency).sort(), [
+    'evals/behavioral/sample.json', 'schemas/sample.schema.json', 'tests/sample.test.mjs',
+  ]);
+  assert.ok(deps.every(({ source: sourceState, target: targetState }) => sourceState === 'present' && targetState === 'missing'));
+  await assert.rejects(readFile(path.join(target, 'evals', 'behavioral', 'sample.json')));
+});
+
 test('changed managed files block writes without force', async t => {
   const { source, target } = await fixture(t);
   await writeFile(path.join(target, 'skills-lock.json'), 'keep target lockfile\n');
