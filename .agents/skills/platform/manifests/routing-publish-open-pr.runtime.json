@@ -2,7 +2,7 @@
   "skill": "routing/publish-open-pr",
   "version": 1,
   "generatedFrom": "frontmatter",
-  "frontmatterHash": "6b6771bd92cfd6819ad5d1ddae18db99e85eeedfbb430f7d686d1f4dd610792c",
+  "frontmatterHash": "ab8cca83ccbada4ea53ad741423096d25185745fb1fa63d2bb6ef85b41b27525",
   "role": "workflow",
   "router": {
     "positive": [],
