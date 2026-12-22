@@ -19,12 +19,12 @@ export async function runGraph(graph, handlers = {}, { concurrency = 2 } = {}) {
         const node = graph.nodes.find(item => item.nodeId === nodeId);
         const handler = handlers[node.capability];
         if (!handler) return { nodeId, status: 'blocked', reason: 'UNSUPPORTED_CAPABILITY' };
-        try { const value = await handler(node); return { nodeId, status: 'completed', value }; } catch (error) { return { nodeId, status: 'failed', reason: error.message }; }
+        try { const value = await handler(node); return { nodeId, status: 'succeeded', value }; } catch (error) { return { nodeId, status: 'failed', reason: error.message }; }
       }));
       results.push(...batchResults);
-      for (const result of batchResults) if (result.status === 'completed') completed.add(result.nodeId);
-      if (batchResults.some(result => result.status !== 'completed')) return { graphId: graph.graphId, status: 'blocked', waves, results };
+      for (const result of batchResults) if (result.status === 'succeeded') completed.add(result.nodeId);
+      if (batchResults.some(result => result.status !== 'succeeded')) return { graphId: graph.graphId, status: 'blocked', waves, results };
     }
   }
-  return { graphId: graph.graphId, status: 'completed', waves, results };
+  return { graphId: graph.graphId, status: 'succeeded', waves, results };
 }

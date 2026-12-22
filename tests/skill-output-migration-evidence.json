@@ -1890,7 +1890,7 @@
       "fixturePath": "tests/skill-output-migration-routing-skill-dev.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "7ea588134c902ad5ba97e99ca1bccb1dd141b7287c66dd989f1751fdb2287908",
+      "skillSha256": "4df266e3d848503a122b7421611ce2aef5d909168fc81bfc23e8361198f172a3",
       "fixtureSha256": "1851cb20f691ee9183eac5838da361c26f7b0c51b26863d367110b94c48e9056"
     },
     {
@@ -1938,7 +1938,7 @@
       "fixturePath": "tests/skill-output-migration-routing-skill-dev.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "8a72ffdfb9be1ed27abef399c913e96ac13622e4845204f917a0b922a040ac3c",
+      "skillSha256": "22a54a73c254bfe8c5bad8a81096ce8991fb59e758ec465336ac3499de5ed41a",
       "fixtureSha256": "1851cb20f691ee9183eac5838da361c26f7b0c51b26863d367110b94c48e9056"
     },
     {

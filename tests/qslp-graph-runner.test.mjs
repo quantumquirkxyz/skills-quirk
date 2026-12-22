@@ -7,7 +7,8 @@ test('graph runner executes dependency waves with bounded concurrency', async ()
   assert.deepEqual(graphWaves(graph), [['a'], ['b','c']]);
   let active = 0; let max = 0;
   const result = await runGraph(graph, Object.fromEntries(['a','b','c'].map(id => [id, async () => { active++; max = Math.max(max, active); await new Promise(resolve => setTimeout(resolve, 2)); active--; return id; }])), { concurrency: 1 });
-  assert.equal(result.status, 'completed'); assert.equal(max, 1);
+  assert.equal(result.status, 'succeeded'); assert.equal(max, 1);
+  assert.ok(result.results.every(item => item.status === 'succeeded'));
 });
 
 test('failed or unsupported nodes block dependent graph completion', async () => {

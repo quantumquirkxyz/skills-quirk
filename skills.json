@@ -7,7 +7,7 @@
   "author": "quantumquirkxyz",
   "repository": "https://github.com/quantumquirkxyz/skills-quirk",
   "skillsDir": ".agents/skills",
-  "installCommand": "bash scripts/setup-quirk-skills.sh .",
+  "installCommand": "bash scripts/install-quirk-skills.sh .",
   "pluginName": "quirk-skills",
   "categories": [
     "accessibility",

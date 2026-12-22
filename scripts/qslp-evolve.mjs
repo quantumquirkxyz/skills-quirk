@@ -194,7 +194,7 @@ export async function executeReadOnlyGraphs(campaign, { concurrency = 2 } = {}) 
   };
   const executions = [];
   for (const graph of campaign.graphs) executions.push(await runGraph(graph, handlers, { concurrency }));
-  return { campaignId: campaign.campaignId, fixedPointDigest: campaign.fixedPoint.workingTreeDigest, status: executions.every(item => item.status === 'completed') ? 'completed' : 'blocked', executions };
+  return { campaignId: campaign.campaignId, fixedPointDigest: campaign.fixedPoint.workingTreeDigest, status: executions.every(item => item.status === 'succeeded') ? 'succeeded' : 'blocked', executions };
 }
 
 async function main(argv) {
