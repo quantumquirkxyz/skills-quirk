@@ -28,6 +28,8 @@ for (const entry of fs.readdirSync(path.join(fixtureSkillsRoot, 'delivery'), { w
 process.once('exit', () => fs.rmSync(root, { recursive: true, force: true }));
 const script = path.join(root, 'scripts', 'qslp-autopilot.mjs');
 const artifactsRoot = path.join(root, 'artifacts', 'qslp');
+const baselineCampaignRoot = path.join(root, '.baseline-qslp-campaign');
+let baselineCampaign = null;
 // Each test worker owns an independent fixture root. A process-shared lock
 // deadlocks when the root test runner executes QSLP files concurrently.
 const testLockDirectory = temporaryPath(`qslp-skills-quirk-qslp-tests-${process.pid}.lock`);
@@ -140,10 +142,17 @@ async function serializedTest(t, body) {
 }
 
 function createCampaign(t) {
-  const result = runCli('run-all', '--write', '--json');
-  const campaign = json(result);
+  if (!baselineCampaign) {
+    const result = runCli('run-all', '--write', '--json');
+    baselineCampaign = json(result);
+    assert.equal(result.status, 0, result.stderr);
+    fs.cpSync(campaignDirectory(baselineCampaign.campaignId), baselineCampaignRoot, { recursive: true });
+  } else {
+    fs.rmSync(campaignDirectory(baselineCampaign.campaignId), { recursive: true, force: true });
+    fs.cpSync(baselineCampaignRoot, campaignDirectory(baselineCampaign.campaignId), { recursive: true });
+  }
+  const campaign = baselineCampaign;
   t.after(() => cleanup(campaign.campaignId));
-  assert.equal(result.status, 0, result.stderr);
   assert.equal(campaign.state, 'INTAKE');
   return campaign;
 }
