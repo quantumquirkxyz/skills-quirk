@@ -63,6 +63,10 @@ The runtime-neutral delivery control-plane definitions, preview-only commands,
 role boundaries, and future adapter status are documented in the
 [delivery control plane reference](delivery-control-plane.md). The preparation
 workflow remains separate from this bounded ticket-to-post-merge workflow.
+Repository-wide inventory, deterministic queueing, failure routing, escalation,
+and local checkpoint boundaries are documented in the
+[portfolio orchestration reference](portfolio-orchestrator.md); runtime
+collection and execution remain deferred.
 
 ## Configuration docs
 

@@ -143,6 +143,21 @@ npm run workflow:validate
 node scripts/quirk-delivery-orchestrator.mjs preview --ticket ticket.json
 ```
 
+### Repository portfolio planning
+
+`orchestration/portfolio/` adds deterministic inventory normalization,
+prioritization, dependency/conflict waves, bounded failure routes, and local
+campaign checkpoints around the one-ticket delivery workflow. The CLI accepts
+supplied snapshots only; it does not query trackers or execute agents/effects.
+See [Portfolio Orchestration](docs/reference/agents/portfolio-orchestrator.md).
+
+```bash
+npm run portfolio:validate
+node scripts/quirk-portfolio.mjs inventory --input snapshot.json --json
+node scripts/quirk-portfolio.mjs preview --input snapshot.json --json
+node scripts/quirk-portfolio.mjs plan --input snapshot.json --write --campaign demo-1 --json
+```
+
 ---
 
 <a id="architecture"></a>
