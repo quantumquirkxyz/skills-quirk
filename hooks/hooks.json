@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/.agents/skills/platform/hooks/verify-artifact.mjs && node ${CLAUDE_PLUGIN_ROOT}/.agents/skills/platform/check-all.mjs"
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/.agents/skills/platform/hooks/verify-artifact.mjs && timeout 300s node ${CLAUDE_PLUGIN_ROOT}/.agents/skills/platform/check-all.mjs"
           }
         ]
       }
