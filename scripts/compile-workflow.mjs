@@ -31,7 +31,8 @@ export function compileWorkflow(workflowId = 'software-delivery') {
   const graphIds = new Set(graph.nodes.map(node => node.nodeId));
   if (graphIds.size !== graph.nodes.length) fail('duplicate graph node id');
   const roles = {};
-  for (const roleFile of fs.readdirSync(path.join(root, 'orchestration/roles')).filter(name => name.endsWith('.yaml')).sort()) {
+  const requiredRoleIds = new Set(workflow.nodes.map(node => node.role));
+  for (const roleFile of fs.readdirSync(path.join(root, 'orchestration/roles')).filter(name => name.endsWith('.yaml') && requiredRoleIds.has(path.basename(name, '.yaml'))).sort()) {
     const role = parseYaml(fs.readFileSync(path.join(root, 'orchestration/roles', roleFile), 'utf8'));
     if (!role.id || role.id !== path.basename(roleFile, '.yaml')) fail(`invalid role identity: ${roleFile}`);
     if (!Array.isArray(role.allowedSkills) || !Array.isArray(role.forbiddenTools) || !Array.isArray(role.effects)) fail(`incomplete role contract: ${role.id}`);
@@ -39,6 +40,7 @@ export function compileWorkflow(workflowId = 'software-delivery') {
     for (const skill of role.allowedSkills) if (!fs.existsSync(path.join(root, '.agents/skills', skill, 'SKILL.md'))) fail(`unknown skill ${skill} in role ${role.id}`);
     roles[role.id] = role;
   }
+  for (const roleId of requiredRoleIds) if (!roles[roleId]) fail(`missing workflow role: ${roleId}`);
   const knownEffects = new Set(Object.keys(policy.effects ?? {}));
   for (const role of Object.values(roles)) {
     for (const effect of [...role.effects, ...(role.approvals ?? [])]) if (!knownEffects.has(effect)) fail(`unknown effect ${effect} in role ${role.id}`);
