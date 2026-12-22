@@ -12,7 +12,7 @@ baseline recorded in `docs/reports/phase3-test-latency.md`.
 | `qslp-operational-conformance.test.mjs` | 30.124s | 0.123s | 0 |
 | `cli-legacy-adoption.test.mjs` | 27.375s | 24.267s | 0 |
 | **Aggregate root suite** | not recorded | **174.700s** | **0** |
-| **`check-all.mjs`** | not recorded | **223.463s** | **0** |
+| **`check-all.mjs`** | not recorded | **225.680s** | **0** |
 
 The waves and CLI measurements vary with host/process scheduling; no assertion
 was removed or weakened to improve them. The aggregate suite and check-all both
