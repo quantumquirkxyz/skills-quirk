@@ -2,6 +2,7 @@
 set -euo pipefail
 
 # setup-quirk-skills.sh - Deprecated compatibility entrypoint.
+# Prefer scripts/install-quirk-skills.sh for greenfield installation.
 # Usage: bash scripts/setup-quirk-skills.sh <target-repo-path> [source-repo-path]
 
 usage() {
@@ -17,6 +18,8 @@ if [[ $# -lt 1 || $# -gt 2 ]]; then
   usage
   exit 1
 fi
+
+echo "DEPRECATED: setup-quirk-skills.sh is retained only for compatibility; use scripts/install-quirk-skills.sh instead." >&2
 
 target_repo="$1"
 if [[ $# -eq 2 ]]; then

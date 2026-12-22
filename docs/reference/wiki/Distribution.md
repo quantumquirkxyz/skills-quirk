@@ -140,7 +140,7 @@ registry.yaml is the canonical file that defines the bundle metadata. It include
   repository: https://github.com/quantumquirkxyz/skills-quirk,
   license: MIT,
   skillsDir: .agents/skills,
-  installCommand: bash scripts/setup-quirk-skills.sh .,
+  installCommand: bash scripts/install-quirk-skills.sh .,
   pluginName: quirk-skills,
   categories: [accessibility, ai, backend, ...],
   supportsAgents: [claude-code, codex, cursor, openai, gemini],

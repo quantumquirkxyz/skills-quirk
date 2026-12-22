@@ -31,7 +31,7 @@ node .agents/skills/platform/skill-evolver.mjs integration-playground --target-v
 Legacy destructive setup, for a disposable target only:
 
 ```bash
-bash scripts/setup-quirk-skills.sh /path/to/target-repo /path/to/skills-quirk
+bash scripts/install-quirk-skills.sh /path/to/target-repo /path/to/skills-quirk
 ```
 
 The script replaces bundle-managed paths. For normal first installation, use the dry-run sync and adoption flow in [docs/how-to/installation.md](../../docs/how-to/installation.md).
