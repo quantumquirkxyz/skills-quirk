@@ -491,6 +491,8 @@ Work automatically inside the current repository. Use English for every file you
 Objective:
 Install a valid, reproducible Quirk Skills bundle, preserve the target repository's project-specific content, validate the installation, create one English commit, and push it to the current branch only when publication is authorized and the remote and credentials permit.
 
+First-install safety: use the dry run before `--write`; never overwrite ADRs, `CONTEXT.md`, `README.md`, product code, or local skills. Run `verify-install` only when `bin/skills-quirk.js` exists in the target repository; otherwise record `N/A (not installed in consumer repo)`.
+
 Execution contract:
 1. Inspect before editing:
    - Run git status --short, git branch --show-current, and git remote -v.
