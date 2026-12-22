@@ -22,7 +22,8 @@ Both prompts follow the same rules:
 - Push only after validation and commit succeed, only when publication is authorized, and only to the repository's current branch; never force-push.
 - Stop and report evidence when authentication, protected paths, conflicts, or validation failures block completion.
 
-The synchronizer's JSON contract is authoritative. A dry run reports `mode: "dry-run"` and either `status: "pass"` or `status: "blocked"`; an applied run reports `mode: "write"`, `outcome: "passed"`, and the `report` fields `added`, `updated`, `preserved`, `skipped`, and `failed`. Conflict runs include `conflicts`; failed write validation includes `validationErrors`. Do not invent skill counts or treat a local commit as a successful push.
+The synchronizer's JSON contract is authoritative. A dry run reports `mode: "dry-run"` and either `status: "pass"` or `status: "blocked"`; an applied run reports `mode: "write"`, `outcome: "passed"`, and the `report` fields `added`, `updated`, `preserved`, `excluded`, `skipped`, and `failed`. Conflict runs include `conflicts`; failed write validation includes `validationErrors`. Do not invent skill counts or treat a local commit as a successful push.
+When a consumer intentionally owns a path, pass repeatable `--exclude-glob <pattern>` flags or create `.agents/quirk-sync-ignore.json` containing a JSON array of paths/globs. Exclusions are reported in `report.excluded`, preserved during `--write`, and never silently skipped.
 
 ## Prompt A — First installation into a repository
 
@@ -68,7 +69,7 @@ Execution contract:
    node .agents/skills/platform/audit-semantics.mjs
    node .agents/skills/platform/fix-compatibility-view.mjs --dry-run
    node .agents/skills/platform/check-all.mjs
-   node bin/skills-quirk.js verify-install
+   if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi
    These are validation commands; do not replace them with a mutating projection command. Continue only if they pass or report only documented advisory warnings. Record every failure.
 8. Review `git diff` and `git status` against the initial snapshot. The changed paths must be limited to the installed bundle, its generated compatibility/integrity metadata, and any intentionally created setup file. Do not stage unrelated or pre-existing changes.
 9. Create an English commit:
@@ -111,14 +112,17 @@ Execution contract:
    git clone --depth 1 https://github.com/quantumquirkxyz/skills-quirk.git <temporary-source>
 3. Build a comparison report before writing:
    - Compare canonical skill paths and SHA-256 hashes from the source skills-lock.json against the target.
-   - Classify every skill as identical, missing, outdated, locally modified, locally newer, renamed, or removed upstream.
+    - Classify every skill as identical, missing, outdated, locally modified, locally newer, renamed, or removed upstream.
+    - Separate conflicts into (a) skill/lock drift (`.agents/skills/**/SKILL.md`, `skills-lock.json`, `skills.json`) and (b) platform/adapter/manifest/documentation divergence (`.agents/AGENTS.md`, `.agents/skills/platform/**`, manifests, agent cards, scripts, `docs/reference/agents/**`, and `docs/how-to/**`).
    - Treat identical files as no-ops. Do not delete and recreate them.
    - Treat locally modified or locally newer skills as conflicts; do not overwrite them automatically.
    - Treat removed upstream skills as review items; do not delete them automatically.
    - Verify every .claude/skills entry is a symlink to the expected .agents/skills target.
 4. Run the canonical dry run:
    node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --incremental
-   Require JSON `mode: "dry-run"` and `status: "pass"`; inspect `report` before writing. This command must not write anything. Do not use `--force` automatically. A conflict involving a local file, local modification, non-symlink compatibility entry, ADR, CONTEXT.md, README.md, or product documentation is a hard stop.
+    Require JSON `mode: "dry-run"` and `status: "pass"`; inspect `report` before writing. This command must not write anything. Do not use `--force` automatically. A conflict involving a local file, local modification, non-symlink compatibility entry, ADR, CONTEXT.md, README.md, or product documentation is a hard stop unless its exact path has explicit approval and is covered by `--exclude-glob` or `.agents/quirk-sync-ignore.json`.
+    - For intentional overrides, rerun with repeatable `--exclude-glob <pattern>` flags or add patterns to `.agents/quirk-sync-ignore.json`; verify every preserved path in `report.excluded`.
+    - Before writing, save `snapshot=".quirk-sync-status-$(date -u +%Y%m%dT%H%M%SZ).txt"; git status --short > "$snapshot"`. If validation fails, restore the pre-sync state with `git restore --source=HEAD --staged --worktree --pathspec-from-file="$snapshot"` only after reviewing that snapshot; otherwise remove only paths listed in the failed synchronizer report.
 5. Apply only the safe delta:
    node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --incremental --write
    Continue only when the command succeeds and reports `mode: "write"` and `outcome: "passed"`. The synchronizer must compare file contents and preserve byte-identical files. It may create missing files and update changed bundle-managed files only after the dry run confirms they are safe. It must preserve valid existing compatibility symlinks.
@@ -131,12 +135,12 @@ Execution contract:
    node .agents/skills/platform/audit-semantics.mjs
    node .agents/skills/platform/fix-compatibility-view.mjs --dry-run
    node .agents/skills/platform/check-all.mjs
-   node bin/skills-quirk.js verify-install
+    if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi
    These are validation commands; do not replace them with a mutating projection command. Continue only if they pass or report only documented advisory warnings. Record every failure.
 8. Review the final diff against the initial snapshot:
    - Only missing/outdated canonical skills, necessary compatibility links, lock/manifests, and explicitly allowed bundle metadata may be changed.
    - Identical skills must not appear in the diff.
-   - No ADR, CONTEXT.md, README.md, project documentation, or product code may appear in the diff.
+    - No ADR, CONTEXT.md, README.md, project documentation, or product code may appear in the diff unless its exact path was explicitly approved and excluded from synchronization.
    - Do not stage pre-existing user changes.
 9. If `report.added`, `report.updated`, and required metadata changes are empty, report that the installation is already current and do not create an empty commit.
 10. If changes exist, create one English commit:
