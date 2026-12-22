@@ -52,6 +52,8 @@
 // Dangling mass is redistributed to the seed set, so scores always sum to 1.
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { parseFrontmatter } from './manifest-parser.mjs';
+export { parseFrontmatter } from './manifest-parser.mjs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -79,39 +81,6 @@ export function tokenize(text) {
 
 export function normalizeQuery(query) {
   return String(query || '').toLowerCase().trim().replace(/\s+/g, '-');
-}
-
-export function parseFrontmatter(text) {
-  if (!text.startsWith('---')) return {};
-  const end = text.indexOf('\n---', 3);
-  if (end === -1) return {};
-  const out = {};
-  let active = null;
-  for (const line of text.slice(4, end).split(/\r?\n/)) {
-    const key = line.match(/^([A-Za-z][A-Za-z0-9-]*):\s*(.*)$/);
-    if (key) {
-      active = key[1];
-      let raw = key[2].replace(/^["']|["']$/g, '');
-      if (raw === '') {
-        out[active] = [];
-      } else if (raw.startsWith('[') && raw.endsWith(']')) {
-        try {
-          out[active] = JSON.parse(raw);
-        } catch {
-          out[active] = raw.slice(1, -1).split(',').map((s) => s.trim()).filter(Boolean);
-        }
-      } else {
-        out[active] = raw;
-      }
-      continue;
-    }
-    const item = line.match(/^\s+-\s+(.+)$/);
-    if (item && active) {
-      if (!Array.isArray(out[active])) out[active] = [];
-      out[active].push(item[1].replace(/^["']|["']$/g, ''));
-    }
-  }
-  return out;
 }
 
 function toList(value) {
@@ -158,7 +127,7 @@ export function collectSkills(root) {
       if (!entry.isDirectory() || entry.name === 'platform') continue;
       const child = join(dir, entry.name);
       const skillMd = join(child, 'SKILL.md');
-      if (existsSync(skillMd)) {
+       if (existsSync(skillMd) && depth >= 1) {
         const text = readFileSync(skillMd, 'utf8');
         const fm = parseFrontmatter(text);
         out.push({

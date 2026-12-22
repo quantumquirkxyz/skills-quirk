@@ -53,6 +53,7 @@ const DEFAULT_PROFILE_CANDIDATES = [
   '.agents/fleet/worker.json',
   '.fleet/worker.json',
 ];
+const WORKER_PROFILE_ROOT = '.github/fleet';
 
 // Variables a coding agent normally needs. Provider credentials are added only
 // when the profile names them, and are never inherited accidentally.
@@ -157,9 +158,7 @@ export function validateWorkerProfile(profile) {
 }
 
 export function readWorkerProfile(profilePath, baseDir = process.cwd()) {
-  const resolved = path.isAbsolute(profilePath)
-    ? profilePath
-    : path.resolve(baseDir, profilePath);
+  const resolved = resolveAllowedWorkerProfilePath(profilePath, baseDir);
   let value;
   try {
     value = JSON.parse(fs.readFileSync(resolved, 'utf8'));
@@ -169,6 +168,28 @@ export function readWorkerProfile(profilePath, baseDir = process.cwd()) {
   const errors = validateWorkerProfile(value);
   if (errors.length) throw new Error(`invalid worker profile ${resolved}: ${errors.join('; ')}`);
   return { profile: value, profilePath: resolved };
+}
+
+export function resolveAllowedWorkerProfilePath(profilePath, baseDir = process.cwd()) {
+  if (typeof profilePath !== 'string' || !profilePath || path.isAbsolute(profilePath)) {
+    throw new Error('worker profile must be a relative path under .github/fleet');
+  }
+  const normalized = path.posix.normalize(profilePath.replaceAll(path.sep, '/'));
+  if (normalized === '..' || normalized.startsWith('../') || normalized.includes('/../') ||
+      !normalized.startsWith(`${WORKER_PROFILE_ROOT}/`) || !normalized.endsWith('.json')) {
+    throw new Error('worker profile must be a .json file under .github/fleet without path traversal');
+  }
+  const root = path.resolve(baseDir, WORKER_PROFILE_ROOT);
+  const candidate = path.resolve(baseDir, normalized);
+  if (candidate !== root && !candidate.startsWith(`${root}${path.sep}`)) {
+    throw new Error('worker profile escapes .github/fleet');
+  }
+  const realRoot = fs.realpathSync(root);
+  const realCandidate = fs.realpathSync(candidate);
+  if (realCandidate !== realRoot && !realCandidate.startsWith(`${realRoot}${path.sep}`)) {
+    throw new Error('worker profile symlink escapes .github/fleet');
+  }
+  return realCandidate;
 }
 
 export function resolveWorkerProfile(source, options = {}) {

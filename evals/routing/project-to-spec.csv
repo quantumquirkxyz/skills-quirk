@@ -14,3 +14,6 @@ false,negative-control,to-tickets: split the approved spec at docs/specs/eval-ha
 false,negative-control,grill-with-docs: stress test my claim that 12 rows per CSV is enough
 false,negative-control,use prod-prd-writing to write the PRD for the billing dashboard feature
 false,negative-control,"wayfinder: this is too big for one session, decompose it into decision tickets"
+true,explicit,"turn this conversation into a spec and publish it to the tracker"
+true,implicit,"capture the agreed requirements as a durable specification"
+false,negative-control,"to-tickets: review the implementation branch for standards findings"

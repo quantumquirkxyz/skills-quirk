@@ -16,12 +16,26 @@ async function ephemeralPort() {
   return port;
 }
 
-test('remote HTTP bindings are rejected without explicit opt-in', () => {
+test('remote HTTP bindings are rejected without explicit token auth', () => {
   const result = spawnSync(process.execPath, [serverFile, '--host', '0.0.0.0'], {
-    cwd: root, encoding: 'utf8', timeout: 5000, env: { ...process.env, QUIRK_MCP_ALLOW_REMOTE: '0' },
+    cwd: root, encoding: 'utf8', timeout: 5000, env: { ...process.env, QUIRK_MCP_ALLOW_REMOTE: '1', QUIRK_MCP_AUTH_TOKEN: '' },
   });
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /Remote MCP binding requires/);
+  assert.match(result.stderr, /QUIRK_MCP_AUTH_TOKEN/);
+});
+
+test('loopback MCP HTTP remains accessible without a token', async t => {
+  const port = await ephemeralPort();
+  const child = spawn(process.execPath, [serverFile, '--port', String(port)], { cwd: root, stdio: ['ignore', 'ignore', 'pipe'] });
+  t.after(() => child.kill('SIGTERM'));
+  for (let i = 0; i < 60; i++) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/health`);
+      if (response.ok) return;
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  assert.fail('loopback MCP server did not start');
 });
 
 test('local MCP HTTP rejects oversized JSON-RPC bodies', async t => {

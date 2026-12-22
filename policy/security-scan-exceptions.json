@@ -6,6 +6,12 @@
       "path": ".agents/skills/platform/hooks/tool-risk-guard.mjs",
       "reason": "The PreToolUse guard reads QUIRK_APPROVAL_SECRET only to verify HMAC-signed short-lived approval grants; it never logs or persists the secret.",
       "expires": "2027-04-30"
+    },
+    {
+      "rule": "credential-path-access",
+      "path": ".agents/skills/platform/mcp-server/mcp-skills-server.mjs",
+      "reason": "The MCP server reads QUIRK_MCP_AUTH_TOKEN only to authenticate explicitly enabled non-loopback requests; it never logs or persists the token.",
+      "expires": "2027-04-30"
     }
   ]
 }
