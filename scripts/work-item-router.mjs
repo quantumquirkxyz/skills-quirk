@@ -5,6 +5,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
+import { parseFrontmatter } from '../.agents/skills/platform/manifest-parser.mjs';
 
 const root = process.cwd();
 const skillsRoot = join(root, '.agents', 'skills');
@@ -24,8 +25,8 @@ function loadSkills() {
         const full = join(dir, entry.name);
         if (entry.isDirectory() && entry.name !== 'platform' && depth < 3) {
           const skillFile = join(full, 'SKILL.md');
-          if (existsSync(skillFile)) {
-            skills.push({ name: entry.name, file: skillFile, parent: join(dir, entry.name) });
+          if (existsSync(skillFile) && depth >= 1) {
+            skills.push({ name: entry.name, file: skillFile, parent: join(dir, entry.name), manifest: parseFrontmatter(readFileSync(skillFile, 'utf8')) });
           } else {
             scanDir(full, depth + 1);
           }
@@ -65,7 +66,12 @@ function routeWorkItem(description) {
     }
   }
   
-  const recommendations = matches.length ? [...new Set(matches)] : routing.default;
+  const canonicalByName = new Map(skills.map((skill) => [skill.name, skill]));
+  const recommendations = (matches.length ? [...new Set(matches)] : routing.default)
+    .map((name) => canonicalByName.get(name)?.file
+      ? skills.find((skill) => skill.name === name).file.replace(`${skillsRoot}/`, '').replace('/SKILL.md', '')
+      : name)
+    .filter((name) => name !== 'setup-quirk-skills' || skills.some((skill) => skill.name === name));
   
   return {
     input: description,

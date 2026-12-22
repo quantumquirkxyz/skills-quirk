@@ -11,10 +11,26 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qslp-planning-test-'));
 for (const relative of ['.agents', '.claude', 'scripts/qslp-autopilot.mjs', 'scripts/qslp', 'skills-lock.json', 'VERSION', 'package.json', 'registry.yaml']) {
   fs.cpSync(path.join(sourceRoot, relative), path.join(root, relative), { recursive: true, dereference: false });
 }
+// Planning semantics are exercised repeatedly below; use a deterministic
+// miniature canonical bundle so each case tests state transitions rather than
+// paying the full-bundle inventory cost. The platform implementation remains
+// intact and one real canonical skill keeps the contract realistic.
+const fixtureSkillsRoot = path.join(root, '.agents', 'skills');
+for (const entry of fs.readdirSync(fixtureSkillsRoot, { withFileTypes: true })) {
+  if (!entry.isDirectory() || entry.name === 'platform' || entry.name === 'delivery') continue;
+  fs.rmSync(path.join(fixtureSkillsRoot, entry.name), { recursive: true, force: true });
+}
+for (const entry of fs.readdirSync(path.join(fixtureSkillsRoot, 'delivery'), { withFileTypes: true })) {
+  if (entry.isDirectory() && entry.name !== 'implement') {
+    fs.rmSync(path.join(fixtureSkillsRoot, 'delivery', entry.name), { recursive: true, force: true });
+  }
+}
 process.once('exit', () => fs.rmSync(root, { recursive: true, force: true }));
 const script = path.join(root, 'scripts', 'qslp-autopilot.mjs');
 const artifactsRoot = path.join(root, 'artifacts', 'qslp');
-const testLockDirectory = temporaryPath('qslp-skills-quirk-qslp-tests.lock');
+// Each test worker owns an independent fixture root. A process-shared lock
+// deadlocks when the root test runner executes QSLP files concurrently.
+const testLockDirectory = temporaryPath(`qslp-skills-quirk-qslp-tests-${process.pid}.lock`);
 const isolatedPolicyPath = path.join(artifactsRoot, '.test-policy-planning.json');
 const perspectives = [
   'purpose', 'inputs-outputs', 'state-transitions', 'evidence', 'safety',

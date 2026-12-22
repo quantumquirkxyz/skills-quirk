@@ -282,10 +282,12 @@ test('--deep reports the known test-fixture true positives as report-only output
   assert.equal(deep.status, 0, `--deep is a report-only mode and must not exit non-zero\n${deep.stderr}`);
 
   assert.ok(Array.isArray(payload.suppressedFindings), 'deep JSON output must expose governed suppressions');
-  assert.equal(payload.suppressedFindings.length, 1, `expected one governed platform suppression\n${deep.stdout}`);
-  assert.equal(payload.suppressedFindings[0].finding.rule, 'credential-path-access');
-  assert.match(payload.suppressedFindings[0].finding.file, /tool-risk-guard\.mjs$/);
-  assert.match(payload.suppressedFindings[0].exception.reason, /HMAC-signed/);
+  assert.equal(payload.suppressedFindings.length, 2, `expected two governed platform suppressions\n${deep.stdout}`);
+  const suppressedFiles = payload.suppressedFindings.map(({ finding }) => finding.file);
+  assert.ok(suppressedFiles.some((file) => /tool-risk-guard\.mjs$/.test(file)));
+  assert.ok(suppressedFiles.some((file) => /mcp-skills-server\.mjs$/.test(file)));
+  assert.ok(payload.suppressedFindings.every(({ finding }) => finding.rule === 'credential-path-access'));
+
 
   const high = payload.findings.filter((f) => BLOCKING_SEVERITIES.has(f.severity));
   assert.ok(high.length >= 17, `deep scan unexpectedly lost documented security fixtures\n${deep.stdout}`);

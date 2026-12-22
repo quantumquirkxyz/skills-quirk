@@ -3,31 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { parseFrontmatter } from '../.agents/skills/platform/manifest-parser.mjs';
 
 const root = process.cwd();
 const strict = process.argv.includes('--strict');
 const skillsRoot = path.join(root, '.agents', 'skills');
 const highRisk = new Set(['high', 'critical', 'extreme']);
-
-function parseScalar(value) {
-  const text = String(value ?? '').trim();
-  if (!text) return '';
-  if (text === '[]') return [];
-  if ((text.startsWith('[') && text.endsWith(']')) || (text.startsWith('{') && text.endsWith('}'))) {
-    try { return JSON.parse(text.replaceAll("'", '"')); } catch { return text; }
-  }
-  return text.replace(/^['"]|['"]$/g, '');
-}
-
-function parseFrontmatter(text) {
-  const match = text.match(/^---\s*\n([\s\S]*?)\n---/);
-  const result = {};
-  for (const line of (match?.[1] ?? '').split('\n')) {
-    const item = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (item) result[item[1]] = parseScalar(item[2]);
-  }
-  return result;
-}
 
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

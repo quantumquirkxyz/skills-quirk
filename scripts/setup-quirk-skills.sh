@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# setup-quirk-skills.sh - Initializes the quirk skills bundle in a target repo
+# setup-quirk-skills.sh - Deprecated compatibility entrypoint.
 # Usage: bash scripts/setup-quirk-skills.sh <target-repo-path> [source-repo-path]
 
 usage() {
@@ -24,6 +24,24 @@ if [[ $# -eq 2 ]]; then
 else
   script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
   source_repo="$(cd -- "$script_dir/.." && pwd)"
+fi
+
+source_repo="$(cd -- "$source_repo" && pwd)"
+target_repo="$(mkdir -p -- "$target_repo" && cd -- "$target_repo" && pwd)"
+
+# This legacy copier can overwrite managed paths and is retained only as a
+# guarded compatibility entrypoint. Use install-quirk-skills.sh instead.
+case "$target_repo" in
+  "$source_repo"|"$source_repo"/*)
+    echo "Refusing legacy setup: target overlaps the skills-quirk source repository." >&2
+    echo "Use scripts/install-quirk-skills.sh for managed adoption." >&2
+    exit 2
+    ;;
+esac
+if [[ -d "$target_repo/.git" || -f "$target_repo/.git" ]]; then
+  echo "Refusing legacy setup: target is a git repository." >&2
+  echo "Use scripts/install-quirk-skills.sh for managed adoption." >&2
+  exit 2
 fi
 
 copy_path() {

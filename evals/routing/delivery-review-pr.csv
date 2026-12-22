@@ -14,3 +14,6 @@ false,negative-control,"code-review the branch since the merge-base and return t
 false,negative-control,plan-review-fixes: convert the review-pr findings on #88 into a remediation plan posted as PR comments
 false,negative-control,ship-subissue: PR #88 is reviewed clean — merge it and close the issue
 false,negative-control,pr-operations: assign reviewers and add the ready-for-review label to #88
+true,explicit,"review this pull request against the supplied fixed point"
+true,implicit,"separate standards findings from spec findings in the PR review"
+false,negative-control,"publish-open-pr: publish the prepared branch as a new pull request"

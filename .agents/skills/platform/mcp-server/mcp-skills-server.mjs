@@ -5,6 +5,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
+import crypto from 'node:crypto';
+import { parseFrontmatter } from '../manifest-parser.mjs';
 
 const root = process.cwd();
 const skillsRoot = path.join(root, '.agents', 'skills');
@@ -17,30 +19,20 @@ const host = process.argv.includes('--host') ? process.argv[process.argv.indexOf
 const MAX_REQUEST_BYTES = 1024 * 1024;
 if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid MCP port');
 if (!host || host.startsWith('--')) throw new Error('Invalid MCP host');
-if (!['127.0.0.1', 'localhost', '::1'].includes(host) && process.env.QUIRK_MCP_ALLOW_REMOTE !== '1') {
-  throw new Error('Remote MCP binding requires QUIRK_MCP_ALLOW_REMOTE=1 and independent network authentication');
+const loopbackHosts = new Set(['127.0.0.1', 'localhost', '::1']);
+const remoteMcpToken = process.env.QUIRK_MCP_AUTH_TOKEN || '';
+if (!loopbackHosts.has(host) && (!remoteMcpToken || process.env.QUIRK_MCP_ALLOW_REMOTE !== '1')) {
+  throw new Error('Remote MCP binding requires QUIRK_MCP_ALLOW_REMOTE=1 and QUIRK_MCP_AUTH_TOKEN');
 }
 
-function parseFrontmatter(text) {
-  if (!text.startsWith('---')) return {};
-  const end = text.indexOf('\n---', 3);
-  if (end === -1) return {};
-  const out = {};
-  let active = null;
-  for (const line of text.slice(4, end).split(/\r?\n/)) {
-    const key = line.match(/^([A-Za-z][A-Za-z0-9-]*):\s*(.*)$/);
-    if (key) {
-      active = key[1];
-      out[active] = key[2] === '' || key[2] === '[]' ? [] : key[2].replace(/^["']|["']$/g, '');
-      continue;
-    }
-    const item = line.match(/^\s+-\s+(.+)$/);
-    if (item && active) {
-      if (!Array.isArray(out[active])) out[active] = [];
-      out[active].push(item[1].replace(/^["']|["']$/g, ''));
-    }
-  }
-  return out;
+function validRemoteAuth(req) {
+  if (loopbackHosts.has(host)) return true;
+  const supplied = req.headers.authorization?.startsWith('Bearer ')
+    ? req.headers.authorization.slice(7)
+    : '';
+  const expected = Buffer.from(remoteMcpToken);
+  const actual = Buffer.from(supplied);
+  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 }
 
 async function exists(p) { try { await fs.access(p); return true; } catch { return false; } }
@@ -351,6 +343,11 @@ async function main() {
   }
 
   const server = http.createServer(async (req, res) => {
+    if (!validRemoteAuth(req)) {
+      res.writeHead(401, { 'Content-Type': 'application/json', 'WWW-Authenticate': 'Bearer' });
+      res.end(JSON.stringify({ error: 'MCP authentication required' }));
+      return;
+    }
     if (req.method === 'POST' && req.url === '/mcp') {
       let body = '';
       let receivedBytes = 0;
