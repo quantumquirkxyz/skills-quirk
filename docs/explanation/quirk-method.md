@@ -24,6 +24,7 @@ mindmap
 - **Measurement before repair.** `review-pr` measures Standards and Spec separately. `plan-review-fixes` plans. `implement-review-fixes` executes. `ship-subissue` ships.
 - **Branch-state before repair.** If a PR branch is conflicted, resolve that branch-state problem first with `resolving-merge-conflicts`, then return to review and repair.
 - **Repo-local specialization.** Each project owns its own domain language, tracker configuration, commands, and risk boundaries.
+- **Runtime-neutral orchestration.** The control plane declares roles, artifacts, transitions, budgets, and permissions; external runtimes own sessions and execution. Preview manifests do not imply operational runtime integration.
 - **Fail closed on uncertainty.** Missing fixed points, stale plans, unclear issue traceability, unresolved blockers, and skipped validation must be surfaced.
 
 ## Vocabulary

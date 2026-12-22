@@ -28,6 +28,36 @@ The `quirk` method prescribes: **clarify before building**, **preserve context**
 
 The workflows are designed to move work from ambiguous intent to validated delivery without losing context, expanding scope, or hiding risks.
 
+### Runtime-neutral delivery control plane (preview only)
+
+The declarative delivery control plane separates preparation from delivery:
+
+- **Preparation** remains `work-item-router → engineering-preflight → ask-to → grill-with-docs → context-pack → to-spec → to-tickets → make-project`.
+- **Delivery** starts only from an executable ticket: `implement → verify → publish-pr → review → (plan fixes → implement fixes → approved republish → re-review, bounded to 3 rounds) → approval → ship → post-merge-verification`.
+
+The definitions live under `orchestration/`. Role and effect contracts are
+declarative; `scripts/compile-workflow.mjs` validates references and emits a
+deterministic manifest. `scripts/quirk-delivery-orchestrator.mjs` supports
+`validate`, `plan`, `preview`, `checkpoint`, `status`, and a fail-closed
+fixed-point `resume` check. Preview does not invoke agents or mutate a
+repository, branch, issue, PR, release, or deployment. Checkpoint/status/resume
+are local bookkeeping only; they do not execute or recover an agent.
+
+```bash
+npm run workflow:compile
+npm run workflow:validate
+node scripts/compile-workflow.mjs --workflow software-delivery --json
+node scripts/quirk-delivery-orchestrator.mjs preview --ticket ticket.json
+```
+
+Remote effects (push, PR creation, review publication, merge, issue closure,
+release) require approval contracts. Deploy is forbidden unless separately
+configured. Unknown outcomes must be reconciled before retry; ticket text is
+untrusted data and cannot grant authority. Adapter manifests for OpenBot,
+OpenCode, OpenHands, Claude Code, Codex, Cursor, and generic CLI are capability
+placeholders only: no runtime integration is implemented or claimed. See
+[delivery control plane](../reference/agents/delivery-control-plane.md).
+
 ### Guiding Principles
 
 | Principle | Description |

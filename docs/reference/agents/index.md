@@ -59,6 +59,11 @@ The canonical post-implementation sequence is `implement -> publish-open-pr -> r
 
 For the detailed operational procedure, read [Workflow Guide](../../how-to/workflows.md). For the metadata shape consumed across these handoffs, read [Work item format](work-item-format.md).
 
+The runtime-neutral delivery control-plane definitions, preview-only commands,
+role boundaries, and future adapter status are documented in the
+[delivery control plane reference](delivery-control-plane.md). The preparation
+workflow remains separate from this bounded ticket-to-post-merge workflow.
+
 ## Configuration docs
 
 | Document | Purpose |

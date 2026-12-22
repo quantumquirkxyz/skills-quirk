@@ -127,6 +127,22 @@ flowchart TD
 | Review | `review-pr`, `review-fix-loop` | Findings resolved with evidence |
 | Deliver | `ship-subissue` | Delivery after the review gate |
 
+### Runtime-neutral delivery preview
+
+`orchestration/` defines a bounded, ticket-to-post-merge delivery control
+plane with explicit roles, artifacts, permissions, approval gates, and a
+three-round review/fix limit. It is declarative only: the compiler validates
+definitions and the preview CLI reports the plan without executing agents or
+remote effects. OpenBot and other adapter files are future capability
+placeholders, not operational integrations. See
+[Delivery Control Plane](docs/reference/agents/delivery-control-plane.md).
+
+```bash
+npm run workflow:compile
+npm run workflow:validate
+node scripts/quirk-delivery-orchestrator.mjs preview --ticket ticket.json
+```
+
 ---
 
 <a id="architecture"></a>
