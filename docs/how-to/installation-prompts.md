@@ -71,7 +71,8 @@ Execution contract:
 7. Run validation from the target repository root:
    node .agents/skills/platform/validate-skills.mjs
    node .agents/skills/platform/audit-semantics.mjs
-    if node .agents/skills/platform/fix-compatibility-view.mjs --help | grep -q -- '--dry-run'; then node .agents/skills/platform/fix-compatibility-view.mjs --dry-run; else node .agents/skills/platform/fix-compatibility-view.mjs --help; fi
+    node .agents/skills/platform/fix-compatibility-view.mjs --help
+    node .agents/skills/platform/fix-compatibility-view.mjs
    node .agents/skills/platform/check-all.mjs
    if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi
    These are validation commands; do not replace them with a mutating projection command. Continue only if they pass or report only documented advisory warnings. Record every failure.
@@ -139,7 +140,8 @@ Execution contract:
 7. Run validation from the target repository root:
    node .agents/skills/platform/validate-skills.mjs
    node .agents/skills/platform/audit-semantics.mjs
-    if node .agents/skills/platform/fix-compatibility-view.mjs --help | grep -q -- '--dry-run'; then node .agents/skills/platform/fix-compatibility-view.mjs --dry-run; else node .agents/skills/platform/fix-compatibility-view.mjs --help; fi
+    node .agents/skills/platform/fix-compatibility-view.mjs --help
+    node .agents/skills/platform/fix-compatibility-view.mjs
    node .agents/skills/platform/check-all.mjs
     if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi
    These are validation commands; do not replace them with a mutating projection command. Continue only if they pass or report only documented advisory warnings. Record every failure.
@@ -186,3 +188,33 @@ flowchart TD
 ```
 
 The first-installation prompt establishes the bundle. The incremental-update prompt is the default maintenance path afterward. The update prompt is intentionally conservative: an equal skill is a no-op, a local modification is surfaced, and an upstream deletion is reviewed rather than silently removed.
+
+## Consumer profile matrix
+
+| Profile | `adapters/` | `manifests/` | `hooks/` | Metadata |
+|---|---|---|---|---|
+| `skill-lab` | Expected; lab-owned adapters are installed | Expected; bundle manifests are installed | Optional; only declared hooks are installed | `skills-lock.json` required; `skills.json` may contain layer metadata |
+| `consumer-minimal` | Not required; do not synthesize it | Not required | Not required | Preserve host metadata; absent host CLI is `N/A` |
+| `consumer-with-overrides` | Preserve excluded/local adapter paths | Preserve excluded/local manifest paths | Preserve host hooks unless explicitly included | Layer-level metadata and overrides are valid without per-skill `skills.json` records |
+
+## Layered rollback
+
+Before retrying a scoped sync after any partial failure, back up the target state and review the synchronizer report:
+
+```sh
+git diff > .quirk-sync-backup.patch
+git status --short > .quirk-sync-status.txt
+```
+
+Rollback layers independently; inspect paths before restoring:
+
+```sh
+# (a) tracked bundle files only
+git restore --source=HEAD --staged --worktree -- .agents/skills .agents/AGENTS.md skills-lock.json skills.json
+# (b) compatibility symlinks only
+git restore --source=HEAD --staged --worktree -- .claude/skills
+# (c) untracked validator and temporary artifacts (remove only reviewed exact paths)
+git status --short
+```
+
+Never stage validator traces (`.agents/skills/platform/traces/*.jsonl`), locked temp artifacts, backups, or status snapshots. If a trace or temp artifact cannot be removed because the environment denies deletion, report its exact leftover path.

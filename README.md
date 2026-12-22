@@ -466,7 +466,7 @@ After syncing, run the following verification commands from the target repositor
 |---|---|---|---|
 | **Lockfile hash integrity** | `node .agents/skills/platform/validate-skills.mjs` | Source-repository (skills-lock.json hashes) | Each SKILL.md hash matches skills-lock.json; detects stale or edited skill content |
 | **Semantic audit** | `node .agents/skills/platform/audit-semantics.mjs` | Source-repository (lockfile + schema) | Skill naming, side-effects, dependencies, and frontmatter conformance |
-| **Compatibility-view check** | `if node .agents/skills/platform/fix-compatibility-view.mjs --help | grep -q -- '--dry-run'; then node .agents/skills/platform/fix-compatibility-view.mjs --dry-run; else node .agents/skills/platform/fix-compatibility-view.mjs --help; fi` | Target-repository (.claude/skills/ symlinks) | Every `.claude/skills/` entry is a relative symlink resolving to `.agents/skills/` |
+| **Compatibility-view check** | `node .agents/skills/platform/fix-compatibility-view.mjs --help` followed by `node .agents/skills/platform/fix-compatibility-view.mjs` | Target-repository (.claude/skills/ symlinks) | Help documents the CLI; invocation without `--write` is a non-mutating check |
 | **Installation drift check** | `if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi` | Target-repository (.agents/quirk-install.json manifest) | Managed files and links match the install manifest; detects missing or modified files |
 | **Full gate** | `node .agents/skills/platform/check-all.mjs` | Source-repository (comprehensive) | Structure, semantics, fixtures, syntax, platform tests; `status: pass` required |
 
@@ -523,7 +523,8 @@ Execution contract:
 7. Run validation from the target repository root:
    node .agents/skills/platform/validate-skills.mjs
    node .agents/skills/platform/audit-semantics.mjs
-   if node .agents/skills/platform/fix-compatibility-view.mjs --help | grep -q -- '--dry-run'; then node .agents/skills/platform/fix-compatibility-view.mjs --dry-run; else node .agents/skills/platform/fix-compatibility-view.mjs --help; fi
+    node .agents/skills/platform/fix-compatibility-view.mjs --help
+    node .agents/skills/platform/fix-compatibility-view.mjs
    node .agents/skills/platform/check-all.mjs
    if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi
    These are validation commands; do not replace them with a mutating projection command. Continue only if they pass or report only documented advisory warnings. Record every failure.
@@ -586,7 +587,8 @@ Execution contract:
 7. Run validation from the target repository root:
    node .agents/skills/platform/validate-skills.mjs
    node .agents/skills/platform/audit-semantics.mjs
-   if node .agents/skills/platform/fix-compatibility-view.mjs --help | grep -q -- '--dry-run'; then node .agents/skills/platform/fix-compatibility-view.mjs --dry-run; else node .agents/skills/platform/fix-compatibility-view.mjs --help; fi
+    node .agents/skills/platform/fix-compatibility-view.mjs --help
+    node .agents/skills/platform/fix-compatibility-view.mjs
    node .agents/skills/platform/check-all.mjs
    if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi
    These are validation commands; do not replace them with a mutating projection command. Continue only if they pass or report only documented advisory warnings. Record every failure.

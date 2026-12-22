@@ -313,7 +313,10 @@ async function recreateClaudeLinks() {
 
 const planned = [];
 const conflicts = [];
-const report = { added: [], updated: [], preserved: [], excluded: [], skipped: [], failed: [] };
+const report = {
+  added: [], updated: [], preserved: [], excluded: [], skipped: [], failed: [],
+  transitiveDependencies: [],
+};
 function classify(relFile, kind) {
   if (!report[kind].includes(relFile)) report[kind].push(relFile);
 }
@@ -350,6 +353,31 @@ for (const relative of copyEntries) {
       classify(relFile, 'added');
     }
     planned.push(relFile);
+  }
+}
+
+// Skills often point at fixtures that are intentionally outside the skill
+// directory. Surface these dependencies in preview and incremental reports;
+// do not silently broaden the bundle copy surface.
+const changedSkillFiles = planned.filter((relative) => relative.startsWith('.agents/skills/')
+  && relative.endsWith('/SKILL.md'));
+const dependencyPattern = /(?:^|[`("'(\s])((?:evals\/behavioral|schemas|tests)\/[A-Za-z0-9_./*-]+)(?=$|[`)"'\s#])/g;
+for (const relative of changedSkillFiles) {
+  const text = await fs.readFile(path.join(repoRoot, relative), 'utf8');
+  for (const match of text.matchAll(dependencyPattern)) {
+    const dependency = match[1].replace(/[.,;:]$/, '');
+    const sourcePath = path.join(repoRoot, dependency);
+    const existsAtSource = await exists(sourcePath);
+    const existsAtTarget = await exists(path.join(targetRoot, dependency));
+    const item = {
+      skill: path.basename(path.dirname(relative)),
+      path: dependency,
+      source: existsAtSource ? 'present' : 'missing',
+      target: existsAtTarget ? 'present' : 'missing',
+    };
+    if (!report.transitiveDependencies.some((entry) => entry.skill === item.skill && entry.path === item.path)) {
+      report.transitiveDependencies.push(item);
+    }
   }
 }
 
