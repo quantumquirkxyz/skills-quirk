@@ -4,6 +4,9 @@ category: "routing"
 maturity: "stable"
 version: "1"
 description: "A relentless interview to sharpen a plan or design, while creating docs (ADRs and glossary) as we go."
+role: "adapter"
+canonicalSkill: "routing/grilling"
+adapterContract: "Adds durable ADR/glossary documentation to the canonical grilling route; it is not a missing standalone route."
 license: "MIT"
 capabilities:
   - apply grill with docs methods within explicit routing boundaries

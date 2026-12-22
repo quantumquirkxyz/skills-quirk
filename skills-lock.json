@@ -571,7 +571,7 @@
       "sourceType": "local"
     },
     "grill-with-docs": {
-      "hash": "7ea588134c902ad5ba97e99ca1bccb1dd141b7287c66dd989f1751fdb2287908",
+      "hash": "4df266e3d848503a122b7421611ce2aef5d909168fc81bfc23e8361198f172a3",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -966,7 +966,7 @@
       "sourceType": "local"
     },
     "publish-open-pr": {
-      "hash": "8a72ffdfb9be1ed27abef399c913e96ac13622e4845204f917a0b922a040ac3c",
+      "hash": "22a54a73c254bfe8c5bad8a81096ce8991fb59e758ec465336ac3499de5ed41a",
       "revision": "working-tree",
       "sourceType": "local"
     },

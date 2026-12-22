@@ -39,6 +39,20 @@ These are the only persisted status values. Legacy values are accepted only at i
 
 Unknown aliases, ambiguous mappings, and missing status values import as `audit-incomplete` and require reconciliation before execution.
 
+## Adapter-only routing entries
+
+Some registry entries are intentionally adapter surfaces rather than independent
+canonical implementations. Routing audits must use their declared `role` and
+`canonicalSkill` metadata instead of reporting them as missing canonical skills:
+
+| Entry | Role | Canonical target or boundary |
+|---|---|---|
+| `routing/grill-with-docs` | adapter | `routing/grilling`, with durable ADR/glossary documentation added to the hand-off |
+| `routing/publish-open-pr` | adapter | The publication boundary between `delivery/implement` output and `delivery/review-pr`; it has no alternate implementation target |
+
+These entries remain discoverable and executable. “Adapter” describes their
+routing relationship, not a deprecated or unsupported status.
+
 ## Transitions and guards
 
 The following transitions are legal. Every transition appends a journal record; there is no implicit transition.

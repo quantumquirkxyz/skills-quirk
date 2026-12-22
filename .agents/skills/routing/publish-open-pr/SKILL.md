@@ -4,6 +4,9 @@ category: routing
 maturity: stable
 version: 2
 description: Use when the user wants to publish a finished subissue as an open GitHub pull request from an already-prepared issue branch — with scoped, auditable publication.
+role: "adapter"
+canonicalSkill: null
+adapterContract: "Publication adapter consuming implement output and handing off to review-pr; it is the canonical publication boundary, not an alternate implementation skill."
 license: MIT
 capabilities:
   - produce publish open pr artifact
