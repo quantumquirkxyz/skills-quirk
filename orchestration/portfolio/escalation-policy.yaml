@@ -1,0 +1,8 @@
+{
+  "schemaVersion":"1.0",
+  "policyId":"portfolio-escalation-v1",
+  "triggers":["contradictory-acceptance-criteria","materially-ambiguous-requirements","unapproved-destructive-effect","unknown-remote-outcome","unsafe-merge-conflict","repeated-test-failure","repeated-repair-failure","unauthorized-scope-expansion","missing-credentials-or-permission","security-or-compliance-boundary","budget-exhausted","invalid-handoff"],
+  "deadLetter":{"preserve":["workItem","attempts","fixedPoint","evidence","failureClassification","repairPlans","approvals","unknownEffects","nextAction"],"terminalStatus":"escalated","humanResolutionMayReturnTo":"dependency-agent"},
+  "unknownOutcome":"escalate-until-reconciled",
+  "approval":"pause-before-effect"
+}

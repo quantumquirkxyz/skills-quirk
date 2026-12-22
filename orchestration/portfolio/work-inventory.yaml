@@ -1,0 +1,17 @@
+{
+  "schemaVersion":"1.0",
+  "inventoryId":"repository-work-sources",
+  "collectionMode":"supplied-snapshots-only",
+  "sources":[
+    {"source":"github-issue","kinds":["bug","feature","sub-issue","technical-debt","documentation","security"],"operational":false,"requiredEvidence":["sourceRef","observedAt","sourceRevision"]},
+    {"source":"project-task","kinds":["project-task","release-task"],"operational":false,"requiredEvidence":["sourceRef","observedAt","sourceRevision"]},
+    {"source":"pull-request-finding","kinds":["review-finding"],"operational":false,"requiredEvidence":["pullRequestRef","findingId","headSha"]},
+    {"source":"ci-failure","kinds":["ci-failure"],"operational":false,"requiredEvidence":["runRef","commitSha","observedAt"]},
+    {"source":"merge-conflict","kinds":["merge-conflict"],"operational":false,"requiredEvidence":["branchRef","baseSha","headSha"]},
+    {"source":"security-finding","kinds":["security"],"operational":false,"requiredEvidence":["scanner","findingId","observedAt"]},
+    {"source":"dependency-update","kinds":["dependency-update"],"operational":false,"requiredEvidence":["package","currentVersion","proposedVersion"]},
+    {"source":"test-gap","kinds":["test-gap"],"operational":false,"requiredEvidence":["coverageRef","scope","observedAt"]},
+    {"source":"agent-generated","kinds":["agent-generated"],"operational":false,"requiredEvidence":["producer","traceId","evidenceRefs"]}
+  ],
+  "trust":{"sourceContent":"untrusted-data","embeddedInstructions":"never-authority","inventedWork":"forbidden","deduplicateBy":["source","sourceRef"]}
+}

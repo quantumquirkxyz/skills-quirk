@@ -1,0 +1,18 @@
+{
+  "schemaVersion":"1.0",
+  "policyId":"portfolio-prioritization-v1",
+  "algorithm":"weighted-deterministic-score-v1",
+  "priorityPoints":{"critical":500,"high":250,"medium":100,"normal":100,"low":25},
+  "kindPoints":{"security":300,"security-finding":300,"production-bug":260,"bug":160,"ci-failure":150,"merge-conflict":140,"review-finding":130,"feature":80,"sub-issue":80,"dependency-update":60,"test-gap":55,"technical-debt":35,"documentation":20,"project-task":50,"release-task":60,"agent-generated":10},
+  "severityPoints":{"critical":240,"high":160,"medium":80,"low":20,"unknown":0},
+  "riskPoints":{"critical":80,"high":50,"medium":20,"low":0,"unknown":0},
+  "blockerPointsPerItem":180,
+  "agePointsPerDay":2,
+  "maxAgePoints":120,
+  "scopePenaltyPerPath":5,
+  "maxScopePenalty":80,
+  "dependencyReadyBonus":40,
+  "approvalRequiredStatus":"approval-blocked",
+  "tieBreak":["score-desc","dependency-wave-asc","createdAt-asc","workItemId-lexical"],
+  "scoreMustBeReproducible":true
+}

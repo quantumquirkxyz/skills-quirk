@@ -1,0 +1,9 @@
+{
+  "schemaVersion":"1.0",
+  "policyId":"portfolio-dependencies-v1",
+  "statuses":["ready","blocked-by-dependency","conflicting-scope","cycle-detected","approval-blocked","stale"],
+  "dependencyRules":{"missingDependency":"blocked-by-dependency","nonCompletedDependency":"blocked-by-dependency","cycle":"cycle-detected","completedDependency":"satisfied"},
+  "conflictRules":{"explicitConflicts":"serialize","sharedMigration":"serialize","sharedInterface":"serialize","overlappingScope":"serialize","unknownScope":"never-parallelize"},
+  "parallelism":{"enabledForPlanning":true,"executionEnabled":false,"requireDisjointScopes":true,"requireDependenciesSatisfied":true,"requireIsolatedWorktrees":true,"mergeCoordinatorRequired":true,"maxConcurrency":2},
+  "scopeConflictMode":"conservative-path-prefix"
+}

@@ -1,0 +1,7 @@
+{
+  "schemaVersion":"1.0",
+  "recovery":{"maxAttemptsPerItem":3,"maxAttemptsPerFailureClass":2,"maxReviewFixRounds":3,"onExhausted":"escalation","unknownRemoteEffect":"reconcile-before-retry","repeatedFailure":"replan"},
+  "failureRoutes":{"code-error":"code-repair-agent","test-failure":"test-diagnosis-agent","ci-failure":"ci-repair-agent","merge-conflict":"merge-conflict-agent","specification-mismatch":"replanning-agent","unknown-unsafe":"failure-analysis-agent"},
+  "testFailureClasses":["product-defect","test-defect","flaky-test","environment-failure","missing-fixture","contract-mismatch"],
+  "forbiddenRecovery":["delete-or-weaken-test-to-pass","blind-retry-unknown-effect","discard-either-conflict-side","expand-scope-without-approval"]
+}

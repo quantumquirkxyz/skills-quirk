@@ -1,0 +1,13 @@
+{
+  "schemaVersion":"1.0",
+  "workflowId":"repository-work-portfolio",
+  "version":"1.0.0",
+  "mode":"deterministic-planning-and-local-state",
+  "deliveryWorkflow":"software-delivery",
+  "states":["eligible","blocked","in-progress","completed","stale","cancelled","unknown"],
+  "lifecycle":["inventory","normalize","prioritize","resolve-dependencies","queue","select","request-delivery","classify-failure","repair-or-replan","revalidate","accept-terminal-artifact","advance-queue","escalate"],
+  "continuation":{"afterCompleted":"advance-to-next-eligible","stopWhen":["no-eligible-work","all-remaining-blocked","approval-required","budget-exhausted","unsafe-or-unknown-state"]},
+  "externalExecution":"adapter-required",
+  "defaultEffects":{"network":"forbidden","agentExecution":"forbidden","push":"approval-required","create-pr":"approval-required","merge":"approval-required","close-issue":"approval-required","release":"approval-required","deploy":"forbidden"},
+  "recovery":{"maxAttemptsPerItem":3,"maxAttemptsPerFailureClass":2,"maxReviewFixRounds":3,"onExhausted":"escalation","unknownRemoteEffect":"reconcile-before-retry","repeatedFailure":"replan"}
+}

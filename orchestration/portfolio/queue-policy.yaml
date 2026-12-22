@@ -1,0 +1,12 @@
+{
+  "schemaVersion":"1.0",
+  "policyId":"portfolio-queue-v1",
+  "ordering":["dependency-wave","deterministic-priority-score","createdAt","workItemId"],
+  "deduplicateBy":["source","sourceRef"],
+  "completedWork":"never-select",
+  "inProgressWork":"single-owner-lease-required",
+  "conflictingScopes":"serialize",
+  "queueAdvance":"only-after-validated-terminal-delivery-artifact",
+  "unknownTerminalResult":"pause-and-escalate",
+  "emptyQueueStatus":"no-eligible-work"
+}
