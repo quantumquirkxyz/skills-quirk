@@ -10,8 +10,8 @@ baseline recorded in `docs/reports/phase3-test-latency.md`.
 | `qslp-e2e.test.mjs` | 40.349s | 34.342s | 0 |
 | `qslp-waves-789.test.mjs` | 30.969s | 43.286s | 0 |
 | `qslp-operational-conformance.test.mjs` | 30.124s | 0.123s | 0 |
-| `cli-legacy-adoption.test.mjs` | 27.375s | 28.713s | 0 |
-| **Aggregate root suite** | not recorded | **162.893s** | **0** |
+| `cli-legacy-adoption.test.mjs` | 27.375s | 24.267s | 0 |
+| **Aggregate root suite** | not recorded | **174.700s** | **0** |
 | **`check-all.mjs`** | not recorded | **223.463s** | **0** |
 
 The waves and CLI measurements vary with host/process scheduling; no assertion
