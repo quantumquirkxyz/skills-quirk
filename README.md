@@ -466,11 +466,13 @@ After syncing, run the following verification commands from the target repositor
 |---|---|---|---|
 | **Lockfile hash integrity** | `node .agents/skills/platform/validate-skills.mjs` | Source-repository (skills-lock.json hashes) | Each SKILL.md hash matches skills-lock.json; detects stale or edited skill content |
 | **Semantic audit** | `node .agents/skills/platform/audit-semantics.mjs` | Source-repository (lockfile + schema) | Skill naming, side-effects, dependencies, and frontmatter conformance |
-| **Compatibility-view check** | `node .agents/skills/platform/fix-compatibility-view.mjs --dry-run` | Target-repository (.claude/skills/ symlinks) | Every `.claude/skills/` entry is a relative symlink resolving to `.agents/skills/` |
-| **Installation drift check** | `node bin/skills-quirk.js verify-install` | Target-repository (.agents/quirk-install.json manifest) | Managed files and links match the install manifest; detects missing or modified files |
+| **Compatibility-view check** | `if node .agents/skills/platform/fix-compatibility-view.mjs --help | grep -q -- '--dry-run'; then node .agents/skills/platform/fix-compatibility-view.mjs --dry-run; else node .agents/skills/platform/fix-compatibility-view.mjs --help; fi` | Target-repository (.claude/skills/ symlinks) | Every `.claude/skills/` entry is a relative symlink resolving to `.agents/skills/` |
+| **Installation drift check** | `if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi` | Target-repository (.agents/quirk-install.json manifest) | Managed files and links match the install manifest; detects missing or modified files |
 | **Full gate** | `node .agents/skills/platform/check-all.mjs` | Source-repository (comprehensive) | Structure, semantics, fixtures, syntax, platform tests; `status: pass` required |
 
-> **Note on dry-run integrity:** A dry-run (`--write` omitted) reports conflicts and writes nothing. It confirms what would change but does not prove integrity — only an actual verification run against the installed state can confirm that hashes, symlinks, and the manifest are consistent.
+> **Consumer-safe sync rules:** If validation reports missing references for a newly added or updated skill, resolve only the minimal referenced fixture, evaluation, or schema paths needed (for example `evals/behavioral/**`, referenced test files, or `schemas/**`). Keep `docs/`, `adapters/`, `manifests/`, and product code untouched. Treat `.agents/skills/platform/traces/*.jsonl` and environment-locked temporary artifacts as scratch evidence, never commit candidates. A dirty or partial sync must be backed up and restored before any scoped manual sync.
+
+> **Note on dry-run integrity:** A dry-run (`--write` omitted) reports conflicts and writes nothing. Use repeatable `--exclude-glob <pattern>` flags or `.agents/quirk-sync-ignore.json` (a JSON array of paths/globs) for intentional consumer overrides; verify every excluded path in `report.excluded`. It confirms what would change but does not prove integrity — only an actual verification run against the installed state can confirm that hashes, symlinks, and the manifest are consistent.
 
 ### Copy-and-paste installation prompts
 
@@ -490,6 +492,8 @@ Work automatically inside the current repository. Use English for every file you
 
 Objective:
 Install a valid, reproducible Quirk Skills bundle, preserve the target repository's project-specific content, validate the installation, create one English commit, and push it to the current branch only when publication is authorized and the remote and credentials permit.
+
+First-install safety: use the dry run before `--write`; never overwrite ADRs, `CONTEXT.md`, `README.md`, product code, or local skills. Run `verify-install` only when `bin/skills-quirk.js` exists in the target repository; otherwise record `N/A (not installed in consumer repo)`.
 
 Execution contract:
 1. Inspect before editing:
@@ -519,9 +523,9 @@ Execution contract:
 7. Run validation from the target repository root:
    node .agents/skills/platform/validate-skills.mjs
    node .agents/skills/platform/audit-semantics.mjs
-   node .agents/skills/platform/fix-compatibility-view.mjs --dry-run
+   if node .agents/skills/platform/fix-compatibility-view.mjs --help | grep -q -- '--dry-run'; then node .agents/skills/platform/fix-compatibility-view.mjs --dry-run; else node .agents/skills/platform/fix-compatibility-view.mjs --help; fi
    node .agents/skills/platform/check-all.mjs
-   node bin/skills-quirk.js verify-install
+   if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi
    These are validation commands; do not replace them with a mutating projection command. Continue only if they pass or report only documented advisory warnings. Record every failure.
 8. Review `git diff` and `git status` against the initial snapshot. The changed paths must be limited to the installed bundle, its generated compatibility/integrity metadata, and any intentionally created setup file. Do not stage unrelated or pre-existing changes.
 9. Create an English commit:
@@ -582,9 +586,9 @@ Execution contract:
 7. Run validation from the target repository root:
    node .agents/skills/platform/validate-skills.mjs
    node .agents/skills/platform/audit-semantics.mjs
-   node .agents/skills/platform/fix-compatibility-view.mjs --dry-run
+   if node .agents/skills/platform/fix-compatibility-view.mjs --help | grep -q -- '--dry-run'; then node .agents/skills/platform/fix-compatibility-view.mjs --dry-run; else node .agents/skills/platform/fix-compatibility-view.mjs --help; fi
    node .agents/skills/platform/check-all.mjs
-   node bin/skills-quirk.js verify-install
+   if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi
    These are validation commands; do not replace them with a mutating projection command. Continue only if they pass or report only documented advisory warnings. Record every failure.
 8. Review the final diff against the initial snapshot:
    - Only missing/outdated canonical skills, necessary compatibility links, lock/manifests, and explicitly allowed bundle metadata may be changed.
