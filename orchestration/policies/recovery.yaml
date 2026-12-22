@@ -1,0 +1,9 @@
+{
+  "schemaVersion":"1.0",
+  "policyId":"software-delivery-recovery",
+  "checkpoint":{"appendOnly":true,"fixedPointRequired":true,"resumeRequiresExactFixedPoint":true,"unknownEffectsMustReconcile":true},
+  "effects":{"operationIdRequired":true,"idempotencyKeyRequired":true,"duplicateOperation":"reject","unknownOutcome":"OUTCOME_UNKNOWN"},
+  "retry":{"callerBudget":"inherited-outer-limit","precedence":["caller-budget","loop-budget","retry-policy"],"neverRelaxInheritedLimits":true,"unknownOutcome":"reconcile-before-retry","staleFixedPoint":"stop-and-replan"},
+  "loop":{"ledgerAppendOnly":true,"recordEveryStep":true,"recordSummary":true,"maxRounds":3,"maxConsecutiveFailures":2,"onExhausted":"human-escalation"},
+  "approval":{"pauseBeforeEffect":true,"binds":["approver","effect","subject","fixedPoint","expiresAt"],"approvalCannotTransfer":true}
+}

@@ -1,0 +1,18 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://quantumquirkxyz.github.io/skills-quirk/orchestration/adapters/adapter-contract.schema.json",
+  "title":"Runtime-neutral Quirk adapter capability contract",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schemaVersion","adapterId","kind","operational","capabilities","limitations","lifecycleMethods"],
+  "properties":{
+    "schemaVersion":{"type":"string","const":"1.0"},
+    "adapterId":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]*$"},
+    "kind":{"type":"string","enum":["generic-contract","capability-manifest"]},
+    "operational":{"type":"boolean","const":false},
+    "capabilities":{"type":"object","additionalProperties":{"type":"boolean"}},
+    "limitations":{"type":"array","items":{"type":"string","minLength":1}},
+    "lifecycleMethods":{"type":"array","uniqueItems":true,"items":{"enum":["describe","prepare","spawn","execute","collectResult","verify","pause","resume","cancel","handoff","abort"]}},
+    "notes":{"type":"string"}
+  }
+}

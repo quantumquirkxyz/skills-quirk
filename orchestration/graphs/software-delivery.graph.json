@@ -1,0 +1,22 @@
+{
+  "graphId": "software-delivery",
+  "version": "1.0.0",
+  "entryPoint": "implement",
+  "nodes": [
+    {"nodeId":"implement","dependencies":[],"workflowNode":"implement"},
+    {"nodeId":"verify","dependencies":["implement"],"workflowNode":"verify"},
+    {"nodeId":"publish","dependencies":["verify"],"workflowNode":"publish-pr"},
+    {"nodeId":"standards-review","dependencies":["publish"],"workflowNode":"standards-review"},
+    {"nodeId":"specification-review","dependencies":["publish"],"workflowNode":"specification-review"},
+    {"nodeId":"security-review","dependencies":["publish"],"workflowNode":"security-review","condition":"security-sensitive-change"},
+    {"nodeId":"review","dependencies":["standards-review","specification-review","security-review"],"workflowNode":"review"},
+    {"nodeId":"plan-review-fixes","dependencies":["review"],"workflowNode":"plan-review-fixes","condition":"findings"},
+    {"nodeId":"implement-review-fixes","dependencies":["plan-review-fixes"],"workflowNode":"implement-review-fixes","condition":"findings"},
+    {"nodeId":"publish-fix","dependencies":["implement-review-fixes"],"workflowNode":"publish-fix","condition":"findings","humanApproval":true},
+    {"nodeId":"re-review","dependencies":["publish-fix"],"workflowNode":"re-review","condition":"findings","loop":{"loopId":"review-fix-loop","ledgerRef":"artifacts/delivery/{campaignId}/loop-ledger.jsonl","maxRounds":3,"maxConsecutiveFailures":2,"budget":{"stepLimit":9,"costLimit":9,"wallTimeLimitMs":7200000},"recoveryPolicy":"reconcile-unknown-before-retry","onExhausted":"human-escalation"}},
+    {"nodeId":"approval","dependencies":["review","re-review"],"workflowNode":"approval","condition":"clean-review","humanApproval":true},
+    {"nodeId":"ship","dependencies":["approval"],"workflowNode":"ship","humanApproval":true},
+    {"nodeId":"post-merge-verification","dependencies":["ship"],"workflowNode":"post-merge-verification"}
+  ],
+  "terminalStates": ["completed","blocked","stale-input","validation-failed","outcome-unknown","needs-approval","superseded"]
+}

@@ -1,0 +1,4536 @@
+{
+  "schemaVersion": "1.0",
+  "workflow": {
+    "schemaVersion": "1.0",
+    "workflowId": "software-delivery",
+    "version": "1.0.0",
+    "description": "Bounded ticket-to-post-merge delivery; runtime-neutral and previewable only.",
+    "inputArtifacts": [
+      "ticket-ready"
+    ],
+    "outputArtifacts": [
+      "post-merge-verification"
+    ],
+    "reviewFixLoop": {
+      "loopId": "review-fix-loop",
+      "ledgerRef": "artifacts/delivery/{campaignId}/loop-ledger.jsonl",
+      "maxRounds": 3,
+      "maxConsecutiveFailures": 2,
+      "onExhausted": "human-escalation",
+      "budget": {
+        "stepLimit": 9,
+        "costLimit": 9,
+        "wallTimeLimitMs": 7200000,
+        "repeatThreshold": 2,
+        "repeatWindow": 6,
+        "pingPongWindow": 6
+      },
+      "progressEvidence": [
+        "accepted finding closed with evidence",
+        "PR head SHA changes and is re-verified"
+      ],
+      "recoveryPolicy": "reconcile-unknown-before-retry; stale-fixed-point-stops; exhaustion-escalates"
+    },
+    "nodes": [
+      {
+        "nodeId": "implement",
+        "role": "implementer",
+        "skill": "implement",
+        "dependencies": [
+          "ticket-ready"
+        ],
+        "preconditions": [
+          "ticket is executable",
+          "scope and acceptance criteria are explicit",
+          "fixed point is current"
+        ],
+        "postconditions": [
+          "implementation artifact validates",
+          "local commit and executed checks are identified"
+        ],
+        "allowedEffects": [
+          "read-files",
+          "write-code",
+          "run-tests",
+          "commit-git"
+        ],
+        "forbiddenEffects": [
+          "push",
+          "create-pr",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": null,
+        "retries": {
+          "maxAttempts": 2,
+          "reconcileUnknown": true
+        },
+        "timeoutMs": 1800000,
+        "failureRoute": "human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "implementation artifact",
+          "test output",
+          "commit SHA"
+        ]
+      },
+      {
+        "nodeId": "verify",
+        "role": "verifier",
+        "skill": "testing",
+        "dependencies": [
+          "implement"
+        ],
+        "preconditions": [
+          "implementation artifact validates",
+          "fixed point matches"
+        ],
+        "postconditions": [
+          "verification artifact records actual check outcomes"
+        ],
+        "allowedEffects": [
+          "read-files",
+          "run-tests"
+        ],
+        "forbiddenEffects": [
+          "write-code",
+          "commit-git",
+          "push",
+          "create-pr",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": null,
+        "retries": {
+          "maxAttempts": 1,
+          "reconcileUnknown": true
+        },
+        "timeoutMs": 900000,
+        "failureRoute": "human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "verification artifact",
+          "exact tested revision"
+        ]
+      },
+      {
+        "nodeId": "publish-pr",
+        "role": "publisher",
+        "skill": "publish-open-pr",
+        "dependencies": [
+          "verify"
+        ],
+        "preconditions": [
+          "verification passed on exact commit",
+          "publication approval binds branch and commit"
+        ],
+        "postconditions": [
+          "publication artifact identifies pushed SHA and PR"
+        ],
+        "allowedEffects": [
+          "push",
+          "create-pr"
+        ],
+        "forbiddenEffects": [
+          "write-code",
+          "commit-git",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": {
+          "required": true,
+          "effects": [
+            "push",
+            "create-pr"
+          ]
+        },
+        "retries": {
+          "maxAttempts": 1,
+          "reconcileUnknown": true
+        },
+        "timeoutMs": 300000,
+        "failureRoute": "reconcile-or-human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "approval record",
+          "publication artifact",
+          "remote identity"
+        ]
+      },
+      {
+        "nodeId": "standards-review",
+        "role": "standards-reviewer",
+        "skill": "review-pr",
+        "dependencies": [
+          "publish-pr"
+        ],
+        "preconditions": [
+          "PR identity and current head SHA are known"
+        ],
+        "postconditions": [
+          "Standards findings are evidence-backed"
+        ],
+        "allowedEffects": [
+          "read-files"
+        ],
+        "forbiddenEffects": [
+          "write-code",
+          "commit-git",
+          "push",
+          "create-pr",
+          "post-review",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": null,
+        "retries": {
+          "maxAttempts": 1
+        },
+        "timeoutMs": 900000,
+        "failureRoute": "human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "Standards review artifact",
+          "head SHA"
+        ]
+      },
+      {
+        "nodeId": "specification-review",
+        "role": "specification-reviewer",
+        "skill": "review-pr",
+        "dependencies": [
+          "publish-pr"
+        ],
+        "preconditions": [
+          "ticket acceptance criteria and current PR head are known"
+        ],
+        "postconditions": [
+          "Spec findings are evidence-backed"
+        ],
+        "allowedEffects": [
+          "read-files"
+        ],
+        "forbiddenEffects": [
+          "write-code",
+          "commit-git",
+          "push",
+          "create-pr",
+          "post-review",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": null,
+        "retries": {
+          "maxAttempts": 1
+        },
+        "timeoutMs": 900000,
+        "failureRoute": "human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "Spec review artifact",
+          "head SHA"
+        ]
+      },
+      {
+        "nodeId": "security-review",
+        "role": "security-reviewer",
+        "skill": "sec-security-audit",
+        "dependencies": [
+          "publish-pr"
+        ],
+        "condition": "security-sensitive-change",
+        "preconditions": [
+          "PR identity and current head SHA are known"
+        ],
+        "postconditions": [
+          "security assessment is evidence-backed or explicitly not-applicable"
+        ],
+        "allowedEffects": [
+          "read-files"
+        ],
+        "forbiddenEffects": [
+          "write-code",
+          "commit-git",
+          "push",
+          "create-pr",
+          "post-review",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": null,
+        "retries": {
+          "maxAttempts": 1
+        },
+        "timeoutMs": 900000,
+        "failureRoute": "human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "security assessment",
+          "head SHA"
+        ]
+      },
+      {
+        "nodeId": "review",
+        "role": "review-synthesizer",
+        "skill": "review-pr",
+        "dependencies": [
+          "standards-review",
+          "specification-review",
+          "security-review"
+        ],
+        "preconditions": [
+          "independent review outputs are current"
+        ],
+        "postconditions": [
+          "review artifact contains Standards and Spec axes and preserves security assessment"
+        ],
+        "allowedEffects": [
+          "read-files",
+          "post-review"
+        ],
+        "forbiddenEffects": [
+          "write-code",
+          "commit-git",
+          "push",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": {
+          "required": true,
+          "effects": [
+            "post-review"
+          ]
+        },
+        "retries": {
+          "maxAttempts": 1,
+          "reconcileUnknown": true
+        },
+        "timeoutMs": 900000,
+        "failureRoute": "human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "review artifact",
+          "head SHA"
+        ]
+      },
+      {
+        "nodeId": "plan-review-fixes",
+        "role": "fix-planner",
+        "skill": "plan-review-fixes",
+        "dependencies": [
+          "review"
+        ],
+        "condition": "review has findings",
+        "preconditions": [
+          "review findings are current"
+        ],
+        "postconditions": [
+          "typed remediation plan covers each accepted finding"
+        ],
+        "allowedEffects": [
+          "read-files",
+          "post-review"
+        ],
+        "forbiddenEffects": [
+          "write-code",
+          "commit-git",
+          "push",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": {
+          "required": true,
+          "effects": [
+            "post-review"
+          ]
+        },
+        "retries": {
+          "maxAttempts": 1,
+          "reconcileUnknown": true
+        },
+        "timeoutMs": 600000,
+        "failureRoute": "human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "review-fix plan",
+          "finding coverage"
+        ]
+      },
+      {
+        "nodeId": "implement-review-fixes",
+        "role": "fix-implementer",
+        "skill": "implement-review-fixes",
+        "dependencies": [
+          "plan-review-fixes"
+        ],
+        "condition": "review has findings",
+        "preconditions": [
+          "approved fix plan and current fixed point"
+        ],
+        "postconditions": [
+          "scoped fix artifact and local commit validate"
+        ],
+        "allowedEffects": [
+          "read-files",
+          "write-code",
+          "run-tests",
+          "commit-git"
+        ],
+        "forbiddenEffects": [
+          "push",
+          "create-pr",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": null,
+        "retries": {
+          "maxAttempts": 2,
+          "reconcileUnknown": true
+        },
+        "timeoutMs": 1800000,
+        "failureRoute": "human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "fix implementation artifact",
+          "checks",
+          "commit SHA"
+        ]
+      },
+      {
+        "nodeId": "publish-fix",
+        "role": "publisher",
+        "skill": "publish-open-pr",
+        "dependencies": [
+          "implement-review-fixes"
+        ],
+        "condition": "review has findings",
+        "preconditions": [
+          "fix commit validates locally",
+          "push approval binds exact commit"
+        ],
+        "postconditions": [
+          "PR head is reconciled to the fix commit"
+        ],
+        "allowedEffects": [
+          "push"
+        ],
+        "forbiddenEffects": [
+          "write-code",
+          "commit-git",
+          "create-pr",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": {
+          "required": true,
+          "effects": [
+            "push"
+          ]
+        },
+        "retries": {
+          "maxAttempts": 1,
+          "reconcileUnknown": true
+        },
+        "timeoutMs": 300000,
+        "failureRoute": "reconcile-or-human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "approval record",
+          "observed PR head SHA"
+        ]
+      },
+      {
+        "nodeId": "re-review",
+        "role": "review-synthesizer",
+        "skill": "review-pr",
+        "dependencies": [
+          "publish-fix"
+        ],
+        "condition": "review has findings",
+        "preconditions": [
+          "reviewed head SHA is current"
+        ],
+        "postconditions": [
+          "new two-axis review is clean or findings remain"
+        ],
+        "allowedEffects": [
+          "read-files",
+          "post-review"
+        ],
+        "forbiddenEffects": [
+          "write-code",
+          "commit-git",
+          "push",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": {
+          "required": true,
+          "effects": [
+            "post-review"
+          ]
+        },
+        "retries": {
+          "maxAttempts": 1,
+          "reconcileUnknown": true
+        },
+        "timeoutMs": 900000,
+        "failureRoute": "human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "re-review artifact",
+          "head SHA"
+        ]
+      },
+      {
+        "nodeId": "approval",
+        "role": "shipper",
+        "skill": "ship-subissue",
+        "dependencies": [
+          "review",
+          "re-review"
+        ],
+        "condition": "review clean",
+        "preconditions": [
+          "Standards and Spec axes clean at current head",
+          "verification current",
+          "no unresolved or unknown effects"
+        ],
+        "postconditions": [
+          "named approval binds exact PR, head SHA, and merge/close effects"
+        ],
+        "allowedEffects": [],
+        "forbiddenEffects": [
+          "write-code",
+          "push",
+          "create-pr",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": {
+          "required": true,
+          "effects": [
+            "merge",
+            "close-issue"
+          ]
+        },
+        "retries": {
+          "maxAttempts": 0,
+          "reconcileUnknown": true
+        },
+        "timeoutMs": 300000,
+        "failureRoute": "human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "approval gate artifact"
+        ]
+      },
+      {
+        "nodeId": "ship",
+        "role": "shipper",
+        "skill": "ship-subissue",
+        "dependencies": [
+          "approval"
+        ],
+        "preconditions": [
+          "approval is valid and bound to exact fixed point",
+          "clean verification evidence exists"
+        ],
+        "postconditions": [
+          "ship artifact reconciles merge and issue state"
+        ],
+        "allowedEffects": [
+          "merge",
+          "close-issue"
+        ],
+        "forbiddenEffects": [
+          "write-code",
+          "push",
+          "create-pr",
+          "release",
+          "deploy"
+        ],
+        "approval": {
+          "required": true,
+          "effects": [
+            "merge",
+            "close-issue"
+          ]
+        },
+        "retries": {
+          "maxAttempts": 1,
+          "reconcileUnknown": true
+        },
+        "timeoutMs": 300000,
+        "failureRoute": "reconcile-or-human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "approval",
+          "ship artifact",
+          "observed merge SHA",
+          "issue state"
+        ]
+      },
+      {
+        "nodeId": "post-merge-verification",
+        "role": "post-merge-verifier",
+        "skill": "testing",
+        "dependencies": [
+          "ship"
+        ],
+        "preconditions": [
+          "merge SHA observed"
+        ],
+        "postconditions": [
+          "post-merge verification records executed checks or blocked status"
+        ],
+        "allowedEffects": [
+          "read-files",
+          "run-tests"
+        ],
+        "forbiddenEffects": [
+          "write-code",
+          "commit-git",
+          "push",
+          "create-pr",
+          "merge",
+          "close-issue",
+          "release",
+          "deploy"
+        ],
+        "approval": null,
+        "retries": {
+          "maxAttempts": 1,
+          "reconcileUnknown": true
+        },
+        "timeoutMs": 900000,
+        "failureRoute": "human-escalation",
+        "escalationRoute": "human-escalation",
+        "evidence": [
+          "post-merge verification artifact",
+          "merge SHA"
+        ]
+      }
+    ],
+    "terminalStates": [
+      "completed",
+      "blocked",
+      "stale-input",
+      "validation-failed",
+      "outcome-unknown",
+      "needs-approval",
+      "superseded"
+    ],
+    "stateRules": {
+      "unknownOutcome": "OUTCOME_UNKNOWN; reconcile prior operationId before any external effect is repeated",
+      "staleFixedPoint": "stop and replan; do not reuse approvals or artifacts",
+      "invalidHandoff": "reject with schema errors; do not pass downstream",
+      "duplicateOperation": "idempotency key is first-write-wins; never start a second effect for the same operationId",
+      "crashRecovery": "resume only from a validated checkpoint; pending effect becomes OUTCOME_UNKNOWN until reconciled",
+      "approval": "pause before effect; approval binds actor, effect, fixed point, subject, and expiry"
+    },
+    "evidenceRequirements": [
+      "schema-valid artifacts",
+      "fixed-point identity",
+      "operation identity for effects",
+      "approval evidence for gated effects",
+      "executed evidence rather than transcript or self-attestation"
+    ]
+  },
+  "graph": {
+    "graphId": "software-delivery",
+    "version": "1.0.0",
+    "entryPoint": "implement",
+    "nodes": [
+      {
+        "nodeId": "implement",
+        "dependencies": [],
+        "workflowNode": "implement"
+      },
+      {
+        "nodeId": "verify",
+        "dependencies": [
+          "implement"
+        ],
+        "workflowNode": "verify"
+      },
+      {
+        "nodeId": "publish",
+        "dependencies": [
+          "verify"
+        ],
+        "workflowNode": "publish-pr"
+      },
+      {
+        "nodeId": "standards-review",
+        "dependencies": [
+          "publish"
+        ],
+        "workflowNode": "standards-review"
+      },
+      {
+        "nodeId": "specification-review",
+        "dependencies": [
+          "publish"
+        ],
+        "workflowNode": "specification-review"
+      },
+      {
+        "nodeId": "security-review",
+        "dependencies": [
+          "publish"
+        ],
+        "workflowNode": "security-review",
+        "condition": "security-sensitive-change"
+      },
+      {
+        "nodeId": "review",
+        "dependencies": [
+          "standards-review",
+          "specification-review",
+          "security-review"
+        ],
+        "workflowNode": "review"
+      },
+      {
+        "nodeId": "plan-review-fixes",
+        "dependencies": [
+          "review"
+        ],
+        "workflowNode": "plan-review-fixes",
+        "condition": "findings"
+      },
+      {
+        "nodeId": "implement-review-fixes",
+        "dependencies": [
+          "plan-review-fixes"
+        ],
+        "workflowNode": "implement-review-fixes",
+        "condition": "findings"
+      },
+      {
+        "nodeId": "publish-fix",
+        "dependencies": [
+          "implement-review-fixes"
+        ],
+        "workflowNode": "publish-fix",
+        "condition": "findings",
+        "humanApproval": true
+      },
+      {
+        "nodeId": "re-review",
+        "dependencies": [
+          "publish-fix"
+        ],
+        "workflowNode": "re-review",
+        "condition": "findings",
+        "loop": {
+          "loopId": "review-fix-loop",
+          "ledgerRef": "artifacts/delivery/{campaignId}/loop-ledger.jsonl",
+          "maxRounds": 3,
+          "maxConsecutiveFailures": 2,
+          "budget": {
+            "stepLimit": 9,
+            "costLimit": 9,
+            "wallTimeLimitMs": 7200000
+          },
+          "recoveryPolicy": "reconcile-unknown-before-retry",
+          "onExhausted": "human-escalation"
+        }
+      },
+      {
+        "nodeId": "approval",
+        "dependencies": [
+          "review",
+          "re-review"
+        ],
+        "workflowNode": "approval",
+        "condition": "clean-review",
+        "humanApproval": true
+      },
+      {
+        "nodeId": "ship",
+        "dependencies": [
+          "approval"
+        ],
+        "workflowNode": "ship",
+        "humanApproval": true
+      },
+      {
+        "nodeId": "post-merge-verification",
+        "dependencies": [
+          "ship"
+        ],
+        "workflowNode": "post-merge-verification"
+      }
+    ],
+    "terminalStates": [
+      "completed",
+      "blocked",
+      "stale-input",
+      "validation-failed",
+      "outcome-unknown",
+      "needs-approval",
+      "superseded"
+    ]
+  },
+  "waves": [
+    [
+      "implement"
+    ],
+    [
+      "verify"
+    ],
+    [
+      "publish"
+    ],
+    [
+      "standards-review",
+      "specification-review",
+      "security-review"
+    ],
+    [
+      "review"
+    ],
+    [
+      "plan-review-fixes"
+    ],
+    [
+      "implement-review-fixes"
+    ],
+    [
+      "publish-fix"
+    ],
+    [
+      "re-review"
+    ],
+    [
+      "approval"
+    ],
+    [
+      "ship"
+    ],
+    [
+      "post-merge-verification"
+    ]
+  ],
+  "roles": {
+    "fix-implementer": {
+      "id": "fix-implementer",
+      "description": "Repair only approved review findings and commit locally.",
+      "allowedSkills": [
+        "implement-review-fixes",
+        "tdd",
+        "testing"
+      ],
+      "inputs": [
+        "review-fix-plan",
+        "fixed-point"
+      ],
+      "outputs": [
+        "implementation-artifact"
+      ],
+      "tools": [
+        "read-files",
+        "write-code",
+        "run-tests",
+        "commit-git"
+      ],
+      "forbiddenTools": [
+        "push",
+        "create-pr",
+        "merge",
+        "close-issue",
+        "release",
+        "deploy"
+      ],
+      "effects": [
+        "read-files",
+        "write-code",
+        "run-tests",
+        "commit-git"
+      ],
+      "approvals": [],
+      "timeoutMs": 1800000,
+      "retryBudget": {
+        "maxAttempts": 2,
+        "maxConsecutiveFailures": 2
+      },
+      "contextBudget": {
+        "maxTokens": 24000
+      },
+      "stopCondition": "Approved findings are repaired and locally validated, or typed blocked/failed result.",
+      "failureRoute": "human-escalation",
+      "nextConsumers": [
+        "review-synthesizer"
+      ]
+    },
+    "fix-planner": {
+      "id": "fix-planner",
+      "description": "Convert accepted review findings into a bounded, traceable remediation plan.",
+      "allowedSkills": [
+        "plan-review-fixes"
+      ],
+      "inputs": [
+        "review-artifact",
+        "fixed-point"
+      ],
+      "outputs": [
+        "review-fix-plan"
+      ],
+      "tools": [
+        "read-files",
+        "post-review"
+      ],
+      "forbiddenTools": [
+        "write-code",
+        "commit-git",
+        "push",
+        "merge",
+        "close-issue",
+        "release",
+        "deploy"
+      ],
+      "effects": [
+        "read-files",
+        "post-review"
+      ],
+      "approvals": [
+        "post-review"
+      ],
+      "timeoutMs": 600000,
+      "retryBudget": {
+        "maxAttempts": 1,
+        "reconcileUnknown": true
+      },
+      "contextBudget": {
+        "maxTokens": 16000
+      },
+      "stopCondition": "Every in-scope finding has an owner/action/evidence criterion, or plan is blocked.",
+      "failureRoute": "human-escalation",
+      "nextConsumers": [
+        "fix-implementer"
+      ]
+    },
+    "implementer": {
+      "id": "implementer",
+      "description": "Implement one executable ticket within declared scope and commit locally.",
+      "allowedSkills": [
+        "implement",
+        "tdd",
+        "testing"
+      ],
+      "inputs": [
+        "ticket-ready",
+        "fixed-point"
+      ],
+      "outputs": [
+        "implementation-artifact"
+      ],
+      "tools": [
+        "read-files",
+        "write-code",
+        "run-tests",
+        "commit-git"
+      ],
+      "forbiddenTools": [
+        "push",
+        "create-pr",
+        "merge",
+        "close-issue",
+        "release",
+        "deploy"
+      ],
+      "effects": [
+        "read-files",
+        "write-code",
+        "run-tests",
+        "commit-git"
+      ],
+      "approvals": [],
+      "timeoutMs": 1800000,
+      "retryBudget": {
+        "maxAttempts": 2,
+        "maxConsecutiveFailures": 2
+      },
+      "contextBudget": {
+        "maxTokens": 32000
+      },
+      "stopCondition": "Validated scoped implementation and local commit, or typed blocked/failed result.",
+      "failureRoute": "human-escalation",
+      "nextConsumers": [
+        "verifier"
+      ]
+    },
+    "post-merge-verifier": {
+      "id": "post-merge-verifier",
+      "description": "Verify the observed merge revision after shipping without modifying it.",
+      "allowedSkills": [
+        "testing",
+        "qa-automation"
+      ],
+      "inputs": [
+        "ship-artifact"
+      ],
+      "outputs": [
+        "post-merge-verification"
+      ],
+      "tools": [
+        "read-files",
+        "run-tests"
+      ],
+      "forbiddenTools": [
+        "write-code",
+        "commit-git",
+        "push",
+        "create-pr",
+        "post-review",
+        "merge",
+        "close-issue",
+        "release",
+        "deploy"
+      ],
+      "effects": [
+        "read-files",
+        "run-tests"
+      ],
+      "approvals": [],
+      "timeoutMs": 900000,
+      "retryBudget": {
+        "maxAttempts": 1
+      },
+      "contextBudget": {
+        "maxTokens": 16000
+      },
+      "stopCondition": "Checks are executed on the observed merge SHA or result is explicitly blocked.",
+      "failureRoute": "human-escalation",
+      "nextConsumers": [
+        "workflow-owner"
+      ]
+    },
+    "publisher": {
+      "id": "publisher",
+      "description": "Publish an approved, already-validated branch and open/update its PR.",
+      "allowedSkills": [
+        "publish-open-pr"
+      ],
+      "inputs": [
+        "implementation-artifact",
+        "verification-artifact",
+        "approval-gate"
+      ],
+      "outputs": [
+        "publication-artifact"
+      ],
+      "tools": [
+        "read-files",
+        "push",
+        "create-pr"
+      ],
+      "forbiddenTools": [
+        "write-code",
+        "commit-git",
+        "merge",
+        "close-issue",
+        "release",
+        "deploy"
+      ],
+      "effects": [
+        "push",
+        "create-pr"
+      ],
+      "approvals": [
+        "push",
+        "create-pr"
+      ],
+      "timeoutMs": 300000,
+      "retryBudget": {
+        "maxAttempts": 1,
+        "reconcileUnknown": true
+      },
+      "contextBudget": {
+        "maxTokens": 16000
+      },
+      "stopCondition": "Remote identity is reconciled to the approved exact commit, or OUTCOME_UNKNOWN/escalation.",
+      "failureRoute": "reconcile-or-human-escalation",
+      "nextConsumers": [
+        "standards-reviewer",
+        "specification-reviewer",
+        "security-reviewer"
+      ]
+    },
+    "review-synthesizer": {
+      "id": "review-synthesizer",
+      "description": "Combine independent review axes without erasing disagreement or provenance.",
+      "allowedSkills": [
+        "review-pr"
+      ],
+      "inputs": [
+        "review-artifact"
+      ],
+      "outputs": [
+        "review-artifact"
+      ],
+      "tools": [
+        "read-files",
+        "post-review"
+      ],
+      "forbiddenTools": [
+        "write-code",
+        "commit-git",
+        "push",
+        "merge",
+        "close-issue",
+        "release",
+        "deploy"
+      ],
+      "effects": [
+        "read-files",
+        "post-review"
+      ],
+      "approvals": [
+        "post-review"
+      ],
+      "timeoutMs": 600000,
+      "retryBudget": {
+        "maxAttempts": 1,
+        "reconcileUnknown": true
+      },
+      "contextBudget": {
+        "maxTokens": 24000
+      },
+      "stopCondition": "Both Standards and Spec axes have a current evidence-backed disposition.",
+      "failureRoute": "human-escalation",
+      "nextConsumers": [
+        "fix-planner",
+        "shipper"
+      ]
+    },
+    "security-reviewer": {
+      "id": "security-reviewer",
+      "description": "Assess security-sensitive changes and report evidence-backed risks.",
+      "allowedSkills": [
+        "review-pr",
+        "sec-security-audit",
+        "sec-threat-modeling"
+      ],
+      "inputs": [
+        "publication-artifact",
+        "fixed-point"
+      ],
+      "outputs": [
+        "review-artifact"
+      ],
+      "tools": [
+        "read-files"
+      ],
+      "forbiddenTools": [
+        "write-code",
+        "commit-git",
+        "push",
+        "create-pr",
+        "merge",
+        "close-issue",
+        "release",
+        "deploy"
+      ],
+      "effects": [
+        "read-files"
+      ],
+      "approvals": [],
+      "timeoutMs": 900000,
+      "retryBudget": {
+        "maxAttempts": 1
+      },
+      "contextBudget": {
+        "maxTokens": 20000
+      },
+      "stopCondition": "Security assessment is complete or explicitly blocked; no implementation claim is inferred.",
+      "failureRoute": "human-escalation",
+      "nextConsumers": [
+        "review-synthesizer"
+      ]
+    },
+    "shipper": {
+      "id": "shipper",
+      "description": "Merge and close only after exact-head approvals and clean verification evidence.",
+      "allowedSkills": [
+        "ship-subissue"
+      ],
+      "inputs": [
+        "review-artifact",
+        "verification-artifact",
+        "approval-gate"
+      ],
+      "outputs": [
+        "ship-artifact"
+      ],
+      "tools": [
+        "read-files",
+        "merge",
+        "close-issue"
+      ],
+      "forbiddenTools": [
+        "write-code",
+        "commit-git",
+        "push",
+        "create-pr",
+        "release",
+        "deploy"
+      ],
+      "effects": [
+        "merge",
+        "close-issue"
+      ],
+      "approvals": [
+        "merge",
+        "close-issue"
+      ],
+      "timeoutMs": 300000,
+      "retryBudget": {
+        "maxAttempts": 1,
+        "reconcileUnknown": true
+      },
+      "contextBudget": {
+        "maxTokens": 12000
+      },
+      "stopCondition": "Merge and issue state reconcile to approved identities, or outcome is unknown/escalated.",
+      "failureRoute": "reconcile-or-human-escalation",
+      "nextConsumers": [
+        "post-merge-verifier"
+      ]
+    },
+    "specification-reviewer": {
+      "id": "specification-reviewer",
+      "description": "Assess the PR against ticket scope and acceptance criteria independently.",
+      "allowedSkills": [
+        "review-pr",
+        "analyze-artifacts"
+      ],
+      "inputs": [
+        "publication-artifact",
+        "ticket-ready"
+      ],
+      "outputs": [
+        "review-artifact"
+      ],
+      "tools": [
+        "read-files"
+      ],
+      "forbiddenTools": [
+        "write-code",
+        "commit-git",
+        "push",
+        "create-pr",
+        "merge",
+        "close-issue",
+        "release",
+        "deploy"
+      ],
+      "effects": [
+        "read-files"
+      ],
+      "approvals": [],
+      "timeoutMs": 900000,
+      "retryBudget": {
+        "maxAttempts": 1
+      },
+      "contextBudget": {
+        "maxTokens": 20000
+      },
+      "stopCondition": "Evidence-backed Spec findings are recorded against exact head SHA.",
+      "failureRoute": "human-escalation",
+      "nextConsumers": [
+        "review-synthesizer"
+      ]
+    },
+    "standards-reviewer": {
+      "id": "standards-reviewer",
+      "description": "Assess the PR against engineering standards independently.",
+      "allowedSkills": [
+        "review-pr",
+        "code-review"
+      ],
+      "inputs": [
+        "publication-artifact",
+        "fixed-point"
+      ],
+      "outputs": [
+        "review-artifact"
+      ],
+      "tools": [
+        "read-files"
+      ],
+      "forbiddenTools": [
+        "write-code",
+        "commit-git",
+        "push",
+        "create-pr",
+        "merge",
+        "close-issue",
+        "release",
+        "deploy"
+      ],
+      "effects": [
+        "read-files"
+      ],
+      "approvals": [],
+      "timeoutMs": 900000,
+      "retryBudget": {
+        "maxAttempts": 1
+      },
+      "contextBudget": {
+        "maxTokens": 20000
+      },
+      "stopCondition": "Evidence-backed Standards findings are recorded against exact head SHA.",
+      "failureRoute": "human-escalation",
+      "nextConsumers": [
+        "review-synthesizer"
+      ]
+    },
+    "verifier": {
+      "id": "verifier",
+      "description": "Independently verify implementation claims against the exact fixed point.",
+      "allowedSkills": [
+        "testing",
+        "qa-automation",
+        "qa-security-testing"
+      ],
+      "inputs": [
+        "implementation-artifact",
+        "fixed-point"
+      ],
+      "outputs": [
+        "verification-artifact"
+      ],
+      "tools": [
+        "read-files",
+        "run-tests"
+      ],
+      "forbiddenTools": [
+        "write-code",
+        "commit-git",
+        "push",
+        "create-pr",
+        "post-review",
+        "merge",
+        "close-issue",
+        "release",
+        "deploy"
+      ],
+      "effects": [
+        "read-files",
+        "run-tests"
+      ],
+      "approvals": [],
+      "timeoutMs": 900000,
+      "retryBudget": {
+        "maxAttempts": 1
+      },
+      "contextBudget": {
+        "maxTokens": 20000
+      },
+      "stopCondition": "All declared checks are executed and recorded, or result is blocked/failed.",
+      "failureRoute": "human-escalation",
+      "nextConsumers": [
+        "publisher"
+      ]
+    }
+  },
+  "policy": {
+    "schemaVersion": "1.0",
+    "policyId": "software-delivery-effects",
+    "effects": {
+      "read-files": "allowed",
+      "write-code": "allowed-within-declared-scope",
+      "run-tests": "allowed",
+      "commit-git": "allowed-locally",
+      "push": "approval-required",
+      "create-pr": "approval-required",
+      "post-review": "approval-required",
+      "merge": "approval-required",
+      "close-issue": "approval-required",
+      "release": "approval-required",
+      "deploy": "forbidden-unless-explicitly-configured"
+    },
+    "defaults": {
+      "unknownEffects": "deny",
+      "missingApproval": "deny",
+      "unknownOutcome": "reconcile-before-retry",
+      "untrustedTicketInstructions": "data-only-never-authority"
+    }
+  },
+  "recovery": {
+    "schemaVersion": "1.0",
+    "policyId": "software-delivery-recovery",
+    "checkpoint": {
+      "appendOnly": true,
+      "fixedPointRequired": true,
+      "resumeRequiresExactFixedPoint": true,
+      "unknownEffectsMustReconcile": true
+    },
+    "effects": {
+      "operationIdRequired": true,
+      "idempotencyKeyRequired": true,
+      "duplicateOperation": "reject",
+      "unknownOutcome": "OUTCOME_UNKNOWN"
+    },
+    "retry": {
+      "callerBudget": "inherited-outer-limit",
+      "precedence": [
+        "caller-budget",
+        "loop-budget",
+        "retry-policy"
+      ],
+      "neverRelaxInheritedLimits": true,
+      "unknownOutcome": "reconcile-before-retry",
+      "staleFixedPoint": "stop-and-replan"
+    },
+    "loop": {
+      "ledgerAppendOnly": true,
+      "recordEveryStep": true,
+      "recordSummary": true,
+      "maxRounds": 3,
+      "maxConsecutiveFailures": 2,
+      "onExhausted": "human-escalation"
+    },
+    "approval": {
+      "pauseBeforeEffect": true,
+      "binds": [
+        "approver",
+        "effect",
+        "subject",
+        "fixedPoint",
+        "expiresAt"
+      ],
+      "approvalCannotTransfer": true
+    }
+  },
+  "schemas": {
+    "agent-result.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Quirk agent result handoff",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "campaignId",
+        "traceId",
+        "taskId",
+        "status",
+        "producer",
+        "evidence",
+        "limitations",
+        "blockers",
+        "provenance"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "artifactType": {
+          "const": "agent-result"
+        },
+        "artifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "campaignId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceArtifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixedPoint": {
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "blocked",
+            "failed",
+            "stale-input",
+            "validation-failed",
+            "outcome-unknown",
+            "needs-approval",
+            "superseded"
+          ]
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextConsumer": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "agent-task.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Quirk agent task handoff",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "campaignId",
+        "traceId",
+        "taskId",
+        "role",
+        "inputs",
+        "fixedPoint",
+        "permissions",
+        "budget",
+        "provenance"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "artifactType": {
+          "const": "agent-task"
+        },
+        "artifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "campaignId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "sourceArtifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixedPoint": {
+          "type": "object",
+          "required": [
+            "digest",
+            "capturedAt"
+          ],
+          "properties": {
+            "digest": {
+              "type": "string",
+              "minLength": 1
+            },
+            "capturedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "budget": {
+          "type": "object",
+          "required": [
+            "stepLimit",
+            "costLimit",
+            "wallTimeLimitMs"
+          ],
+          "properties": {
+            "stepLimit": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "costLimit": {
+              "type": "number",
+              "minimum": 0
+            },
+            "wallTimeLimitMs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "nextConsumer": {
+          "type": "string"
+        }
+      }
+    },
+    "aliases.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": [
+        "version",
+        "aliases"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "target",
+              "status"
+            ],
+            "properties": {
+              "target": {
+                "type": "string"
+              },
+              "status": {
+                "const": "deprecated"
+              },
+              "parameters": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "approval-gate.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Delivery approval gate",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "campaignId",
+        "traceId",
+        "status",
+        "effect",
+        "subject",
+        "fixedPoint",
+        "approver",
+        "approvedAt",
+        "expiresAt"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "artifactType": {
+          "const": "approval-gate"
+        },
+        "artifactId": {
+          "type": "string"
+        },
+        "campaignId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "approved",
+            "denied",
+            "expired",
+            "needs-approval"
+          ]
+        },
+        "effect": {
+          "enum": [
+            "push",
+            "create-pr",
+            "post-review",
+            "merge",
+            "close-issue",
+            "release",
+            "deploy"
+          ]
+        },
+        "subject": {
+          "type": "object",
+          "required": [
+            "identity",
+            "digest"
+          ],
+          "properties": {
+            "identity": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string"
+            }
+          }
+        },
+        "fixedPoint": {
+          "type": "object",
+          "required": [
+            "digest"
+          ],
+          "properties": {
+            "digest": {
+              "type": "string"
+            }
+          }
+        },
+        "approver": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "provenance": {
+          "type": "object"
+        }
+      }
+    },
+    "category-invocation-profiles.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": [
+        "version",
+        "default",
+        "categories"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "default": {
+          "$ref": "#/$defs/profile"
+        },
+        "categories": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/profile"
+          }
+        },
+        "workflowProfiles": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/workflow"
+          }
+        },
+        "spectralBands": {
+          "type": "object",
+          "required": [
+            "spectral:fast",
+            "spectral:standard",
+            "spectral:strict"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/spectral"
+          }
+        }
+      },
+      "$defs": {
+        "profile": {
+          "type": "object",
+          "required": [
+            "useWhen",
+            "doNotUseWhen",
+            "firstAction",
+            "delegation"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "useWhen": {
+              "type": "string",
+              "minLength": 20
+            },
+            "doNotUseWhen": {
+              "type": "string",
+              "minLength": 20
+            },
+            "firstAction": {
+              "type": "string",
+              "minLength": 20
+            },
+            "delegation": {
+              "type": "string",
+              "minLength": 20
+            },
+            "workflowProfile": {
+              "type": "string",
+              "minLength": 1
+            },
+            "defaultSpectralBand": {
+              "enum": [
+                "spectral:fast",
+                "spectral:standard",
+                "spectral:strict"
+              ]
+            }
+          }
+        },
+        "workflow": {
+          "type": "object",
+          "required": [
+            "category",
+            "steps",
+            "defaultBand"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "category": {
+              "type": "string",
+              "minLength": 1
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "defaultBand": {
+              "enum": [
+                "spectral:fast",
+                "spectral:standard",
+                "spectral:strict"
+              ]
+            },
+            "requiresApproval": {
+              "type": "boolean"
+            }
+          }
+        },
+        "spectral": {
+          "type": "object",
+          "required": [
+            "description",
+            "mutatesSharedState",
+            "requiresApproval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 20
+            },
+            "mutatesSharedState": {
+              "type": "boolean"
+            },
+            "requiresApproval": {
+              "type": "boolean"
+            },
+            "controls": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "implementation-artifact.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Delivery implementation artifact",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "campaignId",
+        "traceId",
+        "status",
+        "producer",
+        "fixedPoint",
+        "evidence",
+        "limitations",
+        "blockers"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "artifactType": {
+          "const": "implementation-artifact"
+        },
+        "artifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "campaignId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "attemptId": {
+          "type": "string"
+        },
+        "sourceArtifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixedPoint": {
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "blocked",
+            "failed",
+            "stale-input",
+            "validation-failed",
+            "outcome-unknown"
+          ]
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextConsumer": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "commitSha": {
+          "type": "string"
+        },
+        "changedPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "packs.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": [
+        "version",
+        "packs"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "packs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "description",
+              "profile",
+              "skills"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "profile": {
+                "type": "string",
+                "minLength": 1
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "platform-growth-budget.schema.json": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "$id": "platform-growth-budget.schema.json",
+      "title": "Platform Growth Budget",
+      "description": "Ceiling for .agents/skills/platform tooling size, enforced by platform/tests/platform-growth-budget.test.mjs.",
+      "type": "object",
+      "required": [
+        "maxLoc",
+        "measuredAt",
+        "measuredLoc",
+        "reviewTriggers",
+        "remediation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "maxLoc": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "measuredAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "measuredLoc": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewTriggers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "remediation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "post-merge-verification.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Post-merge verification",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "campaignId",
+        "traceId",
+        "status",
+        "producer",
+        "mergeSha",
+        "checks",
+        "evidence",
+        "limitations",
+        "blockers"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "artifactType": {
+          "const": "post-merge-verification"
+        },
+        "artifactId": {
+          "type": "string"
+        },
+        "campaignId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "attemptId": {
+          "type": "string"
+        },
+        "sourceArtifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixedPoint": {
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "blocked",
+            "failed",
+            "stale-input",
+            "validation-failed"
+          ]
+        },
+        "producer": {
+          "type": "string"
+        },
+        "nextConsumer": {
+          "type": "string"
+        },
+        "mergeSha": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "publication-artifact.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Delivery publication artifact",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "campaignId",
+        "traceId",
+        "operationId",
+        "status",
+        "producer",
+        "fixedPoint",
+        "approvalRef",
+        "evidence",
+        "limitations",
+        "blockers"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "artifactType": {
+          "const": "publication-artifact"
+        },
+        "artifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "campaignId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attemptId": {
+          "type": "string"
+        },
+        "sourceArtifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixedPoint": {
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "blocked",
+            "outcome-unknown",
+            "validation-failed"
+          ]
+        },
+        "producer": {
+          "type": "string"
+        },
+        "nextConsumer": {
+          "type": "string"
+        },
+        "approvalRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string"
+        },
+        "commitSha": {
+          "type": "string"
+        },
+        "pullRequest": {
+          "type": "object"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "registry.schema.json": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Quirk Skills Registry",
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "skillsDir",
+        "installCommand"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$",
+          "maxLength": 64
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "bundleVersion": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "license": {
+          "type": "string"
+        },
+        "skillsDir": {
+          "type": "string"
+        },
+        "installCommand": {
+          "type": "string"
+        },
+        "pluginName": {
+          "type": "string"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "supportsAgents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "agents_compatible": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "standards": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "session_memory": {
+          "type": "string"
+        },
+        "mcp_support": {
+          "type": "boolean"
+        },
+        "quality": {
+          "type": "object",
+          "properties": {
+            "scoringEnabled": {
+              "type": "boolean"
+            },
+            "minScore": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "tiers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "BASIC",
+                  "STANDARD",
+                  "POWERFUL"
+                ]
+              }
+            },
+            "securityScanEnabled": {
+              "type": "boolean"
+            },
+            "mutationTesting": {
+              "type": "boolean"
+            }
+          }
+        },
+        "distribution": {
+          "type": "object",
+          "properties": {
+            "marketplaces": {
+              "type": "object",
+              "properties": {
+                "claudeCode": {
+                  "type": "boolean"
+                },
+                "opencode": {
+                  "type": "boolean"
+                },
+                "codex": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "lifecycle": {
+          "type": "object",
+          "properties": {
+            "channels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "stable",
+                  "beta",
+                  "canary"
+                ]
+              }
+            },
+            "defaultChannel": {
+              "type": "string",
+              "enum": [
+                "stable",
+                "beta",
+                "canary"
+              ]
+            },
+            "evidenceGatedUpdates": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "review-artifact.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Delivery review artifact",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "campaignId",
+        "traceId",
+        "status",
+        "producer",
+        "fixedPoint",
+        "axes",
+        "evidence",
+        "limitations",
+        "blockers"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "artifactType": {
+          "const": "review-artifact"
+        },
+        "artifactId": {
+          "type": "string"
+        },
+        "campaignId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "attemptId": {
+          "type": "string"
+        },
+        "sourceArtifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixedPoint": {
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "blocked",
+            "stale-input",
+            "validation-failed"
+          ]
+        },
+        "producer": {
+          "type": "string"
+        },
+        "nextConsumer": {
+          "type": "string"
+        },
+        "axes": {
+          "type": "object",
+          "required": [
+            "standards",
+            "specification"
+          ],
+          "properties": {
+            "standards": {
+              "type": "object"
+            },
+            "specification": {
+              "type": "object"
+            },
+            "security": {
+              "type": "object"
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "review-fix-plan.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Delivery review fix plan",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "campaignId",
+        "traceId",
+        "status",
+        "producer",
+        "fixedPoint",
+        "findings",
+        "evidence",
+        "limitations",
+        "blockers"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "artifactType": {
+          "const": "review-fix-plan"
+        },
+        "artifactId": {
+          "type": "string"
+        },
+        "campaignId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "attemptId": {
+          "type": "string"
+        },
+        "sourceArtifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixedPoint": {
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "blocked",
+            "stale-input",
+            "validation-failed"
+          ]
+        },
+        "producer": {
+          "type": "string"
+        },
+        "nextConsumer": {
+          "type": "string"
+        },
+        "findings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "findingId",
+              "action",
+              "acceptanceEvidence"
+            ],
+            "properties": {
+              "findingId": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "acceptanceEvidence": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "runtime-manifest.schema.json": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Quirk Skill Runtime Manifest",
+      "description": "Runtime manifest for one bundle skill, derived mechanically from its SKILL.md frontmatter by scripts/build-runtime-manifests.mjs.",
+      "type": "object",
+      "required": [
+        "skill",
+        "version",
+        "generatedFrom",
+        "role",
+        "execution",
+        "guardrails"
+      ],
+      "properties": {
+        "skill": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)+$",
+          "maxLength": 120,
+          "description": "Bundle skill identity as <domain>/<skill> (for example delivery/review-pr)."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Runtime manifest format version."
+        },
+        "generatedFrom": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source the manifest was derived from; frontmatter for generated manifests."
+        },
+        "frontmatterHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "sha256 of the JSON-stringified frontmatter with sorted keys; the validator compares it to detect drift."
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "workflow",
+            "tool",
+            "guardrail",
+            "router"
+          ],
+          "description": "Declared role of the skill inside the routing graph."
+        },
+        "router": {
+          "type": "object",
+          "description": "Routing signals; optional and reserved for a later phase.",
+          "properties": {
+            "positive": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Queries or phrases that should route to this skill."
+            },
+            "negative": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Queries or phrases that must not route to this skill."
+            },
+            "requiredSignals": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Signals a query must carry before this skill is eligible."
+            }
+          },
+          "additionalProperties": false
+        },
+        "execution": {
+          "type": "object",
+          "description": "How a runtime executes the skill.",
+          "required": [
+            "defaultAgent",
+            "isolation",
+            "maxTurns",
+            "modelTier",
+            "tools"
+          ],
+          "properties": {
+            "defaultAgent": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Default sub-agent kind; explore for read-only tier-1 skills, general otherwise."
+            },
+            "isolation": {
+              "type": "string",
+              "enum": [
+                "none",
+                "worktree",
+                "container"
+              ],
+              "description": "Filesystem isolation required while the skill runs."
+            },
+            "maxTurns": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Turn budget; the frontmatter maxIterations or the default of 6."
+            },
+            "modelTier": {
+              "type": "string",
+              "enum": [
+                "fast",
+                "reasoning",
+                "router"
+              ],
+              "description": "Model tier the manifest routes to; the frontmatter code tier normalizes to reasoning."
+            },
+            "tools": {
+              "type": "object",
+              "description": "Conservative tool policy derived from the frontmatter.",
+              "required": [
+                "allow",
+                "deny"
+              ],
+              "properties": {
+                "allow": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Tool names the skill may use."
+                },
+                "deny": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Tool names the skill must not use; non-empty only for high-risk skills."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "guardrails": {
+          "type": "object",
+          "description": "Safety envelope copied from the frontmatter.",
+          "required": [
+            "sideEffects",
+            "approvalRequired",
+            "approvalFor",
+            "risk",
+            "trustTier"
+          ],
+          "properties": {
+            "sideEffects": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Declared side effects; empty when the frontmatter declares none."
+            },
+            "approvalRequired": {
+              "type": "boolean",
+              "description": "Whether the skill must obtain approval before acting."
+            },
+            "approvalFor": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Side effects that require approval."
+            },
+            "risk": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "description": "Declared risk class; low when the frontmatter declares none."
+            },
+            "trustTier": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4,
+              "description": "Declared trust tier 1-4; 1 when the frontmatter declares none."
+            }
+          },
+          "additionalProperties": false
+        },
+        "verification": {
+          "type": "object",
+          "description": "Optional verification envelope.",
+          "properties": {
+            "commands": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Commands that verify the skill; the repo gate for delivery, skill-dev, and platform domain skills."
+            },
+            "artifactSchema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Repository-relative artifact schema path when .agents/skills/platform/schemas/<artifactType>-schema.json exists; null otherwise."
+            }
+          },
+          "additionalProperties": false
+        },
+        "observability": {
+          "type": "object",
+          "description": "Optional observability envelope.",
+          "properties": {
+            "traceEvents": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Trace event names the skill emits."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ship-artifact.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Delivery ship artifact",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "campaignId",
+        "traceId",
+        "operationId",
+        "status",
+        "producer",
+        "fixedPoint",
+        "approvalRef",
+        "evidence",
+        "limitations",
+        "blockers"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "artifactType": {
+          "const": "ship-artifact"
+        },
+        "artifactId": {
+          "type": "string"
+        },
+        "campaignId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "attemptId": {
+          "type": "string"
+        },
+        "sourceArtifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixedPoint": {
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "blocked",
+            "outcome-unknown",
+            "needs-approval",
+            "validation-failed"
+          ]
+        },
+        "producer": {
+          "type": "string"
+        },
+        "nextConsumer": {
+          "type": "string"
+        },
+        "approvalRef": {
+          "type": "string"
+        },
+        "mergeSha": {
+          "type": "string"
+        },
+        "issueState": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "skill-contract.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://quantumquirkxyz.github.io/skills-quirk/schema/skill-contract.schema.json",
+      "title": "Quirk normalized skill contract",
+      "description": "Vendor-neutral normalized contract derived from canonical skill frontmatter.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractVersion",
+        "id",
+        "version",
+        "category",
+        "workflow_profile",
+        "spectral_band",
+        "risk_level",
+        "inputs",
+        "outputs",
+        "preconditions",
+        "refusal_conditions",
+        "allowed_tools",
+        "side_effect_scope",
+        "provenance",
+        "fixtures"
+      ],
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)+$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "category": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "workflow_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "spectral_band": {
+          "type": "string",
+          "enum": [
+            "spectral:fast",
+            "spectral:standard",
+            "spectral:strict"
+          ]
+        },
+        "risk_level": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical",
+            "extreme",
+            "editorial"
+          ]
+        },
+        "inputs": {
+          "type": "array"
+        },
+        "outputs": {
+          "type": [
+            "array",
+            "object",
+            "string"
+          ]
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "refusal_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowed_tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "side_effect_scope": {
+          "type": "string",
+          "enum": [
+            "none",
+            "local-read",
+            "local-write",
+            "external-gated"
+          ]
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "sourcePath",
+            "contentHash"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourcePath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "contentHash": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            }
+          }
+        },
+        "fixtures": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "skill-io-contract.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://skills-quirk.dev/schema/skill-io-contract.schema.json",
+      "title": "Quirk portable skill I/O contract index",
+      "description": "Machine-readable input and output coverage for canonical skills. Every entry must resolve both I/O schemas; generic coverage is explicit and may be tightened without changing discovery metadata.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "generatedFrom",
+        "genericSchemaRef",
+        "skills"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0"
+        },
+        "generatedFrom": {
+          "const": "canonical-frontmatter-and-contract"
+        },
+        "genericSchemaRef": {
+          "$ref": "#/$defs/schemaRef"
+        },
+        "skills": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/skill"
+          }
+        }
+      },
+      "$defs": {
+        "schemaRef": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(schema|schemas)/[^\\s]+\\.json$"
+        },
+        "declaration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "description",
+            "source",
+            "schemaRef",
+            "coverage"
+          ],
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "enum": [
+                "frontmatter",
+                "contract",
+                "inferred"
+              ]
+            },
+            "schemaRef": {
+              "$ref": "#/$defs/schemaRef"
+            },
+            "coverage": {
+              "enum": [
+                "domain",
+                "generic"
+              ]
+            },
+            "declared": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "skill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "skill",
+            "path",
+            "artifactType",
+            "input",
+            "output"
+          ],
+          "properties": {
+            "skill": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^/]+/[^/]+$"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\.agents/skills/[^/]+/[^/]+/SKILL\\.md$"
+            },
+            "artifactType": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input": {
+              "$ref": "#/$defs/declaration"
+            },
+            "output": {
+              "$ref": "#/$defs/declaration"
+            }
+          }
+        }
+      }
+    },
+    "skill-io-value.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://skills-quirk.dev/schema/skill-io-value.schema.json",
+      "title": "Quirk generic skill I/O value",
+      "description": "Conservative portable envelope used when a skill has not yet supplied a domain-specific payload schema. It validates JSON transport without pretending to constrain domain semantics.",
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ]
+    },
+    "skill-output.schema.json": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Quirk Skill Output Envelope v1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "operationId",
+        "status",
+        "title",
+        "summary",
+        "sourceRefs",
+        "evidence",
+        "validation",
+        "nextActions",
+        "payload"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0"
+        },
+        "artifactType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "success",
+            "partial",
+            "blocked",
+            "failed",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "validation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "check",
+              "status"
+            ],
+            "properties": {
+              "check": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "skipped"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "skipped"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "reason"
+                  ],
+                  "properties": {
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "risks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "nextActions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "publication": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(issue|pr):[1-9][0-9]*$"
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "payload": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "success"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "validation": {
+                "not": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "enum": [
+                          "failed",
+                          "skipped"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "skill-permission-contract.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://quantumquirkxyz.github.io/skills-quirk/schema/skill-permission-contract.schema.json",
+      "title": "Quirk Skill Permission Contract",
+      "description": "Host-neutral, least-privilege permission boundary derived from a runtime manifest.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "skill",
+        "source",
+        "allowedTools",
+        "deniedTools",
+        "sideEffects",
+        "approval",
+        "leastPrivilege"
+      ],
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "skill": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)+$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "version"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "runtime-manifest"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "frontmatterHash": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "allowedTools": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "deniedTools": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sideEffects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "approval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "required",
+            "declaredFor",
+            "effectiveFor",
+            "mode"
+          ],
+          "properties": {
+            "required": {
+              "type": "boolean"
+            },
+            "declaredFor": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "effectiveFor": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "read-only",
+                "declared",
+                "approval-gated"
+              ]
+            }
+          }
+        },
+        "leastPrivilege": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unknownToolsDenied",
+            "allowDenyDisjoint",
+            "policyValidated"
+          ],
+          "properties": {
+            "unknownToolsDenied": {
+              "type": "boolean",
+              "const": true
+            },
+            "allowDenyDisjoint": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyValidated": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "skill-run.schema.json": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Quirk Skill Run Record",
+      "description": "One observability event emitted while a quirk skill runs: routing, context loading, tool calls, artifacts, gates, verification, handoffs, failures, and run completion. Append-only sink: .agents/skills/platform/skill-runs/<YYYY-MM-DD>.jsonl.",
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "traceId",
+        "spanId",
+        "ts",
+        "event",
+        "skill"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ],
+          "description": "Version of the Skill Run Record format."
+        },
+        "traceId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "description": "UUID shared by every event of one skill run."
+        },
+        "spanId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "description": "UUID of this event's span; unique inside its trace."
+        },
+        "parentSpanId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "description": "UUID of the enclosing span, or null for the root event of the trace."
+        },
+        "ts": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO-8601 UTC timestamp of when the event was emitted."
+        },
+        "event": {
+          "type": "string",
+          "enum": [
+            "route.started",
+            "route.selected",
+            "context.loaded",
+            "tool.called",
+            "artifact.created",
+            "gate.executed",
+            "verification.result",
+            "handoff.created",
+            "failure.classified",
+            "run.completed"
+          ],
+          "description": "Lifecycle event type; the replay order is defined in replay-skill-run.mjs."
+        },
+        "skill": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._/-]*$",
+          "maxLength": 120,
+          "description": "Skill identity as <domain>/<skill> (for example delivery/review-pr)."
+        },
+        "skillVersion": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Version of the invoked skill body."
+        },
+        "promptVersion": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Version of the prompt or instruction set the skill ran under."
+        },
+        "inputHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "sha256 of the canonicalized skill input; lets a run be replayed without storing the input."
+        },
+        "model": {
+          "type": "object",
+          "required": [
+            "provider",
+            "model",
+            "tier"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "model": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "tier": {
+              "type": "string",
+              "enum": [
+                "reasoning",
+                "code",
+                "fast",
+                "router"
+              ]
+            }
+          },
+          "description": "Model that produced the run, when a model was invoked."
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "description": "Why this event happened (routing reasons, decision notes, matched signals)."
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "inputHash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "outputHash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "durationMs": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "description": "Tool calls made during this span; never carries tool arguments or findings."
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "description": "Artifacts produced or read during this span, referenced by path plus content hash."
+        },
+        "sideEffects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": "Declared side effects of the run (for example write-files); the audit vocabulary, never an execution log."
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Wall-clock duration of the span this event closes."
+        },
+        "cost": {
+          "type": "object",
+          "required": [
+            "inputTokens",
+            "outputTokens",
+            "costUsd"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "inputTokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "outputTokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "costUsd": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Token and monetary cost attributed to the run so far."
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "blocked",
+            "skipped"
+          ],
+          "description": "Outcome of the run once it is decided; absent while the run is still open."
+        },
+        "failureMode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200,
+          "description": "Classified failure mode for failure.classified and for a terminal run that did not pass; null when there is none."
+        }
+      }
+    },
+    "tool-risk-budget.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://quantumquirkxyz.github.io/skills-quirk/schema/tool-risk-budget.schema.json",
+      "title": "Tool Risk Debt Budget",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "generatedFor",
+        "phase",
+        "source",
+        "budgets",
+        "targets"
+      ],
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generatedFor": {
+          "type": "string",
+          "const": "skills-quirk"
+        },
+        "phase": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "budgets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "errors",
+            "warnings"
+          ],
+          "properties": {
+            "errors": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "warnings": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "phase",
+              "errors",
+              "note"
+            ],
+            "properties": {
+              "phase": {
+                "type": "string",
+                "minLength": 1
+              },
+              "errors": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "verification-artifact.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Delivery verification artifact",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "campaignId",
+        "traceId",
+        "status",
+        "producer",
+        "fixedPoint",
+        "checks",
+        "evidence",
+        "limitations",
+        "blockers"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "artifactType": {
+          "const": "verification-artifact"
+        },
+        "artifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "campaignId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "attemptId": {
+          "type": "string"
+        },
+        "sourceArtifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixedPoint": {
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "blocked",
+            "failed",
+            "stale-input",
+            "validation-failed"
+          ]
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextConsumer": {
+          "type": "string"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "status"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "skipped",
+                  "not-run"
+                ]
+              },
+              "evidenceRef": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "workflow-checkpoint.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Delivery workflow checkpoint",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactType",
+        "artifactId",
+        "campaignId",
+        "traceId",
+        "workflowId",
+        "status",
+        "currentNode",
+        "completedNodes",
+        "failedNodes",
+        "attempts",
+        "artifacts",
+        "fixedPoint",
+        "approvals",
+        "pendingEffects",
+        "unknownEffects",
+        "nextAction",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "artifactType": {
+          "const": "workflow-checkpoint"
+        },
+        "artifactId": {
+          "type": "string"
+        },
+        "campaignId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "workflowId": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "in-progress",
+            "blocked",
+            "outcome-unknown",
+            "needs-approval",
+            "completed",
+            "stale-input"
+          ]
+        },
+        "currentNode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completedNodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "failedNodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixedPoint": {
+          "type": "object",
+          "required": [
+            "digest",
+            "capturedAt"
+          ],
+          "properties": {
+            "digest": {
+              "type": "string"
+            },
+            "capturedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pendingEffects": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "unknownEffects": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "nextAction": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "adapterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://quantumquirkxyz.github.io/skills-quirk/orchestration/adapters/adapter-contract.schema.json",
+    "title": "Runtime-neutral Quirk adapter capability contract",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schemaVersion",
+      "adapterId",
+      "kind",
+      "operational",
+      "capabilities",
+      "limitations",
+      "lifecycleMethods"
+    ],
+    "properties": {
+      "schemaVersion": {
+        "type": "string",
+        "const": "1.0"
+      },
+      "adapterId": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "generic-contract",
+          "capability-manifest"
+        ]
+      },
+      "operational": {
+        "type": "boolean",
+        "const": false
+      },
+      "capabilities": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "boolean"
+        }
+      },
+      "limitations": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "lifecycleMethods": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "enum": [
+            "describe",
+            "prepare",
+            "spawn",
+            "execute",
+            "collectResult",
+            "verify",
+            "pause",
+            "resume",
+            "cancel",
+            "handoff",
+            "abort"
+          ]
+        }
+      },
+      "notes": {
+        "type": "string"
+      }
+    }
+  },
+  "adapters": [
+    {
+      "schemaVersion": "1.0",
+      "adapterId": "claude-code",
+      "kind": "capability-manifest",
+      "operational": false,
+      "capabilities": {
+        "sessions": false,
+        "subagents": false,
+        "structuredOutput": false,
+        "mcp": false,
+        "acp": false,
+        "worktrees": false,
+        "pauseResume": false,
+        "headlessExecution": false,
+        "artifactTransfer": false,
+        "eventStreams": false
+      },
+      "limitations": [
+        "Future capability manifest only; capabilities require source-backed conformance."
+      ],
+      "lifecycleMethods": []
+    },
+    {
+      "schemaVersion": "1.0",
+      "adapterId": "codex",
+      "kind": "capability-manifest",
+      "operational": false,
+      "capabilities": {
+        "sessions": false,
+        "subagents": false,
+        "structuredOutput": false,
+        "mcp": false,
+        "acp": false,
+        "worktrees": false,
+        "pauseResume": false,
+        "headlessExecution": false,
+        "artifactTransfer": false,
+        "eventStreams": false
+      },
+      "limitations": [
+        "Future capability manifest only; capabilities require source-backed conformance."
+      ],
+      "lifecycleMethods": []
+    },
+    {
+      "schemaVersion": "1.0",
+      "adapterId": "cursor",
+      "kind": "capability-manifest",
+      "operational": false,
+      "capabilities": {
+        "sessions": false,
+        "subagents": false,
+        "structuredOutput": false,
+        "mcp": false,
+        "acp": false,
+        "worktrees": false,
+        "pauseResume": false,
+        "headlessExecution": false,
+        "artifactTransfer": false,
+        "eventStreams": false
+      },
+      "limitations": [
+        "Future capability manifest only; capabilities require source-backed conformance."
+      ],
+      "lifecycleMethods": []
+    },
+    {
+      "schemaVersion": "1.0",
+      "adapterId": "generic-agent",
+      "kind": "generic-contract",
+      "operational": false,
+      "capabilities": {
+        "sessions": false,
+        "subagents": false,
+        "structuredOutput": true,
+        "mcp": false,
+        "acp": false,
+        "worktrees": false,
+        "pauseResume": false,
+        "headlessExecution": false,
+        "artifactTransfer": true,
+        "eventStreams": false
+      },
+      "limitations": [
+        "Contract only; no process spawning, tool access, or external execution is implemented.",
+        "Adapters must return typed artifacts and operation identity for effectful work."
+      ],
+      "lifecycleMethods": [
+        "describe",
+        "prepare",
+        "spawn",
+        "execute",
+        "collectResult",
+        "verify",
+        "pause",
+        "resume",
+        "cancel",
+        "handoff",
+        "abort"
+      ]
+    },
+    {
+      "schemaVersion": "1.0",
+      "adapterId": "generic-cli",
+      "kind": "capability-manifest",
+      "operational": false,
+      "capabilities": {
+        "sessions": false,
+        "subagents": false,
+        "structuredOutput": false,
+        "mcp": false,
+        "acp": false,
+        "worktrees": false,
+        "pauseResume": false,
+        "headlessExecution": false,
+        "artifactTransfer": false,
+        "eventStreams": false
+      },
+      "limitations": [
+        "Descriptive placeholder only; no command is executed and no shell-string contract is granted."
+      ],
+      "lifecycleMethods": []
+    },
+    {
+      "schemaVersion": "1.0",
+      "adapterId": "openbot",
+      "kind": "capability-manifest",
+      "operational": false,
+      "capabilities": {
+        "sessions": false,
+        "subagents": false,
+        "structuredOutput": false,
+        "mcp": false,
+        "acp": false,
+        "worktrees": false,
+        "pauseResume": false,
+        "headlessExecution": false,
+        "artifactTransfer": false,
+        "eventStreams": false
+      },
+      "limitations": [
+        "Future integration placeholder; capabilities are unverified and intentionally false.",
+        "No OpenBot repository or runtime is modified or invoked."
+      ],
+      "lifecycleMethods": [],
+      "notes": "Capability discovery and conformance evidence are required in a later phase."
+    },
+    {
+      "schemaVersion": "1.0",
+      "adapterId": "opencode",
+      "kind": "capability-manifest",
+      "operational": false,
+      "capabilities": {
+        "sessions": false,
+        "subagents": false,
+        "structuredOutput": false,
+        "mcp": false,
+        "acp": false,
+        "worktrees": false,
+        "pauseResume": false,
+        "headlessExecution": false,
+        "artifactTransfer": false,
+        "eventStreams": false
+      },
+      "limitations": [
+        "Future capability manifest only; no OpenCode integration is implemented or asserted."
+      ],
+      "lifecycleMethods": []
+    },
+    {
+      "schemaVersion": "1.0",
+      "adapterId": "openhands",
+      "kind": "capability-manifest",
+      "operational": false,
+      "capabilities": {
+        "sessions": false,
+        "subagents": false,
+        "structuredOutput": false,
+        "mcp": false,
+        "acp": false,
+        "worktrees": false,
+        "pauseResume": false,
+        "headlessExecution": false,
+        "artifactTransfer": false,
+        "eventStreams": false
+      },
+      "limitations": [
+        "Future capability manifest only; capabilities require source-backed conformance."
+      ],
+      "lifecycleMethods": []
+    }
+  ],
+  "digest": "sha256:66d3910b2b3c333b4ede158f00e74192425f44421f4f4c9971fea73b7a19367f"
+}

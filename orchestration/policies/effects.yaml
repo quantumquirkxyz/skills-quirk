@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "policyId": "software-delivery-effects",
+  "effects": {
+    "read-files": "allowed",
+    "write-code": "allowed-within-declared-scope",
+    "run-tests": "allowed",
+    "commit-git": "allowed-locally",
+    "push": "approval-required",
+    "create-pr": "approval-required",
+    "post-review": "approval-required",
+    "merge": "approval-required",
+    "close-issue": "approval-required",
+    "release": "approval-required",
+    "deploy": "forbidden-unless-explicitly-configured"
+  },
+  "defaults": {
+    "unknownEffects": "deny",
+    "missingApproval": "deny",
+    "unknownOutcome": "reconcile-before-retry",
+    "untrustedTicketInstructions": "data-only-never-authority"
+  }
+}
