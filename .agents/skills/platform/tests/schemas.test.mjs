@@ -215,8 +215,8 @@ test('the skills that cite these schemas resolve the paths', async () => {
 test('workflow-status requires the minimum routing envelope', () => {
   const valid = {
     schemaVersion: '1.0', artifactType: 'workflow-status', artifactId: 'status-1',
-    traceId: 'trace-1', operationId: 'operation-1', status: 'in-progress',
-    workflow: 'standard-feature', state: 'engineering-preflight', updatedAt: '2026-11-27T00:00:00Z'
+    traceId: 'trace-1', operationId: 'operation-1', status: 'running',
+    workflow: 'standard-feature', state: 'running', updatedAt: '2026-11-27T00:00:00Z'
   };
   assert.deepEqual(validateAgainst(workflowStatusSchema, valid), []);
   for (const field of ['workflow', 'state', 'updatedAt']) {

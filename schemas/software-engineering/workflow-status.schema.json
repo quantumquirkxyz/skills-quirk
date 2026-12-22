@@ -121,15 +121,24 @@
     "status": {
       "type": "string",
       "enum": [
-        "draft",
-        "in-progress",
-        "ready",
-        "approved",
-        "rejected",
+        "planned",
+        "leased",
+        "running",
+        "awaiting-approval",
+        "verifying",
+        "succeeded",
+        "failed",
         "blocked",
-        "completed",
+        "cancelled",
+        "crashed",
+        "resumable",
+        "outcome-unknown",
+        "validation-failed",
+        "budget-exceeded",
+        "repeated-action",
+        "stale-input",
         "superseded",
-        "expired"
+        "audit-incomplete"
       ]
     },
     "artifactRef": {
