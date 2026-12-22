@@ -42,6 +42,31 @@ test('changed managed files block writes without force', async t => {
   assert.equal(await readFile(path.join(target, 'skills-lock.json'), 'utf8'), 'keep target lockfile\n');
 });
 
+test('exclude-glob preserves a local file and does not block incremental sync', async t => {
+  const { source, target } = await fixture(t);
+  await writeFile(path.join(target, 'skills-lock.json'), 'consumer lockfile\n');
+  const preview = run(source, target, '--incremental', '--exclude-glob', 'skills-lock.json');
+  assert.equal(preview.status, 0, preview.stderr || preview.stdout);
+  const previewReport = JSON.parse(preview.stdout);
+  assert.deepEqual(previewReport.report.excluded, ['skills-lock.json']);
+  const write = run(source, target, '--incremental', '--write', '--exclude-glob', 'skills-lock.json');
+  assert.equal(write.status, 0, write.stderr || write.stdout);
+  assert.equal(await readFile(path.join(target, 'skills-lock.json'), 'utf8'), 'consumer lockfile\n');
+  assert.ok(JSON.parse(write.stdout).report.excluded.includes('skills-lock.json'));
+});
+
+test('consumer ignore file preserves excluded paths without changing default behavior', async t => {
+  const { source, target } = await fixture(t);
+  await mkdir(path.join(target, '.agents'), { recursive: true });
+  await writeFile(path.join(target, '.agents', 'quirk-sync-ignore.json'), '[".agents/skills/**"]\n');
+  await mkdir(path.join(target, '.agents', 'skills', 'domain', 'sample'), { recursive: true });
+  await writeFile(path.join(target, '.agents', 'skills', 'domain', 'sample', 'SKILL.md'), 'consumer override\n');
+  const result = run(source, target, '--incremental', '--write');
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.equal(await readFile(path.join(target, '.agents', 'skills', 'domain', 'sample', 'SKILL.md'), 'utf8'), 'consumer override\n');
+  assert.ok(JSON.parse(result.stdout).report.excluded.includes('.agents/skills/domain/sample/SKILL.md'));
+});
+
 test('destination symlinks cannot escape project root', async t => {
   const { root, source, target } = await fixture(t);
   const external = path.join(root, 'external');

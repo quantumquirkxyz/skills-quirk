@@ -10,13 +10,49 @@ const write = args.includes('--write');
 const force = args.includes('--force');
 const incremental = args.includes('--incremental');
 const profileArg = args.find((arg) => arg.startsWith('--profile='));
+const cliExcludes = args.flatMap((arg, index) => arg === '--exclude-glob' ? [args[index + 1]]
+  : arg.startsWith('--exclude-glob=') ? [arg.slice('--exclude-glob='.length)] : [])
+  .filter((value) => value && !value.startsWith('--'));
 
 if (!targetArg) {
-  console.error('Usage: node .agents/skills/platform/sync-bundle.mjs <target-repo> [--profile=<name>] [--write] [--incremental] [--force]');
+  console.error('Usage: node .agents/skills/platform/sync-bundle.mjs <target-repo> [--profile=<name>] [--write] [--incremental] [--force] [--exclude-glob <pattern> ...]');
   process.exit(2);
 }
 
 const targetRoot = path.resolve(targetArg);
+const ignoreFile = path.join(targetRoot, '.agents', 'quirk-sync-ignore.json');
+let fileExcludes = [];
+if (await exists(ignoreFile)) {
+  try {
+    fileExcludes = JSON.parse(await fs.readFile(ignoreFile, 'utf8'));
+    if (!Array.isArray(fileExcludes) || fileExcludes.some((value) => typeof value !== 'string' || !value.trim())) {
+      throw new Error('must be a non-empty string array');
+    }
+  } catch (error) {
+    console.error(`Invalid ${relativePath(targetRoot, ignoreFile)}: ${error.message}`);
+    process.exit(2);
+  }
+}
+const excludePatterns = [...cliExcludes, ...fileExcludes];
+function globRegex(pattern) {
+  const normalized = pattern.replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
+  let source = '';
+  for (let index = 0; index < normalized.length; index++) {
+    const char = normalized[index];
+    if (char === '*' && normalized[index + 1] === '*') {
+      source += '.*';
+      index++;
+    } else if (char === '*') source += '[^/]*';
+    else if (char === '?') source += '[^/]';
+    else source += /[|\\{}()[\]^$+?.]/.test(char) ? `\\${char}` : char;
+  }
+  return new RegExp(`^${source}$`);
+}
+const excludeRegexes = excludePatterns.map(globRegex);
+function isExcluded(relative) {
+  const normalized = relative.split(path.sep).join('/');
+  return excludeRegexes.some((regex) => regex.test(normalized));
+}
 const profileConfig = await fs.readFile(path.join(repoRoot, '.agents', 'profiles.json'), 'utf8')
   .then((text) => JSON.parse(text))
   .catch((error) => {
@@ -190,6 +226,11 @@ async function canUpdateIncrementally(relFile, targetFile) {
 
 async function copyPath(source, target) {
   if (source === target) return;
+  const relative = path.relative(repoRoot, source).split(path.sep).join('/');
+  if (isExcluded(relative)) {
+    classify(relative, 'excluded');
+    return;
+  }
   const stat = await fs.lstat(source);
   if (stat.isSymbolicLink()) {
     const linkTarget = await fs.readlink(source);
@@ -236,6 +277,10 @@ async function recreateClaudeLinks() {
   async function linkSkill(skillDir) {
     const flatName = path.basename(skillDir);
     const flatPath = path.join(claudeRoot, flatName);
+    if (isExcluded(path.relative(targetRoot, flatPath))) {
+      classify(path.relative(targetRoot, flatPath), 'excluded');
+      return;
+    }
     const targetFor = path.relative(path.dirname(flatPath), skillDir);
     await fs.mkdir(path.dirname(flatPath), { recursive: true });
     let existing;
@@ -268,7 +313,7 @@ async function recreateClaudeLinks() {
 
 const planned = [];
 const conflicts = [];
-const report = { added: [], updated: [], preserved: [], skipped: [], failed: [] };
+const report = { added: [], updated: [], preserved: [], excluded: [], skipped: [], failed: [] };
 function classify(relFile, kind) {
   if (!report[kind].includes(relFile)) report[kind].push(relFile);
 }
@@ -280,6 +325,10 @@ for (const relative of copyEntries) {
     const relFile = path.relative(repoRoot, sourceFile);
     const targetFile = path.join(targetRoot, relFile);
     await ensureSafeDestination(targetFile);
+    if (isExcluded(relFile)) {
+      classify(relFile, 'excluded');
+      continue;
+    }
     if (await exists(targetFile)) {
       const same = await hashFile(sourceFile) === await hashFile(targetFile).catch(() => '');
       if (same) {
@@ -318,7 +367,7 @@ async function collectCanonicalLinks(dir) {
       const name = entry.name;
       if (!fullProfile && !profileSkills.has(name) && path.relative(sourceSkillsRoot, child).split(path.sep)[0] !== 'platform') continue;
       const relative = path.relative(path.dirname(path.join(targetClaudeRoot, name)), path.join(targetRoot, path.relative(repoRoot, child)));
-      if (sourceLinks.has(name) && sourceLinks.get(name) !== relative) {
+       if (sourceLinks.has(name) && sourceLinks.get(name) !== relative) {
         conflicts.push('.claude/skills/' + name + ' (duplicate source skill)');
       }
       sourceLinks.set(name, relative);
@@ -330,6 +379,10 @@ async function collectCanonicalLinks(dir) {
 if (await exists(sourceSkillsRoot)) await collectCanonicalLinks(sourceSkillsRoot);
 for (const [name, expected] of sourceLinks) {
   const linkPath = path.join(targetClaudeRoot, name);
+  if (isExcluded(path.relative(targetRoot, linkPath))) {
+    classify(path.relative(targetRoot, linkPath), 'excluded');
+    continue;
+  }
   let stat;
   try { stat = await fs.lstat(linkPath); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
