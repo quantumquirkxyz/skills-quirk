@@ -4,7 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { validateJson } from '../.agents/skills/platform/json-schema-validator.mjs';
 import { createHash } from 'node:crypto';
-import { getPatchPaths, validatePatchPaths, validatePublication } from '../.github/fleet/publish-validation.mjs';
+import {
+  getPatchPaths,
+  validatePatchPaths,
+  validatePublication,
+  validateWorkerArtifactBinding,
+} from '../.github/fleet/publish-validation.mjs';
 import { buildDispatchInputs } from '../.agents/skills/routing/parallel-issue-fleet/scripts/github-actions-provider.mjs';
 
 const workflowPaths = [
@@ -60,6 +65,8 @@ test('fleet ImplementArtifact schema rejects incomplete or false-completion hand
   };
   assert.deepEqual(validateJson(schema, valid), []);
   assert.ok(validateJson(schema, { ...valid, branch:undefined }).length > 0);
+  assert.ok(validateJson(schema, { ...valid, runId:undefined }).length > 0);
+  assert.ok(validateJson(schema, { ...valid, changedPaths:undefined }).length > 0);
   assert.ok(validateJson(schema, { ...valid, status:'completed' }).length > 0);
 });
 
@@ -83,6 +90,50 @@ test('publisher accepts only exact dispatch identity, allowed resulting paths, a
   assert.match(validatePublication({ ...input, artifact:{ ...artifact, patchDigest:'0'.repeat(64) } }).join(' '), /patchDigest/);
   assert.match(validatePublication({ ...input, allowedPaths:['src/../secret'] }).join(' '), /safe repository-relative/);
   assert.match(validatePatchPaths(['.github/workflows/evil.yml'], ['.github/workflows/evil.yml']).join(' '), /publisher-protected/);
+  assert.match(validatePatchPaths(['src/../secret'], ['src/../secret']).join(' '), /safe repository-relative/);
+});
+
+test('publisher includes both sides of renames in pre-apply allowlist checks', () => {
+  const patch = [
+    'diff --git a/.github/workflows/old.yml b/src/new.yml',
+    'similarity index 100%',
+    'rename from .github/workflows/old.yml',
+    'rename to src/new.yml',
+    '',
+  ].join('\n');
+  const patchFile = path.join('/tmp/opencode', `fleet-rename-${process.pid}.patch`);
+  fs.writeFileSync(patchFile, patch);
+  try {
+    const paths = getPatchPaths(patchFile);
+    assert.deepEqual(paths, ['src/new.yml', '.github/workflows/old.yml']);
+    assert.match(validatePatchPaths(paths, ['src/new.yml']).join(' '), /not allowed/);
+  } finally {
+    fs.rmSync(patchFile, { force:true });
+  }
+});
+
+test('trusted patch preparation rejects mismatched worker artifact identity and paths', () => {
+  const input = {
+    artifact:{
+      runId:'run-1',
+      issueId:'1',
+      baseSha:'b'.repeat(40),
+      changedPaths:['src/file.mjs'],
+    },
+    runId:'run-1',
+    issueId:'1',
+    baseSha:'b'.repeat(40),
+    changedPaths:['src/file.mjs'],
+  };
+  assert.deepEqual(validateWorkerArtifactBinding(input), []);
+  assert.match(validateWorkerArtifactBinding({
+    ...input,
+    artifact:{ ...input.artifact, runId:'run-2' },
+  }).join(' '), /runId/);
+  assert.match(validateWorkerArtifactBinding({
+    ...input,
+    artifact:{ ...input.artifact, changedPaths:['src/other.mjs'] },
+  }).join(' '), /changedPaths/);
 });
 
 test('publisher extracts patch paths before apply for pre-apply allowlist enforcement', () => {

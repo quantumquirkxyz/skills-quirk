@@ -241,6 +241,7 @@ jobs:
           import fs from 'node:fs';
           import { createHash } from 'node:crypto';
           import { execFileSync } from 'node:child_process';
+          import { validateWorkerArtifactBinding } from './.github/fleet/publish-validation.mjs';
           const [source, patchPath, destination] = process.argv.slice(2);
           const artifact = JSON.parse(fs.readFileSync(source, 'utf8'));
           const patch = fs.readFileSync(patchPath);
@@ -248,13 +249,15 @@ jobs:
             'diff', '--name-only', '-z', process.env.FLEET_BASE_SHA, '--',
             '.', ':!.github/workflows/**', ':!.github/fleet/**', ':!.git/**',
           ]).toString().split('\0').filter(Boolean).sort();
-          Object.assign(artifact, {
+          const errors = validateWorkerArtifactBinding({
+            artifact,
             runId: process.env.FLEET_RUN_ID,
             issueId: process.env.FLEET_ISSUE_ID,
             baseSha: process.env.FLEET_BASE_SHA,
             changedPaths,
-            patchDigest: createHash('sha256').update(patch).digest('hex'),
           });
+          if (errors.length) throw new Error(`worker artifact binding failed: ${errors.join('; ')}`);
+          artifact.patchDigest = createHash('sha256').update(patch).digest('hex');
           fs.writeFileSync(destination, `${JSON.stringify(artifact, null, 2)}\n`);
           NODE
 

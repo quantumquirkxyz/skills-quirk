@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
@@ -28,14 +29,18 @@ export function getPatchPaths(patchPath) {
     const secondTab = record.indexOf('\t', firstTab + 1);
     if (firstTab < 0 || secondTab < 0) throw new Error('cannot parse patch path metadata');
     const file = record.slice(secondTab + 1);
-    if (file) paths.push(file);
-    else {
-      const oldPath = records[++index];
-      const newPath = records[++index];
-      if (!oldPath || !newPath) throw new Error('cannot parse renamed patch paths');
-      paths.push(oldPath, newPath);
-    }
+    if (!file) throw new Error('cannot parse patch path metadata');
+    paths.push(file);
   }
+  const patchText = fs.readFileSync(patchPath, 'utf8');
+  const renameFrom = [...patchText.matchAll(/^rename from (.+)$/gm)].map(match => match[1]);
+  const renameTo = [...patchText.matchAll(/^rename to (.+)$/gm)].map(match => match[1]);
+  if (renameFrom.length !== renameTo.length) throw new Error('cannot parse renamed patch paths');
+  if (renameTo.some(file => !paths.includes(file))) throw new Error('renamed patch target is missing from path metadata');
+  if ([...renameFrom, ...renameTo].some(file => file.startsWith('"') || file.endsWith('"'))) {
+    throw new Error('quoted rename paths are not supported by the publisher allowlist');
+  }
+  paths.push(...renameFrom);
   return paths;
 }
 
@@ -50,6 +55,19 @@ export function validatePatchPaths(patchPaths, allowedPaths) {
     if (!validPath(file) || protectedPath(file) || !allowed.has(file)) {
       errors.push(`patch path is not allowed: ${file}`);
     }
+  }
+  return errors;
+}
+
+export function validateWorkerArtifactBinding({ artifact, runId, issueId, baseSha, changedPaths }) {
+  const errors = [];
+  for (const [field, expected] of Object.entries({ runId, issueId, baseSha })) {
+    if (artifact?.[field] !== expected) errors.push(`worker artifact ${field} does not match trusted dispatch input`);
+  }
+  const declared = artifact?.changedPaths;
+  if (!Array.isArray(declared) || !declared.every(validPath) ||
+      JSON.stringify([...declared].sort()) !== JSON.stringify([...changedPaths].sort())) {
+    errors.push('worker artifact changedPaths do not match the generated patch');
   }
   return errors;
 }

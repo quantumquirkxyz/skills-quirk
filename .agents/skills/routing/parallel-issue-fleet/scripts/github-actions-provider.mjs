@@ -176,6 +176,7 @@ export function buildPrompt({ issueId, issueTitle, issueUrl, issueBody, artifact
     body,
     `Follow the repository AGENTS.md and any implementation workflow it defines; otherwise implement the issue directly. Stop at a committed, locally validated branch. Write the required ImplementArtifact to ${artifactPath}.`,
     `Fleet run: ${runId}; immutable base: ${baseSha}.`,
+    `In the ImplementArtifact, include runId "${runId}", issueId "${issueId}", baseSha "${baseSha}", and changedPaths listing every changed repository path. The trusted publisher computes patchDigest after generating the exact patch.`,
   ].filter(Boolean).join('\n\n');
 }
 
