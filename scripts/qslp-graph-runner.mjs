@@ -33,11 +33,73 @@ export function graphWaves(graph) {
   return waves;
 }
 
-export async function runGraph(graph, handlers = {}, { concurrency = 2, conditions = {}, conditionEvaluator } = {}) {
+export async function runGraph(graph, handlers = {}, {
+  concurrency = 2,
+  conditions = {},
+  conditionEvaluator,
+  executionBudget = 100,
+  nodeTimeoutMs = 30_000,
+  signal,
+} = {}) {
   if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
     throw new Error('QSLP_GRAPH_INVALID_CONCURRENCY: concurrency must be a positive integer');
   }
+  if (!(executionBudget === Number.POSITIVE_INFINITY || (Number.isSafeInteger(executionBudget) && executionBudget >= 0))) {
+    throw new Error('QSLP_GRAPH_INVALID_BUDGET: executionBudget must be a non-negative integer');
+  }
+  if (!(nodeTimeoutMs === Number.POSITIVE_INFINITY || (Number.isFinite(nodeTimeoutMs) && nodeTimeoutMs > 0))) {
+    throw new Error('QSLP_GRAPH_INVALID_TIMEOUT: nodeTimeoutMs must be a positive number');
+  }
   const waves = graphWaves(graph); const results = [];
+  let executions = 0;
+  const cancellationResult = nodeId => ({
+    graphId: graph.graphId,
+    status: 'cancelled',
+    waves,
+    results: [...results, { nodeId, status: 'cancelled', reason: 'ABORTED' }],
+  });
+  const executeNode = async node => {
+    const handler = handlers[node.capability];
+    if (!handler) return { nodeId: node.nodeId, status: 'blocked', reason: 'UNSUPPORTED_CAPABILITY' };
+    const controller = new AbortController();
+    const abort = () => controller.abort(signal?.reason);
+    if (signal?.aborted) abort();
+    else signal?.addEventListener('abort', abort, { once: true });
+    let timer;
+    let onAbort;
+    try {
+      const task = Promise.resolve().then(() => controller.signal.aborted
+        ? { nodeId: node.nodeId, status: 'cancelled', reason: 'ABORTED' }
+        : handler(node, { signal: controller.signal }));
+      const races = [task];
+      if (nodeTimeoutMs !== Number.POSITIVE_INFINITY) {
+        races.push(new Promise(resolve => {
+            timer = setTimeout(() => {
+              controller.abort(new Error('node timeout'));
+              resolve({ nodeId: node.nodeId, status: 'timeout', reason: 'NODE_TIMEOUT' });
+            }, nodeTimeoutMs);
+        }));
+      }
+      if (signal) {
+        races.push(new Promise(resolve => {
+          onAbort = () => {
+            controller.abort(signal.reason);
+            resolve({ nodeId: node.nodeId, status: 'cancelled', reason: 'ABORTED' });
+          };
+          if (signal.aborted) onAbort();
+          else signal.addEventListener('abort', onAbort, { once: true });
+        }));
+      }
+      const value = await Promise.race(races);
+      return value?.status ? value : { nodeId: node.nodeId, status: 'succeeded', value };
+    } catch (error) {
+      return { nodeId: node.nodeId, status: 'failed', reason: error instanceof Error ? error.message : String(error) };
+    } finally {
+      clearTimeout(timer);
+      if (onAbort) signal?.removeEventListener('abort', onAbort);
+      signal?.removeEventListener('abort', abort);
+    }
+  };
   for (const node of graph.nodes) {
     if (node.condition === undefined) continue;
     if (typeof node.condition !== 'string' || !node.condition.trim()) {
@@ -53,6 +115,7 @@ export async function runGraph(graph, handlers = {}, { concurrency = 2, conditio
     }
   }
   for (const wave of waves) {
+    if (signal?.aborted) return cancellationResult(wave[0]);
     const runnable = [];
     for (const nodeId of wave) {
       const node = graph.nodes.find(item => item.nodeId === nodeId);
@@ -83,14 +146,24 @@ export async function runGraph(graph, handlers = {}, { concurrency = 2, conditio
     }
     const queue = runnable;
     while (queue.length) {
-      const batch = queue.splice(0, Math.max(1, concurrency));
-      const batchResults = await Promise.all(batch.map(async nodeId => {
-        const node = graph.nodes.find(item => item.nodeId === nodeId);
-        const handler = handlers[node.capability];
-        if (!handler) return { nodeId, status: 'blocked', reason: 'UNSUPPORTED_CAPABILITY' };
-        try { const value = await handler(node); return { nodeId, status: 'succeeded', value }; } catch (error) { return { nodeId, status: 'failed', reason: error instanceof Error ? error.message : String(error) }; }
-      }));
+      if (signal?.aborted) return cancellationResult(queue[0]);
+      const available = executionBudget - executions;
+      if (available <= 0) {
+        return {
+          graphId: graph.graphId,
+          status: 'blocked',
+          waves,
+          results: [...results, { nodeId: queue[0], status: 'budget-exhausted', reason: 'EXECUTION_BUDGET_EXHAUSTED' }],
+        };
+      }
+      const batch = queue.splice(0, Math.min(concurrency, available));
+      executions += batch.length;
+      const batchResults = await Promise.all(batch.map(nodeId =>
+        executeNode(graph.nodes.find(item => item.nodeId === nodeId))));
       results.push(...batchResults);
+      if (batchResults.some(result => result.status === 'cancelled')) {
+        return { graphId: graph.graphId, status: 'cancelled', waves, results };
+      }
       if (batchResults.some(result => result.status !== 'succeeded')) return { graphId: graph.graphId, status: 'blocked', waves, results };
     }
   }

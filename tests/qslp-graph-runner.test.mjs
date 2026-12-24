@@ -45,3 +45,44 @@ test('conditional nodes fail closed when unknown and are skipped explicitly when
 test('graph concurrency must be a positive integer', async () => {
   await assert.rejects(() => runGraph({ graphId:'g', nodes:[] }, {}, { concurrency:0 }), /INVALID_CONCURRENCY/);
 });
+
+test('graph runner stops before exceeding its execution budget', async () => {
+  const calls = [];
+  const graph = { graphId:'budget', nodes:[
+    { nodeId:'a', capability:'run' },
+    { nodeId:'b', capability:'run' },
+  ] };
+  const result = await runGraph(graph, { run: async node => { calls.push(node.nodeId); } }, { executionBudget:1 });
+  assert.equal(result.status, 'blocked');
+  assert.deepEqual(calls, ['a']);
+  assert.equal(result.results.at(-1).status, 'budget-exhausted');
+  assert.equal(result.results.at(-1).nodeId, 'b');
+});
+
+test('graph runner times out a node and does not start dependents', async () => {
+  const calls = [];
+  const graph = { graphId:'timeout', nodes:[
+    { nodeId:'a', capability:'slow' },
+    { nodeId:'b', capability:'next', dependencies:['a'] },
+  ] };
+  const result = await runGraph(graph, {
+    slow: async () => new Promise(() => {}),
+    next: async () => { calls.push('next'); },
+  }, { nodeTimeoutMs:5 });
+  assert.equal(result.status, 'blocked');
+  assert.equal(result.results[0].status, 'timeout');
+  assert.deepEqual(calls, []);
+});
+
+test('graph runner propagates cancellation and does not start dependents', async () => {
+  const controller = new AbortController();
+  controller.abort();
+  const calls = [];
+  const graph = { graphId:'cancel', nodes:[
+    { nodeId:'a', capability:'run' },
+    { nodeId:'b', capability:'run', dependencies:['a'] },
+  ] };
+  const result = await runGraph(graph, { run: async node => { calls.push(node.nodeId); } }, { signal:controller.signal });
+  assert.equal(result.status, 'cancelled');
+  assert.deepEqual(calls, []);
+});
