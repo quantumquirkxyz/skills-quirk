@@ -722,7 +722,7 @@
           "review"
         ],
         "workflowNode": "plan-review-fixes",
-        "condition": "findings"
+        "condition": "review has findings"
       },
       {
         "nodeId": "implement-review-fixes",
@@ -730,7 +730,7 @@
           "plan-review-fixes"
         ],
         "workflowNode": "implement-review-fixes",
-        "condition": "findings"
+        "condition": "review has findings"
       },
       {
         "nodeId": "publish-fix",
@@ -738,7 +738,7 @@
           "implement-review-fixes"
         ],
         "workflowNode": "publish-fix",
-        "condition": "findings",
+        "condition": "review has findings",
         "humanApproval": true
       },
       {
@@ -747,7 +747,7 @@
           "publish-fix"
         ],
         "workflowNode": "re-review",
-        "condition": "findings",
+        "condition": "review has findings",
         "loop": {
           "loopId": "review-fix-loop",
           "ledgerRef": "artifacts/delivery/{campaignId}/loop-ledger.jsonl",
@@ -769,7 +769,7 @@
           "re-review"
         ],
         "workflowNode": "approval",
-        "condition": "clean-review",
+        "condition": "review clean",
         "humanApproval": true
       },
       {
@@ -2982,6 +2982,7 @@
         "artifactType",
         "artifactId",
         "campaignId",
+        "workItemId",
         "traceId",
         "operationId",
         "status",
@@ -3001,16 +3002,24 @@
           "const": "ship-artifact"
         },
         "artifactId": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "campaignId": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
+        },
+        "workItemId": {
+          "type": "string",
+          "minLength": 1
         },
         "traceId": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "operationId": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "attemptId": {
           "type": "string"
@@ -3022,7 +3031,8 @@
           }
         },
         "fixedPoint": {
-          "type": "object"
+          "type": "object",
+          "minProperties": 1
         },
         "status": {
           "enum": [
@@ -3034,13 +3044,15 @@
           ]
         },
         "producer": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "nextConsumer": {
           "type": "string"
         },
         "approvalRef": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "mergeSha": {
           "type": "string"
@@ -4532,5 +4544,5 @@
       "lifecycleMethods": []
     }
   ],
-  "digest": "sha256:66d3910b2b3c333b4ede158f00e74192425f44421f4f4c9971fea73b7a19367f"
+  "digest": "sha256:0d72442af0925cf32862652a7894b23a98befb65d8667bf85041e99a72b86af6"
 }

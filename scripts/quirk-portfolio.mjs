@@ -193,6 +193,27 @@ function main(args) {
       result.shipArtifact?.artifactType !== 'ship-artifact' || result.shipArtifact.status !== 'completed' ||
       result.shipArtifact.campaignId !== campaignId || result.shipArtifact.workItemId !== workItemId
     )) throw new Error('completed result requires a matching completed ShipArtifact payload');
+    if (result.status === 'completed') {
+      const shipErrors = validateJson(readJson(path.join(root, 'schema/ship-artifact.schema.json')), result.shipArtifact);
+      if (shipErrors.length) throw new Error(`ShipArtifact invalid: ${shipErrors.join('; ')}`);
+      if (result.fixedPoint !== digest(result.shipArtifact.fixedPoint)) throw new Error('terminal result fixed point does not match ShipArtifact');
+      if (path.isAbsolute(result.deliveryArtifactRef)) throw new Error('deliveryArtifactRef must be campaign-relative');
+      const campaignRoot = fs.realpathSync(directory);
+      const referencedPath = path.resolve(directory, result.deliveryArtifactRef);
+      if (referencedPath !== campaignRoot && !referencedPath.startsWith(`${campaignRoot}${path.sep}`)) {
+        throw new Error('deliveryArtifactRef escapes campaign directory');
+      }
+      const realReference = fs.realpathSync(referencedPath);
+      if (realReference !== campaignRoot && !realReference.startsWith(`${campaignRoot}${path.sep}`)) {
+        throw new Error('deliveryArtifactRef symlink escapes campaign directory');
+      }
+      const referencedArtifact = readJson(realReference);
+      const referenceErrors = validateJson(readJson(path.join(root, 'schema/ship-artifact.schema.json')), referencedArtifact);
+      if (referenceErrors.length) throw new Error(`referenced ShipArtifact invalid: ${referenceErrors.join('; ')}`);
+      if (digest(referencedArtifact) !== digest(result.shipArtifact)) {
+        throw new Error('embedded ShipArtifact differs from deliveryArtifactRef');
+      }
+    }
     if (state.completedWorkItemIds.includes(workItemId)) throw new Error('work item is already complete; duplicate advance refused');
     const inventory = readJson(path.resolve(directory, state.inventoryRef));
     const item = inventory.workItems.find(candidate => candidate.workItemId === workItemId);

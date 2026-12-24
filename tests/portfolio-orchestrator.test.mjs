@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +24,16 @@ const policies = {
   workQueueSchema:readSchema('work-queue.schema.json'),
 };
 const workItemSchema = readSchema('work-item.schema.json');
+
+test('portfolio supervisor cannot invoke delivery workers or shipping skills directly', () => {
+  const role = JSON.parse(fs.readFileSync(path.join(root, 'orchestration/roles/portfolio-supervisor.yaml'), 'utf8'));
+  assert.deepEqual(role.allowedSkills, ['agent-orchestration', 'work-item-router']);
+  for (const skill of ['implement', 'review-fix-loop', 'ship-subissue']) {
+    assert.equal(role.allowedSkills.includes(skill), false);
+  }
+  assert.ok(role.forbiddenTools.includes('spawn-agent'));
+  assert.ok(role.forbiddenTools.includes('push'));
+});
 const recoveryPolicy = readConfig('recovery-policy.yaml');
 const now = '2026-12-22T12:00:00.000Z';
 const item = (id, overrides = {}) => ({
@@ -166,18 +177,77 @@ test('completed delivery advances only on matching typed result and refuses dupl
   };
   assert.throws(() => acceptDeliveryResult(state, 'w1', { status:'completed' }), /typed delivery result/);
   assert.throws(() => acceptDeliveryResult(state, 'w1', { artifactType:'portfolio-delivery-result', status:'completed', campaignId:'c2', workItemId:'w1' }), /identity/);
-  const completed = acceptDeliveryResult(state, 'w1', {
+  const shallow = {
     artifactType:'portfolio-delivery-result', status:'completed', campaignId:'c1', workItemId:'w1',
     deliveryArtifactRef:'ship.json', fixedPoint:digest('x'), evidence:[], nextAction:'advance',
     shipArtifact:{ artifactType:'ship-artifact', status:'completed', campaignId:'c1', workItemId:'w1' },
+  };
+  assert.throws(() => acceptDeliveryResult(state, 'w1', shallow), /full matching completed ShipArtifact/);
+  const shipArtifact = {
+    schemaVersion:'1.0', artifactType:'ship-artifact', artifactId:'ship-1',
+    campaignId:'c1', workItemId:'w1', traceId:'trace-1', operationId:'operation-1',
+    status:'completed', producer:'ship-subissue', fixedPoint:{ digest:digest('x') },
+    approvalRef:'approval-1', evidence:[], limitations:[], blockers:[],
+  };
+  const completed = acceptDeliveryResult(state, 'w1', {
+    ...shallow,
+    fixedPoint:digest(shipArtifact.fixedPoint),
+    shipArtifact,
   });
   assert.deepEqual(completed.completedWorkItemIds, ['w1']);
+  assert.throws(() => acceptDeliveryResult(state, 'w1', {
+    ...shallow, shipArtifact, fixedPoint:digest('different-fixed-point'),
+  }), /full matching completed ShipArtifact/);
   const paused = acceptDeliveryResult(state, 'w1', {
     artifactType:'portfolio-delivery-result', status:'outcome-unknown', campaignId:'c1', workItemId:'w1',
     deliveryArtifactRef:'unknown.json', fixedPoint:digest('x'), evidence:[], nextAction:'reconcile',
   });
   assert.equal(paused.status, 'outcome-unknown');
   assert.equal(paused.completedWorkItemIds.length, 0);
+});
+
+test('portfolio advance verifies the referenced ShipArtifact and confines its path', () => {
+  const campaignId = `portfolio-ship-ref-${process.pid}-${Date.now()}`;
+  const campaignDir = path.join(root, 'artifacts/portfolio', campaignId);
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-ship-ref-'));
+  const inputFile = path.join(scratch, 'input.json');
+  const resultFile = path.join(scratch, 'result.json');
+  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8' });
+  try {
+    fs.writeFileSync(inputFile, JSON.stringify({ observedAt:now, workItems:[item('work-1')] }));
+    const planned = run('plan', '--input', inputFile, '--write', '--campaign', campaignId);
+    assert.equal(planned.status, 0, planned.stderr);
+    fs.mkdirSync(path.join(campaignDir, 'delivery'), { recursive:true });
+    const shipArtifact = {
+      schemaVersion:'1.0', artifactType:'ship-artifact', artifactId:'ship-1',
+      campaignId, workItemId:'work-1', traceId:'trace-1', operationId:'operation-1',
+      status:'completed', producer:'ship-subissue', fixedPoint:{ headSha:'abc123' },
+      approvalRef:'approval-1', evidence:[], limitations:[], blockers:[],
+    };
+    fs.writeFileSync(path.join(campaignDir, 'delivery/ship.json'), JSON.stringify(shipArtifact));
+    const result = {
+      schemaVersion:'1.0', artifactType:'portfolio-delivery-result', campaignId,
+      workItemId:'work-1', status:'completed', deliveryArtifactRef:'delivery/ship.json',
+      fixedPoint:digest(shipArtifact.fixedPoint), evidence:[], nextAction:'advance', shipArtifact,
+    };
+    fs.writeFileSync(resultFile, JSON.stringify({ ...result, deliveryArtifactRef:'../outside.json' }));
+    const traversal = run('advance', '--campaign', campaignId, '--work-item', 'work-1', '--result', resultFile);
+    assert.notEqual(traversal.status, 0);
+    assert.match(traversal.stderr, /escapes campaign directory/);
+    fs.writeFileSync(resultFile, JSON.stringify({ ...result, shipArtifact:{ ...shipArtifact, artifactId:'different' } }));
+    const mismatch = run('advance', '--campaign', campaignId, '--work-item', 'work-1', '--result', resultFile);
+    assert.notEqual(mismatch.status, 0);
+    assert.match(mismatch.stderr, /differs from deliveryArtifactRef/);
+    fs.writeFileSync(resultFile, JSON.stringify(result));
+    const accepted = run('advance', '--campaign', campaignId, '--work-item', 'work-1', '--result', resultFile);
+    assert.equal(accepted.status, 0, accepted.stderr);
+    assert.equal(JSON.parse(accepted.stdout).acceptedStatus, 'completed');
+  } finally {
+    fs.rmSync(campaignDir, { recursive:true, force:true });
+    fs.rmSync(scratch, { recursive:true, force:true });
+    const parent = path.dirname(campaignDir);
+    if (fs.existsSync(parent) && fs.readdirSync(parent).length === 0) fs.rmdirSync(parent);
+  }
 });
 
 test('escalation records preserve evidence and meet the dead-letter schema', () => {

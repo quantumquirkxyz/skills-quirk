@@ -60,6 +60,28 @@ export function compileWorkflow(workflowId = 'software-delivery') {
     if (!workflow.nodes.some(item => item.nodeId === node.workflowNode)) fail(`graph node ${node.nodeId} does not map to a workflow node`);
     for (const dependency of node.dependencies ?? []) if (!graphIds.has(dependency)) fail(`unknown graph dependency ${dependency}`);
   }
+  const workflowNodeIds = new Set(workflow.nodes.map(node => node.nodeId));
+  const mappedWorkflowIds = graph.nodes.map(node => node.workflowNode);
+  if (new Set(mappedWorkflowIds).size !== mappedWorkflowIds.length) fail('graph workflow-node mapping must be one-to-one');
+  if (mappedWorkflowIds.length !== workflowNodeIds.size || mappedWorkflowIds.some(id => !workflowNodeIds.has(id))) {
+    fail('graph and workflow node coverage differs');
+  }
+  const graphByWorkflowId = new Map(graph.nodes.map(node => [node.workflowNode, node]));
+  for (const workflowNode of workflow.nodes) {
+    const graphNode = graphByWorkflowId.get(workflowNode.nodeId);
+    const graphDependencies = (graphNode.dependencies ?? [])
+      .map(dependency => graph.nodes.find(node => node.nodeId === dependency).workflowNode)
+      .sort();
+    const workflowDependencies = (workflowNode.dependencies ?? [])
+      .filter(dependency => dependency !== 'ticket-ready')
+      .sort();
+    if (canonical(graphDependencies) !== canonical(workflowDependencies)) {
+      fail(`workflow/graph dependency mismatch on ${workflowNode.nodeId}`);
+    }
+    if ((graphNode.condition ?? null) !== (workflowNode.condition ?? null)) {
+      fail(`workflow/graph condition mismatch on ${workflowNode.nodeId}`);
+    }
+  }
   const waves = graphWaves(graph);
   for (const [name, effect] of Object.entries(policy.effects ?? {})) if (!effect) fail(`effect ${name} has no policy`);
   const schemaFiles = fs.readdirSync(path.join(root, 'schema')).filter(file => file.endsWith('.schema.json')).sort();
