@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { validateJson } from '../.agents/skills/platform/json-schema-validator.mjs';
 import { createHash } from 'node:crypto';
@@ -104,7 +105,7 @@ test('publisher includes both sides of renames in pre-apply allowlist checks', (
     'rename to src/new.yml',
     '',
   ].join('\n');
-  const patchFile = path.join('/tmp/opencode', `fleet-rename-${process.pid}.patch`);
+  const patchFile = path.join(os.tmpdir(), `fleet-rename-${process.pid}.patch`);
   fs.writeFileSync(patchFile, patch);
   try {
     const paths = getPatchPaths(patchFile);
@@ -150,7 +151,7 @@ test('publisher extracts patch paths before apply for pre-apply allowlist enforc
     '+content',
     '',
   ].join('\n');
-  const patchFile = path.join('/tmp/opencode', `fleet-test-${process.pid}.patch`);
+  const patchFile = path.join(os.tmpdir(), `fleet-test-${process.pid}.patch`);
   fs.writeFileSync(patchFile, patch);
   try {
     const paths = getPatchPaths(patchFile);
