@@ -3,7 +3,7 @@
   "name": "opencode",
   "description": "OpenCode CLI in non-interactive mode for this repository's GitHub Actions fleet.",
   "setup": [
-    ["npm", "install", "-g", "opencode-ai"]
+    ["npm", "install", "-g", "opencode-ai@1.19.6"]
   ],
   "command": ["opencode", "run", "--standalone", "--auto"],
   "modelArgs": ["-m", "{{model}}"],

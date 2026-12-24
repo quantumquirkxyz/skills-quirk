@@ -55,7 +55,9 @@ rm .fleet-secrets.json
 gh variable set FLEET_MODEL --repo owner/repository --body 'provider/model'
 
 # 5. Commit and push to the default branch.
-git add .github/workflows/fleet-worker.yml .github/fleet/worker-runner.mjs .github/fleet/worker.json
+git add .github/workflows/fleet-worker.yml .github/fleet/worker-runner.mjs \
+  .github/fleet/implement-artifact.schema.json .github/fleet/json-schema-validator.mjs \
+  .github/fleet/worker.json
 git commit -m "ci: add portable fleet worker"
 git push
 ```
@@ -78,13 +80,15 @@ The profile's `env` and `requiredEnv` arrays select which names the runner may r
 - `FLEET_SECRETS_JSON` is exposed only to the worker step. The runner parses it and injects only the names listed in the profile's `env`/`requiredEnv`.
 - The runner builds a minimal child environment. It excludes `GITHUB_TOKEN`, `ACTIONS_RUNTIME_TOKEN`, and unrelated parent variables. Those names, the Actions OIDC request variables, and `FLEET_SECRETS_JSON` are reserved and are rejected if a profile tries to list them.
 - Under Actions the runner registers each injected value with `::add-mask::`, so an agent that prints its environment does not also print the credential in the log.
-- `actions/checkout` uses `persist-credentials: false`, and the agent step has no repository token. The push step receives `GITHUB_TOKEN` only after the agent exits.
+- `actions/checkout` uses `persist-credentials: false`, and the agent job has `contents: read` only. A separate publication job receives `contents: write` and the token only after the worker job succeeds.
 - The workflow validates that `worker_profile` is a `.json` file under `.github/fleet/` and contains no `..`.
 - The workflow validates that the branch starts with `fleet/` and is a well-formed git ref before checking it out or pushing. A fleet dispatch cannot target `main`, `master`, or another unprotected branch name.
-- The `ImplementArtifact` is uploaded as a build artifact and validated locally after download.
+- The worker job uploads a patch and normalized `ImplementArtifact`. The separate publication job validates the artifact against the base revision's schema, applies the patch without running worker-produced code, and pushes only the explicitly staged patch.
+- Worker patches exclude `.github/workflows/`, `.github/fleet/`, and `.git/` paths. Changes under those paths require a separate trusted change.
+- Third-party Actions used by the workflow are pinned to full commit SHAs; profile package installs should also use exact versions.
 - The adapter refuses cleanup when the ownership token does not match the dispatched run.
 - The fleet still does not publish or merge. Branches flow to `publish-open-pr` and `review-pr`.
-- **Trust boundary:** the agent runs arbitrary code with network access inside the VM, and later steps share that VM. The child-environment allowlist is not an OS sandbox. Run trusted agents and models only, give each agent a least-privilege credential, and do not point an adversarial prompt at a runner that holds a write token. For untrusted workloads, use a disposable VM with no repository token and publish through a separate controlled job.
+- **Trust boundary:** the agent runs arbitrary code with network access inside the worker VM. The child-environment allowlist is not an OS sandbox, and configured provider credentials are still visible to the agent. The worker has no repository write token; the separate publisher must not execute worker-produced code. Use least-privilege provider credentials and do not treat this workflow as a sandbox for hostile workloads.
 
 ## Lifecycle mapping
 
@@ -107,8 +111,11 @@ The profile's `env` and `requiredEnv` arrays select which names the runner may r
 - `workflow not found`: the workflow is missing from the default branch, or `gh` lacks the `workflow` scope when pushing it. Add it through the web UI or use a PAT with `repo,workflow`.
 - `dispatched workflow did not appear in gh run list within 90s`: the dispatch was rejected (permissions, invalid inputs) or `run-name` was changed. Check `gh run list --workflow fleet-worker.yml`.
 - `missing .github/fleet/worker-runner.mjs`: copy the runner from `assets/github-actions/worker-runner.mjs`.
+- `missing .github/fleet/implement-artifact.schema.json`: copy it from `assets/github-actions/implement-artifact.schema.json`.
+- `missing .github/fleet/json-schema-validator.mjs`: copy it from `assets/github-actions/json-schema-validator.mjs`.
 - `missing worker profile`: commit `.github/fleet/worker.json` or pass a valid `worker.profile` under `.github/fleet/`.
 - `missing required worker environment variable`: the profile's `requiredEnv` names are not present. Add them to `FLEET_SECRETS_JSON` or remove them from `requiredEnv` if the agent uses its own login.
 - Job fails at `Require the ImplementArtifact`: the agent did not write the artifact at the path in `FLEET_IMPLEMENT_ARTIFACT`. The fleet fails closed by design.
-- Job fails at `Commit and push`: the worker produced no changes, or Actions lacks `contents: write`.
+- Job fails at `Prepare patch for isolated publication`: the worker produced no publishable changes.
+- Job fails at publication: the handoff identity/schema is invalid, the patch does not apply cleanly to the base, or Actions lacks `contents: write`.
 - `collect` fails to download: the job failed before `actions/upload-artifact`, or the artifact name was changed.
