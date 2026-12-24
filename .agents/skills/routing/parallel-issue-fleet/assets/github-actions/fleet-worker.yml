@@ -13,6 +13,7 @@ name: fleet-worker
 #   .github/fleet/worker.json         (copy one of assets/workers/*.json)
 #   .github/fleet/implement-artifact.schema.json (copy from assets/github-actions/)
 #   .github/fleet/json-schema-validator.mjs (copy from assets/github-actions/)
+#   .github/fleet/publish-validation.mjs (copy from assets/github-actions/)
 #
 # Credentials are supplied as one FLEET_SECRETS_JSON secret (a JSON object of
 # environment name -> value). The runner injects only names listed in the
@@ -43,6 +44,10 @@ on:
         type: string
       base_sha:
         description: Immutable base commit
+        required: true
+        type: string
+      allowed_paths:
+        description: JSON array of exact repository-relative paths the publisher may change
         required: true
         type: string
       artifact_path:
@@ -83,6 +88,7 @@ jobs:
       FLEET_RUN_ID: ${{ inputs.run_id }}
       FLEET_ISSUE_ID: ${{ inputs.issue_id }}
       FLEET_BASE_SHA: ${{ inputs.base_sha }}
+      FLEET_ALLOWED_PATHS: ${{ inputs.allowed_paths }}
       FLEET_ISSUE_TITLE: ${{ inputs.issue_title }}
       FLEET_ISSUE_URL: ${{ inputs.issue_url }}
       FLEET_IMPLEMENT_ARTIFACT: ${{ inputs.artifact_path }}
@@ -156,8 +162,10 @@ jobs:
             *) echo "worker_profile must be a .json file under .github/fleet/" >&2; exit 1 ;;
           esac
           case "$FLEET_WORKER_PROFILE" in
-            *..*) echo "worker_profile must not contain '..'" >&2; exit 1 ;;
+            *..*|*/*/*/*) echo "worker_profile must not contain path traversal or nested paths" >&2; exit 1 ;;
           esac
+          test "$(realpath -e "$FLEET_WORKER_PROFILE")" = "${GITHUB_WORKSPACE}/.github/fleet/"* ||
+            { echo "worker_profile must resolve inside .github/fleet/" >&2; exit 1; }
           if [ ! -f .github/fleet/worker-runner.mjs ]; then
             echo "missing .github/fleet/worker-runner.mjs; copy it from the skill's assets/github-actions/" >&2
             exit 1
@@ -229,7 +237,26 @@ jobs:
             exit 1
           fi
           mkdir -p "$RUNNER_TEMP/fleet-output"
-          cp "$FLEET_IMPLEMENT_ARTIFACT" "$RUNNER_TEMP/fleet-output/implementation-artifact.json"
+          node --input-type=module - "$FLEET_IMPLEMENT_ARTIFACT" "$RUNNER_TEMP/fleet.patch" "$RUNNER_TEMP/fleet-output/implementation-artifact.json" <<'NODE'
+          import fs from 'node:fs';
+          import { createHash } from 'node:crypto';
+          import { execFileSync } from 'node:child_process';
+          const [source, patchPath, destination] = process.argv.slice(2);
+          const artifact = JSON.parse(fs.readFileSync(source, 'utf8'));
+          const patch = fs.readFileSync(patchPath);
+          const changedPaths = execFileSync('git', [
+            'diff', '--name-only', '-z', process.env.FLEET_BASE_SHA, '--',
+            '.', ':!.github/workflows/**', ':!.github/fleet/**', ':!.git/**',
+          ]).toString().split('\0').filter(Boolean).sort();
+          Object.assign(artifact, {
+            runId: process.env.FLEET_RUN_ID,
+            issueId: process.env.FLEET_ISSUE_ID,
+            baseSha: process.env.FLEET_BASE_SHA,
+            changedPaths,
+            patchDigest: createHash('sha256').update(patch).digest('hex'),
+          });
+          fs.writeFileSync(destination, `${JSON.stringify(artifact, null, 2)}\n`);
+          NODE
 
       - name: Upload patch for isolated publication
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -252,8 +279,11 @@ jobs:
       contents: write
     timeout-minutes: 10
     env:
+      FLEET_RUN_ID: ${{ inputs.run_id }}
       FLEET_BRANCH: ${{ inputs.branch }}
       FLEET_ISSUE_ID: ${{ inputs.issue_id }}
+      FLEET_BASE_SHA: ${{ inputs.base_sha }}
+      FLEET_ALLOWED_PATHS: ${{ inputs.allowed_paths }}
     steps:
       - name: Check out the immutable base without persisted credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -262,13 +292,13 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Download worker patch
+      - name: Download worker outputs
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: fleet-patch
           path: ${{ runner.temp }}/fleet-patch
 
-      - name: Download ImplementArtifact
+      - name: Validate ImplementArtifact against trusted base schema
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: fleet-artifact
@@ -294,6 +324,13 @@ jobs:
           NODE
           patch="$RUNNER_TEMP/fleet-patch/fleet.patch"
           test -s "$patch"
+          node --input-type=module - "$patch" <<'NODE'
+          import { getPatchPaths, validatePatchPaths } from './.github/fleet/publish-validation.mjs';
+          const paths = getPatchPaths(process.argv[2]);
+          const allowedPaths = JSON.parse(process.env.FLEET_ALLOWED_PATHS);
+          const errors = validatePatchPaths(paths, allowedPaths);
+          if (errors.length) throw new Error(`patch rejected before apply: ${errors.join('; ')}`);
+          NODE
           git apply --check --index "$patch"
           git apply --index "$patch"
           git diff --cached --check
@@ -301,6 +338,28 @@ jobs:
             echo "patch contains no changes" >&2
             exit 1
           fi
+          node --input-type=module - "$RUNNER_TEMP/fleet-output/implementation-artifact.json" "$patch" <<'NODE'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          import { validatePublication } from './.github/fleet/publish-validation.mjs';
+          const artifact = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const patch = fs.readFileSync(process.argv[3]);
+          const actualPaths = execFileSync('git', ['diff', '--cached', '--name-only', '-z'])
+            .toString().split('\0').filter(Boolean).sort();
+          const allowedPaths = JSON.parse(process.env.FLEET_ALLOWED_PATHS);
+          const errors = validatePublication({
+            artifact,
+            patch,
+            actualPaths,
+            allowedPaths,
+            expected: {
+              runId: process.env.FLEET_RUN_ID,
+              issueId: process.env.FLEET_ISSUE_ID,
+              baseSha: process.env.FLEET_BASE_SHA,
+            },
+          });
+          if (errors.length) throw new Error(`publication validation failed: ${errors.join('; ')}`);
+          NODE
 
       - name: Commit and push approved branch output
         shell: bash
