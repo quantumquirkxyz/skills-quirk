@@ -57,12 +57,12 @@ gh variable set FLEET_MODEL --repo owner/repository --body 'provider/model'
 # 5. Commit and push to the default branch.
 git add .github/workflows/fleet-worker.yml .github/fleet/worker-runner.mjs \
   .github/fleet/implement-artifact.schema.json .github/fleet/json-schema-validator.mjs \
-  .github/fleet/worker.json
+  .github/fleet/publish-validation.mjs .github/fleet/worker.json
 git commit -m "ci: add portable fleet worker"
 git push
 ```
 
-Copy `assets/github-actions/provider.example.json`, replace `owner/repository`, `repo`, and the absolute paths, then pass it with `--provider`. The adapter resolves the repository's default branch with `gh repo view` unless the provider config passes `--ref <branch>`; this matters when the default branch is `master` or a release branch.
+Copy `assets/github-actions/provider.example.json`, replace `owner/repository`, `repo`, the absolute paths, and `allowedPaths` with the exact paths approved for the issues this provider will dispatch; then pass it with `--provider`. The adapter resolves the repository's default branch with `gh repo view` unless the provider config passes `--ref <branch>`; this matters when the default branch is `master` or a release branch.
 
 The profile's `env` and `requiredEnv` arrays select which names the runner may read from `FLEET_SECRETS_JSON`. An unknown name is not injected. For a local model or an agent with its own login, leave `requiredEnv` empty.
 
@@ -84,11 +84,24 @@ The profile's `env` and `requiredEnv` arrays select which names the runner may r
 - The workflow validates that `worker_profile` is a `.json` file under `.github/fleet/` and contains no `..`.
 - The workflow validates that the branch starts with `fleet/` and is a well-formed git ref before checking it out or pushing. A fleet dispatch cannot target `main`, `master`, or another unprotected branch name.
 - The worker job uploads a patch and normalized `ImplementArtifact`. The separate publication job validates the artifact against the base revision's schema, applies the patch without running worker-produced code, and pushes only the explicitly staged patch.
+- Every dispatch supplies `allowed_paths` as a JSON array of exact repository-relative paths approved for that issue. The provider command accepts it as `--allowed-paths`; do not use wildcard or repository-wide defaults. The publisher checks patch paths before apply and checks the resulting staged diff and digest before commit.
 - Worker patches exclude `.github/workflows/`, `.github/fleet/`, and `.git/` paths. Changes under those paths require a separate trusted change.
 - Third-party Actions used by the workflow are pinned to full commit SHAs; profile package installs should also use exact versions.
 - The adapter refuses cleanup when the ownership token does not match the dispatched run.
 - The fleet still does not publish or merge. Branches flow to `publish-open-pr` and `review-pr`.
 - **Trust boundary:** the agent runs arbitrary code with network access inside the worker VM. The child-environment allowlist is not an OS sandbox, and configured provider credentials are still visible to the agent. The worker has no repository write token; the separate publisher must not execute worker-produced code. Use least-privilege provider credentials and do not treat this workflow as a sandbox for hostile workloads.
+
+## Updating dependency pins
+
+Treat a pin change as a security-sensitive dependency update:
+
+1. Identify the intended upstream release and inspect its release notes and source repository. For an Action, resolve the release tag to its full commit SHA; do not pin a movable tag or a shortened SHA.
+2. Verify that the resolved commit belongs to the expected upstream repository and corresponds to the reviewed release. Record the human-readable release/version in the workflow comment next to the SHA.
+3. For packages installed by a worker profile, use the exact reviewed semantic version (no range, tag, or `latest`) and update every canonical and installed copy.
+4. Update the workflow/profile copies together. Run `node --test tests/github-actions-pinning.test.mjs` and the relevant fleet workflow tests; check that all external `uses:` references end in 40 lowercase hexadecimal characters.
+5. Have the diff reviewed as a dependency change, including upstream provenance and permissions. Do not combine a pin update with unrelated workflow changes unless the same review explicitly covers both.
+
+Never weaken full-SHA Action pins or exact package versions to make an update easier. If provenance cannot be established, leave the existing pin unchanged and report the update as blocked.
 
 ## Lifecycle mapping
 
@@ -113,6 +126,7 @@ The profile's `env` and `requiredEnv` arrays select which names the runner may r
 - `missing .github/fleet/worker-runner.mjs`: copy the runner from `assets/github-actions/worker-runner.mjs`.
 - `missing .github/fleet/implement-artifact.schema.json`: copy it from `assets/github-actions/implement-artifact.schema.json`.
 - `missing .github/fleet/json-schema-validator.mjs`: copy it from `assets/github-actions/json-schema-validator.mjs`.
+- `missing .github/fleet/publish-validation.mjs`: copy it from `assets/github-actions/publish-validation.mjs`.
 - `missing worker profile`: commit `.github/fleet/worker.json` or pass a valid `worker.profile` under `.github/fleet/`.
 - `missing required worker environment variable`: the profile's `requiredEnv` names are not present. Add them to `FLEET_SECRETS_JSON` or remove them from `requiredEnv` if the agent uses its own login.
 - Job fails at `Require the ImplementArtifact`: the agent did not write the artifact at the path in `FLEET_IMPLEMENT_ARTIFACT`. The fleet fails closed by design.
