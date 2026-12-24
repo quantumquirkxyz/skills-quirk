@@ -285,6 +285,7 @@ jobs:
       FLEET_RUN_ID: ${{ inputs.run_id }}
       FLEET_BRANCH: ${{ inputs.branch }}
       FLEET_ISSUE_ID: ${{ inputs.issue_id }}
+      FLEET_ISSUE_TITLE: ${{ inputs.issue_title }}
       FLEET_BASE_SHA: ${{ inputs.base_sha }}
       FLEET_ALLOWED_PATHS: ${{ inputs.allowed_paths }}
     steps:
@@ -374,6 +375,11 @@ jobs:
           git check-ref-format --branch "$FLEET_BRANCH" >/dev/null
           git config user.name "fleet-worker"
           git config user.email "fleet-worker@users.noreply.github.com"
-          git commit -m "feat(fleet): issue ${FLEET_ISSUE_ID}"
+          commit_subject="$(printf '%s' "$FLEET_ISSUE_TITLE" | tr '\r\n' '  ' | sed -E 's/[[:space:]]+/ /g' | cut -c1-64)"
+          if [ -z "$commit_subject" ]; then
+            echo "issue title is required for the fleet commit subject" >&2
+            exit 1
+          fi
+          git commit -m "feat(fleet): ${commit_subject}"
           git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
             "HEAD:refs/heads/${FLEET_BRANCH}"

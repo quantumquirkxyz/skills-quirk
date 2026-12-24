@@ -39,6 +39,9 @@ test('fleet workflow gives repository write authority only to isolated publicati
     assert.match(publish, /needs: implement/, file);
     assert.match(publish, /contents: write/, file);
     assert.match(publish, /GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/, file);
+    assert.match(publish, /FLEET_ISSUE_TITLE: \$\{\{ inputs\.issue_title \}\}/, file);
+    assert.match(publish, /git commit -m "feat\(fleet\): \$\{commit_subject\}"/, file);
+    assert.doesNotMatch(publish, /git commit -m "feat\(fleet\): issue \$\{FLEET_ISSUE_ID\}"/, file);
     assert.match(publish, /git apply --check --index/, file);
     assert.match(publish, /publish-validation\.mjs/, file);
     assert.match(publish, /'diff', '\-\-cached', '\-\-name-only', '\-z'/, file);
