@@ -74,6 +74,25 @@ test('graph runner times out a node and does not start dependents', async () => 
   assert.deepEqual(calls, []);
 });
 
+test('timeout aborts cooperative handlers before they can continue side effects', async () => {
+  let sideEffectAfterTimeout = false;
+  const graph = { graphId:'cooperative-timeout', nodes:[{ nodeId:'a', capability:'slow' }] };
+  const result = await runGraph(graph, {
+    slow: async (_node, { signal }) => {
+      await new Promise(resolve => {
+        const timer = setTimeout(resolve, 50);
+        signal.addEventListener('abort', () => {
+          clearTimeout(timer);
+          resolve();
+        }, { once:true });
+      });
+      if (!signal.aborted) sideEffectAfterTimeout = true;
+    },
+  }, { nodeTimeoutMs:5 });
+  assert.equal(result.results[0].status, 'timeout');
+  assert.equal(sideEffectAfterTimeout, false);
+});
+
 test('graph runner propagates cancellation and does not start dependents', async () => {
   const controller = new AbortController();
   controller.abort();

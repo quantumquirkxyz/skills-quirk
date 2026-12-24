@@ -33,6 +33,10 @@ export function graphWaves(graph) {
   return waves;
 }
 
+/**
+ * Handlers receive a cooperative AbortSignal. JavaScript cannot preempt a handler
+ * that ignores it; handlers must stop work and side effects after cancellation.
+ */
 export async function runGraph(graph, handlers = {}, {
   concurrency = 2,
   conditions = {},
