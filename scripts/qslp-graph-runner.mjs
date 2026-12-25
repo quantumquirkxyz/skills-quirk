@@ -30,6 +30,12 @@ export function graphWaves(graph) {
     if (!ready.length) throw new Error(`QSLP_GRAPH_CYCLE: ${graph.graphId}`);
     waves.push(ready); ready.forEach(id => remaining.delete(id));
   }
+  for (const node of graph.nodes) {
+    const capability = node.capability ?? node.workflowNode;
+    if (typeof capability !== 'string' || !capability.trim()) {
+      throw new Error(`QSLP_GRAPH_INVALID_CAPABILITY: ${node.nodeId}`);
+    }
+  }
   return waves;
 }
 
@@ -63,7 +69,8 @@ export async function runGraph(graph, handlers = {}, {
     results: [...results, { nodeId, status: 'cancelled', reason: 'ABORTED' }],
   });
   const executeNode = async node => {
-    const handler = handlers[node.capability];
+    const capability = node.capability ?? node.workflowNode;
+    const handler = handlers[capability];
     if (!handler) return { nodeId: node.nodeId, status: 'blocked', reason: 'UNSUPPORTED_CAPABILITY' };
     const controller = new AbortController();
     const abort = () => controller.abort(signal?.reason);

@@ -13,6 +13,7 @@
     ],
     "reviewFixLoop": {
       "loopId": "review-fix-loop",
+      "executor": "scripts/review-fix-loop-executor.mjs",
       "ledgerRef": "artifacts/delivery/{campaignId}/loop-ledger.jsonl",
       "maxRounds": 3,
       "maxConsecutiveFailures": 2,
@@ -714,7 +715,11 @@
           "specification-review",
           "security-review"
         ],
-        "workflowNode": "review"
+        "workflowNode": "review",
+        "transitions": {
+          "clean": "approval",
+          "findings": "plan-review-fixes"
+        }
       },
       {
         "nodeId": "plan-review-fixes",
@@ -748,8 +753,13 @@
         ],
         "workflowNode": "re-review",
         "condition": "review has findings",
+        "transitions": {
+          "clean": "approval",
+          "findings": "plan-review-fixes"
+        },
         "loop": {
           "loopId": "review-fix-loop",
+          "executor": "scripts/review-fix-loop-executor.mjs",
           "ledgerRef": "artifacts/delivery/{campaignId}/loop-ledger.jsonl",
           "maxRounds": 3,
           "maxConsecutiveFailures": 2,
@@ -4544,5 +4554,5 @@
       "lifecycleMethods": []
     }
   ],
-  "digest": "sha256:0d72442af0925cf32862652a7894b23a98befb65d8667bf85041e99a72b86af6"
+  "digest": "sha256:dccbf16d49fcedfed1e66be7c797e2f3b1203778d7229def7345aa1a99272274"
 }

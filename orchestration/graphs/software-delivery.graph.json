@@ -9,11 +9,11 @@
     {"nodeId":"standards-review","dependencies":["publish"],"workflowNode":"standards-review"},
     {"nodeId":"specification-review","dependencies":["publish"],"workflowNode":"specification-review"},
     {"nodeId":"security-review","dependencies":["publish"],"workflowNode":"security-review","condition":"security-sensitive-change"},
-    {"nodeId":"review","dependencies":["standards-review","specification-review","security-review"],"workflowNode":"review"},
+    {"nodeId":"review","dependencies":["standards-review","specification-review","security-review"],"workflowNode":"review","transitions":{"clean":"approval","findings":"plan-review-fixes"}},
     {"nodeId":"plan-review-fixes","dependencies":["review"],"workflowNode":"plan-review-fixes","condition":"review has findings"},
     {"nodeId":"implement-review-fixes","dependencies":["plan-review-fixes"],"workflowNode":"implement-review-fixes","condition":"review has findings"},
     {"nodeId":"publish-fix","dependencies":["implement-review-fixes"],"workflowNode":"publish-fix","condition":"review has findings","humanApproval":true},
-    {"nodeId":"re-review","dependencies":["publish-fix"],"workflowNode":"re-review","condition":"review has findings","loop":{"loopId":"review-fix-loop","ledgerRef":"artifacts/delivery/{campaignId}/loop-ledger.jsonl","maxRounds":3,"maxConsecutiveFailures":2,"budget":{"stepLimit":9,"costLimit":9,"wallTimeLimitMs":7200000},"recoveryPolicy":"reconcile-unknown-before-retry","onExhausted":"human-escalation"}},
+    {"nodeId":"re-review","dependencies":["publish-fix"],"workflowNode":"re-review","condition":"review has findings","transitions":{"clean":"approval","findings":"plan-review-fixes"},"loop":{"loopId":"review-fix-loop","executor":"scripts/review-fix-loop-executor.mjs","ledgerRef":"artifacts/delivery/{campaignId}/loop-ledger.jsonl","maxRounds":3,"maxConsecutiveFailures":2,"budget":{"stepLimit":9,"costLimit":9,"wallTimeLimitMs":7200000},"recoveryPolicy":"reconcile-unknown-before-retry","onExhausted":"human-escalation"}},
     {"nodeId":"approval","dependencies":["review","re-review"],"workflowNode":"approval","condition":"review clean","humanApproval":true},
     {"nodeId":"ship","dependencies":["approval"],"workflowNode":"ship","humanApproval":true},
     {"nodeId":"post-merge-verification","dependencies":["ship"],"workflowNode":"post-merge-verification"}

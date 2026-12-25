@@ -214,6 +214,9 @@ function main(args) {
         throw new Error('embedded ShipArtifact differs from deliveryArtifactRef');
       }
     }
+    if (result.fixedPoint !== state.fixedPoint) {
+      throw new Error(`stale fixed point: terminal result ${result.fixedPoint} does not match persisted campaign fixed point ${state.fixedPoint}; replan before advancing`);
+    }
     if (state.completedWorkItemIds.includes(workItemId)) throw new Error('work item is already complete; duplicate advance refused');
     const inventory = readJson(path.resolve(directory, state.inventoryRef));
     const item = inventory.workItems.find(candidate => candidate.workItemId === workItemId);
