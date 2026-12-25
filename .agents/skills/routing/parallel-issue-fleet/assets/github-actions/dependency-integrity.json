@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "packages": {
+    "opencode-ai@1.19.6": {
+      "registry": "https://registry.npmjs.org/",
+      "tarball": "https://registry.npmjs.org/opencode-ai/-/opencode-ai-1.19.6.tgz",
+      "integrity": "sha512-x0yTvlq3Cyhp3z1IhsNlktLa9M/FSbpMWiDlcGljKMTlBKdHM/um/03JedJa71N2yNlHkOvOPI0H4tbyXuuGwA=="
+    }
+  }
+}

@@ -31,11 +31,12 @@ permissions:
 
 concurrency:
   group: distribution-matrix-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # The main-branch matrix is authoritative; never cancel it mid-flight.
+  cancel-in-progress: false
 
 jobs:
   install:
-    name: Adopt on ${{ matrix.os }}
+    name: Adopt on ${{ matrix.os }} / Node ${{ matrix.node-version }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -52,3 +53,33 @@ jobs:
         run: node --test tests/portable-adoption-pilots.test.mjs
       - name: Verify managed upgrade backup and uninstall lifecycle
         run: node --test tests/managed-adoption-lifecycle.test.mjs
+
+  matrix-summary:
+    name: Portable matrix summary
+    if: ${{ always() }}
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every expected combination to pass
+        shell: bash
+        env:
+          MATRIX_RESULT: ${{ needs.install.result }}
+        run: |
+          set -euo pipefail
+          expected=(
+            "ubuntu-latest / Node 22.23.4"
+            "ubuntu-latest / Node 24.24.0"
+            "ubuntu-latest / Node 26.x"
+            "macos-latest / Node 22.23.4"
+            "macos-latest / Node 24.24.0"
+            "macos-latest / Node 26.x"
+            "windows-latest / Node 22.23.4"
+            "windows-latest / Node 24.24.0"
+            "windows-latest / Node 26.x"
+          )
+          printf 'Expected matrix combinations (%s):\n' "${#expected[@]}"
+          printf '  %s\n' "${expected[@]}"
+          if [ "$MATRIX_RESULT" != success ]; then
+            echo "portable distribution matrix result was $MATRIX_RESULT (missing, cancelled, skipped, or failed combination)" >&2
+            exit 1
+          fi

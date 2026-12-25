@@ -26,6 +26,16 @@ on:
         description: Fleet run identity
         required: true
         type: string
+      campaign_id:
+        description: Campaign identity bound into the approval artifact
+        required: false
+        default: ""
+        type: string
+      operation_id:
+        description: Publication operation identity bound into the approval artifact
+        required: false
+        default: ""
+        type: string
       issue_id:
         description: Issue identity
         required: true
@@ -65,6 +75,16 @@ on:
         type: string
       model:
         description: Optional model override; empty uses the FLEET_MODEL repository variable or profile default
+        required: false
+        default: ""
+        type: string
+      publish:
+        description: Explicitly enable publication after approval validation
+        required: false
+        default: false
+        type: boolean
+      approval_artifact:
+        description: JSON approval artifact for the push effect; required when publish is true
         required: false
         default: ""
         type: string
@@ -132,8 +152,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -f .github/fleet/bootstrap.sh ]; then
-            bash .github/fleet/bootstrap.sh
-            exit 0
+            echo "repository-controlled .github/fleet/bootstrap.sh is not trusted and will not be executed" >&2
+            exit 1
           fi
           if [ -f bun.lockb ] || [ -f bun.lock ]; then
             if command -v bun >/dev/null 2>&1; then bun install --frozen-lockfile; fi
@@ -147,6 +167,14 @@ jobs:
           if [ -f uv.lock ]; then uv sync --frozen; fi
           if [ -f poetry.lock ]; then poetry install --no-interaction; fi
           if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+
+      - name: Verify pinned OpenCode dependency integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          tarball="$(npm pack --ignore-scripts --silent opencode-ai@1.19.6 --pack-destination "$RUNNER_TEMP")"
+          node .github/fleet/verify-dependency-integrity.mjs \
+            .github/fleet/dependency-integrity.json opencode-ai@1.19.6 "$RUNNER_TEMP/$tarball"
 
       - name: Run the configured coding agent
         shell: bash
@@ -276,6 +304,7 @@ jobs:
           if-no-files-found: error
 
   publish:
+    if: ${{ inputs.publish == true && inputs.approval_artifact != '' }}
     needs: implement
     runs-on: ubuntu-latest
     permissions:
@@ -288,6 +317,9 @@ jobs:
       FLEET_ISSUE_TITLE: ${{ inputs.issue_title }}
       FLEET_BASE_SHA: ${{ inputs.base_sha }}
       FLEET_ALLOWED_PATHS: ${{ inputs.allowed_paths }}
+      FLEET_CAMPAIGN_ID: ${{ inputs.campaign_id }}
+      FLEET_OPERATION_ID: ${{ inputs.operation_id }}
+      FLEET_APPROVAL_ARTIFACT: ${{ inputs.approval_artifact }}
     steps:
       - name: Check out the immutable base without persisted credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -380,6 +412,29 @@ jobs:
             echo "issue title is required for the fleet commit subject" >&2
             exit 1
           fi
+          export FLEET_PATCH_DIGEST="$(sha256sum "$RUNNER_TEMP/fleet-patch/fleet.patch" | awk '{print $1}')"
           git commit -m "feat(fleet): ${commit_subject}"
+          node --input-type=module - <<'NODE'
+          import { validateApprovalArtifact } from './.github/fleet/publish-validation.mjs';
+          import fs from 'node:fs';
+          const approval = JSON.parse(process.env.FLEET_APPROVAL_ARTIFACT);
+          const artifact = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/fleet-output/implementation-artifact.json`, 'utf8'));
+          const headSha = (await import('node:child_process')).execFileSync('git', ['rev-parse', 'HEAD']).toString().trim();
+          const errors = validateApprovalArtifact(approval, {
+            expected: {
+              campaignId: process.env.FLEET_CAMPAIGN_ID,
+              runId: process.env.FLEET_RUN_ID,
+              operationId: process.env.FLEET_OPERATION_ID,
+              repository: process.env.GITHUB_REPOSITORY,
+              branch: process.env.FLEET_BRANCH,
+              baseSha: process.env.FLEET_BASE_SHA,
+              fixedPoint: artifact.fixedPoint ?? artifact.commitSha,
+              effect: 'push',
+            },
+            artifactDigest: process.env.FLEET_PATCH_DIGEST,
+            headSha,
+          });
+          if (errors.length) throw new Error(`publication approval rejected: ${errors.join('; ')}`);
+          NODE
           git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
             "HEAD:refs/heads/${FLEET_BRANCH}"

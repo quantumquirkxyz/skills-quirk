@@ -15,6 +15,15 @@ function protectedPath(value) {
     || value.startsWith('.github/workflows/')
     || value === '.github/fleet'
     || value.startsWith('.github/fleet/')
+    || value === 'orchestration'
+    || value.startsWith('orchestration/')
+    || value === 'scripts'
+    || value.startsWith('scripts/')
+    || value === 'package.json'
+    || value === 'package-lock.json'
+    || value === 'SECURITY.md'
+    || value.startsWith('.github/release')
+    || value.startsWith('release/')
     || value === '.git'
     || value.startsWith('.git/');
 }
@@ -91,3 +100,35 @@ export function validatePublication({ artifact, patch, actualPaths, allowedPaths
   }
   return errors;
 }
+
+const APPROVAL_FIELDS = [
+  'campaignId', 'runId', 'operationId', 'repository', 'branch', 'baseSha',
+  'headSha', 'fixedPoint', 'artifactDigest', 'effect', 'approver',
+  'approvedAt', 'expiresAt',
+];
+
+export function validateApprovalArtifact(approval, { now = new Date(), expected = {}, artifactDigest, headSha } = {}) {
+  const errors = [];
+  if (!approval || typeof approval !== 'object' || Array.isArray(approval)) return ['approval artifact must be an object'];
+  for (const field of APPROVAL_FIELDS) {
+    if (typeof approval[field] !== 'string' || !approval[field].trim()) errors.push(`approval ${field} is required`);
+  }
+  for (const field of ['campaignId', 'runId', 'operationId', 'repository', 'branch', 'baseSha', 'fixedPoint', 'effect']) {
+    if (expected[field] !== undefined && approval[field] !== expected[field]) errors.push(`approval ${field} does not match trusted identity`);
+  }
+  if (approval.effect !== 'push') errors.push('approval effect must be push');
+  if (artifactDigest !== undefined && approval.artifactDigest !== artifactDigest) errors.push('approval artifactDigest does not match patch digest');
+  if (headSha !== undefined && approval.headSha !== headSha) errors.push('approval headSha does not match computed commit');
+  const approvedAt = Date.parse(approval.approvedAt);
+  const expiresAt = Date.parse(approval.expiresAt);
+  const nowMs = now instanceof Date ? now.getTime() : Date.parse(now);
+  if (!Number.isFinite(approvedAt) || !Number.isFinite(expiresAt)) errors.push('approval timestamps must be valid ISO dates');
+  else {
+    if (expiresAt <= approvedAt) errors.push('approval expiresAt must be after approvedAt');
+    if (expiresAt <= nowMs) errors.push('approval artifact is expired');
+    if (approvedAt > nowMs + 60_000) errors.push('approval approvedAt is in the future');
+  }
+  return errors;
+}
+
+export { APPROVAL_FIELDS };
