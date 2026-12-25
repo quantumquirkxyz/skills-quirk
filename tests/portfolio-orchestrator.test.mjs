@@ -238,6 +238,10 @@ test('portfolio advance verifies the referenced ShipArtifact and confines its pa
     const mismatch = run('advance', '--campaign', campaignId, '--work-item', 'work-1', '--result', resultFile);
     assert.notEqual(mismatch.status, 0);
     assert.match(mismatch.stderr, /differs from deliveryArtifactRef/);
+    const stateFile = path.join(campaignDir, 'state.json');
+    const currentState = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+    currentState.fixedPoint = result.fixedPoint;
+    fs.writeFileSync(stateFile, JSON.stringify(currentState));
     fs.writeFileSync(resultFile, JSON.stringify(result));
     const accepted = run('advance', '--campaign', campaignId, '--work-item', 'work-1', '--result', resultFile);
     assert.equal(accepted.status, 0, accepted.stderr);
@@ -247,6 +251,32 @@ test('portfolio advance verifies the referenced ShipArtifact and confines its pa
     fs.rmSync(scratch, { recursive:true, force:true });
     const parent = path.dirname(campaignDir);
     if (fs.existsSync(parent) && fs.readdirSync(parent).length === 0) fs.rmdirSync(parent);
+  }
+});
+
+test('portfolio advance rejects an old terminal result after the campaign fixed point changes', () => {
+  const campaignId = `portfolio-stale-${process.pid}-${Date.now()}`;
+  const campaignDir = path.join(root, 'artifacts/portfolio', campaignId);
+  const inputFile = path.join(root, 'artifacts/portfolio', `${campaignId}.input.json`);
+  const resultFile = path.join(root, 'artifacts/portfolio', `${campaignId}.result.json`);
+  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8' });
+  fs.mkdirSync(path.dirname(inputFile), { recursive:true });
+  fs.writeFileSync(inputFile, JSON.stringify({ observedAt:now, workItems:[item('work-1')] }));
+  try {
+    assert.equal(run('plan','--input',inputFile,'--write','--campaign',campaignId).status, 0);
+    const stateFile = path.join(campaignDir, 'state.json');
+    const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+    const oldResult = { schemaVersion:'1.0', artifactType:'portfolio-delivery-result', campaignId, workItemId:'work-1', status:'blocked', deliveryArtifactRef:'old.json', fixedPoint:state.fixedPoint, evidence:[], nextAction:'advance' };
+    fs.writeFileSync(resultFile, JSON.stringify(oldResult));
+    state.fixedPoint = digest('new-campaign-fixed-point');
+    fs.writeFileSync(stateFile, JSON.stringify(state));
+    const rejected = run('advance','--campaign',campaignId,'--work-item','work-1','--result',resultFile);
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stderr, /stale fixed point/);
+  } finally {
+    fs.rmSync(campaignDir, { recursive:true, force:true });
+    fs.rmSync(inputFile, { force:true });
+    fs.rmSync(resultFile, { force:true });
   }
 });
 

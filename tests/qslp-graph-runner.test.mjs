@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { graphWaves, runGraph } from '../scripts/qslp-graph-runner.mjs';
 
 test('graph runner executes dependency waves with bounded concurrency', async () => {
@@ -21,6 +23,22 @@ test('graph validation rejects duplicate nodes, missing references, and self dep
   assert.throws(() => graphWaves({ graphId:'g', nodes:[{ nodeId:'a' }, { nodeId:'a' }] }), /DUPLICATE_NODE/);
   assert.throws(() => graphWaves({ graphId:'g', nodes:[{ nodeId:'a', dependencies:['missing'] }] }), /MISSING_DEPENDENCY/);
   assert.throws(() => graphWaves({ graphId:'g', nodes:[{ nodeId:'a', dependencies:['a'] }] }), /SELF_DEPENDENCY/);
+});
+
+test('real software-delivery graph resolves workflowNode capabilities', async () => {
+  const graph = JSON.parse(fs.readFileSync(path.resolve('orchestration/graphs/software-delivery.graph.json'), 'utf8'));
+  const capabilities = new Set(graph.nodes.map(node => node.workflowNode));
+  const handlers = Object.fromEntries([...capabilities].map(capability => [capability, async node => node.nodeId]));
+  const result = await runGraph(graph, handlers, {
+    conditions: { 'security-sensitive-change': false, 'review has findings': false, 'review clean': true },
+    executionBudget: 30,
+  });
+  assert.equal(result.status, 'succeeded');
+  assert.ok(result.results.some(item => item.status === 'skipped'));
+});
+
+test('executable graph nodes must declare capability or workflowNode', () => {
+  assert.throws(() => graphWaves({ graphId:'missing-capability', nodes:[{ nodeId:'a', dependencies:[] }] }), /INVALID_CAPABILITY/);
 });
 
 test('conditional nodes fail closed when unknown and are skipped explicitly when false', async () => {

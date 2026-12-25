@@ -10,6 +10,7 @@ import {
   validatePatchPaths,
   validatePublication,
   validateWorkerArtifactBinding,
+  validateApprovalArtifact,
 } from '../.github/fleet/publish-validation.mjs';
 import { buildDispatchInputs } from '../.agents/skills/routing/parallel-issue-fleet/scripts/github-actions-provider.mjs';
 
@@ -191,6 +192,25 @@ test('OpenCode worker profile pins its package version in canonical and installe
     assert.deepEqual(profile.setup[0].slice(0, 3), ['npm', 'install', '-g'], file);
     assert.match(profile.setup[0][3], /^opencode-ai@\d+\.\d+\.\d+$/, file);
   }
+});
+
+test('OpenCode dependency has a trusted integrity record and approvals fail closed', () => {
+  const manifest = JSON.parse(read('.github/fleet/dependency-integrity.json'));
+  const entry = manifest.packages['opencode-ai@1.19.6'];
+  assert.match(entry.integrity, /^sha512-[A-Za-z0-9+/]+=*$/);
+  const approval = {
+    campaignId:'campaign-1', runId:'run-1', operationId:'op-1', repository:'owner/repo',
+    branch:'fleet/issue-1', baseSha:'b'.repeat(40), headSha:'h'.repeat(40), fixedPoint:'fp',
+    artifactDigest:'d'.repeat(64), effect:'push', approver:'human',
+    approvedAt:'2026-12-24T00:00:00.000Z', expiresAt:'2026-12-25T00:00:00.000Z',
+  };
+  assert.deepEqual(validateApprovalArtifact(approval, {
+    now:new Date('2026-12-24T12:00:00.000Z'),
+    expected:{ campaignId:'campaign-1', runId:'run-1', operationId:'op-1', repository:'owner/repo', branch:'fleet/issue-1', baseSha:'b'.repeat(40), effect:'push' },
+    artifactDigest:'d'.repeat(64), headSha:'h'.repeat(40),
+  }), []);
+  assert.match(validateApprovalArtifact({ ...approval, artifactDigest:'0'.repeat(64) }, { artifactDigest:'d'.repeat(64) }).join(' '), /artifactDigest/);
+  assert.match(validateApprovalArtifact({ ...approval, expiresAt:'2026-12-24T11:00:00.000Z' }, { now:new Date('2026-12-24T12:00:00.000Z') }).join(' '), /expired/);
 });
 
 test('fleet publisher schema validator is bundled with the template', () => {
