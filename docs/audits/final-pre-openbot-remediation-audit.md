@@ -46,7 +46,7 @@ Final local results: targeted remediation tests `46/46` passed; `npm run check` 
 ## Hosted validation record
 
 - **Audited branch:** `fix/pre-openbot-final-validation`
-- **Latest audited commit:** `cf2246e6a16554915406094857d9ce18603cf5c0`
+- **Latest audited commit:** `4b207dded13ed0df84666f3f2fdadd0ad3417876`
 - **Draft PR:** https://github.com/quantumquirkxyz/skills-quirk/pull/42
 - **Successful workflow runs:**
   - [quirk skills ci](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51706997689) — completed/success
@@ -54,10 +54,10 @@ Final local results: targeted remediation tests `46/46` passed; `npm run check` 
   - [Quality Gates](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51706997604) — completed/success
   - [Validate Skills Bundle](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51706997733) — completed/success
   - [Engineering Source Snapshot](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51706997630) — completed/success
-  - [Engineering Baseline Audit](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51706997612) — in progress when audited
-  - [Portable Distribution Matrix](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51706997622) — pending, no jobs assigned when audited
+  - [Engineering Baseline Audit](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51707375734) — in progress when audited
+  - [Portable Distribution Matrix](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51707375760) — pending, no jobs assigned when audited
 
-The two previously absent workflows were diagnosed: Engineering Baseline Audit and Engineering Source Snapshot had no `pull_request` trigger. Both now have PR triggers using their existing path scopes. GitHub produced successful Source Snapshot and a running Baseline Audit run for this commit. GitHub Work Item Contract already had a PR trigger, but its path filter excludes this PR's files; it remains intentionally out of scope and was not triggered.
+The two previously absent workflows were diagnosed: Engineering Baseline Audit and Engineering Source Snapshot had no `pull_request` trigger. Both now have PR triggers using their existing path scopes. GitHub produced successful Source Snapshot and a running Baseline Audit run for this commit. GitHub Work Item Contract already had a PR trigger, but its path filter excludes this PR's files; it remains intentionally out of scope and was not triggered. Required-check status cannot be confirmed because the branch-protection endpoint returns HTTP 403.
 
 The Portable Distribution Matrix declares all nine combinations, uses `fail-fast: false`, keeps `cancel-in-progress: false`, and has an always-run completeness summary. Run `51705539659` and the one authorized manual rerun [51706847409](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51706847409) both showed all Ubuntu/Windows jobs and macOS Node 22 completing successfully while macOS Node 24/26 remained queued without steps or runner assignment. The current PR run [51706997622](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51706997622) is pending with no jobs assigned. This shifting macOS-only queue, with no job-level condition or configuration error, is consistent with GitHub-hosted macOS runner capacity. The matrix is not green.
 
@@ -69,4 +69,4 @@ Manual verification path: GitHub repository → **Settings** → **Branches** �
 
 ## Final readiness decision
 
-**NOT READY FOR OPENBOT.** Blockers are observable and specific: the Portable Distribution Matrix remains pending/queued because macOS hosted runners have not scheduled all combinations; the matrix summary has not completed; Engineering Baseline Audit was still in progress at audit time; and branch protection, required checks, environments, and administrative restrictions remain unverified because GitHub returned HTTP 403. No OpenBot integration or remote agent effect was enabled.
+**NOT READY FOR OPENBOT.** Blockers are observable and specific: the Portable Distribution Matrix remains pending/queued because macOS hosted runners have not scheduled all combinations; the matrix summary has not completed; Engineering Baseline Audit remains in progress at audit time; and branch protection, required checks, environments, and administrative restrictions remain unverified because GitHub returned HTTP 403. No OpenBot integration or remote agent effect was enabled.
