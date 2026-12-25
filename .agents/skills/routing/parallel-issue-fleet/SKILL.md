@@ -142,7 +142,7 @@ Fleet-created branches must start with `fleet/` and pass git ref validation. Thi
 
 ### `vm-pool` on GitHub Actions
 
-The recommended free provider is a GitHub-hosted `ubuntu-latest` runner. It is an ephemeral VM per issue, needs no local memory, and is free for public repositories. Copy `assets/github-actions/fleet-worker.yml` to `.github/workflows/`, copy `assets/github-actions/worker-runner.mjs` to `.github/fleet/`, commit one profile from `assets/workers/` as `.github/fleet/worker.json`, and use the provider configuration in `assets/github-actions/provider.example.json`. Credentials come from one `FLEET_SECRETS_JSON` secret; no agent-specific secret name is required. See [the GitHub Actions provider](references/github-actions.md) for setup, cost, and troubleshooting.
+The recommended free provider is a GitHub-hosted `ubuntu-latest` runner. It is an ephemeral VM per issue, needs no local memory, and is free for public repositories. Copy `assets/github-actions/fleet-worker.yml` to `.github/workflows/`, copy `assets/github-actions/worker-runner.mjs`, `assets/github-actions/implement-artifact.schema.json`, and `assets/github-actions/json-schema-validator.mjs` to `.github/fleet/`, commit one profile from `assets/workers/` as `.github/fleet/worker.json`, and use the provider configuration in `assets/github-actions/provider.example.json`. Credentials come from one `FLEET_SECRETS_JSON` secret; no agent-specific secret name is required. See [the GitHub Actions provider](references/github-actions.md) for setup, cost, and troubleshooting.
 
 See [the provider contract](references/provider-contract.md) for the configuration and token vocabulary, and [environment adapters](references/adapters.md) for local, Docker, SSH, hosted CI, and generic scheduler patterns.
 
@@ -249,4 +249,4 @@ Created from the user's proposal to evolve local worktree fan-out into a VM-capa
 - Persist one common snapshot with scope, DAG frontier, ownership tokens, checkpoints, and command evidence before each external effect.
 - On crash or unknown provider result, reconcile remote/local state by operation key, issue, branch, and fixed point before retrying; adopt matches and never duplicate effects.
 - Compensate only owned resources on partial failure. Terminal statuses are `planned`, `running`, `awaiting-land`, `completed`, `blocked`, `needs-approval`, `outcome-unknown`, `validation-failed`, and `rolled-back`.
- 
+

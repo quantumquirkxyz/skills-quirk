@@ -466,6 +466,7 @@ function commandSpec(spec, context) {
     'resource.ownershipToken': context.resource?.ownershipToken ?? '',
     'worker.profile': context.artifact?.provider?.worker?.profile ?? '',
     'worker.model': context.artifact?.provider?.worker?.model ?? '',
+    'provider.allowedPaths': JSON.stringify(context.artifact?.provider?.allowedPaths ?? []),
     'artifact.path': context.artifactPath ?? '',
     'state.dir': context.runDir,
   };

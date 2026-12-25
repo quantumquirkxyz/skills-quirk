@@ -5,6 +5,8 @@
 - `github-actions/provider.example.json` — provider configuration for that workflow.
 - `workers/*.json` — worker profiles for OpenCode, Claude Code, Codex, Gemini CLI, Aider, and custom argv/stdin/file agents.
 - `workers/README.md` — profile schema, placeholders, prompt delivery, and secret handling.
+- `github-actions/implement-artifact.schema.json` — trusted schema copied into the target repository for publication-job handoff validation.
+- `github-actions/json-schema-validator.mjs` — dependency-free validator copied with the schema so the publication workflow works without a platform-skill install.
 
 Copy the workflow into the target repository's `.github/workflows/` directory, the runner into `.github/fleet/`, and one profile into `.github/fleet/worker.json`. Provider configurations and profiles belong to consuming repositories and must not contain secret values; put credentials in `FLEET_SECRETS_JSON` or named environment variables.
 

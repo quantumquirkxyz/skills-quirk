@@ -4,6 +4,7 @@
   "pool": "ubuntu-latest",
   "repo": "/absolute/path/to/target/repository",
   "artifactPath": ".agents/skills/platform/artifacts/implement/{{issue.id}}.json",
+  "allowedPaths": ["src/example.mjs"],
   "worker": {
     "name": "claude-code",
     "profile": ".github/fleet/worker.json",
@@ -17,6 +18,7 @@
       "--run-id", "{{run.id}}",
       "--issue-id", "{{issue.id}}",
       "--base-sha", "{{base.revision}}",
+      "--allowed-paths", "{{provider.allowedPaths}}",
       "--branch", "{{branch}}",
       "--ownership-token", "{{resource.ownershipToken}}",
       "--worker-profile", "{{worker.profile}}",

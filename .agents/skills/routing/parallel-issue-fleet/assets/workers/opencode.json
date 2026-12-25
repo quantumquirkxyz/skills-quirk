@@ -3,7 +3,7 @@
   "name": "opencode",
   "description": "OpenCode CLI. Install the CLI in the image or let setup install it from npm.",
   "setup": [
-    ["npm", "install", "-g", "opencode-ai"]
+    ["npm", "install", "-g", "opencode-ai@1.19.6"]
   ],
   "command": ["opencode", "run", "--standalone", "--auto"],
   "modelArgs": ["-m", "{{model}}"],

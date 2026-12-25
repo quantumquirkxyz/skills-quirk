@@ -277,7 +277,17 @@ export function acceptDeliveryResult(state, workItemId, result) {
   const next = structuredClone(state);
   if (result.artifactType === 'portfolio-delivery-result' && result.status === 'completed') {
     if (!result.campaignId || result.campaignId !== state.campaignId || !result.workItemId || result.workItemId !== workItemId) throw new Error('ShipArtifact identity does not match portfolio work item');
-    if (result.shipArtifact?.artifactType !== 'ship-artifact' || result.shipArtifact.status !== 'completed' || result.shipArtifact.campaignId !== state.campaignId || result.shipArtifact.workItemId !== workItemId) throw new Error('completed result requires a matching completed ShipArtifact');
+    const ship = result.shipArtifact;
+    const requiredShipFields = ['schemaVersion','artifactId','traceId','operationId','producer','approvalRef'];
+    if (ship?.artifactType !== 'ship-artifact' || ship.status !== 'completed' ||
+        ship.campaignId !== state.campaignId || ship.workItemId !== workItemId ||
+        requiredShipFields.some(field => typeof ship[field] !== 'string' || !ship[field].trim()) ||
+        !ship.fixedPoint || typeof ship.fixedPoint !== 'object' || Array.isArray(ship.fixedPoint) ||
+        !Array.isArray(ship.evidence) || !Array.isArray(ship.limitations) || !Array.isArray(ship.blockers) ||
+        typeof result.deliveryArtifactRef !== 'string' || !result.deliveryArtifactRef.trim() ||
+        typeof result.fixedPoint !== 'string' || result.fixedPoint !== digest(ship.fixedPoint)) {
+      throw new Error('completed result requires a full matching completed ShipArtifact');
+    }
     if (!next.completedWorkItemIds.includes(workItemId)) next.completedWorkItemIds.push(workItemId);
     next.currentWorkItemId = null;
     next.status = 'in-progress';

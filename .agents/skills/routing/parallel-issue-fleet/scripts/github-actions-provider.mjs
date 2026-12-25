@@ -176,10 +176,24 @@ export function buildPrompt({ issueId, issueTitle, issueUrl, issueBody, artifact
     body,
     `Follow the repository AGENTS.md and any implementation workflow it defines; otherwise implement the issue directly. Stop at a committed, locally validated branch. Write the required ImplementArtifact to ${artifactPath}.`,
     `Fleet run: ${runId}; immutable base: ${baseSha}.`,
+    `In the ImplementArtifact, include runId "${runId}", issueId "${issueId}", baseSha "${baseSha}", and changedPaths listing every changed repository path. The trusted publisher computes patchDigest after generating the exact patch.`,
   ].filter(Boolean).join('\n\n');
 }
 
+function normalizeAllowedPaths(paths) {
+  if (!Array.isArray(paths) || paths.length === 0 ||
+      paths.some(value => typeof value !== 'string' || !value || value.startsWith('/') ||
+        value.includes('\\') || value.split('/').some(part => !part || part === '.' || part === '..') ||
+        value === '.github/workflows' || value.startsWith('.github/workflows/') ||
+        value === '.github/fleet' || value.startsWith('.github/fleet/') ||
+        value === '.git' || value.startsWith('.git/'))) {
+    throw new Error('allowedPaths must be a non-empty list of safe, non-protected repository-relative paths');
+  }
+  return [...new Set(paths)].sort();
+}
+
 export function buildDispatchInputs(options = {}) {
+  const allowedPaths = normalizeAllowedPaths(options.allowedPaths);
   const artifactPath = options.artifactPath
     || `.agents/skills/platform/artifacts/implement/${safePathSegment(options.issueId)}.json`;
   return {
@@ -189,6 +203,7 @@ export function buildDispatchInputs(options = {}) {
     issue_url: String(options.issueUrl ?? ''),
     branch: validateFleetBranch(options.branch),
     base_sha: String(options.baseSha ?? ''),
+    allowed_paths: JSON.stringify([...new Set(allowedPaths)].sort()),
     artifact_path: artifactPath,
     prompt: buildPrompt({ ...options, artifactPath }),
     worker_profile: validateWorkerProfilePath(options.workerProfile || DEFAULT_WORKER_PROFILE),
@@ -253,7 +268,20 @@ function resolveRef(options) {
 }
 
 function dispatch(options) {
-  requireOptions(options, ['repo', 'stateDir', 'runId', 'issueId', 'branch', 'baseSha', 'ownershipToken']);
+  requireOptions(options, ['repo', 'stateDir', 'runId', 'issueId', 'branch', 'baseSha', 'allowedPaths', 'ownershipToken']);
+  let allowedPaths;
+  try {
+    allowedPaths = JSON.parse(options.allowedPaths);
+  } catch {
+    fail('--allowed-paths must be a JSON array of exact repository-relative paths');
+  }
+  if (!Array.isArray(allowedPaths)) fail('--allowed-paths must be a JSON array of exact repository-relative paths');
+  let normalizedAllowedPaths;
+  try {
+    normalizedAllowedPaths = normalizeAllowedPaths(allowedPaths);
+  } catch (error) {
+    fail(error.message);
+  }
   const workflow = options.workflow ?? DEFAULT_WORKFLOW;
   const ref = resolveRef(options);
   const issueTitle = options.issueTitle ?? process.env.FLEET_ISSUE_TITLE ?? '';
@@ -270,6 +298,7 @@ function dispatch(options) {
     existing.repo !== options.repo
     || existing.branch !== branch
     || existing.baseSha !== options.baseSha
+    || JSON.stringify(existing.allowedPaths ?? []) !== JSON.stringify(normalizedAllowedPaths)
     || existing.workerProfile !== workerProfile
   )) {
     fail('a dispatch marker for this issue exists with different repository, branch, base, or worker inputs; release it explicitly before retrying');
@@ -311,6 +340,7 @@ function dispatch(options) {
     repo: options.repo,
     branch,
     baseSha: options.baseSha,
+    allowedPaths: normalizedAllowedPaths,
     issueId: options.issueId,
     artifactPath,
     workerProfile,
@@ -329,6 +359,7 @@ function dispatch(options) {
       artifactPath,
       runId: options.runId,
       baseSha: options.baseSha,
+      allowedPaths: normalizedAllowedPaths,
       branch,
       workerProfile,
       model,

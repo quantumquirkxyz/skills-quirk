@@ -715,16 +715,18 @@ test('dispatch inputs carry the worker profile and model without vendor commands
     issueBody: 'Expose GET /search.',
     branch: 'fleet/r1/42',
     baseSha: 'abc123',
+    allowedPaths: ['src/search.mjs'],
     artifactPath: '.fleet/42.json',
     workerProfile: '.github/fleet/worker.json',
     model: 'provider/model',
   });
 
-  assert.equal(Object.keys(inputs).length, 10);
+  assert.equal(Object.keys(inputs).length, 11);
   assert.equal(inputs.worker_profile, '.github/fleet/worker.json');
   assert.equal(inputs.model, 'provider/model');
   assert.equal(inputs.branch, 'fleet/r1/42');
   assert.equal(inputs.artifact_path, '.fleet/42.json');
+  assert.equal(inputs.allowed_paths, '["src/search.mjs"]');
   assert.match(inputs.prompt, /Add search/);
   assert.match(inputs.prompt, /\.fleet\/42\.json/);
   assert.doesNotMatch(inputs.prompt, /\/implement/);
