@@ -42,3 +42,27 @@ Targeted remediation tests passed locally:
 - `tests/portfolio-orchestrator.test.mjs`
 
 Final local results: targeted remediation tests `46/46` passed; `npm run check` passed (`26` checks, `0` failed, `1` convention-only memory check skipped); `npm test` passed (`1049` passed, `0` failed, `0` cancelled); `npm run validate`, `audit`, `security`, `graph`, `graph:skills`, `traceability`, `permissions:check`, `quality:audit`, `evals:routing:check`, `evals:behavioral:mock`, `portfolio:validate`, `workflow:compile`, and `workflow:validate` all exited `0`. The OpenCode tarball integrity verifier also exited `0`. Because GitHub settings and hosted workflow execution remain unverified, this audit does not certify OpenBot readiness by itself.
+
+## Hosted validation record
+
+- **Audited branch:** `fix/pre-openbot-final-validation`
+- **Hosted validation commit:** `d2cfd15dc89223449738e2c1a317f78848b06392`
+- **Draft PR:** https://github.com/quantumquirkxyz/skills-quirk/pull/42
+- **Successful workflow runs:**
+  - [quirk skills ci](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51704452154) — completed/success
+  - [Prompt Regression Tests](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51704452107) — completed/success
+  - [Quality Gates](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51704452086) — completed/success
+  - [Validate Skills Bundle](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51704452109) — completed/success
+  - [Portable Distribution Matrix](https://github.com/quantumquirkxyz/skills-quirk/actions/runs/51704452151) — **queued**, conclusion unavailable
+
+The Portable Distribution Matrix created all nine expected jobs. Seven completed successfully: Ubuntu Node 22.23.4, Ubuntu Node 24.24.0, Ubuntu Node 26.x, macOS Node 24.24.0, Windows Node 22.23.4, Windows Node 24.24.0, and Windows Node 26.x. `macos-latest / Node 22.23.4` and `macos-latest / Node 26.x` remained queued with no runner assigned; therefore the workflow summary did not complete and hosted matrix completeness is not proven.
+
+## Governance verification
+
+The GitHub API returned **403 Resource not accessible by integration** for `GET /repos/quantumquirkxyz/skills-quirk/branches/main/protection`. The repository rulesets endpoint returned an empty list. Branch protection and required-check configuration are therefore **UNVERIFIED**, including pull-request requirement, approving-review requirement, stale approval dismissal, required status checks, force-push protection, deletion protection, direct-push restrictions, tag protection, release/deployment environment protection, and administrative bypass restrictions.
+
+Manual verification path: GitHub repository → **Settings** → **Branches** → **Branch protection rules** (or **Rules** → **Rulesets**) → inspect `main`; then **Settings** → **Environments** for release/deployment approvals and **Settings** → **Actions** → **General** for workflow and approval policy.
+
+## Final readiness decision
+
+**NOT READY FOR OPENBOT.** Blockers are observable and specific: the Portable Distribution Matrix has two queued macOS jobs and no completed matrix summary; branch protection cannot be read by the connected integration and remains unverified. No OpenBot integration or remote agent effect was enabled.
