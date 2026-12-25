@@ -43,7 +43,10 @@ try {
     }
     const start = performance.now();
     const run = spawnSync(executable, commandArgs, {
-      cwd: root, encoding: 'utf8', timeout: 180000, maxBuffer: 3 * 1024 * 1024,
+      // The complete repository suite currently takes just under four minutes
+      // on the hosted baseline runner; keep the gate bounded but do not kill a
+      // healthy run before it can report its result.
+      cwd: root, encoding: 'utf8', timeout: 300000, maxBuffer: 3 * 1024 * 1024,
       env: { ...process.env, CI: 'true' },
     });
     const status = run.error?.code === 'ETIMEDOUT' ? 'BLOCKED' : run.error ? 'BLOCKED' : run.status === 0 ? 'PASS' : 'FAIL';
