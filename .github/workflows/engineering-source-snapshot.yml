@@ -9,6 +9,14 @@ on:
       - "package.json"
       - "docs/reference/agents/**"
       - ".github/workflows/engineering-source-snapshot.yml"
+  pull_request:
+    paths:
+      - ".agents/**"
+      - "scripts/**"
+      - "tests/**"
+      - "package.json"
+      - "docs/reference/agents/**"
+      - ".github/workflows/engineering-source-snapshot.yml"
   workflow_dispatch:
 
 permissions:

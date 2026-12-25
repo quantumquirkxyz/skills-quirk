@@ -10,6 +10,14 @@ on:
       - "package.json"
       - ".github/actions/setup-node-runtime/**"
       - ".github/workflows/baseline-audit.yml"
+  pull_request:
+    paths:
+      - ".agents/skills/platform/**"
+      - "scripts/**"
+      - "tests/**"
+      - "package.json"
+      - ".github/actions/setup-node-runtime/**"
+      - ".github/workflows/baseline-audit.yml"
   workflow_dispatch:
   schedule:
     - cron: "0 6 * * 1"
