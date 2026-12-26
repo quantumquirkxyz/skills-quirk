@@ -61,6 +61,20 @@ test('inventory normalization supplies stable IDs, provenance and deduplicates s
   assert.deepEqual(normalized.rejected, []);
 });
 
+test('inventory writes require explicit portfolio mode', () => {
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-inventory-mode-'));
+  const inputFile = path.join(scratch, 'input.json');
+  fs.writeFileSync(inputFile, JSON.stringify({ observedAt:now, workItems:[item('inventory-mode')] }));
+  const run = (env) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', 'inventory', '--input', inputFile, '--write', '--campaign', 'inventory-mode'], { cwd:root, encoding:'utf8', env:{ ...process.env, ...env } });
+  try {
+    assert.notEqual(run({ QUIRK_WORKFLOW_MODE:'conventional' }).status, 0);
+    assert.equal(run({ QUIRK_WORKFLOW_MODE:'portfolio' }).status, 0);
+  } finally {
+    fs.rmSync(path.join(root, 'artifacts/portfolio/inventory-mode'), { recursive:true, force:true });
+    fs.rmSync(scratch, { recursive:true, force:true });
+  }
+});
+
 test('invalid inventory records are rejected and cross-reference ID collisions do not survive', () => {
   const normalized = normalizeInventory({ workItems:[
     { source:'x', sourceRef:'1', title:'A', workItemId:'same' },
