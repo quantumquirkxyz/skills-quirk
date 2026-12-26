@@ -1,3 +1,5 @@
+import { workflowMode } from './workflow-mode.mjs';
+
 export function graphWaves(graph) {
   if (!graph || typeof graph !== 'object' || typeof graph.graphId !== 'string' || !graph.graphId.trim()) {
     throw new Error('QSLP_GRAPH_INVALID: graphId is required');
@@ -46,7 +48,7 @@ export async function runGraph(graph, handlers = {}, {
   signal,
   optIn = false,
 } = {}) {
-  if (graph.executionMode === 'experimental-opt-in' && optIn !== true) {
+  if (graph.executionMode === 'experimental-opt-in' && (optIn !== true || workflowMode() !== 'graph')) {
     return { graphId: graph.graphId, status: 'blocked', waves: [], results: [{ status: 'blocked', reason: 'EXPERIMENTAL_WORKFLOW_REQUIRES_OPT_IN' }] };
   }
   if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
