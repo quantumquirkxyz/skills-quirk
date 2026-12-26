@@ -1,8 +1,9 @@
 {
   "schemaVersion": "1.0",
   "defaultMode": "conventional",
-  "availableModes": ["conventional", "portfolio", "fleet"],
+  "availableModes": ["conventional", "portfolio", "graph", "fleet"],
   "portfolioRequiresExplicitOptIn": true,
+  "graphRequiresExplicitOptIn": true,
   "fleetRequiresExplicitOptIn": true,
   "remoteEffectsRequireExplicitApproval": true,
   "canonicalWorkflow": ".agents/skills/platform/workflows/standard-feature.yaml",
