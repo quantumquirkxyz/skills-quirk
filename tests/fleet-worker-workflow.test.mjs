@@ -26,6 +26,8 @@ test('fleet workflow gives repository write authority only to isolated publicati
     const publish = source.slice(source.indexOf('\n  publish:'));
 
     assert.match(source, /^permissions:\n  contents: read$/m, file);
+    assert.match(source, /enable_fleet:/, file);
+    assert.match(implement, /if: \$\{\{ inputs\.enable_fleet == true \}\}/, file);
     assert.match(implement, /permissions:\n      contents: read/, file);
     assert.doesNotMatch(implement, /GITHUB_TOKEN|contents: write|git push/, file);
     assert.match(implement, /FLEET_BASE_SHA: \$\{\{ inputs\.base_sha \}\}/, file);
@@ -38,6 +40,7 @@ test('fleet workflow gives repository write authority only to isolated publicati
     assert.match(implement, /realpath -e "\$FLEET_IMPLEMENT_ARTIFACT"/, file);
 
     assert.match(publish, /needs: implement/, file);
+    assert.match(publish, /if: \$\{\{ inputs\.enable_fleet == true \}\}/, file);
     assert.match(publish, /contents: write/, file);
     assert.match(publish, /GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/, file);
     assert.match(publish, /FLEET_ISSUE_TITLE: \$\{\{ inputs\.issue_title \}\}/, file);
@@ -169,6 +172,8 @@ test('fleet dispatch requires a trusted explicit path allowlist', () => {
     baseSha:'b'.repeat(40), allowedPaths:['src/file.mjs'],
   };
   assert.equal(buildDispatchInputs(options).allowed_paths, '["src/file.mjs"]');
+  assert.equal(buildDispatchInputs({ ...options, enableFleet:true }).enable_fleet, 'true');
+  assert.equal(buildDispatchInputs(options).enable_fleet, 'false');
   assert.throws(() => buildDispatchInputs({ ...options, allowedPaths:undefined }), /allowedPaths/);
   assert.throws(() => buildDispatchInputs({ ...options, allowedPaths:['../secret'] }), /allowedPaths/);
   assert.throws(() => buildDispatchInputs({ ...options, allowedPaths:['.github/workflows/ci.yml'] }), /allowedPaths/);

@@ -28,7 +28,12 @@ The `quirk` method prescribes: **clarify before building**, **preserve context**
 
 The workflows are designed to move work from ambiguous intent to validated delivery without losing context, expanding scope, or hiding risks.
 
-### Runtime-neutral delivery control plane (preview only)
+### Runtime-neutral delivery control plane (experimental opt-in)
+
+The conventional skills workflow is the default. Portfolio planning, the
+software-delivery graph, graph execution, and parallel fleet workers never
+replace direct skill invocation unless the caller explicitly selects the
+experimental mode and supplies the required approvals.
 
 The declarative delivery control plane separates preparation from delivery:
 
@@ -57,6 +62,10 @@ untrusted data and cannot grant authority. Adapter manifests for OpenBot,
 OpenCode, OpenHands, Claude Code, Codex, Cursor, and generic CLI are capability
 placeholders only: no runtime integration is implemented or claimed. See
 [delivery control plane](../reference/agents/delivery-control-plane.md).
+
+Use `QUIRK_WORKFLOW_MODE=portfolio` only for explicit portfolio planning or
+checkpoint work. The default mode is `conventional`, which follows
+`standard-feature.yaml` and the canonical sequential skill flow.
 
 ### Guiding Principles
 

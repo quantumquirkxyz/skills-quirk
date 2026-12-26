@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseYaml } from './lib/config-parser.mjs';
 import { validateJson } from '../.agents/skills/platform/json-schema-validator.mjs';
+import { requireWorkflowMode, workflowMode } from './workflow-mode.mjs';
 import { buildPortfolioQueue, createEscalationRecord, digest, makeRepairPlan, classifyFailure, nextEligibleWork, normalizeInventory, reconcilePortfolioEffect } from './portfolio-engine.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,7 +34,7 @@ function parseArgs(args) {
       options[key] = true;
       continue;
     }
-    if (!['--input','--campaign','--effect','--observation','--work-item','--result','--attempt','--fixed-point','--failure-class','--retry-count','--test-failure-class'].includes(key) || !args.length || args[0].startsWith('--')) throw new Error(`invalid option or missing value: ${key}`);
+    if (!['--input','--campaign','--effect','--observation','--work-item','--result','--attempt','--fixed-point','--failure-class','--retry-count','--test-failure-class','--mode'].includes(key) || !args.length || args[0].startsWith('--')) throw new Error(`invalid option or missing value: ${key}`);
     if (options[key]) throw new Error(`duplicate option ${key}`);
     options[key] = args.shift();
   }
@@ -151,6 +152,7 @@ function sourceReport() {
 function main(args) {
   if (!args.length || args.includes('--help')) { process.stdout.write(`${usage}\n`); return; }
   const { command, options } = parseArgs(args);
+  const mode = workflowMode(options['--mode']);
   if (['inventory','plan','queue','preview'].includes(command)) {
     if (options['--write'] && !options['--campaign']) throw new Error('--write requires --campaign ID');
     if (!options['--write'] && options['--campaign']) throw new Error('--campaign requires --write for planning commands');
@@ -158,13 +160,19 @@ function main(args) {
     const planned = planFor(input, options['--campaign'] ?? null);
     if (command === 'inventory') {
       const output = { ...planned.inventory, configuredSources:sourceReport(), readOnly:!options['--write'] };
-      if (options['--write']) output.persisted = persistPlan(planned, options['--campaign']);
+      if (options['--write']) {
+        requireWorkflowMode(mode, 'portfolio', 'portfolio inventory writes');
+        output.persisted = persistPlan(planned, options['--campaign']);
+      }
       print(output, options['--json']);
       return;
     }
-    if (options['--write']) planned.persisted = persistPlan(planned, options['--campaign']);
+    if (options['--write']) {
+      requireWorkflowMode(mode, 'portfolio', 'portfolio state writes');
+      planned.persisted = persistPlan(planned, options['--campaign']);
+    }
     if (command === 'preview') {
-      print({ ...planned, preview:true, noExternalAgents:true, noRemoteEffects:true, next:nextEligibleWork(planned.queue), supervisorRole:'portfolio-supervisor' }, options['--json']);
+      print({ ...planned, mode, preview:true, noExternalAgents:true, noRemoteEffects:true, next:nextEligibleWork(planned.queue), supervisorRole:'portfolio-supervisor' }, options['--json']);
       return;
     }
     if (command === 'queue') print({ queue:planned.queue, decisions:planned.scores, blocked:planned.blocked, conflicts:planned.conflicts, ...(planned.persisted ? { persisted:planned.persisted } : {}) }, options['--json']);
@@ -173,6 +181,7 @@ function main(args) {
   }
   const campaignId = options['--campaign'];
   if (!campaignId) throw new Error(`${command} requires --campaign ID`);
+  requireWorkflowMode(mode, 'portfolio', `portfolio ${command}`);
   const { directory, state } = loadState(campaignId);
   if (command === 'status') { print(state, options['--json']); return; }
   if (command === 'resume') {

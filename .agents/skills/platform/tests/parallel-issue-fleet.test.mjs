@@ -721,7 +721,7 @@ test('dispatch inputs carry the worker profile and model without vendor commands
     model: 'provider/model',
   });
 
-  assert.equal(Object.keys(inputs).length, 11);
+  assert.equal(Object.keys(inputs).length, 12);
   assert.equal(inputs.worker_profile, '.github/fleet/worker.json');
   assert.equal(inputs.model, 'provider/model');
   assert.equal(inputs.branch, 'fleet/r1/42');
