@@ -172,6 +172,8 @@ test('fleet dispatch requires a trusted explicit path allowlist', () => {
     baseSha:'b'.repeat(40), allowedPaths:['src/file.mjs'],
   };
   assert.equal(buildDispatchInputs(options).allowed_paths, '["src/file.mjs"]');
+  assert.equal(buildDispatchInputs({ ...options, enableFleet:true }).enable_fleet, 'true');
+  assert.equal(buildDispatchInputs(options).enable_fleet, 'false');
   assert.throws(() => buildDispatchInputs({ ...options, allowedPaths:undefined }), /allowedPaths/);
   assert.throws(() => buildDispatchInputs({ ...options, allowedPaths:['../secret'] }), /allowedPaths/);
   assert.throws(() => buildDispatchInputs({ ...options, allowedPaths:['.github/workflows/ci.yml'] }), /allowedPaths/);
