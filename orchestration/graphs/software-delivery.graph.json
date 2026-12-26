@@ -1,6 +1,7 @@
 {
   "graphId": "software-delivery",
   "version": "1.0.0",
+  "executionMode": "experimental-opt-in",
   "entryPoint": "implement",
   "nodes": [
     {"nodeId":"implement","dependencies":[],"workflowNode":"implement"},

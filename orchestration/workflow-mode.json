@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "defaultMode": "conventional",
+  "availableModes": ["conventional", "portfolio", "fleet"],
+  "portfolioRequiresExplicitOptIn": true,
+  "fleetRequiresExplicitOptIn": true,
+  "remoteEffectsRequireExplicitApproval": true,
+  "canonicalWorkflow": ".agents/skills/platform/workflows/standard-feature.yaml",
+  "experimentalWorkflows": [
+    "orchestration/workflows/software-delivery.yaml",
+    "orchestration/graphs/software-delivery.graph.json",
+    "scripts/qslp-graph-runner.mjs",
+    "scripts/quirk-portfolio.mjs"
+  ]
+}

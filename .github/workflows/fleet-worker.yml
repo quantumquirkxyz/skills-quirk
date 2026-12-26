@@ -68,6 +68,11 @@ on:
         required: false
         default: ""
         type: string
+      enable_fleet:
+        description: Explicitly enable the experimental fleet workflow
+        required: false
+        default: false
+        type: boolean
 
 run-name: fleet-${{ inputs.run_id }}-${{ inputs.issue_id }}
 
@@ -80,6 +85,7 @@ concurrency:
 
 jobs:
   implement:
+    if: ${{ inputs.enable_fleet == true }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -276,6 +282,7 @@ jobs:
           if-no-files-found: error
 
   publish:
+    if: ${{ inputs.enable_fleet == true }}
     needs: implement
     runs-on: ubuntu-latest
     permissions:

@@ -212,7 +212,7 @@ test('portfolio advance verifies the referenced ShipArtifact and confines its pa
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-ship-ref-'));
   const inputFile = path.join(scratch, 'input.json');
   const resultFile = path.join(scratch, 'result.json');
-  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8' });
+  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8', env:{ ...process.env, QUIRK_WORKFLOW_MODE:'portfolio' } });
   try {
     fs.writeFileSync(inputFile, JSON.stringify({ observedAt:now, workItems:[item('work-1')] }));
     const planned = run('plan', '--input', inputFile, '--write', '--campaign', campaignId);
@@ -275,7 +275,7 @@ test('campaign checkpoint is durable and resume never reruns or selects the acti
   const campaignId = `portfolio-test-${process.pid}-${Date.now()}`;
   const campaignDir = path.join(root, 'artifacts/portfolio', campaignId);
   const inputFile = path.join(root, 'artifacts/portfolio', `${campaignId}.input.json`);
-  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8' });
+  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8', env:{ ...process.env, QUIRK_WORKFLOW_MODE:'portfolio' } });
   fs.mkdirSync(path.dirname(inputFile), { recursive:true });
   fs.writeFileSync(inputFile, JSON.stringify({ observedAt:now, workItems:[item('first'), item('second')] }));
   try {
@@ -299,7 +299,7 @@ test('CLI failure classification persists a dead-letter record after bounded ret
   const campaignId = `portfolio-test-${process.pid}-${Date.now()}`;
   const campaignDir = path.join(root, 'artifacts/portfolio', campaignId);
   const inputFile = path.join(root, 'artifacts/portfolio', `${campaignId}.input.json`);
-  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8' });
+  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8', env:{ ...process.env, QUIRK_WORKFLOW_MODE:'portfolio' } });
   fs.mkdirSync(path.dirname(inputFile), { recursive:true });
   fs.writeFileSync(inputFile, JSON.stringify({ observedAt:now, workItems:[item('w1')] }));
   try {

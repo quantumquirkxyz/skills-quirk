@@ -44,7 +44,11 @@ export async function runGraph(graph, handlers = {}, {
   executionBudget = 100,
   nodeTimeoutMs = 30_000,
   signal,
+  optIn = false,
 } = {}) {
+  if (graph.executionMode === 'experimental-opt-in' && optIn !== true) {
+    return { graphId: graph.graphId, status: 'blocked', waves: [], results: [{ status: 'blocked', reason: 'EXPERIMENTAL_WORKFLOW_REQUIRES_OPT_IN' }] };
+  }
   if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
     throw new Error('QSLP_GRAPH_INVALID_CONCURRENCY: concurrency must be a positive integer');
   }
@@ -63,7 +67,8 @@ export async function runGraph(graph, handlers = {}, {
     results: [...results, { nodeId, status: 'cancelled', reason: 'ABORTED' }],
   });
   const executeNode = async node => {
-    const handler = handlers[node.capability];
+    const capability = node.capability ?? node.workflowNode;
+    const handler = handlers[capability];
     if (!handler) return { nodeId: node.nodeId, status: 'blocked', reason: 'UNSUPPORTED_CAPABILITY' };
     const controller = new AbortController();
     const abort = () => controller.abort(signal?.reason);
