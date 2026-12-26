@@ -160,7 +160,10 @@ function main(args) {
     const planned = planFor(input, options['--campaign'] ?? null);
     if (command === 'inventory') {
       const output = { ...planned.inventory, configuredSources:sourceReport(), readOnly:!options['--write'] };
-      if (options['--write']) output.persisted = persistPlan(planned, options['--campaign']);
+      if (options['--write']) {
+        requireWorkflowMode(mode, 'portfolio', 'portfolio inventory writes');
+        output.persisted = persistPlan(planned, options['--campaign']);
+      }
       print(output, options['--json']);
       return;
     }
