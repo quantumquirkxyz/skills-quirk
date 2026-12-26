@@ -14,5 +14,6 @@ test('portable distribution matrix is complete and contains no duplicate targets
   assert.equal(new Set(os).size, os.length);
   assert.equal(new Set(nodeVersions).size, nodeVersions.length);
   assert.match(source, /fail-fast: false/);
+  assert.match(source, /cancel-in-progress: false/);
   assert.match(source, /runs-on: \$\{\{ matrix\.os \}\}/);
 });
