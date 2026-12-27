@@ -48,7 +48,7 @@ test('QSLP directs an agent-led per-skill update and gated release lifecycle', (
 
   assert.match(source, /^## Process$/m);
   assert.match(source, /Invocation is an execution request/);
-  assert.match(source, /Invocation is an execution request/);
+  assert.match(source, /invocation immediately starts the campaign unless an explicit evaluate-all objective or blocker is supplied/);
   assert.match(source, /## First Action/);
   assert.match(source, /assess every Skill/);
   assert.match(source, /Research current practice/);
