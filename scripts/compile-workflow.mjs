@@ -18,6 +18,21 @@ const canonical = value => {
 };
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 
+export function validateTypedArtifactContracts(workflow) {
+  if (!Array.isArray(workflow.inputArtifacts) || workflow.inputArtifacts.length === 0) fail('workflow must declare inputArtifacts');
+  if (!Array.isArray(workflow.outputArtifacts) || workflow.outputArtifacts.length === 0) fail('workflow must declare outputArtifacts');
+  const nodeById = new Map(workflow.nodes.map(node => [node.nodeId, node]));
+  const workflowInputs = new Set(workflow.inputArtifacts);
+  for (const node of workflow.nodes) {
+    if (!Array.isArray(node.inputArtifacts) || node.inputArtifacts.length === 0) fail(`node ${node.nodeId} must declare typed inputArtifacts`);
+    if (!Array.isArray(node.outputArtifacts) || node.outputArtifacts.length === 0) fail(`node ${node.nodeId} must declare typed outputArtifacts`);
+    if (new Set(node.inputArtifacts).size !== node.inputArtifacts.length) fail(`duplicate input artifact on ${node.nodeId}`);
+    if (new Set(node.outputArtifacts).size !== node.outputArtifacts.length) fail(`duplicate output artifact on ${node.nodeId}`);
+    const available = new Set([...workflowInputs, ...(node.dependencies ?? []).flatMap(id => nodeById.get(id)?.outputArtifacts ?? [])]);
+    for (const artifact of node.inputArtifacts) if (!available.has(artifact)) fail(`node ${node.nodeId} input artifact is not produced by its handoff frontier: ${artifact}`);
+  }
+}
+
 export function compileWorkflow(workflowId = 'software-delivery') {
   if (workflowId !== 'software-delivery') fail(`unknown workflow: ${workflowId}`);
   const workflow = parseYaml(fs.readFileSync(path.join(root, 'orchestration/workflows/software-delivery.yaml'), 'utf8'));
@@ -26,6 +41,7 @@ export function compileWorkflow(workflowId = 'software-delivery') {
   const recovery = parseYaml(fs.readFileSync(path.join(root, 'orchestration/policies/recovery.yaml'), 'utf8'));
   if (workflow.workflowId !== workflowId || workflow.schemaVersion !== '1.0') fail('workflow identity or schemaVersion is invalid');
   if (!Array.isArray(workflow.nodes) || !Array.isArray(graph.nodes)) fail('workflow and graph nodes must be arrays');
+  validateTypedArtifactContracts(workflow);
   const nodeIds = new Set(workflow.nodes.map(node => node.nodeId));
   if (nodeIds.size !== workflow.nodes.length) fail('duplicate workflow node id');
   const graphIds = new Set(graph.nodes.map(node => node.nodeId));
@@ -77,6 +93,9 @@ export function compileWorkflow(workflowId = 'software-delivery') {
       .sort();
     if (canonical(graphDependencies) !== canonical(workflowDependencies)) {
       fail(`workflow/graph dependency mismatch on ${workflowNode.nodeId}`);
+    }
+    if (canonical(graphNode.inputArtifacts ?? []) !== canonical(workflowNode.inputArtifacts) || canonical(graphNode.outputArtifacts ?? []) !== canonical(workflowNode.outputArtifacts)) {
+      fail(`workflow/graph artifact contract mismatch on ${workflowNode.nodeId}`);
     }
     if ((graphNode.condition ?? null) !== (workflowNode.condition ?? null)) {
       fail(`workflow/graph condition mismatch on ${workflowNode.nodeId}`);
