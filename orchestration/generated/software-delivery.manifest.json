@@ -39,6 +39,12 @@
         "dependencies": [
           "ticket-ready"
         ],
+        "inputArtifacts": [
+          "ticket-ready"
+        ],
+        "outputArtifacts": [
+          "implementation-artifact"
+        ],
         "preconditions": [
           "ticket is executable",
           "scope and acceptance criteria are explicit",
@@ -83,6 +89,12 @@
         "dependencies": [
           "implement"
         ],
+        "inputArtifacts": [
+          "implementation-artifact"
+        ],
+        "outputArtifacts": [
+          "verification-artifact"
+        ],
         "preconditions": [
           "implementation artifact validates",
           "fixed point matches"
@@ -123,6 +135,12 @@
         "skill": "publish-open-pr",
         "dependencies": [
           "verify"
+        ],
+        "inputArtifacts": [
+          "verification-artifact"
+        ],
+        "outputArtifacts": [
+          "publication-artifact"
         ],
         "preconditions": [
           "verification passed on exact commit",
@@ -170,6 +188,12 @@
         "dependencies": [
           "publish-pr"
         ],
+        "inputArtifacts": [
+          "publication-artifact"
+        ],
+        "outputArtifacts": [
+          "review-axis-artifact"
+        ],
         "preconditions": [
           "PR identity and current head SHA are known"
         ],
@@ -209,6 +233,12 @@
         "dependencies": [
           "publish-pr"
         ],
+        "inputArtifacts": [
+          "publication-artifact"
+        ],
+        "outputArtifacts": [
+          "review-axis-artifact"
+        ],
         "preconditions": [
           "ticket acceptance criteria and current PR head are known"
         ],
@@ -247,6 +277,12 @@
         "skill": "sec-security-audit",
         "dependencies": [
           "publish-pr"
+        ],
+        "inputArtifacts": [
+          "publication-artifact"
+        ],
+        "outputArtifacts": [
+          "review-axis-artifact"
         ],
         "condition": "security-sensitive-change",
         "preconditions": [
@@ -289,6 +325,12 @@
           "standards-review",
           "specification-review",
           "security-review"
+        ],
+        "inputArtifacts": [
+          "review-axis-artifact"
+        ],
+        "outputArtifacts": [
+          "review-artifact"
         ],
         "preconditions": [
           "independent review outputs are current"
@@ -333,6 +375,12 @@
         "skill": "plan-review-fixes",
         "dependencies": [
           "review"
+        ],
+        "inputArtifacts": [
+          "review-artifact"
+        ],
+        "outputArtifacts": [
+          "review-fix-plan"
         ],
         "condition": "review has findings",
         "preconditions": [
@@ -379,6 +427,12 @@
         "dependencies": [
           "plan-review-fixes"
         ],
+        "inputArtifacts": [
+          "review-fix-plan"
+        ],
+        "outputArtifacts": [
+          "repair-implementation-artifact"
+        ],
         "condition": "review has findings",
         "preconditions": [
           "approved fix plan and current fixed point"
@@ -420,6 +474,12 @@
         "skill": "publish-open-pr",
         "dependencies": [
           "implement-review-fixes"
+        ],
+        "inputArtifacts": [
+          "repair-implementation-artifact"
+        ],
+        "outputArtifacts": [
+          "publication-artifact"
         ],
         "condition": "review has findings",
         "preconditions": [
@@ -465,6 +525,12 @@
         "skill": "review-pr",
         "dependencies": [
           "publish-fix"
+        ],
+        "inputArtifacts": [
+          "publication-artifact"
+        ],
+        "outputArtifacts": [
+          "review-artifact"
         ],
         "condition": "review has findings",
         "preconditions": [
@@ -512,6 +578,12 @@
           "review",
           "re-review"
         ],
+        "inputArtifacts": [
+          "review-artifact"
+        ],
+        "outputArtifacts": [
+          "approval-artifact"
+        ],
         "condition": "review clean",
         "preconditions": [
           "Standards and Spec axes clean at current head",
@@ -555,6 +627,12 @@
         "skill": "ship-subissue",
         "dependencies": [
           "approval"
+        ],
+        "inputArtifacts": [
+          "approval-artifact"
+        ],
+        "outputArtifacts": [
+          "ship-artifact"
         ],
         "preconditions": [
           "approval is valid and bound to exact fixed point",
@@ -601,6 +679,12 @@
         "skill": "testing",
         "dependencies": [
           "ship"
+        ],
+        "inputArtifacts": [
+          "ship-artifact"
+        ],
+        "outputArtifacts": [
+          "post-merge-verification"
         ],
         "preconditions": [
           "merge SHA observed"
@@ -670,35 +754,65 @@
       {
         "nodeId": "implement",
         "dependencies": [],
-        "workflowNode": "implement"
+        "workflowNode": "implement",
+        "inputArtifacts": [
+          "ticket-ready"
+        ],
+        "outputArtifacts": [
+          "implementation-artifact"
+        ]
       },
       {
         "nodeId": "verify",
         "dependencies": [
           "implement"
         ],
-        "workflowNode": "verify"
+        "workflowNode": "verify",
+        "inputArtifacts": [
+          "implementation-artifact"
+        ],
+        "outputArtifacts": [
+          "verification-artifact"
+        ]
       },
       {
         "nodeId": "publish",
         "dependencies": [
           "verify"
         ],
-        "workflowNode": "publish-pr"
+        "workflowNode": "publish-pr",
+        "inputArtifacts": [
+          "verification-artifact"
+        ],
+        "outputArtifacts": [
+          "publication-artifact"
+        ]
       },
       {
         "nodeId": "standards-review",
         "dependencies": [
           "publish"
         ],
-        "workflowNode": "standards-review"
+        "workflowNode": "standards-review",
+        "inputArtifacts": [
+          "publication-artifact"
+        ],
+        "outputArtifacts": [
+          "review-axis-artifact"
+        ]
       },
       {
         "nodeId": "specification-review",
         "dependencies": [
           "publish"
         ],
-        "workflowNode": "specification-review"
+        "workflowNode": "specification-review",
+        "inputArtifacts": [
+          "publication-artifact"
+        ],
+        "outputArtifacts": [
+          "review-axis-artifact"
+        ]
       },
       {
         "nodeId": "security-review",
@@ -706,7 +820,13 @@
           "publish"
         ],
         "workflowNode": "security-review",
-        "condition": "security-sensitive-change"
+        "condition": "security-sensitive-change",
+        "inputArtifacts": [
+          "publication-artifact"
+        ],
+        "outputArtifacts": [
+          "review-axis-artifact"
+        ]
       },
       {
         "nodeId": "review",
@@ -715,7 +835,13 @@
           "specification-review",
           "security-review"
         ],
-        "workflowNode": "review"
+        "workflowNode": "review",
+        "inputArtifacts": [
+          "review-axis-artifact"
+        ],
+        "outputArtifacts": [
+          "review-artifact"
+        ]
       },
       {
         "nodeId": "plan-review-fixes",
@@ -723,7 +849,13 @@
           "review"
         ],
         "workflowNode": "plan-review-fixes",
-        "condition": "review has findings"
+        "condition": "review has findings",
+        "inputArtifacts": [
+          "review-artifact"
+        ],
+        "outputArtifacts": [
+          "review-fix-plan"
+        ]
       },
       {
         "nodeId": "implement-review-fixes",
@@ -731,7 +863,13 @@
           "plan-review-fixes"
         ],
         "workflowNode": "implement-review-fixes",
-        "condition": "review has findings"
+        "condition": "review has findings",
+        "inputArtifacts": [
+          "review-fix-plan"
+        ],
+        "outputArtifacts": [
+          "repair-implementation-artifact"
+        ]
       },
       {
         "nodeId": "publish-fix",
@@ -740,7 +878,13 @@
         ],
         "workflowNode": "publish-fix",
         "condition": "review has findings",
-        "humanApproval": true
+        "humanApproval": true,
+        "inputArtifacts": [
+          "repair-implementation-artifact"
+        ],
+        "outputArtifacts": [
+          "publication-artifact"
+        ]
       },
       {
         "nodeId": "re-review",
@@ -761,7 +905,13 @@
           },
           "recoveryPolicy": "reconcile-unknown-before-retry",
           "onExhausted": "human-escalation"
-        }
+        },
+        "inputArtifacts": [
+          "publication-artifact"
+        ],
+        "outputArtifacts": [
+          "review-artifact"
+        ]
       },
       {
         "nodeId": "approval",
@@ -771,7 +921,13 @@
         ],
         "workflowNode": "approval",
         "condition": "review clean",
-        "humanApproval": true
+        "humanApproval": true,
+        "inputArtifacts": [
+          "review-artifact"
+        ],
+        "outputArtifacts": [
+          "approval-artifact"
+        ]
       },
       {
         "nodeId": "ship",
@@ -779,14 +935,26 @@
           "approval"
         ],
         "workflowNode": "ship",
-        "humanApproval": true
+        "humanApproval": true,
+        "inputArtifacts": [
+          "approval-artifact"
+        ],
+        "outputArtifacts": [
+          "ship-artifact"
+        ]
       },
       {
         "nodeId": "post-merge-verification",
         "dependencies": [
           "ship"
         ],
-        "workflowNode": "post-merge-verification"
+        "workflowNode": "post-merge-verification",
+        "inputArtifacts": [
+          "ship-artifact"
+        ],
+        "outputArtifacts": [
+          "post-merge-verification"
+        ]
       }
     ],
     "terminalStates": [
@@ -4545,5 +4713,5 @@
       "lifecycleMethods": []
     }
   ],
-  "digest": "sha256:118ab032e1754668ddb44d0eaceca4d0fe798d94857c8e796dc93fec7edfbaf5"
+  "digest": "sha256:25b49752092038ea6453ea553e89ce8e4fc535bab96fe7735de39614fd17d86e"
 }

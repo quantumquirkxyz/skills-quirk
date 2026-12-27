@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { compileWorkflow } from '../scripts/compile-workflow.mjs';
+import { compileWorkflow, validateTypedArtifactContracts } from '../scripts/compile-workflow.mjs';
 import { validateJson } from '../.agents/skills/platform/json-schema-validator.mjs';
 import { graphWaves } from '../scripts/qslp-graph-runner.mjs';
 
@@ -22,6 +22,14 @@ test('workflow compiler is deterministic and resolves every skill, role, and gra
   assert.deepEqual(first.waves[3], ['standards-review','specification-review','security-review']);
   assert.deepEqual(first.waves.at(-1), ['post-merge-verification']);
   assert.equal(first.adapters.every(adapter => adapter.operational === false), true);
+  assert.equal(first.workflow.nodes.every(node => Array.isArray(node.inputArtifacts) && node.inputArtifacts.length > 0 && Array.isArray(node.outputArtifacts) && node.outputArtifacts.length > 0), true);
+});
+
+test('typed artifact handoffs fail closed when a node input is not on its dependency frontier', () => {
+  const workflow = compileWorkflow().workflow;
+  const candidate = structuredClone(workflow);
+  candidate.nodes.find(node => node.nodeId === 'verify').inputArtifacts = ['unproduced-artifact'];
+  assert.throws(() => validateTypedArtifactContracts(candidate), /not produced by its handoff frontier/);
 });
 
 test('compiler supports check and JSON output without writing generated output', () => {

@@ -26,6 +26,17 @@ The repair loop is bounded to 3 rounds and 2 consecutive failures; exhaustion
 routes to human escalation. The publish-fix hop preserves the authority boundary:
 fix implementers commit locally, while publishers alone may push.
 
+### Typed handoff contracts
+
+Every delivery node declares `inputArtifacts` and `outputArtifacts` in both the
+workflow definition and its graph projection. The compiler rejects a node whose
+inputs are not produced by the workflow boundary or its direct dependency
+frontier, rejects missing or duplicate artifact declarations, and rejects any
+workflow/graph mismatch. This makes the producer/consumer contract explicit
+without changing the conventional sequence or granting new effects. Generated
+manifest output must be regenerated with `node scripts/compile-workflow.mjs
+--workflow software-delivery --write`; hand-editing the projection is invalid.
+
 ## Roles and effects
 
 Role manifests under `orchestration/roles/` declare skills, inputs, outputs,

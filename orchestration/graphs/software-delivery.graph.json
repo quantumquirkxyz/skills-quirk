@@ -4,20 +4,219 @@
   "executionMode": "experimental-opt-in",
   "entryPoint": "implement",
   "nodes": [
-    {"nodeId":"implement","dependencies":[],"workflowNode":"implement"},
-    {"nodeId":"verify","dependencies":["implement"],"workflowNode":"verify"},
-    {"nodeId":"publish","dependencies":["verify"],"workflowNode":"publish-pr"},
-    {"nodeId":"standards-review","dependencies":["publish"],"workflowNode":"standards-review"},
-    {"nodeId":"specification-review","dependencies":["publish"],"workflowNode":"specification-review"},
-    {"nodeId":"security-review","dependencies":["publish"],"workflowNode":"security-review","condition":"security-sensitive-change"},
-    {"nodeId":"review","dependencies":["standards-review","specification-review","security-review"],"workflowNode":"review"},
-    {"nodeId":"plan-review-fixes","dependencies":["review"],"workflowNode":"plan-review-fixes","condition":"review has findings"},
-    {"nodeId":"implement-review-fixes","dependencies":["plan-review-fixes"],"workflowNode":"implement-review-fixes","condition":"review has findings"},
-    {"nodeId":"publish-fix","dependencies":["implement-review-fixes"],"workflowNode":"publish-fix","condition":"review has findings","humanApproval":true},
-    {"nodeId":"re-review","dependencies":["publish-fix"],"workflowNode":"re-review","condition":"review has findings","loop":{"loopId":"review-fix-loop","ledgerRef":"artifacts/delivery/{campaignId}/loop-ledger.jsonl","maxRounds":3,"maxConsecutiveFailures":2,"budget":{"stepLimit":9,"costLimit":9,"wallTimeLimitMs":7200000},"recoveryPolicy":"reconcile-unknown-before-retry","onExhausted":"human-escalation"}},
-    {"nodeId":"approval","dependencies":["review","re-review"],"workflowNode":"approval","condition":"review clean","humanApproval":true},
-    {"nodeId":"ship","dependencies":["approval"],"workflowNode":"ship","humanApproval":true},
-    {"nodeId":"post-merge-verification","dependencies":["ship"],"workflowNode":"post-merge-verification"}
+    {
+      "nodeId": "implement",
+      "dependencies": [],
+      "workflowNode": "implement",
+      "inputArtifacts": [
+        "ticket-ready"
+      ],
+      "outputArtifacts": [
+        "implementation-artifact"
+      ]
+    },
+    {
+      "nodeId": "verify",
+      "dependencies": [
+        "implement"
+      ],
+      "workflowNode": "verify",
+      "inputArtifacts": [
+        "implementation-artifact"
+      ],
+      "outputArtifacts": [
+        "verification-artifact"
+      ]
+    },
+    {
+      "nodeId": "publish",
+      "dependencies": [
+        "verify"
+      ],
+      "workflowNode": "publish-pr",
+      "inputArtifacts": [
+        "verification-artifact"
+      ],
+      "outputArtifacts": [
+        "publication-artifact"
+      ]
+    },
+    {
+      "nodeId": "standards-review",
+      "dependencies": [
+        "publish"
+      ],
+      "workflowNode": "standards-review",
+      "inputArtifacts": [
+        "publication-artifact"
+      ],
+      "outputArtifacts": [
+        "review-axis-artifact"
+      ]
+    },
+    {
+      "nodeId": "specification-review",
+      "dependencies": [
+        "publish"
+      ],
+      "workflowNode": "specification-review",
+      "inputArtifacts": [
+        "publication-artifact"
+      ],
+      "outputArtifacts": [
+        "review-axis-artifact"
+      ]
+    },
+    {
+      "nodeId": "security-review",
+      "dependencies": [
+        "publish"
+      ],
+      "workflowNode": "security-review",
+      "condition": "security-sensitive-change",
+      "inputArtifacts": [
+        "publication-artifact"
+      ],
+      "outputArtifacts": [
+        "review-axis-artifact"
+      ]
+    },
+    {
+      "nodeId": "review",
+      "dependencies": [
+        "standards-review",
+        "specification-review",
+        "security-review"
+      ],
+      "workflowNode": "review",
+      "inputArtifacts": [
+        "review-axis-artifact"
+      ],
+      "outputArtifacts": [
+        "review-artifact"
+      ]
+    },
+    {
+      "nodeId": "plan-review-fixes",
+      "dependencies": [
+        "review"
+      ],
+      "workflowNode": "plan-review-fixes",
+      "condition": "review has findings",
+      "inputArtifacts": [
+        "review-artifact"
+      ],
+      "outputArtifacts": [
+        "review-fix-plan"
+      ]
+    },
+    {
+      "nodeId": "implement-review-fixes",
+      "dependencies": [
+        "plan-review-fixes"
+      ],
+      "workflowNode": "implement-review-fixes",
+      "condition": "review has findings",
+      "inputArtifacts": [
+        "review-fix-plan"
+      ],
+      "outputArtifacts": [
+        "repair-implementation-artifact"
+      ]
+    },
+    {
+      "nodeId": "publish-fix",
+      "dependencies": [
+        "implement-review-fixes"
+      ],
+      "workflowNode": "publish-fix",
+      "condition": "review has findings",
+      "humanApproval": true,
+      "inputArtifacts": [
+        "repair-implementation-artifact"
+      ],
+      "outputArtifacts": [
+        "publication-artifact"
+      ]
+    },
+    {
+      "nodeId": "re-review",
+      "dependencies": [
+        "publish-fix"
+      ],
+      "workflowNode": "re-review",
+      "condition": "review has findings",
+      "loop": {
+        "loopId": "review-fix-loop",
+        "ledgerRef": "artifacts/delivery/{campaignId}/loop-ledger.jsonl",
+        "maxRounds": 3,
+        "maxConsecutiveFailures": 2,
+        "budget": {
+          "stepLimit": 9,
+          "costLimit": 9,
+          "wallTimeLimitMs": 7200000
+        },
+        "recoveryPolicy": "reconcile-unknown-before-retry",
+        "onExhausted": "human-escalation"
+      },
+      "inputArtifacts": [
+        "publication-artifact"
+      ],
+      "outputArtifacts": [
+        "review-artifact"
+      ]
+    },
+    {
+      "nodeId": "approval",
+      "dependencies": [
+        "review",
+        "re-review"
+      ],
+      "workflowNode": "approval",
+      "condition": "review clean",
+      "humanApproval": true,
+      "inputArtifacts": [
+        "review-artifact"
+      ],
+      "outputArtifacts": [
+        "approval-artifact"
+      ]
+    },
+    {
+      "nodeId": "ship",
+      "dependencies": [
+        "approval"
+      ],
+      "workflowNode": "ship",
+      "humanApproval": true,
+      "inputArtifacts": [
+        "approval-artifact"
+      ],
+      "outputArtifacts": [
+        "ship-artifact"
+      ]
+    },
+    {
+      "nodeId": "post-merge-verification",
+      "dependencies": [
+        "ship"
+      ],
+      "workflowNode": "post-merge-verification",
+      "inputArtifacts": [
+        "ship-artifact"
+      ],
+      "outputArtifacts": [
+        "post-merge-verification"
+      ]
+    }
   ],
-  "terminalStates": ["completed","blocked","stale-input","validation-failed","outcome-unknown","needs-approval","superseded"]
+  "terminalStates": [
+    "completed",
+    "blocked",
+    "stale-input",
+    "validation-failed",
+    "outcome-unknown",
+    "needs-approval",
+    "superseded"
+  ]
 }
