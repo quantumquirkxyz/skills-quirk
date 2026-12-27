@@ -512,21 +512,21 @@ After syncing, run the following verification commands from the target repositor
 ### Copy-and-paste installation prompts
 
 > [!IMPORTANT]
-> The following are the two official installation prompts. Copy the prompt that matches the target repository and paste it directly into the AI coding agent working inside that repository. The workflow uses Git, Bash, and Node.js; it does not use npm or npx.
+> The following are the two official installation and update prompts. Copy the prompt that matches the target repository and paste it directly into the AI coding agent working inside that repository. The workflow uses Git, Bash, and Node.js; it does not use npm or npx.
 
 #### Prompt A — First installation into a repository
 
-Use this prompt when the target repository does not have a managed Quirk Skills installation.
+Use this prompt when the target repository does not have a managed skills bundle installation.
 
 ```text
-You are installing the Quirk Skills bundle into the current repository for the first time.
+You are installing the skills bundle into the current repository for the first time.
 
 CANONICAL_REPOSITORY = https://github.com/quantumquirkxyz/skills-quirk.git
 
 Work automatically inside the current repository. Use English for every file you create or modify, every commit message, and every final summary. Do not use npm, npx, package installation, or a registry. Use only Git, the host shell, Node.js `>=22.14.0`, and the scripts shipped by the canonical repository; do not assume a provider-specific agent API.
 
 Objective:
-Install a valid, reproducible Quirk Skills bundle, preserve the target repository's project-specific content, validate the installation, create one English commit, and push it to the current branch only when publication is authorized and the remote and credentials permit.
+Install a valid, reproducible skills bundle, preserve the target repository's project-specific content, validate the installation, create one English commit, and push it to the current branch only when publication is authorized and the remote and credentials permit.
 
 First-install safety: use the dry run before `--write`; never overwrite ADRs, `CONTEXT.md`, `README.md`, product code, or local skills. Run `verify-install` only when `bin/skills-quirk.js` exists in the target repository; otherwise record `N/A (not installed in consumer repo)`.
 
@@ -555,6 +555,7 @@ Execution contract:
    - Keep existing CONTEXT.md and project documentation intact.
    - If CONTEXT.md is absent, create a concise English placeholder that clearly marks repository-specific vocabulary as TODO.
    - Do not create or modify ADR content.
+   - Do not create or modify `README.md`.
 7. Run validation from the target repository root:
    node .agents/skills/platform/validate-skills.mjs
    node .agents/skills/platform/audit-semantics.mjs
@@ -565,7 +566,7 @@ Execution contract:
    These are validation commands; do not replace them with a mutating projection command. Continue only if they pass or report only documented advisory warnings. Record every failure.
 8. Review `git diff` and `git status` against the initial snapshot. The changed paths must be limited to the installed bundle, its generated compatibility/integrity metadata, and any intentionally created setup file. Do not stage unrelated or pre-existing changes.
 9. Create an English commit:
-   chore(skills): install quirk skills bundle
+   chore(skills): install skills bundle
 10. Push safely only if publication is authorized:
    - Push the current branch to its configured upstream if one exists.
    - If no upstream exists, push the current branch with git push -u origin <current-branch>.
@@ -582,10 +583,10 @@ Stop conditions:
 
 #### Prompt B — Incremental update for an existing installation
 
-Use this prompt when the target repository already contains Quirk Skills and must receive newer skills without reinstalling the bundle from scratch.
+Use this prompt when the target repository already contains the skills bundle and must receive newer skills without reinstalling the bundle from scratch.
 
 ```text
-You are updating an existing Quirk Skills installation in the current repository.
+You are updating an existing skills bundle installation in the current repository.
 
 CANONICAL_REPOSITORY = https://github.com/quantumquirkxyz/skills-quirk.git
 
@@ -599,7 +600,7 @@ Execution contract:
    - Run git status --short, git branch --show-current, and git remote -v.
    - Locate .agents/skills, .claude/skills, skills-lock.json, skills.json, and .agents/quirk-install.json.
    - Record the initial working tree state. Never mix pre-existing user changes into the update commit.
-   - If no existing Quirk Skills installation is found, stop and use the first-installation prompt.
+   - If no existing skills bundle installation is found, stop and use the first-installation prompt.
 2. Create a unique temporary directory using the host shell's safe temporary-directory mechanism (for POSIX shells, `mktemp -d`) and clone the canonical repository:
    git clone --depth 1 https://github.com/quantumquirkxyz/skills-quirk.git <temporary-source>
 3. Build a comparison report before writing:
@@ -615,6 +616,7 @@ Execution contract:
 5. Apply only the safe delta:
    node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --incremental --write
    Continue only when the command succeeds and reports `mode: "write"` and `outcome: "passed"`. The synchronizer must compare file contents and preserve byte-identical files. It may create missing files and update changed bundle-managed files only after the dry run confirms they are safe. It must preserve valid existing compatibility symlinks.
+   If you must copy any missing referenced fixture, evaluation, or schema to satisfy validation, copy only that exact minimal referenced path and never copy `docs/`, `adapters/`, `manifests/`, product code, or `README.md`.
 6. Reconcile generated metadata only when required:
    - Update skills-lock.json and skills.json when the canonical bundle changed.
    - Update .agents/quirk-install.json to represent the resulting managed state.
@@ -634,7 +636,7 @@ Execution contract:
    - Do not stage pre-existing user changes.
 9. If `report.added`, `report.updated`, and required metadata changes are empty, report that the installation is already current and do not create an empty commit.
 10. If changes exist, create one English commit:
-    chore(skills): update quirk skills bundle
+    chore(skills): update skills bundle
 11. Push safely only if publication is authorized:
     - Push the current branch to its configured upstream if one exists.
     - If no upstream exists, push the current branch with git push -u origin <current-branch>.

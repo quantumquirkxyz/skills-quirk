@@ -4,7 +4,7 @@ Status: installation guidance reviewed 2026-12-08. Use prompt-assisted adoption 
 
 ## Preferred path: prompt-based install
 
-Use one of the canonical prompts in [installation-prompts.md](installation-prompts.md). Paste the prompt into the AI coding agent working inside the target repository; the agent clones or references this repository, copies the bundle-managed files, and validates the result.
+Use one of the canonical prompts in the main README: [Copy-and-paste installation prompts](../../README.md#copy-and-paste-installation-prompts). Paste the prompt into the AI coding agent working inside the target repository; the agent clones or references this repository, copies the bundle-managed files, and validates the result.
 
 Prompt-assisted adoption is the preferred path. Direct local sync and the managed lifecycle CLI are also supported. Do not publish or consume an npm package for skill installation.
 
@@ -75,5 +75,5 @@ Avoid `curl | sh` installers, unreviewed `--all` selections, and unpinned arbitr
 ## References
 
 - [Adoption Guide](adoption.md)
-- [Installation of quirk Skills](installation.md)
+- [Installation of the skills bundle](installation.md)
 - [Agent Skills interoperability spec](https://agentskills.io/)

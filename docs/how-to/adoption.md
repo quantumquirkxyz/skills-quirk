@@ -1,4 +1,4 @@
-# quirk Skills Adoption Guide
+# Skills Bundle Adoption Guide
 
 Use this guide to install this skills bundle into a new or existing project repository.
 
@@ -24,13 +24,13 @@ flowchart TD
 
 ## Installation channels
 
-Skills can be installed with the canonical prompts in [installation-prompts.md](installation-prompts.md) or directly with the safe synchronizer from a local checkout. Both prompt-assisted adoption and direct local sync are supported; there is no npm/npx installation channel for this bundle. [Installation Options](installation-options.md) documents the sync, greenfield, and managed-lifecycle variants.
+Skills can be installed with the canonical prompts in the main README ([Copy-and-paste installation prompts](../../README.md#copy-and-paste-installation-prompts)) or directly with the safe synchronizer from a local checkout. Both prompt-assisted adoption and direct local sync are supported; there is no npm/npx installation channel for this bundle. [Installation Options](installation-options.md) documents the sync, greenfield, and managed-lifecycle variants.
 
 ## Installation Prompts
 
-The canonical prompts are maintained in [installation-prompts.md](installation-prompts.md):
+The canonical prompt bodies are maintained only in the main README: [Copy-and-paste installation prompts](../../README.md#copy-and-paste-installation-prompts). [installation-prompts.md](installation-prompts.md) keeps the operating contract and lifecycle guidance as a pointer.
 
-- Use the **first-installation prompt** when the target repository has no managed Quirk Skills installation.
+- Use the **first-installation prompt** when the target repository has no managed skills bundle installation.
 - Use the **incremental-update prompt** for an existing installation.
 - Both prompts are automatic, English-first, Git-based, and do not use npm or npx.
 - The update prompt compares hashes, skips byte-identical skills, preserves local modifications, and blocks ambiguous conflicts before writing.
