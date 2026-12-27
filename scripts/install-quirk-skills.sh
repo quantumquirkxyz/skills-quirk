@@ -5,7 +5,7 @@ usage() {
   cat <<'EOF'
 Usage: install-quirk-skills.sh <target-repo-path> [source-repo-path]
 
-Copies the quirk skills bundle into <target-repo-path>.
+Copies the skills bundle into <target-repo-path>.
 This installer replaces bundle-managed paths and is intended for greenfield targets.
 If source-repo-path is omitted, the script uses the directory containing this script.
 EOF
@@ -47,4 +47,4 @@ copy_path "$source_repo/skills-lock.json" "$target_repo/skills-lock.json"
 copy_path "$source_repo/skills.json" "$target_repo/skills.json"
 copy_path "$source_repo/.env.template" "$target_repo/.env.template"
 
-echo "Installed quirk Skills into $target_repo"
+echo "Installed skills bundle into $target_repo"
