@@ -10,6 +10,7 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Refined delivery workflow contracts with typed graph artifacts, compiler rejection of missing, duplicate, unproduced, and mismatched artifacts, regenerated delivery manifests, negative compiler regression coverage, and delivery control-plane documentation.
 - Fixed release-metadata validation to evaluate the cumulative PR or push range instead of only the latest commit.
 - Regenerated site and agent-card projections for the expanded QSLP contract.
 - Aligned generated release surfaces with the current bundle version.
