@@ -40,7 +40,7 @@ Before submitting:
 3. Check `node .agents/skills/platform/audit-semantics.mjs`
 4. Confirm `node .agents/skills/platform/evaluate-scenarios.mjs`
 
-The full `node .agents/skills/platform/check-all.mjs` suite is process-isolated and can exceed a practical local development timeout. It remains available for explicit release investigations, but it is not the default contributor gate; use `scripts/bounded-gate.mjs` plus the focused checks above for deterministic, time-bounded feedback.
+The full `node .agents/skills/platform/check-all.mjs` suite is process-isolated and can exceed a practical local development timeout. It remains intentionally retained in CI for the nightly schedule and manual `workflow_dispatch` runs because it covers additional structural, fixture, platform-test, graph, adapter, and runtime-evidence checks beyond the bounded gate. Push and pull-request validation uses `scripts/bounded-gate.mjs` for deterministic, time-bounded feedback; use the full suite for explicit release investigations.
 
 Runtime workflow evidence is covered by [docs/how-to/runtime-artifacts.md](docs/how-to/runtime-artifacts.md). Keep those ignored directories out of commits and releases.
 
