@@ -2,7 +2,7 @@
   "skill": "integrations/api-contracts",
   "version": 1,
   "generatedFrom": "frontmatter",
-  "frontmatterHash": "ad29afafcb3bac674e759bb85937de884b8783fe973838717e6ae7c619c245aa",
+  "frontmatterHash": "b6becee8aea6fd74ef9b0a147e214c188c05f1f90cb8290e6d4609580ca0101c",
   "role": "workflow",
   "router": {
     "positive": [],

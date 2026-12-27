@@ -2,7 +2,7 @@
   "skill": "sec/sec-threat-modeling",
   "version": 1,
   "generatedFrom": "frontmatter",
-  "frontmatterHash": "37cb1c8cb7fd0a7c339fc3cb2df2283d598ec891d398f16d2b5400704377c768",
+  "frontmatterHash": "c136274f0bc2f93952a30715239a1a2b3add910db1041f07072c797c495b1c09",
   "role": "workflow",
   "router": {
     "positive": [],
