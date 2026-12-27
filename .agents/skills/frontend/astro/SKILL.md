@@ -25,7 +25,7 @@ promptVersion: "2.0"
 artifactType: "frontend"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: tests/quality-warning-batch-a.test.mjs
+fixturesPath: tests/quality-warning-batch-a.json
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [islands, ssr-ssg-hybrid, streaming, view-transitions, browser-fallbacks]

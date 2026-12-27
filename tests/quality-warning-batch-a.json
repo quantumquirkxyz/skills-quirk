@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "skill": "quality-warning-batch-a",
+  "fixtures": [
+    {
+      "skill": "data/data-catalog"
+    },
+    {
+      "skill": "data/data-warehouse-modeling"
+    },
+    {
+      "skill": "data/semantic-layer"
+    },
+    {
+      "skill": "delivery/contribution-workflow-optimizer"
+    },
+    {
+      "skill": "delivery/diagnosing-bugs"
+    },
+    {
+      "skill": "delivery/loop-budget"
+    },
+    {
+      "skill": "delivery/prototype"
+    },
+    {
+      "skill": "delivery/research"
+    },
+    {
+      "skill": "engineering/improve-codebase-architecture"
+    },
+    {
+      "skill": "frontend/astro"
+    },
+    {
+      "skill": "frontend/design-system"
+    },
+    {
+      "skill": "frontend/frontend-design"
+    },
+    {
+      "skill": "frontend/frontend-testing"
+    },
+    {
+      "skill": "frontend/mobile"
+    },
+    {
+      "skill": "frontend/nextjs"
+    },
+    {
+      "skill": "frontend/react"
+    }
+  ]
+}

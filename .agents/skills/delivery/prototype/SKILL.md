@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "pull-request"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: tests/quality-warning-batch-a.test.mjs
+fixturesPath: tests/quality-warning-batch-a.json
 diataxis: "how-to"
 tags: ["delivery"]
 compatibility: []

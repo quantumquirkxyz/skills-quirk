@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "skill": "quality-warning-batch-b",
+  "fixtures": [
+    {
+      "skill": "frontend/remix"
+    },
+    {
+      "skill": "frontend/state-management"
+    },
+    {
+      "skill": "frontend/styling"
+    },
+    {
+      "skill": "integrations/api-contracts"
+    },
+    {
+      "skill": "integrations/search"
+    },
+    {
+      "skill": "iot/iot-embedded"
+    },
+    {
+      "skill": "networking/networking-protocols"
+    },
+    {
+      "skill": "networking/networking-security"
+    },
+    {
+      "skill": "networking/networking"
+    },
+    {
+      "skill": "professional/pro-market-analysis"
+    },
+    {
+      "skill": "professional/professional-communication"
+    },
+    {
+      "skill": "sec/sec-threat-modeling"
+    },
+    {
+      "skill": "ux/interaction-design"
+    },
+    {
+      "skill": "ux/ux-accessibility"
+    },
+    {
+      "skill": "ux/ux-prototyping"
+    },
+    {
+      "skill": "ux/ux-research"
+    }
+  ]
+}

@@ -50,7 +50,7 @@ promptVersion: "2.0"
 artifactType: "loop-budget"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: tests/quality-warning-batch-a.test.mjs
+fixturesPath: tests/quality-warning-batch-a.json
 diataxis: "how-to"
 tags: ["delivery", "loop", "budget", "agent-engineering"]
 compatibility: ["delivery/implement", "delivery/review-fix-loop"]

@@ -28,7 +28,7 @@ for (const [skill, marker] of Object.entries(cases)) {
   test(`${skill} has executable contract evidence`, () => {
     const file = path.join(root, '.agents', 'skills', skill, 'SKILL.md');
     const source = fs.readFileSync(file, 'utf8');
-    assert.match(source, /^fixturesPath:\s+tests\/quality-warning-batch-b\.test\.mjs$/m);
+    assert.match(source, /^fixturesPath:\s+tests\/quality-warning-batch-b\.json$/m);
     assert.match(source, marker, `fixture marker for ${skill} is missing`);
     assert.match(source, /^##\s+(Contract|Process|Steps|Workflow|Procedure|Invocation|Rules)\b/im);
     assert.match(source, /evidence|verify|validation|test|fixture/i);

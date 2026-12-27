@@ -25,7 +25,7 @@ promptVersion: "2.0"
 artifactType: "plan"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: tests/quality-warning-batch-a.test.mjs
+fixturesPath: tests/quality-warning-batch-a.json
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [design-tokens, web-components-or-react, browser-matrix, a11y, privacy-manifest]

@@ -27,7 +27,7 @@ test('quality-warning batch A skills expose deterministic contract evidence', as
   for (const skill of skills) {
     const file = path.join(root, '.agents/skills', skill, 'SKILL.md');
     const text = await readFile(file, 'utf8');
-    assert.match(text, /^fixturesPath:\s+tests\/quality-warning-batch-a\.test\.mjs$/m, skill);
+    assert.match(text, /^fixturesPath:\s+tests\/quality-warning-batch-a\.json$/m, skill);
     assert.match(text, /^##\s+Contract\b/im, skill);
     assert.match(text, /^##\s+(Process|Steps|Workflow|Procedure|Invocation|Rules)\b/im, skill);
     assert.match(text, /^##\s+Completion\b/im, skill);

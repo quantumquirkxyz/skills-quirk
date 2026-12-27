@@ -386,7 +386,7 @@
       "fixturePath": "tests/skill-output-migration-security-data-math-networking.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "12dd6a770944da68025ab8ee3dd3fdf58c8a3c8d807046acdbb56082332ad55b",
+      "skillSha256": "8d06a995a6cfdc5abdda39055c453126f57ce29c383b04a4e69d5556dbf3b310",
       "fixtureSha256": "59446707969a28678511b7ff6772cb5d257c08cef1c586dd1bc995a7bfdf1f74"
     },
     {
@@ -442,7 +442,7 @@
       "fixturePath": "tests/skill-output-migration-security-data-math-networking.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "36920daa64936bb9496d2d1812a5f8b7ee868b5c5da1fb1a276848eb62345b60",
+      "skillSha256": "bad7ff7c63210c4fe5515b9c32ba9b2ad22bb9d3de112ce3fbebab301d24690d",
       "fixtureSha256": "59446707969a28678511b7ff6772cb5d257c08cef1c586dd1bc995a7bfdf1f74"
     },
     {
@@ -458,7 +458,7 @@
       "fixturePath": "tests/skill-output-migration-security-data-math-networking.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "eb3f02a827a2dd18f6bad7051812598a4f299fa6ec3da95b9be21bf9817cd136",
+      "skillSha256": "e76ac584d5a49337d68a050d08a6daca872037cfb39657187e7b84c4d3ebedf5",
       "fixtureSha256": "59446707969a28678511b7ff6772cb5d257c08cef1c586dd1bc995a7bfdf1f74"
     },
     {
@@ -514,7 +514,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "90cd4b17ccd0ff1d1df514aad2e7d0bb318511a45fe286f025a6912564c5a3db",
+      "skillSha256": "804f9dd0da3746c3c6b774f6ce135163165a3dd52f7b9da89c726c996f8f517e",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -522,7 +522,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "98b1b18fbcfa8ec3e807fb00f91f408a5c54e27c37883e5bc062c07972afaeae",
+      "skillSha256": "1edfe9500b359d08c86c5d46bf9b68dc04ea904ab8d97422eb1f2f64c4181abe",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -546,7 +546,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "29448beab801492055c9d2bd15660ebf8a07700634248724312eb29a77028123",
+      "skillSha256": "e294a81b17e228e7fe414fe36d2a41aaa0e7d07f11140b1316f4258a107240d3",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -562,7 +562,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "101a7b84de2cc790693d392771c0b4a9f36e84f66052fe1600c2633facfd8967",
+      "skillSha256": "26dcf7bcdddb78607062488e442d2208f96afcc9c3a05991982b0b9bed1e2eaa",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -570,7 +570,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "076524e2f01f58020aae79c6888580858e5161f89fa94b461d4dcdf0b6ed91f9",
+      "skillSha256": "0d7c48a8d5207065a6aa316957d0722318a0e2b186c7de2a0cb2dbf5e496e016",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -770,7 +770,7 @@
       "fixturePath": "tests/skill-output-migration-devops-docs-engineering-finance-graph.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "7ea694575ba1f58c97e40bff51a9821f24b606fe4be4fb0e23214c151ccced46",
+      "skillSha256": "3d38d8d34aa1eeb0c12679900fdf0cc3729249b071c1fe7c390f554c2fe752a8",
       "fixtureSha256": "0b34aac886bfd98ab0977b50d4b2864ff8acaba061709aa71d2064bf2ebef810"
     },
     {
@@ -938,7 +938,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "d9c3f3cada63390e92598c7d5493664c9a3f29e0b38922751a4e24926b294b24",
+      "skillSha256": "6eb8b882e8262bb2a8b54fd96609f635ce72594bbac87d08cd82ad1b34cd38f8",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -946,7 +946,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "bf51c049234c3fabdb613d285eba235c317b98cd781287ff3c1eb529668d7591",
+      "skillSha256": "8a93df0d046be5362f8b196dae3e2149b2598c5a27ef8bcfd0e712c849be3439",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -954,7 +954,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "721b0cdb336887cddd15aa54280a51c864cf986b0789fa6250e4619f06143e6f",
+      "skillSha256": "6d8c81308b12315ea3ee63f2de2462203de70996d0ab6951d609d8c4f0b3a848",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -962,7 +962,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "889776d8166944cc65c58dc2742fc26f21219486b41b9f9b5ebd33c583f0bd31",
+      "skillSha256": "e218029299b7e2ffeae0d4959f299b0536a1aec61fc41d71ca87387e5b8c32e3",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -970,7 +970,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "9acac2ae3385a8f8e52c88b4bcd39b4f2ef1bc86d6d364854bf6b1031f132d81",
+      "skillSha256": "7aa96c74d215b55dbea2593231f7e110498d6f244a4b7c86cd39d25c27f4faad",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -978,7 +978,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "f0a31fe48e0fb686ad33bbfad426cf91b9a303ae33d5cd6448ef33e3a181ee9a",
+      "skillSha256": "bc7f7649b126d347b52c2add4d8650775955120ddf124ee997877074fbf7396a",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -986,7 +986,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "a9839134b16695b70f110e2a65a55f28ac631f4e6cd717d0aa9cff8613ea4aa9",
+      "skillSha256": "e7acf617360d1951704f756af11391df170dd1943fe404368f0718b202ee318b",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -994,7 +994,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "2ee81ea6d3a56e227d1c73a2b318af7f6143a5d659f1da650f36ed04049464cb",
+      "skillSha256": "cef1d15b461928b4986383f5d8dea72941f409a95f8b1527dd907f0ef19a7b28",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -1002,7 +1002,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "4e62663eef863be858f0ef3382ee6f3cec77d9403ab6b7665eed84c7cef2540b",
+      "skillSha256": "e2d96049783e03dee81e53556509778ea121a242d189306e17e67bfbc6f1d400",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -1010,7 +1010,7 @@
       "fixturePath": "tests/delivery-frontend-output-contracts.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "ad6b5162b8ba60727a39568844ebceca820163c9abdd73fb2bdf749d7b4641f5",
+      "skillSha256": "e6004edbad183a1c2a52fd582b872f78b6b8a539d08f9507da609bcf0153b7a8",
       "fixtureSha256": "d67074b592cbd11e2ae7f50ed5c27bee21e00c13c7cc524186870a5ad4c67431"
     },
     {
@@ -1130,7 +1130,7 @@
       "fixturePath": "tests/skill-output-migration-foundation-integrations-iot-product-professional-ux.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "21d6d21d96f03f471e271e11da9e0eb49b004ee92910addf766cfb21c0c2d4ab",
+      "skillSha256": "260439eff72abf24d223872c814ff2395dc2dbd995c1efb70a292691e6b1ef2f",
       "fixtureSha256": "dd483eecd4d38a9d75185e5b5e44785abe9850eb693a63fb28508e744396307f"
     },
     {
@@ -1178,7 +1178,7 @@
       "fixturePath": "tests/skill-output-migration-foundation-integrations-iot-product-professional-ux.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "35e40273920d3c7ff736dbef79d48f95eb4314b62edb65b31f74522a84fd616e",
+      "skillSha256": "653bf2714ba132afe64f61b2092265091881bd27dfcb687186731108fec913fb",
       "fixtureSha256": "dd483eecd4d38a9d75185e5b5e44785abe9850eb693a63fb28508e744396307f"
     },
     {
@@ -1186,7 +1186,7 @@
       "fixturePath": "tests/skill-output-migration-foundation-integrations-iot-product-professional-ux.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "035e3e72bcf63569d8833cc8873b9fb1f54a00e13861cf380c511ca096ea6457",
+      "skillSha256": "6a9f4857cc6a86857a29a45d42e5cadd894cbf6e7bcf2164b11b3b5e778c9aaa",
       "fixtureSha256": "dd483eecd4d38a9d75185e5b5e44785abe9850eb693a63fb28508e744396307f"
     },
     {
@@ -1314,7 +1314,7 @@
       "fixturePath": "tests/skill-output-migration-security-data-math-networking.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "da44d96de7c1945b366ee0ca3dc776a93c8a8fca9cfefdc2f254bb33a706d54f",
+      "skillSha256": "da964f9185811df43ccf356e7ac4f749c4f9327bb6851ca1dac77534e6368119",
       "fixtureSha256": "59446707969a28678511b7ff6772cb5d257c08cef1c586dd1bc995a7bfdf1f74"
     },
     {
@@ -1322,7 +1322,7 @@
       "fixturePath": "tests/skill-output-migration-security-data-math-networking.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "4dae38242ab2d48ce7d9d149d52cc72e41c4602e7292d1e583e0d3610b4dfde2",
+      "skillSha256": "4a27e3c4a0f80b1fb18550640dd804e07d83237cd12fffe1ef27f091a0394781",
       "fixtureSha256": "59446707969a28678511b7ff6772cb5d257c08cef1c586dd1bc995a7bfdf1f74"
     },
     {
@@ -1330,7 +1330,7 @@
       "fixturePath": "tests/skill-output-migration-security-data-math-networking.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "72ad6a15a27f0996b975c650e95d686305f7bcf452d0887ae0c739ba01a47e83",
+      "skillSha256": "8c26839730a19956f05eb2dcfae9f82f8ba15ebe1c9794f3297d96656b5b607c",
       "fixtureSha256": "59446707969a28678511b7ff6772cb5d257c08cef1c586dd1bc995a7bfdf1f74"
     },
     {
@@ -1610,7 +1610,7 @@
       "fixturePath": "tests/skill-output-migration-foundation-integrations-iot-product-professional-ux.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "23a55aeba4f5ffce6c79dce2797dde65f2ed7c9df49ec049255183d525f92572",
+      "skillSha256": "6b6d1d920ae95a2e2a1b47d910e6861e018a18d53dc3e57054aaa2794c3f9a3e",
       "fixtureSha256": "dd483eecd4d38a9d75185e5b5e44785abe9850eb693a63fb28508e744396307f"
     },
     {
@@ -1618,7 +1618,7 @@
       "fixturePath": "tests/skill-output-migration-foundation-integrations-iot-product-professional-ux.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "cde07a635549045e1adea05e9e6c74af1bfef950e29e3ff765d65806ce9c3f9b",
+      "skillSha256": "55945fa8746526ec3c19ce57c9233fbfe572a7f13e7c5fd24bc703a3437f955a",
       "fixtureSha256": "dd483eecd4d38a9d75185e5b5e44785abe9850eb693a63fb28508e744396307f"
     },
     {
@@ -2050,7 +2050,7 @@
       "fixturePath": "tests/skill-output-migration-security-data-math-networking.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "f6fb2215f2c9288e311d15b4be95a92e909393ad174530325c97fd72e1d9d8a5",
+      "skillSha256": "66c17286fddc36115f713004237e74abfce6411761ff9ed8f15d1ccc27f005fa",
       "fixtureSha256": "59446707969a28678511b7ff6772cb5d257c08cef1c586dd1bc995a7bfdf1f74"
     },
     {
@@ -2226,7 +2226,7 @@
       "fixturePath": "tests/skill-output-migration-foundation-integrations-iot-product-professional-ux.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "8563a7f9cf6c75a1feb8e4cbf52c92d3d1e940effa86d7da304051deae35941d",
+      "skillSha256": "2ae2d7b1e7a71cf96984bc92fa6d97c0328d9774966f7ab91826a580f4e68a38",
       "fixtureSha256": "dd483eecd4d38a9d75185e5b5e44785abe9850eb693a63fb28508e744396307f"
     },
     {
@@ -2234,7 +2234,7 @@
       "fixturePath": "tests/skill-output-migration-foundation-integrations-iot-product-professional-ux.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "a21dce3e5e371a5ad1bc8a522b6df5bd671975174cd998ac8628c3ae7152c522",
+      "skillSha256": "3e3128d00cb9d9335066ed534bac061fbdc0225a1e3df7e75878b3274b3e8e49",
       "fixtureSha256": "dd483eecd4d38a9d75185e5b5e44785abe9850eb693a63fb28508e744396307f"
     },
     {
@@ -2242,7 +2242,7 @@
       "fixturePath": "tests/skill-output-migration-foundation-integrations-iot-product-professional-ux.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "3c8a3ae4a45d22a065bfb410b7b6744ef0cf16dc4366b461b27292cff5e0d825",
+      "skillSha256": "103bb91d1277c112d52362c97ac805a7b2735510c645c819200fcec0f4bd0243",
       "fixtureSha256": "dd483eecd4d38a9d75185e5b5e44785abe9850eb693a63fb28508e744396307f"
     },
     {
@@ -2250,7 +2250,7 @@
       "fixturePath": "tests/skill-output-migration-foundation-integrations-iot-product-professional-ux.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "089e3365edd29fc983ebd1a312777228d7b6e7816c4be67af98b2d6a8022681b",
+      "skillSha256": "fcdba2b760424933718ff4bad8ee771755c0bb83a32e78b71e0e2186957c1618",
       "fixtureSha256": "dd483eecd4d38a9d75185e5b5e44785abe9850eb693a63fb28508e744396307f"
     },
     {

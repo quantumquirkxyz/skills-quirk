@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "frontend"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: tests/quality-warning-batch-a.test.mjs
+fixturesPath: tests/quality-warning-batch-a.json
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [native-or-cross-platform, offline-sync, passkeys, privacy-manifest, ota-rollback, browser-fallbacks]

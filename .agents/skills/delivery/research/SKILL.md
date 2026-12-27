@@ -22,7 +22,7 @@ promptVersion: "2.0"
 artifactType: "research"
 modelTier: "fast"
 evaluators: ["behavioral", "regression"]
-fixturesPath: tests/quality-warning-batch-a.test.mjs
+fixturesPath: tests/quality-warning-batch-a.json
 diataxis: "how-to"
 tags: ["delivery"]
 compatibility: []

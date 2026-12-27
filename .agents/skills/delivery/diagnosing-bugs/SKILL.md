@@ -23,7 +23,7 @@ promptVersion: "2.0"
 artifactType: "diagnosis"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: tests/quality-warning-batch-a.test.mjs
+fixturesPath: tests/quality-warning-batch-a.json
 diataxis: "how-to"
 tags: ["delivery"]
 compatibility: [code-review, testing, implement]

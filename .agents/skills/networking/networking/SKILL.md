@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "networking"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: tests/quality-warning-batch-b.test.mjs
+fixturesPath: tests/quality-warning-batch-b.json
 diataxis: "how-to"
 tags: ["networking"]
 compatibility: []
