@@ -35,10 +35,12 @@ node .agents/skills/platform/skill-lab.mjs playground --output /tmp/test
 
 Before submitting:
 
-1. Run `node .agents/skills/platform/check-all.mjs`
+1. Run the bounded focused gate: `node scripts/bounded-gate.mjs`
 2. Verify `node .agents/skills/platform/validate-skills.mjs`
 3. Check `node .agents/skills/platform/audit-semantics.mjs`
 4. Confirm `node .agents/skills/platform/evaluate-scenarios.mjs`
+
+The full `node .agents/skills/platform/check-all.mjs` suite is process-isolated and can exceed a practical local development timeout. It remains available for explicit release investigations, but it is not the default contributor gate; use `scripts/bounded-gate.mjs` plus the focused checks above for deterministic, time-bounded feedback.
 
 ## Skill Evolution
 

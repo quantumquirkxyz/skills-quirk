@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const definitions = [
   ['tests', 'npm', ['test']],
-  ['full-gate', 'node', ['.agents/skills/platform/check-all.mjs']],
+  ['bounded-gate', 'node', ['scripts/bounded-gate.mjs']],
   ['routing', 'npm', ['run', 'evals:routing:check']],
   ['behavioral', 'npm', ['run', 'evals:behavioral:mock']],
   ['security', 'npm', ['run', 'scan:skills']],
