@@ -119,3 +119,33 @@ test('plan/apply support sourced safe semantic edits and reject breaking edits b
   const second = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true, noResearch: true });
   assert.equal(second.summary.canonicalChanges, 0);
 });
+
+test('agent-plane happy path applies provenance-backed edit, bumps version, and is idempotent', async t => {
+  const root = await fixture(2, true); t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.mkdir(path.join(root, '.qslp/analysis'), { recursive: true });
+  const now = new Date().toISOString(); const skillPath = '.agents/skills/foundation/synthetic-0/SKILL.md';
+  await fs.writeFile(path.join(root, 'VERSION'), '1.0.0\n');
+  await fs.writeFile(path.join(root, '.qslp/research.json'), JSON.stringify({ sources: [{ url: 'https://fixture.invalid/qslp', publishedAt: now, retrievedAt: now, takeaway: 'fixture source', skills: [skillPath] }] }));
+  await fs.writeFile(path.join(root, '.qslp/analysis/slice-0001.json'), JSON.stringify({ sliceId: 'slice-0001', coveredSkillPaths: [skillPath], findings: [{ path: skillPath, finding: 'improvement', severity: 'low', confidence: 0.9, evidence: 'fixture', class: 'body-add', provenance: { url: 'https://fixture.invalid/qslp', publishedAt: now, summary: 'fixture source' }, proposedMinimalDiff: { find: '# synthetic-0', replace: '# synthetic-0\n\n## Evidence\nFixture.' } }] }));
+  await fs.writeFile(path.join(root, '.qslp/analysis/slice-0002.json'), JSON.stringify({ sliceId: 'slice-0002', coveredSkillPaths: ['.agents/skills/testing/synthetic-1/SKILL.md'], findings: [{ path: '.agents/skills/testing/synthetic-1/SKILL.md', finding: 'improvement', severity: 'info', confidence: 1, evidence: 'fixture', class: 'metadata', provenance: { url: 'https://fixture.invalid/qslp', publishedAt: now, summary: 'fixture source' } }] }));
+  const first = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true });
+  assert.equal(first.status, 'complete', JSON.stringify(first)); assert.equal(first.summary.canonicalChanges, 1); assert.equal((await fs.readFile(path.join(root, 'VERSION'), 'utf8')).trim(), '1.1.0');
+  assert.match(await fs.readFile(path.join(root, skillPath), 'utf8'), /Fixture/);
+  const second = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true }); assert.equal(second.summary.canonicalChanges, 0);
+});
+
+test('missing and stale dossiers fail closed with research-required code', async t => {
+  const root = await fixture(1); t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const missing = await runLifecycle({ root, mode: 'audit', retryLimit: 0, skipGates: true }); assert.equal(missing.errorCode, 'QSLP_AGENT_PLANE_RESEARCH_REQUIRED');
+  await fs.mkdir(path.join(root, '.qslp'), { recursive: true }); const old = new Date(Date.now() - 40 * 86400000).toISOString();
+  await fs.writeFile(path.join(root, '.qslp/research.json'), JSON.stringify({ sources: [{ url: 'https://fixture.invalid/old', publishedAt: old, retrievedAt: old, takeaway: 'old', skills: ['x'] }] }));
+  const stale = await runLifecycle({ root, mode: 'audit', sinceDays: 30, retryLimit: 0, skipGates: true }); assert.equal(stale.errorCode, 'QSLP_AGENT_PLANE_RESEARCH_REQUIRED');
+});
+
+test('no-research is explicitly NOT_RUN and incomplete swarm coverage fails closed', async t => {
+  const root = await fixture(2); t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const offline = await runLifecycle({ root, mode: 'audit', noResearch: true, retryLimit: 0, skipGates: true }); assert.equal(offline.phases.find(p => p.phase === 'research').status, 'NOT_RUN');
+  await fs.mkdir(path.join(root, '.qslp'), { recursive: true }); const now = new Date().toISOString();
+  await fs.writeFile(path.join(root, '.qslp/research.json'), JSON.stringify({ sources: [{ url: 'https://fixture.invalid/fresh', publishedAt: now, retrievedAt: now, takeaway: 'fresh', skills: ['x'] }] }));
+  const incomplete = await runLifecycle({ root, mode: 'audit', retryLimit: 0, skipGates: true }); assert.equal(incomplete.errorCode, 'QSLP_AGENT_PLANE_SWARM_REQUIRED');
+});

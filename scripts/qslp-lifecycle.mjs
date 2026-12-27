@@ -69,8 +69,21 @@ async function research(root, options) {
   if (options.noResearch) return { status: 'NOT_RUN', reason: 'explicit --no-research (offline/tests only)', sources: [], digest: digest('research-disabled') };
   const dossier = await readJsonIfPresent(path.join(root, '.qslp', 'research.json')) || await readJsonIfPresent(path.join(root, 'qslp-research.json'));
   const cutoff = Date.now() - options.sinceDays * 86400000;
-  const sources = (dossier?.sources || []).filter(source => source.url && source.publishedAt && !Number.isNaN(Date.parse(source.publishedAt)) && Date.parse(source.publishedAt) >= cutoff).sort((a, b) => `${a.url}|${a.publishedAt}`.localeCompare(`${b.url}|${b.publishedAt}`));
+  const sources = (dossier?.sources || []).filter(source => source.url && source.publishedAt && source.retrievedAt && source.takeaway && !Number.isNaN(Date.parse(source.publishedAt)) && !Number.isNaN(Date.parse(source.retrievedAt)) && Array.isArray(source.skills || source.topics) && Date.parse(source.publishedAt) >= cutoff).sort((a, b) => `${a.url}|${a.publishedAt}`.localeCompare(`${b.url}|${b.publishedAt}`));
   return { status: sources.length ? 'passed' : 'no-fresh-sources', sinceDays: options.sinceDays, sources, rejected: (dossier?.sources || []).length - sources.length, digest: digest(JSON.stringify(sources)) };
+}
+
+async function bumpVersionSurfaces(root, kind) {
+  const changed = [];
+  for (const file of ['VERSION', 'package.json']) {
+    const target = path.join(root, file); if (!await exists(target)) continue;
+    const original = await fs.readFile(target, 'utf8');
+    const current = file === 'VERSION' ? original.trim() : JSON.parse(original).version;
+    const next = semverBump(current, kind); if (!next || next === current) continue;
+    const updated = file === 'VERSION' ? `${next}\n` : `${JSON.stringify({ ...JSON.parse(original), version: next }, null, 2)}\n`;
+    if (updated !== original) { await fs.writeFile(target, updated); changed.push({ path: file, from: current, to: next }); }
+  }
+  return changed;
 }
 
 async function emitSlices(root, inventory, concurrency) {
@@ -227,6 +240,7 @@ async function syncGeneratedSurfaces(root, inventory) {
 }
 
 async function runLifecycle(options) {
+  options = { mode: 'apply', retryLimit: DEFAULT_RETRY_LIMIT, skipGates: false, sinceDays: 30, concurrency: 4, allowBreaking: false, maxChanges: Infinity, noResearch: false, dryRun: false, ...options };
   const root = options.root;
   const started = new Date().toISOString();
   const report = { schemaVersion: 1, protocol: 'QSLP', mode: options.mode, phases: [], status: 'running', startedAt: started, root: rel(process.cwd(), root) || '.', retryLimit: options.retryLimit };
@@ -269,7 +283,8 @@ async function runLifecycle(options) {
     const semantic = [];
     for (const item of analysis.semanticFindings.slice(0, options.maxChanges)) {
       const target = path.resolve(root, item.path || '');
-      if (!target.startsWith(`${root}${path.sep}`) || item.disposition !== 'apply' || !item.source?.url || !item.source?.publishedAt || (item.class === 'contract-breaking' && !options.allowBreaking)) { semantic.push({ ...item, status: 'skipped', reason: 'missing source, unsafe scope, non-apply disposition, or breaking change not allowed' }); continue; }
+      const sourceFresh = item.source?.publishedAt && Date.parse(item.source.publishedAt) >= Date.now() - options.sinceDays * 86400000;
+      if (!target.startsWith(`${root}${path.sep}`) || item.disposition !== 'apply' || !item.source?.url || !sourceFresh || (item.class === 'contract-breaking' && !options.allowBreaking)) { semantic.push({ ...item, status: 'skipped', reason: 'missing, stale, or incomplete provenance; unsafe scope; non-apply disposition; or breaking change not allowed' }); continue; }
       const text = await fs.readFile(target, 'utf8');
       if (text.includes(item.replace)) { semantic.push({ ...item, status: 'skipped', reason: 'replacement already present (idempotent no-op)' }); continue; }
       const matches = text.split(item.find).length - 1;
@@ -280,7 +295,9 @@ async function runLifecycle(options) {
     phase('semantic-transformation', 'passed', { changed: semantic.filter(i => i.status === 'applied').length, skipped: semantic.filter(i => i.status === 'skipped').length, decisions: semantic });
     phase('transformation', 'passed', { changed: semantic.filter(i => i.status === 'applied').length, skipped: analysis.unsafeFindings.length + semantic.filter(i => i.status === 'skipped').length });
     const changedSemantic = semantic.some(i => i.status === 'applied');
-    phase('version-release', 'passed', { bump: changedSemantic ? (semantic.some(i => i.class === 'body-add' || i.class === 'body-fix') ? 'minor' : 'patch') : 'none', changed: false, reason: 'version surfaces are updated by repository generators; no implicit version fabrication' });
+    const bump = changedSemantic ? (semantic.some(i => i.class === 'contract-breaking') && options.allowBreaking ? 'major' : semantic.some(i => i.class === 'body-add' || i.class === 'body-fix') ? 'minor' : 'patch') : 'none';
+    const versionChanges = bump === 'none' ? [] : await bumpVersionSurfaces(root, bump);
+    phase('version-release', 'passed', { bump, changed: versionChanges.length > 0, surfaces: versionChanges });
     const commands = await syncGeneratedSurfaces(root, inventory);
     phase('projection-sync', commands.every(item => item.status === 'passed') ? 'passed' : 'failed', { commands });
     if (!commands.every(item => item.status === 'passed')) { report.status = 'failed'; report.nextAction = 'Inspect generated-surface synchronization command output'; phase('reporting', 'passed'); return report; }
