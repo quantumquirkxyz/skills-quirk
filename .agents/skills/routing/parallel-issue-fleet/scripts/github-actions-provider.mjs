@@ -208,6 +208,7 @@ export function buildDispatchInputs(options = {}) {
     prompt: buildPrompt({ ...options, artifactPath }),
     worker_profile: validateWorkerProfilePath(options.workerProfile || DEFAULT_WORKER_PROFILE),
     model: String(options.model ?? ''),
+    enable_fleet: options.enableFleet === true ? 'true' : 'false',
   };
 }
 
@@ -363,6 +364,7 @@ function dispatch(options) {
       branch,
       workerProfile,
       model,
+      enableFleet: true,
     });
     const args = ['workflow', 'run', workflow, '--repo', options.repo, '--ref', ref];
     for (const [name, value] of Object.entries(inputs)) args.push('-f', `${name}=${value}`);

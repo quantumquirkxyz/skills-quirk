@@ -16,6 +16,10 @@
 
 `quirk Skills` is a repository-local workflow system for moving software work from intent to validated delivery.
 
+The canonical workflow is conventional and sequential. Portfolio planning,
+experimental graph execution, and parallel fleet workers are optional
+extensions; they require explicit opt-in and never activate implicitly.
+
 It follows the `quirk` method: engineering preflight is mandatory before software changes, then clarify before building, preserve context, split work into claimable slices, trace requirements through architecture/design, QA/security/operations, implementation, gates, review and release, repair with explicit plans, and ship only on clean evidence.
 
 If a PR branch is conflicted, resolve branch state first with `resolving-merge-conflicts`, then return to `review-pr` and `review-fix-loop` before shipping.

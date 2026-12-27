@@ -61,6 +61,20 @@ test('inventory normalization supplies stable IDs, provenance and deduplicates s
   assert.deepEqual(normalized.rejected, []);
 });
 
+test('inventory writes require explicit portfolio mode', () => {
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-inventory-mode-'));
+  const inputFile = path.join(scratch, 'input.json');
+  fs.writeFileSync(inputFile, JSON.stringify({ observedAt:now, workItems:[item('inventory-mode')] }));
+  const run = (env) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', 'inventory', '--input', inputFile, '--write', '--campaign', 'inventory-mode'], { cwd:root, encoding:'utf8', env:{ ...process.env, ...env } });
+  try {
+    assert.notEqual(run({ QUIRK_WORKFLOW_MODE:'conventional' }).status, 0);
+    assert.equal(run({ QUIRK_WORKFLOW_MODE:'portfolio' }).status, 0);
+  } finally {
+    fs.rmSync(path.join(root, 'artifacts/portfolio/inventory-mode'), { recursive:true, force:true });
+    fs.rmSync(scratch, { recursive:true, force:true });
+  }
+});
+
 test('invalid inventory records are rejected and cross-reference ID collisions do not survive', () => {
   const normalized = normalizeInventory({ workItems:[
     { source:'x', sourceRef:'1', title:'A', workItemId:'same' },
@@ -212,7 +226,7 @@ test('portfolio advance verifies the referenced ShipArtifact and confines its pa
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-ship-ref-'));
   const inputFile = path.join(scratch, 'input.json');
   const resultFile = path.join(scratch, 'result.json');
-  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8' });
+  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8', env:{ ...process.env, QUIRK_WORKFLOW_MODE:'portfolio' } });
   try {
     fs.writeFileSync(inputFile, JSON.stringify({ observedAt:now, workItems:[item('work-1')] }));
     const planned = run('plan', '--input', inputFile, '--write', '--campaign', campaignId);
@@ -275,7 +289,7 @@ test('campaign checkpoint is durable and resume never reruns or selects the acti
   const campaignId = `portfolio-test-${process.pid}-${Date.now()}`;
   const campaignDir = path.join(root, 'artifacts/portfolio', campaignId);
   const inputFile = path.join(root, 'artifacts/portfolio', `${campaignId}.input.json`);
-  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8' });
+  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8', env:{ ...process.env, QUIRK_WORKFLOW_MODE:'portfolio' } });
   fs.mkdirSync(path.dirname(inputFile), { recursive:true });
   fs.writeFileSync(inputFile, JSON.stringify({ observedAt:now, workItems:[item('first'), item('second')] }));
   try {
@@ -299,7 +313,7 @@ test('CLI failure classification persists a dead-letter record after bounded ret
   const campaignId = `portfolio-test-${process.pid}-${Date.now()}`;
   const campaignDir = path.join(root, 'artifacts/portfolio', campaignId);
   const inputFile = path.join(root, 'artifacts/portfolio', `${campaignId}.input.json`);
-  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8' });
+  const run = (...args) => spawnSync(process.execPath, ['scripts/quirk-portfolio.mjs', ...args], { cwd:root, encoding:'utf8', env:{ ...process.env, QUIRK_WORKFLOW_MODE:'portfolio' } });
   fs.mkdirSync(path.dirname(inputFile), { recursive:true });
   fs.writeFileSync(inputFile, JSON.stringify({ observedAt:now, workItems:[item('w1')] }));
   try {
