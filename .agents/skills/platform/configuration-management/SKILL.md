@@ -32,6 +32,9 @@ tags: ["platform", "configuration", "drift", "reproducibility"]
 compatibility: []
 approvalRequired: "true"
 approvalFor: ["writing baselines", "changing protected configuration", "recording emergency changes"]
+refusal_conditions:
+  - refuse writes when authorization, baseline identity, rollback evidence, or change ownership is missing
+  - refuse to treat secrets or deployment state as configuration without the applicable owner and control
 ---
 
 ## Invocation

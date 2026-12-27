@@ -64,6 +64,9 @@ compatibility:
   - ship-subissue
 approvalRequired: true
 approvalFor: [create-git-worktrees, create-git-branches, launch-local-agents, provision-infrastructure, inject-ephemeral-secrets, cleanup-owned-resources]
+refusal_conditions:
+  - refuse execution when the issue DAG, base revision, worker profile, cleanup owner, or concurrency limits are missing
+  - refuse infrastructure, secret, or remote effects without explicit effect approval and durable checkpoint evidence
 reloadPolicy: on-trigger
 ---
 

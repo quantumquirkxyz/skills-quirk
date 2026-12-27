@@ -28,6 +28,10 @@ approvalRequired: "false"
 approvalFor: []
 ---
 
+## Artifact
+
+Return matrix definitions, dimensions, assumptions, transformations, numerical bounds, reproducibility manifest, and validation record as the declared structured result. Persist a schema-backed artifact when a downstream handoff requires durable evidence.
+
 ## Invocation
 
 - Use when: The task requires derivation, proof, formal reasoning, or quantitative validation.
@@ -106,4 +110,4 @@ Apply **linear algebra** â€” decompositions, solving systems, transformations â€
 Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`), manifest, fixture expectations, assumptions, tolerances, proof obligations, accessibility/privacy/licensing checks, and explicit unknowns.
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+

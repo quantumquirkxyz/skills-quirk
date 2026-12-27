@@ -32,7 +32,10 @@ function normalize(file) {
   const risk = String(fm.risk_level || fm.risk || 'medium');
   const allowedTools = asArray(fm.allowed_tools || fm.allowedTools || ['Read', 'Grep', 'Glob']);
   const fixtures = asArray(fm.fixtures || fm.fixturesPath);
-  const scope = sideEffects.length === 0 ? 'none' : sideEffects.some((item) => /push|merge|issue|comment|github|external|publish|release/i.test(String(item)) ? true : false) ? 'external-gated' : 'local-write';
+  // A local merge/rebase is a repository mutation, but it is not inherently a
+  // remote effect. Keep the external scope signal focused on remote/network
+  // operations so local conflict resolution does not require a GitHub tool.
+  const scope = sideEffects.length === 0 ? 'none' : sideEffects.some((item) => /push(?:[-_\s]|$)|issue|comment|github|external|publish|release/i.test(String(item))) ? 'external-gated' : 'local-write';
   const contentHash = `sha256:${crypto.createHash('sha256').update(text).digest('hex')}`;
   return {
     contractVersion: 1,

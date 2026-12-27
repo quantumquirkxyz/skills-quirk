@@ -49,6 +49,7 @@ outputs:
 sideEffects:
   - write-files
   - post-pr-comment
+allowed_tools: [Read, Grep, Glob, github]
 dependencies:
   - plan-review-fixes
   - implement
@@ -194,4 +195,4 @@ If a planned item no longer matches the diff, stop and refresh the plan instead 
 
 - Confirm that the implement-review-fixes result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the implement-review-fixes workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

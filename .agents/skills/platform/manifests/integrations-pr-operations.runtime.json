@@ -2,7 +2,7 @@
   "skill": "integrations/pr-operations",
   "version": 1,
   "generatedFrom": "frontmatter",
-  "frontmatterHash": "f9e57170aedfa18d055445639f0f6c78c35953c0fe0c6641d2e034a8c653bfd2",
+  "frontmatterHash": "474707157b53bfca5c73abf95fc8602693611d9ed9592c9bc6e87584c6b8653f",
   "role": "workflow",
   "router": {
     "positive": [],

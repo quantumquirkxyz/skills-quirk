@@ -1,15 +1,16 @@
 # Quality debt inventory
 
-Source: refreshed 2026-12-13 with `.agents/skills/platform/quality-scorer.mjs` and `scripts/skill-quality-audit.mjs` across canonical `SKILL.md` files (symlink aliases excluded). The quality scorer and the contract audit measure different properties; neither replaces the semantic validator or behavioral evidence.
+Source: refreshed 2026-12-26 with `.agents/skills/platform/scripts/evaluate-skills-by-domain.mjs --all` (which uses the current quality scorer) and `scripts/skill-quality-audit.mjs` across canonical `SKILL.md` files (symlink aliases excluded). The quality scorer and the contract audit measure different properties; neither replaces the semantic validator or behavioral evidence.
 
 The repository currently distinguishes **288 canonical skills** from generated aliases and platform infrastructure. Distribution projections intentionally expose **273 bundle skills**; this difference must not be interpreted as data loss. Every historical count in this document or related reports should include its date, commit, scope, and metric definition.
 
-The current baseline covers **288 canonical skills**:
+The current inventory contains **288 canonical skills**. The quality scorer evaluates **282 skills** in its distributable scoring scope; six platform-infrastructure entries are intentionally excluded from that report:
 
-- Median quality score: **73/100**
-- Mean quality score: **73.3/100**
-- Grade distribution: **4 A**, **26 B**, **193 C**, **65 D**, **0 F**
-- **4 skills** reach tier `STANDARD`; **0** reach tier `POWERFUL`
+- Mean quality score: **74/100**
+- Grade distribution: **4 A**, **26 B**, **219 C**, **33 D**, **0 F**
+- **0 skills** reach tier `POWERFUL`; the current report classifies the scored skills as `BASIC` under its size-and-script thresholds.
+
+The separate contract audit currently reports a **100/100 mean** with zero errors or warnings. That score measures required metadata and observable sections, not the richer quality-scorer dimensions above.
 
 ## Remediation target
 

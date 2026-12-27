@@ -44,6 +44,7 @@ outputs:
 sideEffects:
   - push-branch
   - create-pull-request
+allowed_tools: [Read, Grep, Glob, github]
 capabilityRequirements:
   - engineering-preflight (required for software publication)
   - testing (required for validation evidence)
@@ -202,4 +203,4 @@ Return `PublishOpenPrArtifact` as structured output in the current response. Do 
 Publication may provide candidate evidence, but `ship-subissue` owns the release-candidate handoff. Preserve fixed point, digest, SBOM/VEX/provenance, owner, approval, rollback, canary/rollout evidence, and next consumer without widening this skill's push/PR side effects.
 
 Publication note: push is a separate approved effect from implementation and commit creation.
- 
+

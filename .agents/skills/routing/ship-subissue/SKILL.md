@@ -28,6 +28,7 @@ sideEffects:
   - merge-pull-request
   - close-issue
   - update-project
+allowed_tools: [Read, Grep, Glob, github]
 
 capabilityRequirements:
   - engineering-preflight (required for software delivery)
@@ -47,6 +48,9 @@ tags: ["routing"]
 compatibility: []
 approvalRequired: "true"
 approvalFor: ["merge-pull-request", "close-issue", "update-project"]
+refusal_conditions:
+  - refuse to merge when Standards or Spec findings remain unresolved or required checks are not passing
+  - refuse issue or project updates when the linked issue, PR identity, or approval is ambiguous
 clauses:
   - id: SHIP-SUBISSUE-1
     text: "Never merge a PR with unresolved Standards or Spec review findings; return to review-fix-loop instead."
@@ -165,4 +169,4 @@ The caller supplies a label/project-state matrix. The default is `pr-opened` => 
 ## ReleaseCandidateArtifact Handoff
 
 Emit a schema-valid `ReleaseCandidateArtifact` using `schemas/software-engineering/release-candidate-artifact.schema.json` for `release-management`. It must bind the reviewed fixed point and source digests and include SBOM, VEX, provenance/attestation, named owner, approval evidence, verification, rollback plan and verification, canary/rollout evidence, and `nextConsumer: release-management`. Reject shipping when verification or rollback evidence is absent, stale, contradictory, or unowned. Preserve merge, issue-close, and project-update approval boundaries.
- 
+

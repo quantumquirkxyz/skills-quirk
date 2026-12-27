@@ -29,6 +29,7 @@ outputs:
     required: [scope, objective, findings, summary, limitations]
 sideEffects:
   - post-pr-comment
+allowed_tools: [Read, Grep, Glob, github]
 dependencies: []
 stopCondition: Repository or scoped audit complete; evidence-backed structured result returned; limitations and completion criteria checked.
 risk: medium
@@ -120,4 +121,4 @@ Return `RepositoryAuditArtifact` as structured output in the current response. D
 
 - Confirm that the code-review result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the code-review workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

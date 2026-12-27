@@ -36,6 +36,9 @@ capabilityRequirements:
   - engineering-governance (required for approval, risk, safety, security, or privacy constraints)
 approvalRequired: true
 approvalFor: [baseline, approved, release-impacting-change]
+refusal_conditions:
+  - refuse approval when a requirement lacks provenance, owner, status, verification evidence, or bidirectional traceability
+  - refuse to invent acceptance criteria or authority for ambiguous or conflicting stakeholder statements
 modelTier: reasoning
 promptVersion: "1.0"
 maxIterations: 6
@@ -125,4 +128,4 @@ Within `payload`, include `requirements`, `taxonomyApplicability`, `sources`, `d
 - Baseline approval is a separate approval from file generation; approval identity and revision fence are mandatory.
 - On resume, reconcile the artifact ID, operation ID, fixed point, revision, and source digests before emitting; never overwrite a newer baseline.
 - Terminal workflow outcomes include schema-valid `completed`, `blocked`, `rejected`, `superseded`, and `expired`; `outcome-unknown` is recorded in evidence when persistence cannot be reconciled.
- 
+

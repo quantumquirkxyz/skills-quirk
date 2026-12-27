@@ -38,6 +38,9 @@ fixturesPath: ".agents/skills/platform/fixtures/behavioral/software-maintenance-
 compatibility: [diagnosing-bugs, db-migrations, release-management, docs-management, supply-chain-security, requirements-engineering, architecture-evaluation, codebase-design, testing, qa-automation, engineering-governance, sre]
 approvalRequired: true
 approvalFor: [write, migration, deprecation, retirement, release-impacting-change]
+refusal_conditions:
+  - refuse closure when a finding lacks evidence, impact, ownership, or an explicit blocked state
+  - refuse migration, deprecation, retirement, or release-impacting action without compatibility and rollback evidence
 modelTier: reasoning
 promptVersion: "1.0"
 maxIterations: 6
@@ -102,6 +105,14 @@ Default to read-only analysis and proposal output. `dryRun` must be preserved an
 7. **Feed back.** Link findings to requirements, architecture decisions, contracts, tests, runbooks, release plans, and follow-up tickets in both directions.
 8. **Validate.** Validate the entire envelope against the schema and preserve blockers, residual unknowns, provenance, and approval state.
 
+## Provenance
+
+Record source incident, defect, metric, dependency, or document identifiers, fixed point, owner authority, evidence freshness, and feedback references for each maintenance finding. Unknown provenance blocks closure.
+
+## Artifact
+
+Emit `MaintenanceArtifact` using `schemas/software-engineering/maintenance-artifact.schema.json`; preserve finding evidence, maintenance class, impact, owner or no-owner blocker, proposed action, closure state, downstream feedback, blockers, and residual risk.
+
 ## Completion
 
 The skill is complete only when every finding has an accountable owner and an explicit closure state, evidence and fixed-point provenance are preserved, unresolved ownership or verification gaps remain blocked, and the corrective next consumer is named.
@@ -119,4 +130,4 @@ Within `payload`, include `findings`, `maintenanceClasses`, `evidence`, `affecte
 - Reconcile artifact ID, revision, fixed point, and source digests on resume; never overwrite a newer artifact.
 - Do not claim consumer absence, compatibility, migration safety, retirement safety, or resolution from missing evidence.
 - Terminal outcomes must remain schema-valid and use the required closure states; persistence uncertainty is recorded as `outcome-unknown` evidence.
- 
+

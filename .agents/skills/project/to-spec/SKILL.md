@@ -85,6 +85,7 @@ approvalRequired: true
 approvalFor: ["create-issue"]
 sideEffects:
   - create-issue
+allowed_tools: [Read, Grep, Glob, github]
 dependencies: []
 capabilityRequirements:
   - engineering-preflight (required only when software change is confirmed)
@@ -231,4 +232,4 @@ See [`references/spec-template.md`](references/spec-template.md) for the canonic
 - Persist a common snapshot and checkpoint before publication and after tracker verification, including scope, command evidence, and response identity.
 - On crash or unknown publication result, reconcile by owner, exact title, source digest, fixed point, and operation key; adopt a matching issue and never create a duplicate.
 - Terminal statuses are `planned`, `completed`, `blocked`, `needs-approval`, `outcome-unknown`, `validation-failed`, and `superseded`; unresolved requirements remain explicit and block ticketing.
- 
+

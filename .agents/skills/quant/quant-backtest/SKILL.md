@@ -26,6 +26,9 @@ tags: ["quant"]
 compatibility: ["quant-factors", "quant-portfolio-opt", "quant-risk-modeling"]
 approvalRequired: "true"
 approvalFor: ["write-files"]
+refusal_conditions:
+  - refuse a PASS verdict when point-in-time, leakage, replay, validation, risk, or cost evidence is incomplete
+  - refuse writes when the output path or reproducibility manifest is not explicitly authorized
 ---
 
 ## Invocation
@@ -297,4 +300,4 @@ Each fixture record includes input hash, expected result, observed result, evide
 - The next consumer is identified or the work is handed off.
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+
