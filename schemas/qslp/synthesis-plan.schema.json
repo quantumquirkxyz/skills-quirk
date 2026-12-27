@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/synthesis-plan.schema.json",
+  "title": "QSLP synthesis plan",
+  "type": "object",
+  "required": ["planDigest", "decisions"],
+  "properties": { "planDigest": { "type": "string" }, "decisions": { "type": "array", "items": { "$ref": "decision-record.schema.json" } } },
+  "additionalProperties": true
+}

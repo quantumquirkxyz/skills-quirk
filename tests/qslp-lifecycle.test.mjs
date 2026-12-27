@@ -41,7 +41,7 @@ test('QSLP inventory is scale agnostic and deterministically sorted', async t =>
     const inventory = await discover(root);
     assert.equal(inventory.skills.length, size);
     assert.deepEqual(inventory.skills.map(item => item.path), [...inventory.skills.map(item => item.path)].sort());
-    const report = await runLifecycle({ root, mode: 'audit', retryLimit: 0, skipGates: false });
+    const report = await runLifecycle({ root, mode: 'audit', retryLimit: 0, skipGates: false, noResearch: true });
     assert.equal(report.status, 'complete');
     assert.equal(report.summary.discovered, size);
     assert.equal(report.phases.find(item => item.phase === 'transformation').status, 'skipped');
@@ -52,11 +52,11 @@ test('apply synchronizes safe generated drift and is a no-op on the second run',
   const root = await fixture(3, true);
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const before = await fs.readFile(path.join(root, '.agents/skills/foundation/synthetic-0/SKILL.md'), 'utf8');
-  const first = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true });
+  const first = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true, noResearch: true });
   assert.equal(first.status, 'complete');
   assert.ok(first.summary.projectionSync.changedPaths.includes('skills-lock.json'));
   assert.ok(first.summary.projectionSync.attempted >= 3);
-  const second = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true });
+  const second = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true, noResearch: true });
   assert.equal(second.status, 'complete');
   assert.deepEqual(second.summary.projectionSync.changedPaths, []);
   assert.equal(second.summary.idempotent, true);
@@ -67,7 +67,7 @@ test('verify runs validation without mutating canonical or generated files', asy
   const root = await fixture(2, true);
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const before = await discover(root);
-  const report = await runLifecycle({ root, mode: 'verify', retryLimit: 0, skipGates: false });
+  const report = await runLifecycle({ root, mode: 'verify', retryLimit: 0, skipGates: false, noResearch: true });
   assert.equal(report.status, 'complete');
   assert.equal(report.phases.find(item => item.phase === 'validation').status, 'passed');
   assert.equal(report.phases.find(item => item.phase === 'projection-sync').status, 'skipped');
@@ -79,7 +79,7 @@ test('repair handles safe runtime-manifest drift but never rewrites canonical se
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   await fs.writeFile(path.join(root, '.agents/skills/platform/manifests/synthetic.runtime.json'), '{"generated":false}\n');
   const before = await fs.readFile(path.join(root, '.agents/skills/foundation/synthetic-0/SKILL.md'), 'utf8');
-  const report = await runLifecycle({ root, mode: 'repair', retryLimit: 1, skipGates: true });
+  const report = await runLifecycle({ root, mode: 'repair', retryLimit: 1, skipGates: true, noResearch: true });
   assert.equal(report.status, 'complete');
   assert.ok(report.summary.projectionSync.changedPaths.includes('.agents/skills/platform/manifests/synthetic.runtime.json'));
   assert.equal(before, await fs.readFile(path.join(root, '.agents/skills/foundation/synthetic-0/SKILL.md'), 'utf8'));
@@ -91,7 +91,7 @@ test('unsafe or ambiguous metadata findings are reported and not transformed', a
   const skillPath = path.join(root, '.agents/skills/foundation/synthetic-0/SKILL.md');
   const before = await fs.readFile(skillPath, 'utf8');
   await fs.writeFile(skillPath, before.replace('description: fixture', 'description:'));
-  const report = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true });
+  const report = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true, noResearch: true });
   assert.equal(report.status, 'complete');
   assert.equal(report.summary.skipped, 1);
   assert.equal(await fs.readFile(skillPath, 'utf8'), before.replace('description: fixture', 'description:'));
@@ -108,14 +108,14 @@ test('plan/apply support sourced safe semantic edits and reject breaking edits b
     sources: [{ url: 'https://example.test/fresh', publishedAt: now, takeaway: 'fixture evidence' }],
     transformations: [{ path: skillPath, find: '# synthetic-0', replace: '# synthetic-0\n\n## Evidence\nFixture-backed improvement.', class: 'body-add', source: { url: 'https://example.test/fresh', publishedAt: now } }, { path: skillPath, find: 'description: fixture', replace: 'description: breaking', class: 'contract-breaking', source: { url: 'https://example.test/fresh', publishedAt: now } }]
   }));
-  const planned = await runLifecycle({ root, mode: 'plan', retryLimit: 0, skipGates: true });
+  const planned = await runLifecycle({ root, mode: 'plan', retryLimit: 0, skipGates: true, noResearch: true });
   assert.equal(planned.phases.find(p => p.phase === 'research').details, undefined);
   assert.equal(planned.summary.canonicalChanges, 0);
-  const applied = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true });
+  const applied = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true, noResearch: true });
   assert.equal(applied.status, 'complete');
   assert.equal(applied.summary.canonicalChanges, 1);
   assert.match(await fs.readFile(path.join(root, skillPath), 'utf8'), /Evidence/);
   assert.match(await fs.readFile(path.join(root, skillPath), 'utf8'), /description: fixture/);
-  const second = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true });
+  const second = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true, noResearch: true });
   assert.equal(second.summary.canonicalChanges, 0);
 });

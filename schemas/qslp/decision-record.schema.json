@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/decision-record.schema.json",
+  "title": "QSLP per-skill decision record",
+  "type": "object",
+  "required": ["skillPath", "finding", "severity", "confidence", "class", "disposition", "provenance"],
+  "properties": { "skillPath": { "type": "string" }, "finding": { "enum": ["error", "improvement", "expansion", "no-change"] }, "severity": { "type": "string" }, "confidence": { "type": "number", "minimum": 0, "maximum": 1 }, "class": { "enum": ["metadata", "body-fix", "body-add", "contract-breaking"] }, "disposition": { "enum": ["apply", "plan-only", "skip"] }, "provenance": { "type": "object", "minProperties": 1 } },
+  "additionalProperties": true
+}

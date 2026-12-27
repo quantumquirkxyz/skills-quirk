@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/research-dossier-lite.schema.json",
+  "title": "QSLP agent-plane research dossier",
+  "type": "object",
+  "required": ["sources"],
+  "properties": {
+    "sources": { "type": "array", "items": { "type": "object", "required": ["query", "url", "publishedAt", "retrievedAt", "takeaway", "skills"], "properties": { "query": { "type": "string", "minLength": 1 }, "url": { "type": "string", "format": "uri" }, "publishedAt": { "type": "string", "format": "date-time" }, "retrievedAt": { "type": "string", "format": "date-time" }, "takeaway": { "type": "string", "minLength": 1 }, "skills": { "type": "array", "items": { "type": "string", "minLength": 1 } } }, "additionalProperties": true } }
+  },
+  "additionalProperties": true
+}

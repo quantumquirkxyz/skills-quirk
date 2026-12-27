@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills-quirk.dev/schemas/qslp/slice-analysis-manifest.schema.json",
+  "title": "QSLP agent-plane slice analysis manifest",
+  "type": "object",
+  "required": ["sliceId", "skillPaths", "findings", "provenance"],
+  "properties": {
+    "sliceId": { "type": "string", "minLength": 1 },
+    "skillPaths": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "findings": { "type": "array", "items": { "type": "object", "required": ["skillPath", "finding", "severity", "confidence", "evidence", "class", "proposedDiff", "provenance"], "properties": { "skillPath": { "type": "string" }, "finding": { "enum": ["error", "improvement", "expansion"] }, "severity": { "type": "string" }, "confidence": { "type": "number", "minimum": 0, "maximum": 1 }, "evidence": { "type": "array" }, "class": { "enum": ["metadata", "body-fix", "body-add", "contract-breaking"] }, "proposedDiff": {}, "provenance": { "type": "object", "required": ["sourceUrl", "publishedAt"], "properties": { "sourceUrl": { "type": "string", "format": "uri" }, "publishedAt": { "type": "string", "format": "date-time" } }, "additionalProperties": true } }, "additionalProperties": true } },
+    "provenance": { "type": "object", "minProperties": 1 }
+  },
+  "additionalProperties": true
+}

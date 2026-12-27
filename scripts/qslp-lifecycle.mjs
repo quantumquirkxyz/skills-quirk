@@ -66,11 +66,39 @@ function swarmFindings(inventory, concurrency) {
 }
 
 async function research(root, options) {
-  if (options.noResearch) return { status: 'skipped', reason: 'explicit --no-research (offline/tests only)', sources: [], digest: digest('research-disabled') };
+  if (options.noResearch) return { status: 'NOT_RUN', reason: 'explicit --no-research (offline/tests only)', sources: [], digest: digest('research-disabled') };
   const dossier = await readJsonIfPresent(path.join(root, '.qslp', 'research.json')) || await readJsonIfPresent(path.join(root, 'qslp-research.json'));
   const cutoff = Date.now() - options.sinceDays * 86400000;
   const sources = (dossier?.sources || []).filter(source => source.url && source.publishedAt && !Number.isNaN(Date.parse(source.publishedAt)) && Date.parse(source.publishedAt) >= cutoff).sort((a, b) => `${a.url}|${a.publishedAt}`.localeCompare(`${b.url}|${b.publishedAt}`));
   return { status: sources.length ? 'passed' : 'no-fresh-sources', sinceDays: options.sinceDays, sources, rejected: (dossier?.sources || []).length - sources.length, digest: digest(JSON.stringify(sources)) };
+}
+
+async function emitSlices(root, inventory, concurrency) {
+  const dir = path.join(root, '.qslp', 'slices'); await fs.mkdir(dir, { recursive: true });
+  const width = Math.max(1, Math.ceil(inventory.skills.length / Math.max(1, concurrency)));
+  const slices = [];
+  for (let i = 0, n = 0; i < inventory.skills.length; i += width, n += 1) {
+    const skills = inventory.skills.slice(i, i + width);
+    const slice = { schemaVersion: 1, sliceId: `slice-${String(n + 1).padStart(4, '0')}`, coveredSkillPaths: skills.map(s => s.path), writeScope: skills.map(s => s.path), status: 'awaiting-agent-plane', createdAt: new Date().toISOString() };
+    await fs.writeFile(path.join(dir, `${slice.sliceId}.json`), `${JSON.stringify(slice, null, 2)}\n`); slices.push(slice);
+  }
+  return slices;
+}
+
+async function readAnalysisManifests(root, inventory, slices, noResearch) {
+  const dir = path.join(root, '.qslp', 'analysis');
+  if (noResearch) return { status: 'NOT_RUN', manifests: [], missing: [], uncovered: [], duplicate: [] };
+  if (!await exists(dir)) return { status: 'missing', manifests: [], missing: slices.map(s => s.sliceId), uncovered: inventory.skills.map(s => s.path), duplicate: [] };
+  const files = (await fs.readdir(dir)).filter(f => f.endsWith('.json')).sort();
+  const manifests = []; for (const file of files) { const item = await readJsonIfPresent(path.join(dir, file)); if (item) manifests.push(item); }
+  const expected = new Set(slices.map(s => s.sliceId));
+  const seen = new Map(); const duplicate = []; const invalid = [];
+  for (const manifest of manifests) {
+    if (!expected.has(manifest.sliceId) || !Array.isArray(manifest.coveredSkillPaths) || !Array.isArray(manifest.findings)) { invalid.push(manifest.sliceId || 'unknown'); continue; }
+    for (const finding of manifest.findings) { if (!finding.path || !['error', 'improvement', 'expansion'].includes(finding.finding) || !finding.provenance) invalid.push(`${manifest.sliceId}:${finding.path || 'unknown'}`); else { if (seen.has(finding.path)) duplicate.push(finding.path); seen.set(finding.path, finding); } }
+  }
+  const uncovered = inventory.skills.map(s => s.path).filter(p => !seen.has(p));
+  return { status: invalid.length || duplicate.length || uncovered.length ? 'invalid' : 'passed', manifests, missing: [...expected].filter(id => !manifests.some(m => m.sliceId === id)), uncovered, duplicate, invalid };
 }
 
 function semverBump(version, kind) {
@@ -207,12 +235,25 @@ async function runLifecycle(options) {
   const projectionBefore = await snapshotProjections(root, inventory.projections);
   phase('discovery', inventory.unknown.length ? 'blocked' : 'passed', { source: inventory.source, discovered: inventory.skills.length, projections: inventory.projections, unknown: inventory.unknown });
   const swarm = swarmFindings(inventory, options.concurrency);
-  phase('swarm-analysis', 'passed', { workers: swarm.length, findings: swarm.reduce((n, w) => n + w.findings.length, 0), concurrency: options.concurrency, slices: swarm.map(w => ({ worker: w.worker, paths: w.paths })) });
+  const slices = await emitSlices(root, inventory, options.concurrency);
+  const analysisManifests = await readAnalysisManifests(root, inventory, slices, options.noResearch);
+  phase('swarm-analysis', analysisManifests.status === 'passed' || analysisManifests.status === 'NOT_RUN' ? 'passed' : 'blocked', { workers: swarm.length, findings: swarm.reduce((n, w) => n + w.findings.length, 0), concurrency: options.concurrency, slices: slices.map(s => ({ sliceId: s.sliceId, paths: s.coveredSkillPaths })), manifests: analysisManifests });
   const researchResult = await research(root, options);
-  phase('research', researchResult.status === 'passed' || researchResult.status === 'no-fresh-sources' || researchResult.status === 'skipped' ? 'passed' : 'blocked', researchResult);
+  const researchRequired = ['audit', 'plan', 'apply'].includes(options.mode) && !options.noResearch;
+  const researchOk = researchResult.status === 'passed';
+  phase('research', options.noResearch ? 'not-run' : (researchOk ? 'passed' : 'blocked'), researchResult);
+  if (researchRequired && !researchOk) {
+    report.status = 'blocked'; report.errorCode = 'QSLP_AGENT_PLANE_RESEARCH_REQUIRED'; report.nextAction = 'Agent plane must perform web research within the freshness window and write .qslp/research.json, then rerun QSLP.';
+    phase('reporting', 'blocked', { status: report.status, errorCode: report.errorCode, nextAction: report.nextAction }); return report;
+  }
+  if (!options.noResearch && analysisManifests.status !== 'passed') {
+    report.status = 'blocked'; report.errorCode = 'QSLP_AGENT_PLANE_SWARM_REQUIRED'; report.nextAction = 'Agent plane must execute every emitted .qslp/slices/*.json with subagents and write complete .qslp/analysis/*.json manifests.';
+    phase('reporting', 'blocked', { status: report.status, errorCode: report.errorCode, nextAction: report.nextAction }); return report;
+  }
   const analysis = await plan(root, inventory, options.mode);
   const dossier = await readJsonIfPresent(path.join(root, '.qslp', 'research.json')) || await readJsonIfPresent(path.join(root, 'qslp-research.json'));
-  const proposals = (dossier?.transformations || []).map(item => ({ ...item, class: item.class || 'body-fix', disposition: item.disposition || 'apply' })).sort((a, b) => `${a.path}|${a.find}|${a.replace}`.localeCompare(`${b.path}|${b.find}|${b.replace}`));
+  const manifestTransformations = analysisManifests.manifests.flatMap(m => m.findings || []).filter(f => f.proposedMinimalDiff?.find).map(f => ({ ...f.proposedMinimalDiff, path: f.path, class: f.class, disposition: f.disposition || 'apply', source: f.provenance }));
+  const proposals = [...(dossier?.transformations || []), ...manifestTransformations].map(item => ({ ...item, class: item.class || 'body-fix', disposition: item.disposition || 'apply' })).sort((a, b) => `${a.path}|${a.find}|${a.replace}`.localeCompare(`${b.path}|${b.find}|${b.replace}`));
   analysis.semanticFindings = proposals.map(item => ({ ...item, safe: item.class !== 'contract-breaking' || options.allowBreaking }));
   phase('synthesis', 'passed', { findings: analysis.semanticFindings.length, researchDigest: researchResult.digest });
   phase('analysis', 'passed', { lockDrift: analysis.lockDrift.length, orphanLock: analysis.orphanLock.length, unsafeFindings: analysis.unsafeFindings.length });
@@ -280,7 +321,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (options.help) { console.log(help()); process.exit(0); }
     const report = await runLifecycle(options);
     console.log(options.json ? JSON.stringify(report, null, 2) : `QSLP ${report.status}: ${report.summary?.discovered ?? 0} skills, ${report.summary?.planned ?? 0} planned actions`);
-    if (report.status !== 'complete' && options.mode !== 'audit' && options.mode !== 'verify') process.exitCode = 1;
+    if (report.status !== 'complete' || report.errorCode) process.exitCode = report.errorCode ? 42 : 1;
   } catch (error) { console.error(`QSLP lifecycle failed: ${error.message}`); process.exitCode = 1; }
 }
 
