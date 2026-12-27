@@ -12,6 +12,7 @@ This project follows semantic versioning once releases are cut:
 
 - Refined delivery workflow contracts with typed graph artifacts, compiler rejection of missing, duplicate, unproduced, and mismatched artifacts, regenerated delivery manifests, negative compiler regression coverage, and delivery control-plane documentation.
 - Fixed release-metadata validation to evaluate the cumulative PR or push range instead of only the latest commit.
+- Repaired baseline validation gates by aligning QSLP guardrail expectations, restoring portable I/O projection consistency, and regenerating QSLP metadata projections.
 - Regenerated site and agent-card projections for the expanded QSLP contract.
 - Aligned generated release surfaces with the current bundle version.
 - Enforced fresh agent-plane research and complete swarm-analysis evidence, with positive end-to-end lifecycle coverage and fail-closed regression tests.

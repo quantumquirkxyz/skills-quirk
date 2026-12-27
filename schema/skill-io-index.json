@@ -4766,12 +4766,12 @@
         ]
       },
       "output": {
-        "description": "QslpCampaignArtifact validated against schemas/qslp/qslp-campaign.schema.json, linked to per-skill plans, implementations, verifications, and release evidence",
+        "description": "structured QSLP lifecycle report with dynamic inventory, plan, synchronization, validation, repair, and residual-risk evidence",
         "source": "frontmatter",
         "schemaRef": "schemas/qslp/qslp-campaign.schema.json",
         "coverage": "domain",
         "declared": [
-          "QslpCampaignArtifact validated against schemas/qslp/qslp-campaign.schema.json, linked to per-skill plans, implementations, verifications, and release evidence"
+          "structured QSLP lifecycle report with dynamic inventory, plan, synchronization, validation, repair, and residual-risk evidence"
         ]
       }
     },
