@@ -46,6 +46,12 @@ Runtime workflow evidence is covered by [docs/how-to/runtime-artifacts.md](docs/
 
 ## Skill Evolution
 
+### QSLP two-plane workflow
+
+QSLP is intentionally split between the invoking agent and the deterministic Node runner. Before `apply`, `plan`, or `audit`, the agent performs web research limited to the last 30 days and writes `.qslp/research.json` using the research-dossier schema. The runner emits deterministic, disjoint slice manifests under `.qslp/slices/`; the agent executes each slice with bounded subagents and writes matching `.qslp/analysis/<slice-id>.json` manifests. Every canonical skill must appear in exactly one slice and one analysis record.
+
+Missing or stale research, incomplete slices, or absent provenance are fail-closed conditions. QSLP exits non-zero with an actionable `agent-plane research required` or `agent-plane swarm evidence required` message; it does not silently report a successful no-op. `--no-research` is for offline deterministic tests only and is reported as `NOT RUN`. See the QSLP schemas under `schemas/qslp/` for dossier, slice-analysis, synthesis-plan, and decision-record contracts.
+
 To evolve an existing skill:
 
 ```bash
