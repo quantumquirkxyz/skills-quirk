@@ -14,6 +14,12 @@ function changedFiles() {
   if (!base && process.env.GITHUB_BASE_REF) {
     try { base = git('merge-base', 'HEAD', `origin/${process.env.GITHUB_BASE_REF}`); } catch {}
   }
+  if (!base && process.env.GITHUB_EVENT_BEFORE && !/^0+$/.test(process.env.GITHUB_EVENT_BEFORE)) {
+    base = process.env.GITHUB_EVENT_BEFORE;
+  }
+  if (!base) {
+    try { base = git('merge-base', 'HEAD', 'origin/main'); } catch {}
+  }
   if (!base) { try { base = git('merge-base', 'HEAD', 'HEAD^'); } catch { return []; } }
   const committed = git('diff', '--name-only', `${base}...HEAD`).split('\n').filter(Boolean);
   const working = git('diff', '--name-only').split('\n').filter(Boolean);

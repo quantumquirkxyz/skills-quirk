@@ -48,6 +48,27 @@ test('release metadata gate evaluates the current merge-base diff safely', () =>
   assert.match(result.output, /required update present/);
 });
 
+test('push context evaluates the complete push range, not only the latest generated-output commit', () => {
+  const cwd = fixture();
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim();
+  const before = execFileSync('git', ['rev-parse', 'HEAD^^'], { cwd, encoding: 'utf8' }).trim();
+  const result = run(cwd, { GITHUB_EVENT_BEFORE: before, RELEASE_METADATA_BASE: '' });
+  removeFixture(cwd);
+  assert.equal(result.status, 0);
+  assert.match(result.output, /required update present/);
+  assert.equal(head.length, 40);
+});
+
+test('pull request context evaluates the base-to-head range', () => {
+  const cwd = fixture();
+  const base = execFileSync('git', ['rev-parse', 'HEAD^^'], { cwd, encoding: 'utf8' }).trim();
+  execFileSync('git', ['update-ref', 'refs/remotes/origin/main', base], { cwd });
+  const result = run(cwd, { GITHUB_BASE_REF: 'main' });
+  removeFixture(cwd);
+  assert.equal(result.status, 0);
+  assert.match(result.output, /required update present/);
+});
+
 test('documentation commits after a release metadata commit do not require another VERSION bump', () => {
   const cwd = fixture();
   fs.writeFileSync(path.join(cwd, 'README.md'), 'post-release documentation\n');

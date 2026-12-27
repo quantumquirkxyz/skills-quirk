@@ -10,6 +10,7 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Fixed release-metadata validation to evaluate the cumulative PR or push range instead of only the latest commit.
 - Regenerated site and agent-card projections for the expanded QSLP contract.
 - Aligned generated release surfaces with the current bundle version.
 - Enforced fresh agent-plane research and complete swarm-analysis evidence, with positive end-to-end lifecycle coverage and fail-closed regression tests.
