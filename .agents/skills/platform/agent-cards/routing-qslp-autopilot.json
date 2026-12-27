@@ -1,6 +1,6 @@
 {
   "name": "qslp-autopilot",
-  "description": "When invoked as QSLP or an all-Skills update request, immediately execute the governed modify-all campaign: inventory, research, plan, delegate, implement, verify, review, and release each repository Skill individually. Do not return a plan-only explanation.",
+  "description": "Safely inventory canonical Skills, plan and synchronize deterministic generated projections/lockfiles, run bounded validation, repair safe generated drift, and report. Canonical SKILL.md semantics are never rewritten implicitly.",
   "url": "https://github.com/quantumquirkxyz/skills-quirk/blob/main/.agents/skills/routing/qslp-autopilot/SKILL.md",
   "version": "15",
   "capabilities": {
@@ -17,7 +17,7 @@
     {
       "id": "routing/qslp-autopilot",
       "name": "qslp-autopilot",
-      "description": "When invoked as QSLP or an all-Skills update request, immediately execute the governed modify-all campaign: inventory, research, plan, delegate, implement, verify, review, and release each repository Skill individually. Do not return a plan-only explanation.",
+      "description": "Safely inventory canonical Skills, plan and synchronize deterministic generated projections/lockfiles, run bounded validation, repair safe generated drift, and report. Canonical SKILL.md semantics are never rewritten implicitly.",
       "tags": [
         "routing"
       ],
