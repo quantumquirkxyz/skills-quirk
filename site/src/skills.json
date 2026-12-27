@@ -3135,21 +3135,22 @@
     {
       "name": "qslp-autopilot",
       "category": "routing",
-      "description": "When invoked as QSLP or an all-Skills update request, immediately execute the governed modify-all campaign: inventory, research, plan, delegate, implement, verify, review, and release each repository Skill individually. Do not return a plan-only explanation.",
+      "description": "Safely inventory canonical Skills, plan and synchronize deterministic generated projections/lockfiles, run bounded validation, repair safe generated drift, and report. Canonical SKILL.md semantics are never rewritten implicitly.",
       "version": "15",
       "maturity": "stable",
       "risk": "high",
       "trustTier": "4",
       "capabilities": [
         "audit the complete canonical Skill inventory",
-        "carry approved changes through issue, branch, PR, version, changelog, tag, and release gates",
-        "coordinate graph-backed subagents and independent verification",
-        "preserve fixed points, evidence, approvals, checkpoints, and unresolved blockers",
-        "research and improve Skills one at a time through their own workflows"
+        "inventory canonical Skills and classify metadata/projection drift",
+        "produce deterministic dry-run plans before any generated-surface write",
+        "run bounded validation, retry safe repairs within a fixed limit, and report evidence",
+        "synchronize lockfiles, registries, catalogs, aliases, and runtime manifests"
       ],
       "sideEffects": [
-        "delegated-local-repository-effects-only",
-        "delegated-remote-effects-only-with-explicit-effect-approval"
+        "generated-local-repository-effects-only",
+        "canonical-skill-content-immutable-by-default",
+        "remote-effects-never implicit; hand off separately when explicitly approved"
       ],
       "path": ".agents/skills/routing/qslp-autopilot"
     },
