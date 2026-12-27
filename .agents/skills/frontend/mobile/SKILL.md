@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "frontend"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [native-or-cross-platform, offline-sync, passkeys, privacy-manifest, ota-rollback, browser-fallbacks]
@@ -159,4 +159,4 @@ Use this skill when the product needs to respect device constraints, offline beh
 - Set cold-start, interaction, memory, battery, bundle, and update-size budgets; name owner, kill switch, rollback artifact, and stop condition for security, privacy, crash, or integrity failures.
 
 **Completion criterion:** platform targets, seams, auth/privacy controls, offline/sync fixtures, OTA recovery, budgets, and stop conditions are explicit in the artifact.
- 
+

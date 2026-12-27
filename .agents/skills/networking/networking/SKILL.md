@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "networking"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-b.test.mjs
 diataxis: "how-to"
 tags: ["networking"]
 compatibility: []
@@ -132,4 +132,4 @@ Design and analyze network infrastructure — TCP/IP, routing, DNS, load balanci
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+

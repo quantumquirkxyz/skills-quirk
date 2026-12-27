@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "data"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["data"]
 compatibility: []
@@ -144,4 +144,4 @@ Design a **data catalog** — metadata management, discovery, classification, da
 
 - Confirm that the data-catalog result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the data-catalog workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

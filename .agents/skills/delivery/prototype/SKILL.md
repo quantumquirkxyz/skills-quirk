@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "pull-request"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["delivery"]
 compatibility: []
@@ -97,4 +97,4 @@ The two branches produce very different artifacts — getting this wrong wastes 
 
 - Confirm that the prototype result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the prototype workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

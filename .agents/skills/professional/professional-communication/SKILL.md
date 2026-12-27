@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "pull-request"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-b.test.mjs
 diataxis: "how-to"
 tags: ["professional"]
 compatibility: []
@@ -99,4 +99,4 @@ Use this skill when writing or reviewing status updates, stakeholder messages, e
 - Negative fixtures: stale/unlicensed source, unsupported claim, undisclosed synthetic content, inaccessible or exclusionary wording, privacy leak, and untranslated critical instruction. Stop as `blocked` on critical failure until remediation evidence and rerun.
 
 @include .agents/skills/platform/contract-base.xml
- 
+

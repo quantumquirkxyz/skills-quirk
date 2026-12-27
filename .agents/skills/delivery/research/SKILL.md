@@ -22,7 +22,7 @@ promptVersion: "2.0"
 artifactType: "research"
 modelTier: "fast"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["delivery"]
 compatibility: []
@@ -87,4 +87,4 @@ Emit `ResearchArtifact` as both:
 
 - Confirm that the research result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the research workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

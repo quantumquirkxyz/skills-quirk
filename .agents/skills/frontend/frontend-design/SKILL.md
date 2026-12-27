@@ -26,7 +26,7 @@ promptVersion: "2.0"
 artifactType: "plan"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [code-review, interaction-design, accessibility-design, browser-matrix, visual-fixtures, privacy-by-design]
@@ -101,4 +101,4 @@ Frontend design is the interface contract. Making it explicit prevents one-off s
 7. Attach browser/device targets and performance budgets to each critical interaction; unspecified versions remain compatibility targets to verify, not facts.
 
 **Completion criterion:** seams, fallback states, deterministic fixtures, browser/a11y coverage, budgets, and stop conditions are explicit.
- 
+

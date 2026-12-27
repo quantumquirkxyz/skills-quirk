@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "model"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-b.test.mjs
 diataxis: "how-to"
 tags: ["sec"]
 compatibility: []
@@ -124,4 +124,4 @@ After mitigations: is risk acceptable? If not, add more controls or accept with 
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+

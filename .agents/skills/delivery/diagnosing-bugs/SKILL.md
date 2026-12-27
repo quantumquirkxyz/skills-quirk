@@ -23,7 +23,7 @@ promptVersion: "2.0"
 artifactType: "diagnosis"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["delivery"]
 compatibility: [code-review, testing, implement]
@@ -214,4 +214,4 @@ Required before declaring done:
 
 - Confirm that the diagnosing-bugs result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the diagnosing-bugs workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

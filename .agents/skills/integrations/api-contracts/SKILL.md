@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "plan"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-b.test.mjs
 diataxis: "how-to"
 tags: ["integrations"]
 compatibility: []
@@ -159,4 +159,4 @@ Use this skill when the request and response surfaces need to be pinned down pre
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+

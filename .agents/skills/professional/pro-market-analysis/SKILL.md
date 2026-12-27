@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "pull-request"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-b.test.mjs
 diataxis: "how-to"
 tags: ["professional"]
 compatibility: []
@@ -104,4 +104,4 @@ Conduct **market analysis** — TAM/SAM/SOM, competitor mapping, pricing analysi
 - Negative fixtures: stale/conflicting/unlicensed source, unsupported causal or superlative claim, undisclosed synthetic evidence, denominator drift, PII leak, and missing uncertainty. Stop as `blocked` on material failure and require remediation evidence plus rerun.
 
 @include .agents/skills/platform/contract-base.xml
- 
+

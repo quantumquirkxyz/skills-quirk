@@ -25,7 +25,7 @@ promptVersion: "2.0"
 artifactType: "frontend"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [islands, ssr-ssg-hybrid, streaming, view-transitions, browser-fallbacks]
@@ -136,4 +136,4 @@ Use this skill when designing or reviewing Astro projects. Record the execution 
 - Record server/client ownership, cache key, revalidation trigger, auth/CSRF boundary, and fallback when JavaScript, streaming, or view transitions are unavailable.
 - Define deterministic content and route fixtures, browser matrix, visual/a11y states, and performance budgets.
 - Stop when any required route seam, fixture, fallback, or budget is unknown; report the gap rather than guessing.
- 
+

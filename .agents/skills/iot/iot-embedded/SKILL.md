@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "iot"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-b.test.mjs
 diataxis: "how-to"
 tags: ["iot"]
 compatibility: []
@@ -130,4 +130,4 @@ Design embedded/IoT systems — firmware, sensors, edge computing, device connec
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+

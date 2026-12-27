@@ -25,7 +25,7 @@ promptVersion: "2.0"
 artifactType: "frontend"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [concurrent-rendering, suspense, streaming, rsc-boundaries, browser-fallbacks]
@@ -99,4 +99,4 @@ A clean component seam keeps the UI refactor-friendly and testable. Without it, 
 7. Provide deterministic fixtures for each state and interaction, including visual/a11y assertions, browser targets, and performance budgets.
 
 **Completion criterion:** ownership seams, fallback states, deterministic fixtures, browser/a11y coverage, budgets, and stop conditions are explicit.
- 
+

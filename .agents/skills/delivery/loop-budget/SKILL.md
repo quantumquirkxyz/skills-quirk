@@ -50,7 +50,7 @@ promptVersion: "2.0"
 artifactType: "loop-budget"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["delivery", "loop", "budget", "agent-engineering"]
 compatibility: ["delivery/implement", "delivery/review-fix-loop"]
@@ -147,4 +147,4 @@ The companion evidence is the loop ledger (default `.scratch/loop-ledger.jsonl`)
 
 - Confirm that the loop-budget result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the loop-budget workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

@@ -25,7 +25,7 @@ promptVersion: "2.0"
 artifactType: "frontend"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-b.test.mjs
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [nested-routes, loaders-actions, streaming, progressive-enhancement, browser-fallbacks]
@@ -136,4 +136,4 @@ Use this skill when designing or reviewing Remix applications. Record the execut
 - Assign performance budgets and a stop condition for stale data, duplicate mutation, accessibility failure, or unsupported browser behavior.
 
 **Completion criterion:** route contract, seams, security checks, fixtures, fallbacks, targets, budgets, and stop conditions are represented in the output.
- 
+

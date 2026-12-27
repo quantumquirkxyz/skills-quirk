@@ -25,7 +25,7 @@ promptVersion: "2.0"
 artifactType: "test-strategy"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [vitest-or-jest, testing-library, playwright-or-equivalent, visual-regression, accessibility-automation]
@@ -137,4 +137,4 @@ Use this skill when designing the test strategy for a frontend application — u
 - Define browser/device matrix, visual and accessibility fixture states, performance budgets, retry policy, and a stop condition for flaky, inaccessible, nondeterministic, or budget-breaking results.
 
 **Completion criterion:** every declared seam has a deterministic fixture and an executable pass/fail or explicit unknown outcome.
- 
+

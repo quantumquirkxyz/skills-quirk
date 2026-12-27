@@ -3,6 +3,11 @@
 /artifacts/
 .agents/skills/platform/artifacts/benchmark-history.jsonl
 .agents/skills/platform/artifacts/trace-improvements.json
+# Runtime workflow artifacts; historical reports already tracked remain visible.
+.agents/skills/platform/artifacts/engineering-preflight/
+.agents/skills/platform/artifacts/issue-operations/
+.agents/skills/platform/artifacts/maintenance/
+.agents/skills/platform/artifacts/review-fix-loop/
 /memory
 evals/results/mock/
 node_modules/

@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "integrations"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-b.test.mjs
 diataxis: "how-to"
 tags: ["integrations"]
 compatibility: []
@@ -153,4 +153,4 @@ Use this skill when the system needs retrieval that users can trust. It should d
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+

@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "frontend"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-b.test.mjs
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [server-state-cache, optimistic-updates, offline-sync, external-stores, browser-fallbacks]
@@ -130,4 +130,4 @@ Use this skill when designing state architecture for modern frontend application
 - Include browser/device targets, visual/a11y states, performance budgets, and graceful fallback when storage, workers, network, or streaming APIs are unavailable.
 
 **Completion criterion:** every state owner has a fixture, recovery path, cache rule, and stop condition.
- 
+

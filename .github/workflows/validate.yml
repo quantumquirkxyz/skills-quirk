@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: "22.23.4"
 
-      - name: Install dependencies
+      - name: Prepare validation sandbox
         run: |
           cd "$GITHUB_WORKSPACE"
           mkdir -p "$SANDBOX_DIR"
@@ -53,6 +53,9 @@ jobs:
 
       - name: Validate release metadata
         run: node scripts/check-release-metadata.mjs
+
+      - name: Validate security support policy
+        run: node --test tests/security-policy-version.test.mjs
 
       - name: Validate version surfaces
         run: node --test tests/version-consistency.test.mjs tests/release-metadata-update.test.mjs
@@ -121,7 +124,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           node scripts/generate-site-data.mjs --write 2>&1 | tee "$(mktemp)"
 
-      - name: Build discovery site
+      - name: Install discovery site dependencies
         run: npm --prefix site ci
 
       - name: Build discovery site

@@ -20,7 +20,7 @@ promptVersion: "2.0"
 artifactType: "workflow"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["delivery"]
 compatibility: []
@@ -93,4 +93,4 @@ Return `ContributionWorkflowOptimizerArtifact` as structured output in the curre
 
 - Confirm that the contribution-workflow-optimizer result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the contribution-workflow-optimizer workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

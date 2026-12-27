@@ -76,7 +76,7 @@
       "sourceType": "local"
     },
     "api-contracts": {
-      "hash": "21d6d21d96f03f471e271e11da9e0eb49b004ee92910addf766cfb21c0c2d4ab",
+      "hash": "cdc3922802e365d70616c93f4622bb0b46becf1ec1935df5e7b647b9daa08761",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -106,7 +106,7 @@
       "sourceType": "local"
     },
     "astro": {
-      "hash": "d9c3f3cada63390e92598c7d5493664c9a3f29e0b38922751a4e24926b294b24",
+      "hash": "87833ef5dd41c74ccd2c18c0ccaf7783c2d214dbf4f7f9bc4e9d283f5a17d928",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -246,7 +246,7 @@
       "sourceType": "local"
     },
     "contribution-workflow-optimizer": {
-      "hash": "90cd4b17ccd0ff1d1df514aad2e7d0bb318511a45fe286f025a6912564c5a3db",
+      "hash": "f124aea9a9b3d35ad8e283362dc6358eaf90f8c5e7ff085ece99ede20880a465",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -276,7 +276,7 @@
       "sourceType": "local"
     },
     "data-catalog": {
-      "hash": "12dd6a770944da68025ab8ee3dd3fdf58c8a3c8d807046acdbb56082332ad55b",
+      "hash": "ce101cc8966d941476181f0946e90f2bec531ee8b14d4653364956a1aaca1ba8",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -311,7 +311,7 @@
       "sourceType": "local"
     },
     "data-warehouse-modeling": {
-      "hash": "36920daa64936bb9496d2d1812a5f8b7ee868b5c5da1fb1a276848eb62345b60",
+      "hash": "f7d141ffc394cf7264994acfc002354cd3c63e5eef891309e1b6051b018e477e",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -341,7 +341,7 @@
       "sourceType": "local"
     },
     "design-system": {
-      "hash": "bf51c049234c3fabdb613d285eba235c317b98cd781287ff3c1eb529668d7591",
+      "hash": "43d1684b20aecfa1bcca279616b8a7925063c2402f0e8fbed6726a6bebcb2e3a",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -371,7 +371,7 @@
       "sourceType": "local"
     },
     "diagnosing-bugs": {
-      "hash": "98b1b18fbcfa8ec3e807fb00f91f408a5c54e27c37883e5bc062c07972afaeae",
+      "hash": "3d4d42f835c2d7ddcc4136202d203321b0cfcb9ca6e3bdd576e15aead5a9dbcd",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -461,12 +461,12 @@
       "sourceType": "local"
     },
     "frontend-design": {
-      "hash": "721b0cdb336887cddd15aa54280a51c864cf986b0789fa6250e4619f06143e6f",
+      "hash": "17fd3d202a9d06f49db7b7dab532e0eeb093c1ff0d5c39be88a338622e27dc7f",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "frontend-testing": {
-      "hash": "889776d8166944cc65c58dc2742fc26f21219486b41b9f9b5ebd33c583f0bd31",
+      "hash": "c8f7ff1a8c1ea563d396d0f168fe72e8705c821b7822c649de5655d10a45f13b",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -601,7 +601,7 @@
       "sourceType": "local"
     },
     "improve-codebase-architecture": {
-      "hash": "7ea694575ba1f58c97e40bff51a9821f24b606fe4be4fb0e23214c151ccced46",
+      "hash": "1f24e5a84f8757bd3cf38d59cec713283d706a924414665610976a4ce418eb7b",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -621,7 +621,7 @@
       "sourceType": "local"
     },
     "interaction-design": {
-      "hash": "8563a7f9cf6c75a1feb8e4cbf52c92d3d1e940effa86d7da304051deae35941d",
+      "hash": "ed15b9dee08aa0a80c08786ad3d79c56b834eaa33e46778b61cacc31d85344f2",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -631,7 +631,7 @@
       "sourceType": "local"
     },
     "iot-embedded": {
-      "hash": "035e3e72bcf63569d8833cc8873b9fb1f54a00e13861cf380c511ca096ea6457",
+      "hash": "9572647cffa8bc78f42b44ac6274420a56a46f51ba91a9dbf815fc27fa011bb6",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -671,7 +671,7 @@
       "sourceType": "local"
     },
     "loop-budget": {
-      "hash": "29448beab801492055c9d2bd15660ebf8a07700634248724312eb29a77028123",
+      "hash": "bbf0a427767c588b7c16eae6c98113fe48c7e6e2b03e0e965f3291fe3fa7aa78",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -766,7 +766,7 @@
       "sourceType": "local"
     },
     "mobile": {
-      "hash": "9acac2ae3385a8f8e52c88b4bcd39b4f2ef1bc86d6d364854bf6b1031f132d81",
+      "hash": "38665ec6d869735ef4463e5b88244078a261ea122d8b9d453176cbe146c3e8b5",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -776,22 +776,22 @@
       "sourceType": "local"
     },
     "networking": {
-      "hash": "72ad6a15a27f0996b975c650e95d686305f7bcf452d0887ae0c739ba01a47e83",
+      "hash": "e277e0602d85a1f328afd68bacc9421f3d4e5568b77681540cedd897097be35b",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "networking-protocols": {
-      "hash": "da44d96de7c1945b366ee0ca3dc776a93c8a8fca9cfefdc2f254bb33a706d54f",
+      "hash": "f3795d6d5bdf79600e4612f1e154cdf1b9818b4eb8744465dccf469920829929",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "networking-security": {
-      "hash": "4dae38242ab2d48ce7d9d149d52cc72e41c4602e7292d1e583e0d3610b4dfde2",
+      "hash": "6c49742104cc76761c9ad414e7ea5b9dc65659d462a3609af4a9eeaed9663259",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "nextjs": {
-      "hash": "f0a31fe48e0fb686ad33bbfad426cf91b9a303ae33d5cd6448ef33e3a181ee9a",
+      "hash": "df2baf266525f89a91563045c547751e40ff5cb23d04c52a1270c31d1fee1c29",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -916,7 +916,7 @@
       "sourceType": "local"
     },
     "pro-market-analysis": {
-      "hash": "23a55aeba4f5ffce6c79dce2797dde65f2ed7c9df49ec049255183d525f92572",
+      "hash": "a74d8845285a57496ca45e4a2dda92b3f2faf726944d72961d4a4cc82cee75d2",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -936,7 +936,7 @@
       "sourceType": "local"
     },
     "professional-communication": {
-      "hash": "cde07a635549045e1adea05e9e6c74af1bfef950e29e3ff765d65806ce9c3f9b",
+      "hash": "318630677f6df16ec92c02d83ac981c88aa15e150e070423a2a6c158e75c4e82",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -961,7 +961,7 @@
       "sourceType": "local"
     },
     "prototype": {
-      "hash": "101a7b84de2cc790693d392771c0b4a9f36e84f66052fe1600c2633facfd8967",
+      "hash": "584e3109307eedc855ebc10ce072932b0bc3b1653262537348044482204f5a91",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1036,7 +1036,7 @@
       "sourceType": "local"
     },
     "react": {
-      "hash": "a9839134b16695b70f110e2a65a55f28ac631f4e6cd717d0aa9cff8613ea4aa9",
+      "hash": "8796cd0d64c4dfe764db96976f216ee9dba3a8d39bed4335936fa2a074978f62",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1046,7 +1046,7 @@
       "sourceType": "local"
     },
     "remix": {
-      "hash": "2ee81ea6d3a56e227d1c73a2b318af7f6143a5d659f1da650f36ed04049464cb",
+      "hash": "1cd62b48f7fe20950626ecf9d1770b4cbde16359743403728297e963732d3bbf",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1056,7 +1056,7 @@
       "sourceType": "local"
     },
     "research": {
-      "hash": "076524e2f01f58020aae79c6888580858e5161f89fa94b461d4dcdf0b6ed91f9",
+      "hash": "ab96980094f41e6bf2cb789da05ed706a10a504a76f4765d08d70e8724d2017b",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1106,7 +1106,7 @@
       "sourceType": "local"
     },
     "search": {
-      "hash": "35e40273920d3c7ff736dbef79d48f95eb4314b62edb65b31f74522a84fd616e",
+      "hash": "7c0d0582d792d22e652b843c253a20bb760420be9c9811819ecf973f11225164",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1126,7 +1126,7 @@
       "sourceType": "local"
     },
     "sec-threat-modeling": {
-      "hash": "f6fb2215f2c9288e311d15b4be95a92e909393ad174530325c97fd72e1d9d8a5",
+      "hash": "858c34d7e787fddd5d3851bca367a5924bf7e655fd1e054ee687895cb416ed9d",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1141,7 +1141,7 @@
       "sourceType": "local"
     },
     "semantic-layer": {
-      "hash": "eb3f02a827a2dd18f6bad7051812598a4f299fa6ec3da95b9be21bf9817cd136",
+      "hash": "bf6846234e22ac855982571c489a8e48c70d111fe413ce6b1666a852646becaa",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1266,7 +1266,7 @@
       "sourceType": "local"
     },
     "state-management": {
-      "hash": "4e62663eef863be858f0ef3382ee6f3cec77d9403ab6b7665eed84c7cef2540b",
+      "hash": "16bfbbc2aa422a1501620cc39be8df2a35a6d554262afccb2da9211e97becd32",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1281,7 +1281,7 @@
       "sourceType": "local"
     },
     "styling": {
-      "hash": "ad6b5162b8ba60727a39568844ebceca820163c9abdd73fb2bdf749d7b4641f5",
+      "hash": "af553b4e55870eef7aec9783970d3a296e77d14f882227bf5592a43fdb711d35",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1331,17 +1331,17 @@
       "sourceType": "local"
     },
     "ux-accessibility": {
-      "hash": "a21dce3e5e371a5ad1bc8a522b6df5bd671975174cd998ac8628c3ae7152c522",
+      "hash": "0ad6bcf2381ba346bf88ed5baea020286e0bcab1d59150193607491b30892001",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "ux-prototyping": {
-      "hash": "3c8a3ae4a45d22a065bfb410b7b6744ef0cf16dc4366b461b27292cff5e0d825",
+      "hash": "51f72cba5d6ae897559477fc3f50de7cc8c9c6c695fbb3c09b1f5b9d3509900c",
       "revision": "working-tree",
       "sourceType": "local"
     },
     "ux-research": {
-      "hash": "089e3365edd29fc983ebd1a312777228d7b6e7816c4be67af98b2d6a8022681b",
+      "hash": "7a3049073107af13712074b94fb9432408396db51dde22557d0cfd21a83904d3",
       "revision": "working-tree",
       "sourceType": "local"
     },

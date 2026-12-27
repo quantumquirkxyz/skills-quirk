@@ -25,7 +25,7 @@ promptVersion: "2.0"
 artifactType: "plan"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [design-tokens, web-components-or-react, browser-matrix, a11y, privacy-manifest]
@@ -98,4 +98,4 @@ A design system prevents drift by making the shared token and component decision
 - Specify server/client ownership for token delivery, cache boundaries for remote content, and graceful fallback for unsupported CSS or interaction APIs.
 - Create deterministic component fixtures for every state, breakpoint/theme, keyboard flow, accessible name, contrast check, and privacy-sensitive rendering.
 - Set budgets for CSS, fonts, images, rendering, and animation; stop on an accessibility invariant or budget violation.
- 
+

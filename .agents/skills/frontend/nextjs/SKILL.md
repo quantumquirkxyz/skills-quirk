@@ -25,7 +25,7 @@ promptVersion: "2.0"
 artifactType: "frontend"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [app-router-or-equivalent, rsc, streaming, server-actions, browser-fallbacks]
@@ -102,4 +102,4 @@ Explicit server/client seams and route boundaries keep Next.js apps from devolvi
 7. Add deterministic route fixtures for loading, empty, error, stale, unauthorized, offline, and mutation-conflict states plus browser/a11y/visual fixtures and performance budgets.
 
 **Completion criterion:** RSC/streaming, auth/CSRF, cache seams, fixtures, browser targets, budgets, and graceful fallbacks are documented.
- 
+

@@ -22,7 +22,7 @@ promptVersion: "2.0"
 artifactType: "pull-request"
 modelTier: "fast"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-a.test.mjs
 diataxis: "how-to"
 tags: ["engineering"]
 compatibility: [code-review, project-viability, codebase-design, grill-me]

@@ -25,7 +25,7 @@ promptVersion: "2.0"
 artifactType: "frontend"
 modelTier: "reasoning"
 evaluators: ["behavioral", "regression"]
-fixturesPath: ""
+fixturesPath: tests/quality-warning-batch-b.test.mjs
 diataxis: "how-to"
 tags: ["frontend"]
 compatibility: [modern-css, design-tokens, forced-colors, reduced-motion, browser-fallbacks]
@@ -137,4 +137,4 @@ Styling is the visual interface contract. Making token, variant, and theme decis
 - Create deterministic fixtures for themes, breakpoints, RTL, forced colors, reduced motion, zoom, keyboard focus, contrast, and visual diffs.
 
 **Completion criterion:** compatibility targets, seams, fallback behavior, fixture matrix, budgets, and stop conditions are part of the styling artifact.
- 
+
