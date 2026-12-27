@@ -8,7 +8,6 @@ import { runLoop } from '../.agents/skills/platform/loop-runner.mjs';
 import { parseCommandOptions as parseArgs } from './qslp/command-options.mjs';
 const PROTOCOL = 'QSLP';
 const VERSION = '1.0';
-const MAX_SKILLS = 1000;
 const MAX_FILE = 2 * 1024 * 1024;
 const MAX_OUTPUT = 12 * 1024 * 1024;
 const EFFECTS = ['createIssue', 'commit', 'push', 'createPR', 'merge', 'release', 'closeIssue', 'sync'];
@@ -327,7 +326,6 @@ async function canonicalSkills(root) {
         const name = typeof fm.name === 'string' ? fm.name : skill.name;
         records.push({ skillId: name, name, category: fm.category ?? domain.name, version: fm.version ?? null, maturity: fm.maturity ?? null, risk: fm.risk ?? null, trustTier: fm.trustTier ?? null, dependencies: Array.isArray(fm.dependencies) ? fm.dependencies : [], evaluators: Array.isArray(fm.evaluators) ? fm.evaluators : [], fixturesPath: fm.fixturesPath ?? null, reloadPolicy: fm.reloadPolicy ?? null, sideEffects: Array.isArray(fm.sideEffects) ? fm.sideEffects : [], approvalRequired: fm.approvalRequired ?? null, approvalFor: Array.isArray(fm.approvalFor) ? fm.approvalFor : [], canonicalPath: path.relative(root, file), sha256: info.digest, bytes: info.bytes, reviewState: 'pending', decision: 'REVIEW_PENDING' });
       } catch (error) { unknowns.push({ path: path.relative(root, file), reason: error.message }); }
-      if (records.length + unknowns.length > MAX_SKILLS) fail('skill inventory exceeds safety bound', 1);
     }
   }
   records.sort((a, b) => a.skillId.localeCompare(b.skillId)); return { records, unknowns };
