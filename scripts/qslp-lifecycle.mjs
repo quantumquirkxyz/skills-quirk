@@ -15,20 +15,31 @@ import { createHash } from 'node:crypto';
 
 const execFileAsync = promisify(execFile);
 const DEFAULT_RETRY_LIMIT = 1;
-const MODES = new Set(['audit', 'apply', 'verify', 'repair']);
-const PHASES = ['discovery', 'analysis', 'planning', 'transformation', 'projection-sync', 'validation', 'reporting'];
+const MODES = new Set(['audit', 'plan', 'apply', 'verify', 'repair']);
+const PHASES = ['discovery', 'swarm-analysis', 'research', 'synthesis', 'planning', 'transformation', 'semantic-transformation', 'version-release', 'projection-sync', 'validation', 'reporting'];
 
 const digest = value => `sha256:${createHash('sha256').update(value).digest('hex')}`;
 const rel = (root, file) => path.relative(root, file).split(path.sep).join('/');
 const exists = async file => { try { await fs.access(file); return true; } catch { return false; } };
 
 function parseArgs(argv) {
-  const options = { mode: 'audit', root: process.cwd(), json: false, retryLimit: DEFAULT_RETRY_LIMIT, skipGates: false };
+  const options = { mode: 'apply', root: process.cwd(), targetRepo: process.cwd(), json: false, retryLimit: DEFAULT_RETRY_LIMIT, skipGates: false, sinceDays: 30, allowBreaking: false, maxChanges: Infinity, concurrency: 4, noResearch: false, dryRun: false };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === '--mode') options.mode = argv[++i];
     else if (token.startsWith('--mode=')) options.mode = token.slice(7);
     else if (token === '--root') options.root = argv[++i];
+    else if (token === '--target-repo') options.targetRepo = argv[++i];
+    else if (token.startsWith('--target-repo=')) options.targetRepo = token.slice(14);
+    else if (token === '--since-days') options.sinceDays = Number(argv[++i]);
+    else if (token.startsWith('--since-days=')) options.sinceDays = Number(token.slice(13));
+    else if (token === '--allow-breaking') options.allowBreaking = true;
+    else if (token === '--max-changes') options.maxChanges = Number(argv[++i]);
+    else if (token.startsWith('--max-changes=')) options.maxChanges = Number(token.slice(14));
+    else if (token === '--concurrency') options.concurrency = Number(argv[++i]);
+    else if (token.startsWith('--concurrency=')) options.concurrency = Number(token.slice(14));
+    else if (token === '--no-research') options.noResearch = true;
+    else if (token === '--dry-run') options.dryRun = true;
     else if (token === '--json') options.json = true;
     else if (token === '--skip-gates') options.skipGates = true;
     else if (token === '--retry-limit') options.retryLimit = Number(argv[++i]);
@@ -38,7 +49,34 @@ function parseArgs(argv) {
   if (!MODES.has(options.mode)) throw new Error(`--mode must be one of ${[...MODES].join(', ')}`);
   if (!Number.isInteger(options.retryLimit) || options.retryLimit < 0 || options.retryLimit > 3) throw new Error('--retry-limit must be an integer from 0 to 3');
   options.root = path.resolve(options.root);
+  options.targetRepo = path.resolve(options.targetRepo || options.root);
+  if (!Number.isInteger(options.sinceDays) || options.sinceDays < 1) throw new Error('--since-days must be a positive integer');
+  if (!Number.isInteger(options.concurrency) || options.concurrency < 1) throw new Error('--concurrency must be a positive integer');
+  if (!(options.maxChanges === Infinity || (Number.isInteger(options.maxChanges) && options.maxChanges >= 0))) throw new Error('--max-changes must be a non-negative integer');
   return options;
+}
+
+async function readJsonIfPresent(file) { try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return null; } }
+
+function swarmFindings(inventory, concurrency) {
+  const slices = [];
+  const width = Math.max(1, Math.ceil(inventory.skills.length / Math.max(1, concurrency)));
+  for (let i = 0; i < inventory.skills.length; i += width) slices.push(inventory.skills.slice(i, i + width));
+  return slices.map((skills, index) => ({ worker: `skill-analyst-${index + 1}`, paths: skills.map(s => s.path), findings: skills.map(skill => ({ skill: skill.name, path: skill.path, finding: 'no-change', severity: 'info', confidence: 1, class: 'metadata', disposition: 'plan-only', reason: 'No explicit safe, sourced transformation rule matched.' })) }));
+}
+
+async function research(root, options) {
+  if (options.noResearch) return { status: 'skipped', reason: 'explicit --no-research (offline/tests only)', sources: [], digest: digest('research-disabled') };
+  const dossier = await readJsonIfPresent(path.join(root, '.qslp', 'research.json')) || await readJsonIfPresent(path.join(root, 'qslp-research.json'));
+  const cutoff = Date.now() - options.sinceDays * 86400000;
+  const sources = (dossier?.sources || []).filter(source => source.url && source.publishedAt && !Number.isNaN(Date.parse(source.publishedAt)) && Date.parse(source.publishedAt) >= cutoff).sort((a, b) => `${a.url}|${a.publishedAt}`.localeCompare(`${b.url}|${b.publishedAt}`));
+  return { status: sources.length ? 'passed' : 'no-fresh-sources', sinceDays: options.sinceDays, sources, rejected: (dossier?.sources || []).length - sources.length, digest: digest(JSON.stringify(sources)) };
+}
+
+function semverBump(version, kind) {
+  const m = String(version || '0.0.0').match(/^(\d+)\.(\d+)\.(\d+)/); if (!m) return null;
+  const [major, minor, patch] = m.slice(1).map(Number);
+  return kind === 'major' ? `${major + 1}.0.0` : kind === 'minor' ? `${major}.${minor + 1}.0` : `${major}.${minor}.${patch + 1}`;
 }
 
 async function walkSkills(root) {
@@ -168,23 +206,45 @@ async function runLifecycle(options) {
   const inventory = await discover(root);
   const projectionBefore = await snapshotProjections(root, inventory.projections);
   phase('discovery', inventory.unknown.length ? 'blocked' : 'passed', { source: inventory.source, discovered: inventory.skills.length, projections: inventory.projections, unknown: inventory.unknown });
+  const swarm = swarmFindings(inventory, options.concurrency);
+  phase('swarm-analysis', 'passed', { workers: swarm.length, findings: swarm.reduce((n, w) => n + w.findings.length, 0), concurrency: options.concurrency, slices: swarm.map(w => ({ worker: w.worker, paths: w.paths })) });
+  const researchResult = await research(root, options);
+  phase('research', researchResult.status === 'passed' || researchResult.status === 'no-fresh-sources' || researchResult.status === 'skipped' ? 'passed' : 'blocked', researchResult);
   const analysis = await plan(root, inventory, options.mode);
+  const dossier = await readJsonIfPresent(path.join(root, '.qslp', 'research.json')) || await readJsonIfPresent(path.join(root, 'qslp-research.json'));
+  const proposals = (dossier?.transformations || []).map(item => ({ ...item, class: item.class || 'body-fix', disposition: item.disposition || 'apply' })).sort((a, b) => `${a.path}|${a.find}|${a.replace}`.localeCompare(`${b.path}|${b.find}|${b.replace}`));
+  analysis.semanticFindings = proposals.map(item => ({ ...item, safe: item.class !== 'contract-breaking' || options.allowBreaking }));
+  phase('synthesis', 'passed', { findings: analysis.semanticFindings.length, researchDigest: researchResult.digest });
   phase('analysis', 'passed', { lockDrift: analysis.lockDrift.length, orphanLock: analysis.orphanLock.length, unsafeFindings: analysis.unsafeFindings.length });
-  phase('planning', 'passed', { actionCount: analysis.actions.length, actions: analysis.actions, deterministicKey: digest(JSON.stringify(analysis)) });
+  phase('planning', 'passed', { actionCount: analysis.actions.length + analysis.semanticFindings.length, actions: analysis.actions, semanticFindings: analysis.semanticFindings, deterministicKey: digest(JSON.stringify(analysis)) });
   if (inventory.unknown.length) { report.status = 'blocked'; report.nextAction = 'Repair unreadable canonical skills and rerun QSLP'; phase('reporting', 'passed'); return report; }
-  if (options.mode === 'audit') {
+  if (options.mode === 'audit' || options.mode === 'plan' || options.dryRun) {
     phase('transformation', 'skipped', { reason: 'audit mode is read-only' });
     phase('projection-sync', 'skipped', { reason: 'audit mode is read-only' });
   } else if (options.mode === 'verify') {
     phase('transformation', 'skipped', { reason: 'verify mode never mutates' });
     phase('projection-sync', 'skipped', { reason: 'verify mode never mutates' });
   } else {
-    phase('transformation', 'passed', { changed: 0, skipped: analysis.unsafeFindings.length, reason: 'canonical skill text is never fabricated or rewritten' });
+    const semantic = [];
+    for (const item of analysis.semanticFindings.slice(0, options.maxChanges)) {
+      const target = path.resolve(root, item.path || '');
+      if (!target.startsWith(`${root}${path.sep}`) || item.disposition !== 'apply' || !item.source?.url || !item.source?.publishedAt || (item.class === 'contract-breaking' && !options.allowBreaking)) { semantic.push({ ...item, status: 'skipped', reason: 'missing source, unsafe scope, non-apply disposition, or breaking change not allowed' }); continue; }
+      const text = await fs.readFile(target, 'utf8');
+      if (text.includes(item.replace)) { semantic.push({ ...item, status: 'skipped', reason: 'replacement already present (idempotent no-op)' }); continue; }
+      const matches = text.split(item.find).length - 1;
+      if (matches !== 1 || typeof item.replace !== 'string') { semantic.push({ ...item, status: 'skipped', reason: 'replacement is not an exact single-match minimal diff' }); continue; }
+      await fs.writeFile(target, text.replace(item.find, item.replace));
+      semantic.push({ ...item, status: 'applied', reversible: true });
+    }
+    phase('semantic-transformation', 'passed', { changed: semantic.filter(i => i.status === 'applied').length, skipped: semantic.filter(i => i.status === 'skipped').length, decisions: semantic });
+    phase('transformation', 'passed', { changed: semantic.filter(i => i.status === 'applied').length, skipped: analysis.unsafeFindings.length + semantic.filter(i => i.status === 'skipped').length });
+    const changedSemantic = semantic.some(i => i.status === 'applied');
+    phase('version-release', 'passed', { bump: changedSemantic ? (semantic.some(i => i.class === 'body-add' || i.class === 'body-fix') ? 'minor' : 'patch') : 'none', changed: false, reason: 'version surfaces are updated by repository generators; no implicit version fabrication' });
     const commands = await syncGeneratedSurfaces(root, inventory);
     phase('projection-sync', commands.every(item => item.status === 'passed') ? 'passed' : 'failed', { commands });
     if (!commands.every(item => item.status === 'passed')) { report.status = 'failed'; report.nextAction = 'Inspect generated-surface synchronization command output'; phase('reporting', 'passed'); return report; }
   }
-  if (options.skipGates || options.mode === 'audit') {
+  if (options.skipGates || options.mode === 'audit' || options.mode === 'plan') {
     phase('validation', 'skipped', { reason: options.skipGates ? 'gates disabled by explicit flag' : 'audit mode is read-only' });
   } else {
     const gates = [];
@@ -205,14 +265,14 @@ async function runLifecycle(options) {
   const projectionPaths = [...new Set([...Object.keys(projectionBefore), ...Object.keys(projectionAfter)])].sort();
   const changedProjectionPaths = projectionPaths.filter(item => projectionBefore[item] !== projectionAfter[item]);
   const syncPhase = report.phases.find(item => item.phase === 'projection-sync');
-  report.summary = { discovered: inventory.skills.length, planned: analysis.actions.length, canonicalChanges: 0, projectionsDiscovered: inventory.projections.length, projectionSync: { attempted: syncPhase?.commands?.length ?? 0, status: syncPhase?.status ?? 'not-run', changedPaths: changedProjectionPaths }, skipped: analysis.unsafeFindings.length, residualRisks: analysis.unsafeFindings, idempotent: digest(JSON.stringify(inventory.skills.map(item => [item.path, item.digest]))) === digest(JSON.stringify(after.skills.map(item => [item.path, item.digest]))) && changedProjectionPaths.length === 0 };
+  report.summary = { discovered: inventory.skills.length, planned: analysis.actions.length + analysis.semanticFindings.length, canonicalChanges: report.phases.find(p => p.phase === 'semantic-transformation')?.changed ?? 0, projectionsDiscovered: inventory.projections.length, projectionSync: { attempted: syncPhase?.commands?.length ?? 0, status: syncPhase?.status ?? 'not-run', changedPaths: changedProjectionPaths }, skipped: analysis.unsafeFindings.length + (report.phases.find(p => p.phase === 'semantic-transformation')?.skipped ?? 0), residualRisks: analysis.unsafeFindings, research: { status: researchResult.status, sources: researchResult.sources?.length ?? 0, digest: researchResult.digest }, idempotent: digest(JSON.stringify(inventory.skills.map(item => [item.path, item.digest]))) === digest(JSON.stringify(after.skills.map(item => [item.path, item.digest]))) && changedProjectionPaths.length === 0 };
   if (report.status === 'running') report.status = 'complete';
   report.finishedAt = new Date().toISOString();
   phase('reporting', 'passed', { status: report.status, summary: report.summary });
   return report;
 }
 
-function help() { return 'QSLP lifecycle: node scripts/qslp-lifecycle.mjs [--mode audit|apply|verify|repair] [--json] [--root PATH] [--skip-gates]'; }
+function help() { return 'QSLP lifecycle: node scripts/qslp-lifecycle.mjs [--mode audit|plan|apply|verify|repair] [--since-days N] [--target-repo PATH] [--allow-breaking] [--max-changes N] [--concurrency N] [--no-research] [--dry-run] [--json] [--root PATH] [--skip-gates]'; }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   try {

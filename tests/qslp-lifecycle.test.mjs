@@ -97,3 +97,25 @@ test('unsafe or ambiguous metadata findings are reported and not transformed', a
   assert.equal(await fs.readFile(skillPath, 'utf8'), before.replace('description: fixture', 'description:'));
   assert.equal(report.phases.find(item => item.phase === 'transformation').changed, 0);
 });
+
+test('plan/apply support sourced safe semantic edits and reject breaking edits by default', async t => {
+  const root = await fixture(1, true);
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.mkdir(path.join(root, '.qslp'), { recursive: true });
+  const now = new Date().toISOString();
+  const skillPath = '.agents/skills/foundation/synthetic-0/SKILL.md';
+  await fs.writeFile(path.join(root, '.qslp/research.json'), JSON.stringify({
+    sources: [{ url: 'https://example.test/fresh', publishedAt: now, takeaway: 'fixture evidence' }],
+    transformations: [{ path: skillPath, find: '# synthetic-0', replace: '# synthetic-0\n\n## Evidence\nFixture-backed improvement.', class: 'body-add', source: { url: 'https://example.test/fresh', publishedAt: now } }, { path: skillPath, find: 'description: fixture', replace: 'description: breaking', class: 'contract-breaking', source: { url: 'https://example.test/fresh', publishedAt: now } }]
+  }));
+  const planned = await runLifecycle({ root, mode: 'plan', retryLimit: 0, skipGates: true });
+  assert.equal(planned.phases.find(p => p.phase === 'research').details, undefined);
+  assert.equal(planned.summary.canonicalChanges, 0);
+  const applied = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true });
+  assert.equal(applied.status, 'complete');
+  assert.equal(applied.summary.canonicalChanges, 1);
+  assert.match(await fs.readFile(path.join(root, skillPath), 'utf8'), /Evidence/);
+  assert.match(await fs.readFile(path.join(root, skillPath), 'utf8'), /description: fixture/);
+  const second = await runLifecycle({ root, mode: 'apply', retryLimit: 0, skipGates: true });
+  assert.equal(second.summary.canonicalChanges, 0);
+});
