@@ -173,7 +173,7 @@ async function scoreSkill(skillPath) {
   const riskyPatterns = [
     { pattern: /rm\s+-rf\s+\//, label: 'dangerous rm -rf /' },
     { pattern: /curl\s*\|?\s*bash/, label: 'curl | bash pattern' },
-    { pattern: /eval\s*\(/, label: 'eval() usage' },
+    { pattern: /\beval\s*\(/, label: 'eval() usage' },
     { pattern: /chmod\s+777/, label: 'chmod 777' },
   ];
   for (const { pattern, label } of riskyPatterns) {
@@ -182,7 +182,8 @@ async function scoreSkill(skillPath) {
       issues.push(`risky pattern: ${label}`);
     }
   }
-  if ((fm.risk === 'high' || fm.risk === 'critical') && !fm.sideEffects?.length) {
+  // An explicit empty array is a valid declaration for a read-only skill.
+  if ((fm.risk === 'high' || fm.risk === 'critical') && !Array.isArray(fm.sideEffects)) {
     safetyScore -= 1;
     warnings.push('high/critical risk skill without declared sideEffects');
   }

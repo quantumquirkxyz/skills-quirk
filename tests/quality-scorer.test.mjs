@@ -99,6 +99,14 @@ test('scoreSkill frontmatter includes all required fields', async () => {
   assert('fixturesPath' in fm, 'frontmatter should have fixturesPath');
 });
 
+test('safety heuristics do not flag retrieval prose or explicit read-only side effects', async () => {
+  const docs = await scoreSkill('.agents/skills/project/docs-management');
+  assert.equal(docs.issues.some((issue) => issue.includes('eval() usage')), false);
+
+  const governance = await scoreSkill('.agents/skills/engineering/engineering-governance');
+  assert.equal(governance.warnings.some((warning) => warning.includes('without declared sideEffects')), false);
+});
+
 test('empty required frontmatter values are reported as missing and receive no credit', async () => {
   const tempDir = mkdtempSync(resolve(REPO_ROOT, '.quality-scorer-empty-frontmatter-'));
   const relativeSkillPath = tempDir.slice(REPO_ROOT.length + 1);
