@@ -76,10 +76,32 @@ jobs:
 
       - name: Run extended full gate (scheduled/manual)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        id: extended_gate
+        continue-on-error: true
         run: |
           set -o pipefail
           cd "$GITHUB_WORKSPACE"
           node .agents/skills/platform/check-all.mjs 2>&1 | tee "$(mktemp)"
+
+      - name: Report extended gate outcome
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: |
+          outcome="${{ steps.extended_gate.outcome }}"
+          {
+            echo "## Extended full gate"
+            echo ""
+            echo "- Event: `${{ github.event_name }}`"
+            echo "- Outcome: **${outcome}**"
+            if [[ "$outcome" == "success" ]]; then
+              echo "- Result: check-all.mjs completed successfully."
+            else
+              echo "- Result: check-all.mjs failed or was cancelled; inspect the preceding step logs."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$outcome" != "success" ]]; then
+            echo "::error::Extended check-all.mjs gate outcome: $outcome"
+            exit 1
+          fi
 
       - name: Check node lint
         run: |
