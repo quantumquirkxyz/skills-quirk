@@ -42,6 +42,8 @@ Before submitting:
 
 The full `node .agents/skills/platform/check-all.mjs` suite is process-isolated and can exceed a practical local development timeout. It remains available for explicit release investigations, but it is not the default contributor gate; use `scripts/bounded-gate.mjs` plus the focused checks above for deterministic, time-bounded feedback.
 
+Runtime workflow evidence is covered by [docs/how-to/runtime-artifacts.md](docs/how-to/runtime-artifacts.md). Keep those ignored directories out of commits and releases.
+
 ## Skill Evolution
 
 To evolve an existing skill:
