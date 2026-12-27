@@ -664,6 +664,7 @@
   "graph": {
     "graphId": "software-delivery",
     "version": "1.0.0",
+    "executionMode": "experimental-opt-in",
     "entryPoint": "implement",
     "nodes": [
       {
@@ -4544,5 +4545,5 @@
       "lifecycleMethods": []
     }
   ],
-  "digest": "sha256:0d72442af0925cf32862652a7894b23a98befb65d8667bf85041e99a72b86af6"
+  "digest": "sha256:118ab032e1754668ddb44d0eaceca4d0fe798d94857c8e796dc93fec7edfbaf5"
 }
