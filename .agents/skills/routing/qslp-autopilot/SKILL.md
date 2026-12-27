@@ -187,8 +187,8 @@ On every normal invocation, perform these actions before producing a user-facing
 - Never silently omit a canonical Skill.
 - Never treat a transcript, screenshot, plan, or model claim as execution evidence.
 - Never infer authority from the campaign request; approve each repository/provider effect within its exact scope.
-- Never execute `SKILL.md` as code, inherit authority across workers, or blindly retry an unknown effect.
 - This high-trust Skill is not exposed over MCP; invoke it through the agent Skill interface and keep each mutation separately approved.
+- Never execute `SKILL.md` as code, inherit authority across workers, or blindly retry an unknown effect.
 - Do not hand-edit generated views; regenerate them from canonical sources.
 - Do not claim completion before all required evidence reconciles.
 - Stop on stale inputs, missing capability, failed verification, unresolved high-risk blockers, or unknown effects.
