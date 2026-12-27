@@ -57,7 +57,7 @@ jobs:
         run: npm run audit:context
       - name: Upload fast baseline inventory
         if: always()
-        uses: actions/upload-artifact@330a01c2450aca151604b8cf639adc76d48f6c5d4 # v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: engineering-baseline-fast
           path: .skill-sandbox/baseline/*.json

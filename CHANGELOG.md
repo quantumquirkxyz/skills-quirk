@@ -10,6 +10,7 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Corrected the baseline workflow's pinned artifact action and preserved bounded push/PR coverage.
 - Split Engineering Baseline Audit into bounded push/PR checks and scheduled/manual aggregate coverage to prevent process-isolated test stalls from blocking fast validation.
 - Regenerated the agent-card projections for the narrowed QSLP contract.
 - Synchronized the generated site skill projection with the narrowed QSLP contract.
