@@ -2780,12 +2780,15 @@
       "artifactType": "autopilot",
       "capabilities": [
         "audit the complete canonical Skill inventory",
-        "inventory canonical Skills and classify metadata/projection drift",
-        "produce deterministic dry-run plans before any generated-surface write",
+        "swarm-analyze each Skill for errors, improvements, and expansion opportunities",
+        "research current practice within an explicit freshness window with citations",
+        "produce deterministic dry-run plans before any semantic or generated-surface write",
+        "apply minimal, sourced, reversible semantic transformations under an allowlist",
+        "compute and synchronize version and release surfaces from aggregated change classes",
         "synchronize lockfiles, registries, catalogs, aliases, and runtime manifests",
         "run bounded validation, retry safe repairs within a fixed limit, and report evidence"
       ],
-      "description": "Safely inventory canonical Skills, plan and synchronize deterministic generated projections/lockfiles, run bounded validation, repair safe generated drift, and report. Canonical SKILL.md semantics are never rewritten implicitly.",
+      "description": "Run the complete Quirk Skill Lifecycle Protocol: inventory every canonical Skill, swarm-analyze and research current practice, produce a cited deterministic plan, apply only approved safe semantic edits, update release surfaces, synchronize projections, validate, repair safe drift, and report.",
       "path": ".agents/skills/routing/qslp-autopilot"
     },
     "ship-subissue": {
