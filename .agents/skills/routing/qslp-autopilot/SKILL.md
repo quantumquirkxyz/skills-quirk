@@ -1,6 +1,6 @@
 ---
 name: qslp-autopilot
-description: "When invoked as QSLP or an all-Skills update request, immediately execute the governed modify-all campaign: inventory, research, plan, delegate, implement, verify, review, and release each repository Skill individually. Do not return a plan-only explanation."
+description: "When invoked as QSLP or an all-Skills update request, execute the complete deterministic lifecycle: discover, analyze, plan, transform safely, synchronize projections, validate, repair safe drift, and report."
 category: routing
 maturity: stable
 version: 15
@@ -9,7 +9,7 @@ capabilities:
   - audit the complete canonical Skill inventory
   - research and improve Skills one at a time through their own workflows
   - coordinate graph-backed subagents and independent verification
-  - carry approved changes through issue, branch, PR, version, changelog, tag, and release gates
+  - carry approved local changes through projection, lockfile, validation, and release-surface gates
   - preserve fixed points, evidence, approvals, checkpoints, and unresolved blockers
 inputs:
   - trigger: QSLP or Activate QSLP
@@ -20,13 +20,13 @@ inputs:
 outputs:
   - QslpCampaignArtifact validated against schemas/qslp/qslp-campaign.schema.json, linked to per-skill plans, implementations, verifications, and release evidence
 sideEffects:
-  - delegated-local-repository-effects-only
-  - delegated-remote-effects-only-with-explicit-effect-approval
+  - local-repository-effects-only
+  - remote-effects-never implicit; hand off separately when explicitly approved
 capabilityRequirements:
   - research (current web and repository research)
   - skill-graph-engineering (campaign DAG)
   - agent-orchestration (roles and handoffs)
-  - subagent-swarm (required for implementation; otherwise block and resume)
+  - subagent-swarm (optional for independent review; lifecycle remains executable without it)
   - verify-delegation (worker verification)
   - issue-operations (issue creation and reconciliation)
   - pr-operations (PR creation and reconciliation)
@@ -131,7 +131,16 @@ reloadPolicy: always
 
 ## Invocation
 
-Activate this Skill when asked to QSLP or update all repository Skills. **Invocation is an execution request, not a request to explain this Skill.** In the same turn, begin the campaign intake, establish the fixed point, create the first checkpoint, and schedule the first `all-skills`/`modify-all` operation. Continue through the campaign one Skill at a time; do not return only the procedure, a menu, or a plan. The Skill runs a full agent-led campaign that analyzes, researches, improves, validates, and releases Skills one at a time. It invokes other Skills as procedures, deploys a graph-backed subagent swarm, and integrates their evidence.
+Activate this Skill when asked to QSLP or update all repository Skills. **Invocation is an execution request, not a request to explain this Skill.** Run `node scripts/qslp-lifecycle.mjs --mode apply --json` from the repository root. The runner discovers the current canonical inventory, emits a deterministic plan before writes, applies only safe generated-surface repairs, validates through the bounded gate, and returns a structured report in one invocation. Never fabricate or rewrite canonical `SKILL.md` content; unresolved contract findings are recorded as skipped risks.
+
+Supported modes:
+
+- `audit` (default/read-only): discovery, analysis, plan, and report only.
+- `apply`: plan, safe lock/projection synchronization, validation, and report.
+- `repair`: apply plus one bounded retry limited to deterministic lock/projection repairs after a failed gate.
+- `verify`: read-only discovery and validation-oriented report; never mutates.
+
+Plain requests such as “update all skills” select `apply`. Explicit “audit”, “dry-run”, or “verify” requests select the corresponding non-mutating mode. The machine-readable report is the execution evidence; a plan alone is not completion evidence.
 
 The default objective is `modify-all`. Use `evaluate-all` only when explicitly requested; it assesses every Skill but makes no edits or release. A full update uses the immutable `all-skills` inventory. Never execute a Skill file as code.
 

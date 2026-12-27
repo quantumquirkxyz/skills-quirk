@@ -2782,10 +2782,10 @@
         "audit the complete canonical Skill inventory",
         "research and improve Skills one at a time through their own workflows",
         "coordinate graph-backed subagents and independent verification",
-        "carry approved changes through issue, branch, PR, version, changelog, tag, and release gates",
+        "carry approved local changes through projection, lockfile, validation, and release-surface gates",
         "preserve fixed points, evidence, approvals, checkpoints, and unresolved blockers"
       ],
-      "description": "When invoked as QSLP or an all-Skills update request, immediately execute the governed modify-all campaign: inventory, research, plan, delegate, implement, verify, review, and release each repository Skill individually. Do not return a plan-only explanation.",
+      "description": "When invoked as QSLP or an all-Skills update request, execute the complete deterministic lifecycle: discover, analyze, plan, transform safely, synchronize projections, validate, repair safe drift, and report.",
       "path": ".agents/skills/routing/qslp-autopilot"
     },
     "ship-subissue": {
