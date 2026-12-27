@@ -31,3 +31,5 @@ __pycache__/
 .agents/skills/platform/state/*.json
 .agents/skills/platform/checkpoints/*.jsonl
 .scratch/
+# QSLP agent-plane handoff artifacts (slice manifests, dossiers, and reports).
+.qslp/
