@@ -90,7 +90,7 @@ jobs:
           {
             echo "## Extended full gate"
             echo ""
-            echo "- Event: `${{ github.event_name }}`"
+            echo "- Event: ${{ github.event_name }}"
             echo "- Outcome: **${outcome}**"
             if [[ "$outcome" == "success" ]]; then
               echo "- Result: check-all.mjs completed successfully."
