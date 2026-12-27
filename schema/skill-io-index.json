@@ -4755,7 +4755,7 @@
       "input": {
         "description": "trigger: QSLP or Activate QSLP; profile defaults to all-skills; scoped profiles require explicit scope and rationale; objective defaults to modify-all; evaluate-all requires an explicit request; repository context, policy, available skills/tools, and prior campaign artifacts; invocation immediately starts the campaign unless an explicit evaluate-all objective or blocker is supplied",
         "source": "frontmatter",
-        "schemaRef": "schemas/qslp/research-dossier.schema.json",
+        "schemaRef": "schemas/qslp/qslp-campaign.schema.json",
         "coverage": "domain",
         "declared": [
           "trigger: QSLP or Activate QSLP",
@@ -4768,7 +4768,7 @@
       "output": {
         "description": "structured QSLP lifecycle report with dynamic inventory, plan, synchronization, validation, repair, and residual-risk evidence",
         "source": "frontmatter",
-        "schemaRef": "schemas/qslp/research-dossier.schema.json",
+        "schemaRef": "schemas/qslp/qslp-campaign.schema.json",
         "coverage": "domain",
         "declared": [
           "structured QSLP lifecycle report with dynamic inventory, plan, synchronization, validation, repair, and residual-risk evidence"
