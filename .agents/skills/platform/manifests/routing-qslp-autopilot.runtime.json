@@ -2,7 +2,7 @@
   "skill": "routing/qslp-autopilot",
   "version": 1,
   "generatedFrom": "frontmatter",
-  "frontmatterHash": "957a084d5cff9d7fc373590ff6331cf51d058e3b04b6330793c05d7647f83702",
+  "frontmatterHash": "6ac51b524e8744093964a53f11cb3b8aff7d7fe031752040d2d7ff8d5b9a6965",
   "role": "workflow",
   "router": {
     "positive": [],
@@ -28,7 +28,8 @@
   },
   "guardrails": {
     "sideEffects": [
-      "local-repository-effects-only",
+      "generated-local-repository-effects-only",
+      "canonical-skill-content-immutable-by-default",
       "remote-effects-never implicit; hand off separately when explicitly approved"
     ],
     "approvalRequired": true,

@@ -2780,12 +2780,12 @@
       "artifactType": "autopilot",
       "capabilities": [
         "audit the complete canonical Skill inventory",
-        "research and improve Skills one at a time through their own workflows",
-        "coordinate graph-backed subagents and independent verification",
-        "carry approved local changes through projection, lockfile, validation, and release-surface gates",
-        "preserve fixed points, evidence, approvals, checkpoints, and unresolved blockers"
+        "inventory canonical Skills and classify metadata/projection drift",
+        "produce deterministic dry-run plans before any generated-surface write",
+        "synchronize lockfiles, registries, catalogs, aliases, and runtime manifests",
+        "run bounded validation, retry safe repairs within a fixed limit, and report evidence"
       ],
-      "description": "When invoked as QSLP or an all-Skills update request, execute the complete deterministic lifecycle: discover, analyze, plan, transform safely, synchronize projections, validate, repair safe drift, and report.",
+      "description": "Safely inventory canonical Skills, plan and synchronize deterministic generated projections/lockfiles, run bounded validation, repair safe generated drift, and report. Canonical SKILL.md semantics are never rewritten implicitly.",
       "path": ".agents/skills/routing/qslp-autopilot"
     },
     "ship-subissue": {

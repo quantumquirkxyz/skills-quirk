@@ -10,6 +10,7 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Narrowed QSLP's contract to safe generated-surface synchronization and added apply, verify, repair, idempotency, and unsafe-transformation coverage.
 - Added a single-invocation QSLP lifecycle runner with deterministic planning, safe projection repair, bounded validation, and scale-agnostic fixtures.
 - Made QSLP invocation executable by default: normal activation starts intake, fixed-point checkpointing, inventory, DAG construction, and the first research/analysis operation in the same turn instead of returning a plan-only explanation.
 - Refreshed the security support matrix to cover the current 4.5 release line and clarified validation workflow step names.

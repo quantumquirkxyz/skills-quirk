@@ -1,16 +1,16 @@
 ---
 name: qslp-autopilot
-description: "When invoked as QSLP or an all-Skills update request, execute the complete deterministic lifecycle: discover, analyze, plan, transform safely, synchronize projections, validate, repair safe drift, and report."
+description: "Safely inventory canonical Skills, plan and synchronize deterministic generated projections/lockfiles, run bounded validation, repair safe generated drift, and report. Canonical SKILL.md semantics are never rewritten implicitly."
 category: routing
 maturity: stable
 version: 15
 license: MIT
 capabilities:
   - audit the complete canonical Skill inventory
-  - research and improve Skills one at a time through their own workflows
-  - coordinate graph-backed subagents and independent verification
-  - carry approved local changes through projection, lockfile, validation, and release-surface gates
-  - preserve fixed points, evidence, approvals, checkpoints, and unresolved blockers
+  - inventory canonical Skills and classify metadata/projection drift
+  - produce deterministic dry-run plans before any generated-surface write
+  - synchronize lockfiles, registries, catalogs, aliases, and runtime manifests
+  - run bounded validation, retry safe repairs within a fixed limit, and report evidence
 inputs:
   - trigger: QSLP or Activate QSLP
   - profile defaults to all-skills; scoped profiles require explicit scope and rationale
@@ -18,9 +18,10 @@ inputs:
   - repository context, policy, available skills/tools, and prior campaign artifacts
   - invocation immediately starts the campaign unless an explicit evaluate-all objective or blocker is supplied
 outputs:
-  - QslpCampaignArtifact validated against schemas/qslp/qslp-campaign.schema.json, linked to per-skill plans, implementations, verifications, and release evidence
+  - structured QSLP lifecycle report with dynamic inventory, plan, synchronization, validation, repair, and residual-risk evidence
 sideEffects:
-  - local-repository-effects-only
+  - generated-local-repository-effects-only
+  - canonical-skill-content-immutable-by-default
   - remote-effects-never implicit; hand off separately when explicitly approved
 capabilityRequirements:
   - research (current web and repository research)
@@ -63,7 +64,7 @@ dependencies:
   - lockfile-maintenance
   - loop-engineering
   - skill-quality-gate
-stopCondition: "Return state COMPLETED and status COMPLETE only after every in-scope Skill has an evidence-backed disposition, every selected update is independently verified, all required PR gates pass, and either the approved release is reconciled or a no-release decision is evidence-backed because no candidate exists. Otherwise checkpoint as BLOCKED, STALE, VALIDATION_FAILED, or OUTCOME_UNKNOWN with an exact next action."
+stopCondition: "Return COMPLETE only after canonical inventory, deterministic plan, safe generated-surface synchronization, bounded validation, and dynamic report evidence reconcile. Never claim canonical Skill improvement or remote release; ambiguous semantic changes remain skipped with an explicit residual risk."
 risk: high
 trustTier: "4"
 maxIterations: 512
@@ -142,23 +143,27 @@ Supported modes:
 
 Plain requests such as “update all skills” select `apply`. Explicit “audit”, “dry-run”, or “verify” requests select the corresponding non-mutating mode. The machine-readable report is the execution evidence; a plan alone is not completion evidence.
 
+### Executable boundary
+
+The local runner is intentionally a safe synchronizer, not a semantic Skill author. It may update only deterministic derived surfaces through the repository's existing generators: lockfiles, registries, catalogs, compatibility aliases, and runtime manifests. It does not research, rewrite, version-bump, or infer the meaning of canonical `SKILL.md` content. Those activities require a separately scoped implementation workflow with explicit transformation rules and review evidence.
+
 The default objective is `modify-all`. Use `evaluate-all` only when explicitly requested; it assesses every Skill but makes no edits or release. A full update uses the immutable `all-skills` inventory. Never execute a Skill file as code.
 
 ### First Action
 
 On every normal invocation, perform these actions before producing a user-facing summary:
 
-1. Resolve `profile` and `objective`; default to `all-skills` and `modify-all`.
-2. Read the governing protocol and create or resume the campaign fixed-point/checkpoint record.
-3. Run the canonical inventory and build the campaign DAG.
-4. Dispatch the first bounded research/analysis roles through `subagent-swarm`, or return a schema-valid `BLOCKED` checkpoint if the required capability is unavailable.
-5. Return only the current typed campaign state, evidence references, next active operation, or exact blocker; never return this Skill's instructions as if they were the campaign result.
+1. Resolve the lifecycle mode; default plain update intent to `apply` and explicit audit/dry-run intent to `audit`.
+2. Run the deterministic canonical inventory and projection snapshot.
+3. Produce and expose the plan before any generated-surface mutation.
+4. Apply only allowlisted generators, run the bounded gate, and retry safe generated repairs only within the configured limit.
+5. Return the structured lifecycle report, including actual changed projection paths, validation evidence, skipped semantic findings, and next actions.
 
 ## Contract
 
 - Input: campaign profile/scope, policy, fixed-point repository context, available skills/tools, and prior artifacts.
 - Output: schema-valid `QslpCampaignArtifact` plus linked per-skill research, plan, implementation, verification, and release evidence.
-- Scope: assess every in-scope canonical Skill; implement selected improvements one at a time through approved Issues and branches.
+- Scope: assess every discovered canonical Skill and synchronize only safe generated surfaces; semantic Skill improvements remain a separately approved workflow.
 - Authority: repository and provider mutations require exact effect-specific approval and reconciliation.
 
 ## Guardrails
