@@ -1,14 +1,17 @@
 ---
 name: qslp-autopilot
-description: "Safely inventory canonical Skills, plan and synchronize deterministic generated projections/lockfiles, run bounded validation, repair safe generated drift, and report. Canonical SKILL.md semantics are never rewritten implicitly."
+description: "Run the complete Quirk Skill Lifecycle Protocol: inventory every canonical Skill, swarm-analyze and research current practice, produce a cited deterministic plan, apply only approved safe semantic edits, update release surfaces, synchronize projections, validate, repair safe drift, and report."
 category: routing
 maturity: stable
 version: 15
 license: MIT
 capabilities:
   - audit the complete canonical Skill inventory
-  - inventory canonical Skills and classify metadata/projection drift
-  - produce deterministic dry-run plans before any generated-surface write
+  - swarm-analyze each Skill for errors, improvements, and expansion opportunities
+  - research current practice within an explicit freshness window with citations
+  - produce deterministic dry-run plans before any semantic or generated-surface write
+  - apply minimal, sourced, reversible semantic transformations under an allowlist
+  - compute and synchronize version and release surfaces from aggregated change classes
   - synchronize lockfiles, registries, catalogs, aliases, and runtime manifests
   - run bounded validation, retry safe repairs within a fixed limit, and report evidence
 inputs:
@@ -20,14 +23,14 @@ inputs:
 outputs:
   - structured QSLP lifecycle report with dynamic inventory, plan, synchronization, validation, repair, and residual-risk evidence
 sideEffects:
-  - generated-local-repository-effects-only
-  - canonical-skill-content-immutable-by-default
+  - generated-local-repository-effects-only unless semantic-edit authority is explicit
+  - canonical-skill-content-edits-are-minimal-sourced-and-batch-gated
   - remote-effects-never implicit; hand off separately when explicitly approved
 capabilityRequirements:
   - research (current web and repository research)
   - skill-graph-engineering (campaign DAG)
   - agent-orchestration (roles and handoffs)
-  - subagent-swarm (optional for independent review; lifecycle remains executable without it)
+  - subagent-swarm (required for semantic apply; bounded deterministic slices)
   - verify-delegation (worker verification)
   - issue-operations (issue creation and reconciliation)
   - pr-operations (PR creation and reconciliation)
@@ -64,7 +67,7 @@ dependencies:
   - lockfile-maintenance
   - loop-engineering
   - skill-quality-gate
-stopCondition: "Return COMPLETE only after canonical inventory, deterministic plan, safe generated-surface synchronization, bounded validation, and dynamic report evidence reconcile. Never claim canonical Skill improvement or remote release; ambiguous semantic changes remain skipped with an explicit residual risk."
+stopCondition: "Return COMPLETE only after every in-scope Skill has a researched disposition, approved safe changes pass independent verification and bounded validation, release/projection surfaces reconcile, and the dynamic report records evidence. Contract-breaking, ambiguous, stale, or unverifiable changes remain plan-only or skipped with an explicit residual risk."
 risk: high
 trustTier: "4"
 maxIterations: 512
@@ -132,20 +135,23 @@ reloadPolicy: always
 
 ## Invocation
 
-Activate this Skill when asked to QSLP or update all repository Skills. **Invocation is an execution request, not a request to explain this Skill.** Run `node scripts/qslp-lifecycle.mjs --mode apply --json` from the repository root. The runner discovers the current canonical inventory, emits a deterministic plan before writes, applies only safe generated-surface repairs, validates through the bounded gate, and returns a structured report in one invocation. Never fabricate or rewrite canonical `SKILL.md` content; unresolved contract findings are recorded as skipped risks.
+Activate this Skill when asked to QSLP or update all repository Skills. **Invocation is an execution request, not a request to explain this Skill.** Run `node scripts/qslp-lifecycle.mjs --mode apply --json` from the repository root. One invocation performs discovery, bounded swarm analysis, mandatory fresh research, synthesis, safe semantic transformation, version/release updates, projection synchronization, validation, repair, and reporting. Semantic edits are never fabricated: every applied claim is sourced or derived from repository contracts and recorded in the decision log.
 
 Supported modes:
 
-- `audit` (default/read-only): discovery, analysis, plan, and report only.
-- `apply`: plan, safe lock/projection synchronization, validation, and report.
-- `repair`: apply plus one bounded retry limited to deterministic lock/projection repairs after a failed gate.
+- `audit`: read-only discovery, swarm analysis, research, plan, and report.
+- `plan`: research and deterministic plan generation; never mutates.
+- `apply` (default): execute the complete lifecycle, applying only approved safe changes.
+- `repair`: apply plus bounded retries for safe self-caused drift.
 - `verify`: read-only discovery and validation-oriented report; never mutates.
 
 Plain requests such as “update all skills” select `apply`. Explicit “audit”, “dry-run”, or “verify” requests select the corresponding non-mutating mode. The machine-readable report is the execution evidence; a plan alone is not completion evidence.
 
 ### Executable boundary
 
-The local runner is intentionally a safe synchronizer, not a semantic Skill author. It may update only deterministic derived surfaces through the repository's existing generators: lockfiles, registries, catalogs, compatibility aliases, and runtime manifests. It does not research, rewrite, version-bump, or infer the meaning of canonical `SKILL.md` content. Those activities require a separately scoped implementation workflow with explicit transformation rules and review evidence.
+The local runner is a constrained lifecycle coordinator. It may edit canonical Skills only through explicit, allowlisted transformations (metadata migrations, specific reference fixes, and schema-conformance edits) backed by a cited decision record, minimal diff, and batch gate. Body additions or fixes require source-backed confidence; contract-breaking changes are plan-only unless `--allow-breaking` is supplied. It must never infer semantics, rewrite an entire Skill, or silently broaden scope. Research is restricted to `--since-days` (30 by default), stale sources are rejected, and an unchanged research digest produces an idempotent no-op. Generated surfaces are always regenerated from canonical sources.
+
+The command accepts `--since-days=30`, `--target-repo`, `--allow-breaking`, `--max-changes`, `--concurrency`, `--no-research` (tests/offline only), and `--dry-run`. `--no-research` is not valid for a normal production campaign and must be reported as a limitation.
 
 The default objective is `modify-all`. Use `evaluate-all` only when explicitly requested; it assesses every Skill but makes no edits or release. A full update uses the immutable `all-skills` inventory. Never execute a Skill file as code.
 
@@ -156,14 +162,16 @@ On every normal invocation, perform these actions before producing a user-facing
 1. Resolve the lifecycle mode; default plain update intent to `apply` and explicit audit/dry-run intent to `audit`.
 2. Run the deterministic canonical inventory and projection snapshot.
 3. Produce and expose the plan before any generated-surface mutation.
-4. Apply only allowlisted generators, run the bounded gate, and retry safe generated repairs only within the configured limit.
-5. Return the structured lifecycle report, including actual changed projection paths, validation evidence, skipped semantic findings, and next actions.
+4. Dispatch deterministic analyst slices and a research worker with bounded concurrency; independently verify findings.
+5. Apply approved minimal changes batch-wise, reverting a batch if its gate fails.
+6. Update versions/release surfaces, regenerate projections, run the bounded gate, and retry only safe self-caused repairs.
+7. Return the structured lifecycle report, including per-Skill decisions, citations, actual changed paths, validation evidence, skipped findings, and next actions.
 
 ## Contract
 
 - Input: campaign profile/scope, policy, fixed-point repository context, available skills/tools, and prior artifacts.
 - Output: schema-valid `QslpCampaignArtifact` plus linked per-skill research, plan, implementation, verification, and release evidence.
-- Scope: assess every discovered canonical Skill and synchronize only safe generated surfaces; semantic Skill improvements remain a separately approved workflow.
+- Scope: assess every discovered canonical Skill, research current practice, and apply only safe approved semantic changes plus all required generated/release surfaces.
 - Authority: repository and provider mutations require exact effect-specific approval and reconciliation.
 
 ## Guardrails
