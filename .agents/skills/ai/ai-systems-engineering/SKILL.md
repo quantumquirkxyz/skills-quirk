@@ -33,6 +33,9 @@ tags: ["ai", "systems", "safety", "serving"]
 compatibility: []
 approvalRequired: "true"
 approvalFor: ["production-readiness", "high-risk-use", "human-oversight-bypass", "fallback-change"]
+refusal_conditions:
+  - refuse when required system, safety, security, evaluation, or oversight evidence is missing
+  - refuse to approve production readiness when unresolved high-risk gaps lack an accountable owner
 ---
 
 MCP exposure: This trustTier 4 skill is not exposed over MCP.
@@ -122,4 +125,4 @@ Specify telemetry for quality, safety, drift, data integrity, latency, availabil
 
 - Confirm that the ai-systems-engineering result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the ai-systems-engineering workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

@@ -15,6 +15,7 @@ sideEffects:
   - post-comment
   - close-issue
   - write-files
+allowed_tools: [Read, Grep, Glob, github]
 
 dependencies: []
 stopCondition: "Move issues and external PRs through a state machine of triage roles complete; artifact saved; completion criteria checked."

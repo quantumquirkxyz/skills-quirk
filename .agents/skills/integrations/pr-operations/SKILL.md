@@ -11,6 +11,7 @@ capabilities:
   - produce and validate a integrations artifact with evidence, decisions, and next steps
 outputs: "pull-request artifact containing the scoped result, supporting evidence, validation status, and residual risks required by this skill's contract."
 sideEffects: [create-pull-request, update-pull-request, post-pr-comment, request-review, update-labels]
+allowed_tools: [Read, Grep, Glob, github]
 dependencies: []
 stopCondition: "Requested PR actions are completed or explicitly skipped, target PRs are identified, and validation or readiness evidence is reported."
 risk: "medium"

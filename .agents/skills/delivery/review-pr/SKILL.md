@@ -82,6 +82,7 @@ approvalRequired: true
 approvalFor: []
 sideEffects:
   - post-pr-comment
+allowed_tools: [Read, Grep, Glob, github]
 dependencies: []
 capabilityRequirements:
   - requirements-engineering (required when reviewing software scope)
@@ -290,4 +291,4 @@ When the review is attached to a tracker-backed PR, treat the linked issue metad
 
 - Confirm that the review-pr result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the review-pr workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

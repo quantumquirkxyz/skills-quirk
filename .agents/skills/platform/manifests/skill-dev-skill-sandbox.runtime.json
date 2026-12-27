@@ -2,7 +2,7 @@
   "skill": "skill-dev/skill-sandbox",
   "version": 1,
   "generatedFrom": "frontmatter",
-  "frontmatterHash": "76d8f9e921c0489d204f4f436b1e4de9eb6d759c6f4a7dbcc96580cc18df1896",
+  "frontmatterHash": "e10f283b392b4c996f4498fce8d14aa6f718874e55b2cdc7f60e3037c18f99f0",
   "role": "workflow",
   "router": {
     "positive": [],

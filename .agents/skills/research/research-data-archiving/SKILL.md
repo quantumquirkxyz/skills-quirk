@@ -26,6 +26,9 @@ tags: ["research"]
 compatibility: [mcp-not-exposed]
 approvalRequired: "true"
 approvalFor: ["write-files", "archive-data", "release"]
+refusal_conditions:
+  - refuse archival writes when provenance, access control, retention, or preservation requirements are unknown
+  - refuse to archive data when authorization or sensitive-data handling cannot be verified
 ---
 
 ## Invocation
@@ -107,4 +110,4 @@ Use this skill when preparing research data, code, notebooks, instruments output
 ---
 @include .agents/skills/platform/contract-base.xml
 This trust-tier-4 skill is not exposed over MCP.
- 
+

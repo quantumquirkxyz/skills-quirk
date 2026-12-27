@@ -24,6 +24,7 @@ outputs:
       reconciliationEvidence: { type: array, items: { type: object } }
 sideEffects:
   - post-pr-comment
+allowed_tools: [Read, Grep, Glob, github]
 
 dependencies: []
 stopCondition: "Convert review-pr findings on a GitHub PR into a concrete remediation plan and post that plan as PR comments complete; structured result returned; completion criteria checked."
@@ -149,4 +150,4 @@ If an axis has no findings, write `No planned fixes`. Do not include advisory fi
 
 - Confirm that the plan-review-fixes result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the plan-review-fixes workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

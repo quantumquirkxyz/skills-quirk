@@ -40,6 +40,10 @@ approvalFor: []
 
 Brainstorming remains discovery-only. It activates engineering capabilities only for a selected idea that is explicitly handed off as a requirements candidate, architecture question, testable experiment, or governed delivery item; unselected ideas retain no implementation authority.
 
+## Artifact
+
+Emit `BrainstormingArtifact` with problem framing, ideas, assumptions, evaluation dimensions, risks, open questions, selected direction, and next consumer. Preserve minority ideas and unresolved uncertainty.
+
 ## Contract
 
 - Input: a goal or problem statement, constraints, audience, available evidence, and decision horizon.
@@ -117,4 +121,4 @@ Created from the skill-creator workflow using the requested brainstorming use ca
 
 
 Output schema: `schemas/software-engineering/brainstorming-artifact.schema.json`; legacy artifact aliases are accepted by adapters.
- 
+

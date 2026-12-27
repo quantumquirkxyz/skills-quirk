@@ -2,7 +2,7 @@
   "skill": "quant/quant-backtest",
   "version": 1,
   "generatedFrom": "frontmatter",
-  "frontmatterHash": "f42cd80e47b00c69cf6ab750b9707ffcd6c75139582b1645032e611f38f7bfb8",
+  "frontmatterHash": "b9f28ae3106d9dbdf47361c3804e8039dc9f8d4163bb0177474c2e99d483068b",
   "role": "workflow",
   "router": {
     "positive": [],

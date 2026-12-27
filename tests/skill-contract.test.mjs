@@ -36,6 +36,13 @@ test('strict validation requires refusal conditions for high-risk contracts', ()
   assert.ok(validate(contract).warnings.some((warning) => warning.includes('refusal_conditions')));
 });
 
+test('local merge and rebase effects do not require an external tool', () => {
+  const file = path.join(ROOT, '.agents', 'skills', 'delivery', 'resolving-merge-conflicts', 'SKILL.md');
+  const contract = normalize(file);
+  assert.equal(contract.side_effect_scope, 'local-write');
+  assert.ok(!validate(contract).warnings.some((warning) => warning.includes('external tool')));
+});
+
 test('category profiles declare all spectral bands and workflow profiles', () => {
   const profiles = JSON.parse(fs.readFileSync(path.join(ROOT, 'category-invocation-profiles.json'), 'utf8'));
   assert.deepEqual(Object.keys(profiles.spectralBands).sort(), ['spectral:fast', 'spectral:standard', 'spectral:strict']);

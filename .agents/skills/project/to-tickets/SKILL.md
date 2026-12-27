@@ -63,6 +63,7 @@ approvalFor: ["create-issues", "write-files"]
 sideEffects:
   - create-issues
   - write-files
+allowed_tools: [Read, Grep, Glob, github]
 dependencies: []
 capabilityRequirements:
   - engineering-preflight (required only for software-changing tickets)
@@ -251,4 +252,4 @@ See [`references/issue-template.md`](references/issue-template.md) for the canon
 
 
 Output schema: `schemas/software-engineering/ticket-artifact.schema.json`. Legacy artifact aliases remain accepted by adapters.
- 
+

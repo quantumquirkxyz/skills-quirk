@@ -49,6 +49,10 @@ approvalFor: []
 | What risk remains? | Subjective judgment calls, missing context, or external dependency failures
 
 
+## Artifact
+
+Return the classification, assumptions, reduction or recognizer construction, proof obligations, and validation record as the declared structured result. Persist an artifact only when the caller or downstream handoff requires it.
+
 # cs-computability
 
 Use this skill when the task involves decidability, recognizability, reductions, Rice-style reasoning, or a proof that a language or machine property cannot be decided.
@@ -119,4 +123,4 @@ Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`),
 
 - Confirm that the cs-computability result satisfies its declared output contract and record the checks, assumptions, blockers, and residual risks that support completion.
 - Preserve evidence for the cs-computability workflow so a later agent can verify the result without relying on an unstated inference.
- 
+

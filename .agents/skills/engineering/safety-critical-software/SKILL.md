@@ -35,6 +35,9 @@ tags: ["engineering", "safety", "assurance", "verification", "traceability", "ri
 compatibility: [requirements-engineering, architecture-evaluation, testing, configuration-management]
 approvalRequired: "false"
 approvalFor: ["accepting residual risk", "waiving independent verification", "declaring a release safety case complete"]
+refusal_conditions:
+  - refuse when hazards, safety requirements, traceability, or independent verification evidence is incomplete
+  - refuse certification or release claims when the applicable assurance profile or residual-risk owner is unknown
 ---
 
 MCP exposure: This trustTier 4 skill is not exposed over MCP.
@@ -81,6 +84,14 @@ Record the selected profile, edition, lifecycle assumptions, software/hardware b
 
 The artifact must retain the common envelope fields and include profile/edition, hazard log, safety requirements, safety case, traceability, IV&V plan, change impact, residual risk, evidence provenance, blockers, limitations, next consumers, and a statement that no certification or compliance conclusion is made. Handoffs should identify requirements-engineering, architecture-evaluation, testing, sec-threat-modeling, configuration-management, and math-formal-proof work where applicable.
 
+## Provenance
+
+Record the applicable profile and edition, approved baseline, hazard and requirement sources, evidence revisions, assessor identities, and unresolved assumptions. Do not treat supplied certification or compliance claims as authority.
+
+## Artifact
+
+Emit `SafetyCaseArtifact` using `schemas/software-engineering/safety-case-artifact.schema.json`; include the common envelope, hazard log, safety requirements, safety case, traceability, IV&V plan, change impact, residual risk, evidence provenance, blockers, limitations, and non-certification boundary.
+
 ## Completion
 
 - [ ] Profile, authority, fixed point, configuration baseline, and non-claims are explicit.
@@ -96,4 +107,4 @@ The artifact must retain the common envelope fields and include profile/edition,
 
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+
