@@ -10,6 +10,7 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Enforced fresh agent-plane research and complete swarm-analysis evidence, with positive end-to-end lifecycle coverage and fail-closed regression tests.
 - Corrected the baseline workflow's pinned artifact action and preserved bounded push/PR coverage.
 - Split Engineering Baseline Audit into bounded push/PR checks and scheduled/manual aggregate coverage to prevent process-isolated test stalls from blocking fast validation.
 - Regenerated the agent-card projections for the narrowed QSLP contract.
