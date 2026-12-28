@@ -31,6 +31,21 @@ test('profile sync installs only selected public skills and records the profile'
   assert.ok(!links.includes('physics-astro'));
 });
 
+test('full profile installs routing and setup skills into a portable target', () => {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), 'quirk-all-profile-test-'));
+  const output = execFileSync(process.execPath, [
+    '.agents/skills/platform/sync-bundle.mjs', target, '--profile=all', '--write',
+  ], { cwd: root, encoding: 'utf8' });
+  const result = JSON.parse(output);
+  assert.equal(result.status, 'pass');
+  const install = JSON.parse(fs.readFileSync(path.join(target, '.agents/quirk-install.json'), 'utf8'));
+  assert.equal(install.installationProfile, 'all');
+  for (const name of ['ask-to', 'setup-quirk-skills']) {
+    const link = path.join(target, '.claude', 'skills', name);
+    assert.ok(fs.lstatSync(link).isSymbolicLink(), `missing compatibility link: ${name}`);
+  }
+});
+
 test('deprecated aliases resolve to one canonical target', () => {
   const aliases = JSON.parse(fs.readFileSync(path.join(root, 'aliases.json'), 'utf8')).aliases;
   const canonicalFiles = [];

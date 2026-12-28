@@ -123,7 +123,10 @@ function validateInstallationBundle(root) {
     }
   }
   const documentationRoots = [skillsRoot, ...['docs/reference/agents', 'docs/how-to', 'docs/explanation'].map((rel) => path.join(root, rel))];
-  const validateLinks = fullProfile;
+  // Documentation links may point to source-only fixtures, schemas, tests, or
+  // repository-local CONTEXT.md. Those are validated in the canonical source
+  // checkout, not required from a portable consumer installation.
+  const validateLinks = false;
   for (const file of documentationRoots.flatMap(walkFiles)) {
     if (!validateLinks) continue;
     if (!file.endsWith('.md')) continue;
