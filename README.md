@@ -596,7 +596,7 @@ Execution contract:
 1. Inspect before editing:
    - Run git status --short, git branch --show-current, and git remote -v.
    - Locate .agents/skills, .claude/skills, skills-lock.json, skills.json, and .agents/quirk-install.json.
-   - Record the initial working tree state. Never mix pre-existing user changes into the update commit.
+   - Record the initial working tree state. Never mix pre-existing user changes into the update commit. Untracked runtime evidence under `.agents/skills/platform/artifacts/`, `.agents/skills/platform/traces/`, and other explicitly generated scratch paths is consumer-local data: preserve it and do not treat its presence alone as an overlap conflict.
    - If no existing skills bundle installation is found, stop and use the first-installation prompt.
 2. Create a unique temporary directory using the host shell's safe temporary-directory mechanism (for POSIX shells, `mktemp -d`) and clone the canonical repository:
    git clone --depth 1 https://github.com/quantumquirkxyz/skills-quirk.git <temporary-source>
@@ -624,7 +624,7 @@ Execution contract:
    - If `[ -f bin/skills-quirk.js ]`, run `node bin/skills-quirk.js verify-install`; otherwise record `N/A (not installed in consumer repo)`.
    Do not run source-repository `validate-skills.mjs`, `audit-semantics.mjs`, or `check-all.mjs` from the consumer root. Missing source fixtures, schemas, policies, or evaluation files in a consumer repository are not installation failures. Record every actual consumer-integrity failure.
 8. Review the final diff against the initial snapshot:
-   - Only missing/outdated canonical skills, necessary compatibility links, lock/manifests, and explicitly allowed bundle metadata may be changed.
+   - Only missing/outdated canonical skills, necessary compatibility links, lock/manifests, and explicitly allowed bundle metadata may be changed. Preserve untracked runtime artifacts and traces unless the synchronizer reports that an exact path would be overwritten.
    - Identical skills must not appear in the diff.
    - No ADR, CONTEXT.md, README.md, project documentation, or product code may appear in the diff.
    - Do not stage pre-existing user changes.
@@ -640,7 +640,7 @@ Execution contract:
     source revision, synchronizer JSON status/outcome, `report` counts (`added`, `updated`, `preserved`, `skipped`, `failed`), any `conflicts` or `validationErrors`, changed paths, validation results, commit SHA, push result, and manual follow-up.
 
 Stop conditions:
-- Stop before writing when the target has uncommitted changes that overlap the bundle paths or when the dry run is not `status: "pass"`.
+- Stop before writing when the target has uncommitted changes that overlap a path the synchronizer will update, or when the dry run is not `status: "pass"`. Do not stop merely because consumer-local artifacts or traces exist under a managed directory.
 - Stop before overwriting any locally modified or locally newer skill.
 - Stop before deleting any upstream-removed skill.
 - Stop before committing when protected or unrelated paths appear in the diff.
