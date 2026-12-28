@@ -217,6 +217,7 @@ async function walk(filePath) {
 }
 
 let targetLock;
+let targetManifest;
 async function loadTargetLock() {
   if (targetLock !== undefined) return targetLock;
   try {
@@ -226,9 +227,20 @@ async function loadTargetLock() {
   }
   return targetLock;
 }
+async function loadTargetManifest() {
+  if (targetManifest !== undefined) return targetManifest;
+  try {
+    targetManifest = JSON.parse(await fs.readFile(path.join(targetRoot, '.agents', 'quirk-install.json'), 'utf8'));
+  } catch {
+    targetManifest = null;
+  }
+  return targetManifest;
+}
 
 async function canUpdateIncrementally(relFile, targetFile) {
   if (!incremental) return false;
+  const manifestHash = (await loadTargetManifest())?.managedFiles?.[relFile];
+  if (manifestHash && await hashFile(targetFile).catch(() => '') === manifestHash) return true;
   if (['skills-lock.json', 'skills.json'].includes(relFile)) return true;
   if (!relFile.endsWith('/SKILL.md')) return false;
   const lock = await loadTargetLock();
