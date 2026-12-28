@@ -44,8 +44,8 @@ This is the default path for any real project. The first command is a dry run an
 git clone https://github.com/quantumquirkxyz/skills-quirk.git
 cd skills-quirk
 node .agents/skills/platform/check-all.mjs
-node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo
-node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --write
+node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --profile=all
+node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --profile=all --write
 ```
 
 If the dry run reports conflicts, inspect them before using `--force`. Existing repositories should preserve their own `README.md`, `CONTEXT.md`, ADRs, and product documentation unless the user explicitly approves broader adoption changes.

@@ -43,10 +43,10 @@ Install the bundle into another repository with a dry run first:
 
 ```bash
 # Existing repository-safe preview: reports conflicts and writes nothing.
-node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo
+node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --profile=all
 
 # Apply only after reviewing the dry run.
-node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --write
+node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --profile=all --write
 ```
 
 For a brand-new disposable target where replacing starter docs is acceptable, the legacy `scripts/install-quirk-skills.sh` is available but destructive. For any repository that already has a `README.md`, `CONTEXT.md`, ADRs, or local docs, use the dry-run sync plus the existing-repository prompt in [Installation & Sync](#installation--sync).
@@ -408,7 +408,7 @@ This copies bundle-managed files into another repository. It is separate from `s
 <summary>Dry-run sync</summary>
 
 ```bash
-node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo
+node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --profile=all
 ```
 
 </details>
@@ -417,7 +417,7 @@ node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo
 <summary>Apply sync</summary>
 
 ```bash
-node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --write
+node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --profile=all --write
 ```
 
 </details>
@@ -438,8 +438,8 @@ Use `sync-bundle.mjs` from a local checkout. The first command is a dry run: it 
 git clone https://github.com/quantumquirkxyz/skills-quirk.git
 cd skills-quirk
 node .agents/skills/platform/check-all.mjs
-node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo
-node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --write
+node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --profile=all
+node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --profile=all --write
 ```
 
 If the dry run reports conflicts, stop and inspect them; never add `--force` automatically. Existing repositories preserve their own `README.md`, `CONTEXT.md`, ADRs, and project documentation. Optional bundle guides under `docs/` and `AUTHORSHIP.md` are installed only when absent; differing local copies are reported as preserved and never overwrite consumer content. A dry run with `--write` omitted is side-effect free; a successful dry run is not a substitute for post-write validation.
@@ -546,10 +546,10 @@ Execution contract:
    skills.json
    docs/how-to/ and docs/explanation/
 4. From the canonical checkout, run a dry run against the current repository:
-   node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository>
+   node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --profile=all
    Require JSON `mode: "dry-run"` and `status: "pass"`. Optional documentation conflicts must be reported under `report.preserved`, not `conflicts`; stop only for conflicts involving skills, metadata, symlinks, code, ADR identity files, or other protected paths. This command must not write anything.
 5. If the dry run is clean, apply the installation:
-   node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --write
+   node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --profile=all --write
    Continue only when the command succeeds and reports `mode: "write"` and `outcome: "passed"`. The synchronizer must preserve valid symlinks and generate `.agents/quirk-install.json`.
 6. Create or update only the repository-local setup material required by the installation:
    - Keep existing CONTEXT.md and project documentation intact.
@@ -608,10 +608,10 @@ Execution contract:
    - Treat removed upstream skills as review items; do not delete them automatically.
    - Verify every .claude/skills entry is a symlink to the expected .agents/skills target.
 4. Run the canonical dry run:
-   node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --incremental
+   node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --profile=all --incremental
    Require JSON `mode: "dry-run"` and `status: "pass"`; inspect `report` before writing. This command must not write anything. Do not use `--force` automatically. Local documentation differences are preserved; a conflict involving a local skill, metadata, non-symlink compatibility entry, ADR identity file, CONTEXT.md, README.md, or product code remains a hard stop.
 5. Apply only the safe delta:
-   node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --incremental --write
+   node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --profile=all --incremental --write
    Continue only when the command succeeds and reports `mode: "write"` and `outcome: "passed"`. The synchronizer must compare file contents and preserve byte-identical files. It may create missing files and update changed bundle-managed files only after the dry run confirms they are safe. It must preserve valid existing compatibility symlinks.
    If you must copy any missing referenced fixture, evaluation, or schema to satisfy validation, copy only that exact minimal referenced path and never copy `docs/`, `adapters/`, `manifests/`, product code, or `README.md`.
 6. Reconcile generated metadata only when required:
