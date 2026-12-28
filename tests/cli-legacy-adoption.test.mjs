@@ -39,7 +39,7 @@ for (const [name, args] of [
     assert.equal(report.mode, 'dry-run');
     assert.equal(existsSync(path.join(target, '.agents', 'quirk-install.json')), false);
 
-    run(target, [...args, '--write'], 1);
+    run(target, [...args, '--write']);
     assert.equal(existsSync(path.join(target, '.agents', 'quirk-install.json')), true);
     assert.match(readFileSync(path.join(target, '.agents', 'quirk-install.json'), 'utf8'), /schemaVersion/);
   });
