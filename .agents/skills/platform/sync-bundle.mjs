@@ -340,7 +340,7 @@ for (const relative of copyEntries) {
   const source = path.join(repoRoot, relative);
   if (!(await exists(source))) continue;
   for (const sourceFile of await walk(source)) {
-    const relFile = path.relative(repoRoot, sourceFile);
+    const relFile = path.relative(repoRoot, sourceFile).split(path.sep).join('/');
     const targetFile = path.join(targetRoot, relFile);
     await ensureSafeDestination(targetFile);
     if (isExcluded(relFile)) {
