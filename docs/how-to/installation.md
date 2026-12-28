@@ -129,7 +129,7 @@ Flow steps:
 2. **Review changed paths** with `git status --short`; established repositories should not lose local docs or ADRs.
 3. **Configure** `docs/reference/agents/issue-tracker.md` and `docs/reference/agents/triage-labels.md` for the project's real tracker and labels.
 4. **Update `CONTEXT.md`** with repository-specific vocabulary. Do not copy domain vocabulary from another repo.
-5. **Run validation** from the target root: `node .agents/skills/platform/check-all.mjs`.
+5. **Validate the installation at the target root** with the generated `.agents/quirk-install.json` manifest and compatibility symlinks. Run `check-all.mjs`, `validate-skills.mjs`, and `audit-semantics.mjs` in the canonical source checkout, not in a consumer repository; those gates require the source repository's fixtures, schemas, policies, and tests.
 6. **Start normal work** through `ask-to` for ambiguous routing or the canonical flow for a claimed work item.
 
 ## 6. First execution in the project

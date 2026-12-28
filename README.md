@@ -556,14 +556,11 @@ Execution contract:
    - If CONTEXT.md is absent, create a concise English placeholder that clearly marks repository-specific vocabulary as TODO.
    - Do not create or modify ADR content.
    - Do not create or modify `README.md`.
-7. Run validation from the target repository root:
-   node .agents/skills/platform/validate-skills.mjs
-   node .agents/skills/platform/audit-semantics.mjs
-    node .agents/skills/platform/fix-compatibility-view.mjs --help
-    node .agents/skills/platform/fix-compatibility-view.mjs
-   node .agents/skills/platform/check-all.mjs
-   if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi
-   These are validation commands; do not replace them with a mutating projection command. Continue only if they pass or report only documented advisory warnings. Record every failure.
+7. Validate at the correct authority:
+   - From the temporary canonical checkout, run `node <temporary-source>/.agents/skills/platform/check-all.mjs` and require `status: "pass"`. This validates the source bundle.
+   - From the target root, verify that `.agents/quirk-install.json` exists, every listed managed file exists, and every `.claude/skills/*` entry is a symlink resolving inside `.agents/skills/`. Use `node <temporary-source>/.agents/skills/platform/fix-compatibility-view.mjs --help` only as a documentation check; do not run its repair mode in the consumer unless the target explicitly has the required source projections.
+   - If `[ -f bin/skills-quirk.js ]`, run `node bin/skills-quirk.js verify-install`; otherwise record `N/A (not installed in consumer repo)`.
+   Do not run source-repository `validate-skills.mjs`, `audit-semantics.mjs`, or `check-all.mjs` from the consumer root. Missing source fixtures, schemas, policies, or evaluation files in a consumer repository are not installation failures. Record every actual consumer-integrity failure.
 8. Review `git diff` and `git status` against the initial snapshot. The changed paths must be limited to the installed bundle, its generated compatibility/integrity metadata, and any intentionally created setup file. Do not stage unrelated or pre-existing changes.
 9. Create an English commit:
    chore(skills): install skills bundle
@@ -621,14 +618,11 @@ Execution contract:
    - Update skills-lock.json and skills.json when the canonical bundle changed.
    - Update .agents/quirk-install.json to represent the resulting managed state.
    - Do not rewrite metadata when its content is already identical.
-7. Run validation from the target repository root:
-   node .agents/skills/platform/validate-skills.mjs
-   node .agents/skills/platform/audit-semantics.mjs
-    node .agents/skills/platform/fix-compatibility-view.mjs --help
-    node .agents/skills/platform/fix-compatibility-view.mjs
-   node .agents/skills/platform/check-all.mjs
-   if [ -f bin/skills-quirk.js ]; then node bin/skills-quirk.js verify-install; else echo 'N/A (not installed in consumer repo)'; fi
-   These are validation commands; do not replace them with a mutating projection command. Continue only if they pass or report only documented advisory warnings. Record every failure.
+7. Validate at the correct authority:
+   - From the temporary canonical checkout, run `node <temporary-source>/.agents/skills/platform/check-all.mjs` and require `status: "pass"`. This validates the source bundle.
+   - From the target root, verify that `.agents/quirk-install.json` exists, every listed managed file exists, and every `.claude/skills/*` entry is a symlink resolving inside `.agents/skills/`. Use `node <temporary-source>/.agents/skills/platform/fix-compatibility-view.mjs --help` only as a documentation check; do not run its repair mode in the consumer unless the target explicitly has the required source projections.
+   - If `[ -f bin/skills-quirk.js ]`, run `node bin/skills-quirk.js verify-install`; otherwise record `N/A (not installed in consumer repo)`.
+   Do not run source-repository `validate-skills.mjs`, `audit-semantics.mjs`, or `check-all.mjs` from the consumer root. Missing source fixtures, schemas, policies, or evaluation files in a consumer repository are not installation failures. Record every actual consumer-integrity failure.
 8. Review the final diff against the initial snapshot:
    - Only missing/outdated canonical skills, necessary compatibility links, lock/manifests, and explicitly allowed bundle metadata may be changed.
    - Identical skills must not appear in the diff.
