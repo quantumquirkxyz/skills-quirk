@@ -442,7 +442,7 @@ node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo
 node .agents/skills/platform/sync-bundle.mjs /path/to/target-repo --write
 ```
 
-If the dry run reports conflicts, stop and inspect them; never add `--force` automatically. Existing repositories should preserve their own `README.md`, `CONTEXT.md`, ADRs, and product documentation; sync only the skills bundle paths unless the user explicitly approves broader adoption changes. A dry run with `--write` omitted is side-effect free; a successful dry run is not a substitute for post-write validation.
+If the dry run reports conflicts, stop and inspect them; never add `--force` automatically. Existing repositories preserve their own `README.md`, `CONTEXT.md`, ADRs, and project documentation. Optional bundle guides under `docs/` and `AUTHORSHIP.md` are installed only when absent; differing local copies are reported as preserved and never overwrite consumer content. A dry run with `--write` omitted is side-effect free; a successful dry run is not a substitute for post-write validation.
 
 ### Greenfield path: replace starter docs
 
@@ -547,7 +547,7 @@ Execution contract:
    docs/how-to/ and docs/explanation/
 4. From the canonical checkout, run a dry run against the current repository:
    node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository>
-   Require JSON `mode: "dry-run"` and `status: "pass"`. This command must not write anything. If it exits non-zero or reports `status: "blocked"`, stop and report its `conflicts` and `report` fields.
+   Require JSON `mode: "dry-run"` and `status: "pass"`. Optional documentation conflicts must be reported under `report.preserved`, not `conflicts`; stop only for conflicts involving skills, metadata, symlinks, code, ADR identity files, or other protected paths. This command must not write anything.
 5. If the dry run is clean, apply the installation:
    node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --write
    Continue only when the command succeeds and reports `mode: "write"` and `outcome: "passed"`. The synchronizer must preserve valid symlinks and generate `.agents/quirk-install.json`.
@@ -612,7 +612,7 @@ Execution contract:
    - Verify every .claude/skills entry is a symlink to the expected .agents/skills target.
 4. Run the canonical dry run:
    node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --incremental
-   Require JSON `mode: "dry-run"` and `status: "pass"`; inspect `report` before writing. This command must not write anything. Do not use `--force` automatically. A conflict involving a local file, local modification, non-symlink compatibility entry, ADR, CONTEXT.md, README.md, or product documentation is a hard stop.
+   Require JSON `mode: "dry-run"` and `status: "pass"`; inspect `report` before writing. This command must not write anything. Do not use `--force` automatically. Local documentation differences are preserved; a conflict involving a local skill, metadata, non-symlink compatibility entry, ADR identity file, CONTEXT.md, README.md, or product code remains a hard stop.
 5. Apply only the safe delta:
    node <temporary-source>/.agents/skills/platform/sync-bundle.mjs <current-repository> --incremental --write
    Continue only when the command succeeds and reports `mode: "write"` and `outcome: "passed"`. The synchronizer must compare file contents and preserve byte-identical files. It may create missing files and update changed bundle-managed files only after the dry run confirms they are safe. It must preserve valid existing compatibility symlinks.

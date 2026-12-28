@@ -20,15 +20,35 @@ function lifecycleFixture(t, prefix) {
   mkdirSync(path.dirname(sync), { recursive: true });
   mkdirSync(path.dirname(manage), { recursive: true });
   mkdirSync(path.join(bundle, '.agents', 'skills', 'routing', 'sample'), { recursive: true });
+  mkdirSync(path.join(bundle, 'docs', 'reference', 'agents'), { recursive: true });
   mkdirSync(target, { recursive: true });
   copyFileSync(sourceSync, sync);
   copyFileSync(sourceManage, manage);
   writeFileSync(path.join(bundle, '.agents', 'skills', 'routing', 'sample', 'SKILL.md'), '# Sample\n');
   writeFileSync(path.join(bundle, 'skills-lock.json'), '{"skills":{"routing/sample":"one"}}\n');
   writeFileSync(path.join(bundle, 'skills.json'), '{"skills":[]}\n');
+  writeFileSync(path.join(bundle, 'docs', 'reference', 'agents', 'domain.md'), '# Canonical domain\n');
   writeFileSync(path.join(bundle, 'package.json'), '{"name":"fixture","version":"1.0.0"}\n');
   return { bundle, target, sync, manage };
 }
+
+test('first install preserves differing consumer documentation without blocking skills', t => {
+  const { bundle, target, sync } = lifecycleFixture(t, 'quirk-doc-preserve-');
+  const localDoc = '# Consumer domain\n';
+  mkdirSync(path.join(target, 'docs', 'reference', 'agents'), { recursive: true });
+  writeFileSync(path.join(target, 'docs', 'reference', 'agents', 'domain.md'), localDoc);
+
+  const preview = runNode(sync, [target], bundle);
+  assert.equal(preview.status, 0, preview.stderr || preview.stdout);
+  const report = JSON.parse(preview.stdout);
+  assert.equal(report.status, 'pass');
+  assert.ok(report.report.preserved.includes('docs/reference/agents/domain.md'));
+
+  const install = runNode(sync, [target, '--write'], bundle);
+  assert.equal(install.status, 0, install.stderr || install.stdout);
+  assert.equal(readFileSync(path.join(target, 'docs', 'reference', 'agents', 'domain.md'), 'utf8'), localDoc);
+  assert.ok(existsSync(path.join(target, '.agents', 'skills', 'routing', 'sample', 'SKILL.md')));
+});
 
 function runNode(script, args, cwd) {
   return spawnSync(process.execPath, [script, ...args], {

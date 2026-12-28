@@ -53,6 +53,17 @@ function isExcluded(relative) {
   const normalized = relative.split(path.sep).join('/');
   return excludeRegexes.some((regex) => regex.test(normalized));
 }
+// Governance and explanatory documents are optional adoption material. A
+// consumer repository may already have its own versions, so preserve those
+// files instead of treating them as installation-blocking conflicts.
+function isOptionalDocumentation(relative) {
+  const normalized = relative.split(path.sep).join('/');
+  return normalized.startsWith('docs/reference/agents/')
+    || normalized.startsWith('docs/reference/adr/')
+    || normalized.startsWith('docs/how-to/')
+    || normalized.startsWith('docs/explanation/')
+    || normalized === 'AUTHORSHIP.md';
+}
 const profileConfig = await fs.readFile(path.join(repoRoot, '.agents', 'profiles.json'), 'utf8')
   .then((text) => JSON.parse(text))
   .catch((error) => {
@@ -264,6 +275,10 @@ async function copyPath(source, target) {
   if (await exists(target)) {
     const targetStat = await fs.lstat(target);
     if (targetStat.isFile() && await hashFile(source) === await hashFile(target)) return;
+    if (isOptionalDocumentation(relative)) {
+      classify(relative, 'preserved');
+      return;
+    }
   }
   await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.copyFile(source, target);
@@ -344,8 +359,13 @@ for (const relative of copyEntries) {
         continue;
       }
       if (!same && !force) {
-        conflicts.push(relFile);
-        classify(relFile, 'failed');
+        if (isOptionalDocumentation(relFile)) {
+          classify(relFile, 'preserved');
+          continue;
+        } else {
+          conflicts.push(relFile);
+          classify(relFile, 'failed');
+        }
       } else if (!same) {
         classify(relFile, 'updated');
       }
