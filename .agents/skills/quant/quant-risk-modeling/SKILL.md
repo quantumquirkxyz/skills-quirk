@@ -26,6 +26,13 @@ tags: ["quant"]
 compatibility: ["quant-backtest", "quant-portfolio-opt", "quant-credit-risk"]
 approvalRequired: "true"
 approvalFor: ["write-files"]
+clauses:
+  - id: QUANT-RISK-1
+    text: "State model assumptions, validation horizon, uncertainty, and known failure regimes before interpreting a risk number."
+    check: "tests/skill-output-migration-quant.test.mjs#QUANT-RISK-1"
+  - id: QUANT-RISK-2
+    text: "Do not present a risk estimate as trusted when provenance, out-of-sample validation, or tail-risk diagnostics are incomplete."
+    check: "tests/skill-output-migration-quant.test.mjs#QUANT-RISK-2"
 ---
 
 ## Invocation
@@ -139,6 +146,91 @@ Markdown artifact: risk definition, model, measures, validation, and a note on w
 - any blockers or skipped validations are documented
 - the next consumer is identified or the work is handed off
 - Fixtures validated: Kupiec, traffic light, ES Acerbi–Székely, drawdown, stress test
+
+## Observability and risk disclosure
+
+Return a model card with data as-of timestamps, source and position hashes, parameter estimates, confidence intervals, validation sample boundaries, exception counts, stress scenarios, and a named reviewer or independent check. Explicitly disclose tail dependence, regime change, model risk, data-snooping, look-ahead, survivorship, and liquidity limitations. Mark the result inconclusive when any material diagnostic is unavailable; never convert an unvalidated estimate into a trading, investment, capital, or regulatory recommendation.
+
+For observability, emit a traceId and execution metrics (sample size, runtime, convergence status, exception count, and stress-scenario count) so validation can be independently audited.
+
+## Risk review runbook
+
+1. Freeze the portfolio, instrument universe, valuation timestamp, and currency.
+2. Snapshot point-in-time prices, positions, corporate actions, and risk factors.
+3. State the horizon, confidence level, loss convention, and capital interpretation.
+4. Separate calibration, validation, and final reporting windows.
+5. Choose a model whose assumptions are defensible for the observed regime.
+6. Test missingness, stale prices, look-ahead, survivorship, and leakage.
+7. Compute uncertainty intervals and sensitivity to parameters and sample windows.
+8. Run rolling or walk-forward validation, not only in-sample fit diagnostics.
+9. Include named historical, hypothetical, and reverse-stress scenarios.
+10. Check tail dependence, concentration, liquidity, and nonlinear exposures.
+11. Reconcile discrepancies between independent implementations or benchmarks.
+12. Record exceptions, reviewer decisions, and unresolved limitations in the artifact.
+
+### Stop conditions
+
+Stop as inconclusive when point-in-time provenance cannot be reconstructed.
+Stop when validation coverage is materially outside tolerance or exceptions cluster unexplained.
+Stop when regime change makes historical calibration misleading without a scenario overlay.
+Stop when data-snooping or multiple-testing controls are absent from a claimed discovery.
+Stop when a user requests an investment, capital, or regulatory conclusion beyond the evidence.
+Never hide a weak backtest behind a higher confidence level or a favorable scenario selection.
+
+### Evidence record
+
+The final report names the analyst, reviewer, as-of date, repository revision, and next consumer.
+It distinguishes observed losses from model-implied losses and assumptions.
+It lists skipped diagnostics and explains why each is not applicable.
+It preserves failed calibration output and exception timestamps.
+It provides the exact data snapshot and model configuration used for the estimate.
+It reports analytical uncertainty and states that the result is not investment advice.
+It includes a counterexample for dependence, tail, confidence-level, or liquidity violations.
+It records scenario rationale so stress selection cannot be optimized after seeing outcomes.
+It identifies data licenses, privacy constraints, and retention limits.
+It never embeds credentials, private paths, or personal attributes in the artifact.
+
+### Reviewer prompts
+
+- Is the risk object and loss convention unambiguous?
+- Are all data snapshots point-in-time and hashed?
+- Are model assumptions suitable for the current regime?
+- Are calibration and out-of-sample windows separated?
+- Are confidence intervals and tolerances reported?
+- Are coverage and independence tests appropriate?
+- Are tail dependence and concentration visible?
+- Are liquidity and transaction-cost limits considered?
+- Are stress scenarios named before results are interpreted?
+- Are data-snooping and multiple-testing controls documented?
+- Are failed diagnostics and limitations explicit?
+- Does the report avoid investment or regulatory advice?
+
+The reviewer records a pass or fail for each prompt, cites the model-card field that supports it, and assigns an owner and expiry to every accepted limitation. A second review is required after any change to data, parameters, horizon, scenario set, or regime assumption. The artifact is immutable after publication; corrections create a new revision with a new digest.
+
+### Minimal model-card fields
+
+run_id, revision, risk_object, horizon, confidence, data_asof, model, assumptions, validation, stress, uncertainty, limitations, reviewer, status.
+
+The model card is machine-readable, version controlled, and archived with the result.
+Every field has an owner and a clear source.
+Unknown values are null with an explanation, never silently omitted.
+
+The report links each claim to evidence.
+The reviewer can audit the estimate without privileged access.
+The status is validated, inconclusive, or blocked.
+
+Changes to the model card trigger a new review.
+Archived estimates retain their original digest.
+
+Any rerun records the parent revision and the new comparison result.
+Material uncertainty is escalated to the named owner.
+No estimate is silently promoted after a failed diagnostic.
+The consumer receives the limitation summary with the artifact.
+
+The owner acknowledges unresolved risk before publication.
+The artifact records the decision and expiry date.
+
+The reviewer signs off on the final limitation state.
 ---
 @include .agents/skills/platform/contract-base.xml
 

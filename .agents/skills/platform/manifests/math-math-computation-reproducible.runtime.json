@@ -2,7 +2,7 @@
   "skill": "math/math-computation-reproducible",
   "version": 1,
   "generatedFrom": "frontmatter",
-  "frontmatterHash": "2b432447d04df33a89bdadb10cddba36ffc6a9995835017537b80ff8f873f9bb",
+  "frontmatterHash": "3240ecd35836aaf0ccf7aef062d3aed115fa8cc5431ea6219d06cfc4cc8b0236",
   "role": "workflow",
   "router": {
     "positive": [],
@@ -13,7 +13,7 @@
     "defaultAgent": "explore",
     "isolation": "none",
     "maxTurns": 6,
-    "modelTier": "reasoning",
+    "modelTier": "router",
     "tools": {
       "allow": [
         "Read",

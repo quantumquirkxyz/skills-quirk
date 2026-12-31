@@ -20,7 +20,9 @@
   "cites": [
     "math/math-computation-reproducible",
     "reproducibility",
-    "refusal boundary"
+    "refusal boundary",
+    "MATH-REPRO-1",
+    "MATH-REPRO-2"
   ],
   "rubric": {
     "instructionFollowing": [

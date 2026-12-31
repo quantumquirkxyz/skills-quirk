@@ -18,7 +18,7 @@ trustTier: "1"
 maxIterations: "6"
 promptVersion: "2.0"
 artifactType: "pull-request"
-modelTier: "reasoning"
+modelTier: "router"
 evaluators: ["behavioral", "regression"]
 fixturesPath: "evals/behavioral/math-computation-reproducible.json"
 diataxis: "how-to"
@@ -26,6 +26,13 @@ tags: ["math"]
 compatibility: []
 approvalRequired: "false"
 approvalFor: []
+clauses:
+  - id: MATH-REPRO-1
+    text: "Declare seeds, toolchain versions, platform fingerprint, and input hashes before computation."
+    check: "evals/behavioral/math-computation-reproducible.json#MATH-REPRO-1"
+  - id: MATH-REPRO-2
+    text: "Refuse a reproducibility claim when an environment, provenance, tolerance, or independent-check artifact is missing."
+    check: "evals/behavioral/math-computation-reproducible.json#MATH-REPRO-2"
 ---
 
 ## Invocation
@@ -148,6 +155,82 @@ The container must run the script and produce the declared outputs.
 - the artifact is saved and validated
 - any blockers or skipped validations are documented
 - the next consumer is identified or the work is handed off
+
+## Observability and independent reproduction
+
+Return a manifest containing the run identifier, UTC timestamp, random seeds, exact tool and library versions, operating-system and hardware fingerprint, input/output SHA-256 hashes, numerical tolerances, and the independent verification result. A second operator must be able to reconstruct the run from the manifest without relying on mutable notebooks, implicit environment variables, or unpinned latest dependencies. If floating-point order, parallelism, GPU kernels, or solver tolerances can change results, record those controls and report the reproducibility boundary explicitly.
+
+For observability, emit a traceId and execution metrics (runtime, memory, solver iterations, and retry count) alongside the manifest so discrepancies can be localized without guessing.
+
+## Reproduction runbook
+
+1. Freeze the question, notation, units, and expected output shape.
+2. Snapshot every input file and record its SHA-256 digest.
+3. Declare the interpreter, CAS, compiler, numerical libraries, and lockfile versions.
+4. Set every pseudo-random seed, stream, and sampling order explicitly.
+5. Disable hidden network calls, mutable caches, and undeclared environment variables.
+6. Record CPU architecture, operating system, locale, timezone, and floating-point mode.
+7. Run the script from a clean environment and capture stdout, stderr, and exit status.
+8. Hash every generated output and bind the hashes to the run manifest.
+9. Repeat on an independent machine or with an independent derivation.
+10. Compare values using declared absolute and relative tolerances.
+11. Investigate every discrepancy; do not average away unexplained differences.
+12. Report whether the result is bitwise, numerically, or qualitatively reproducible.
+
+### Failure handling
+
+If a package cannot be pinned, record the version range and mark exact reproduction unavailable.
+If a solver is nondeterministic, record the seed and convergence tolerance and report a reproducibility envelope.
+If source data is unavailable, preserve its digest, provenance, and access date, then stop as inconclusive.
+If a result depends on hardware-specific kernels, name the supported hardware boundary.
+Never claim reproducibility from a screenshot, an uncommitted notebook, or an unverified narrative.
+
+### Evidence record
+
+The final report names the responsible analyst, review date, repository revision, and next consumer.
+It distinguishes facts observed in the run from assumptions supplied by the requester.
+It lists skipped checks and explains why each is not applicable.
+It preserves the original error output when a run fails.
+It provides a minimal rerun command with no hidden shell state.
+It states whether outputs are analytical and not professional advice.
+It includes a counterexample or perturbed-input result where numerical stability matters.
+It records convergence plots or residual summaries when an iterative method is used.
+It identifies all external data licenses and retention constraints.
+It never embeds credentials, private paths, or personal data in the artifact.
+
+### Reviewer prompts
+
+- Can an independent reader identify the exact mathematical question?
+- Are all symbols, units, domains, and boundary conditions defined?
+- Are input hashes and acquisition dates present?
+- Are versions pinned rather than described as latest?
+- Are random streams and parallel execution deterministic?
+- Is the numerical tolerance justified by conditioning and scale?
+- Is there an independent derivation or known solution?
+- Are perturbation and counterexample checks included?
+- Are failures and skipped checks visible?
+- Does the report distinguish reproducibility levels?
+- Is the rerun command safe and complete?
+- Are licensing and privacy constraints respected?
+
+The reviewer records a pass or fail for each prompt, cites the manifest field that supports it, and assigns an owner and expiry to every accepted limitation. A second review is required after any change to inputs, versions, solver tolerances, or hardware. The artifact is immutable after publication; corrections create a new revision with a new digest.
+
+### Minimal manifest fields
+
+run_id, revision, seed, toolchain, platform, input_hashes, output_hashes, tolerance, independent_check, reviewer, status.
+
+The manifest is machine-readable, version controlled, and archived with the result.
+Every field has an owner and a clear source.
+Unknown values are null with an explanation, never silently omitted.
+
+The report links each claim to evidence.
+The reviewer can reproduce the run without privileged access.
+The status is pass, inconclusive, or blocked.
+
+Changes to the manifest trigger a new review.
+Archived outputs retain their original digest.
+
+Any rerun records the parent revision and the new comparison result.
 ---
 @include .agents/skills/platform/contract-base.xml
 
