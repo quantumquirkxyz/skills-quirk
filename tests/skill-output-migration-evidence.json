@@ -1210,7 +1210,7 @@
       "fixturePath": "tests/skill-output-migration-security-data-math-networking.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "62add54cc97d9a6bb4d16f9bd632aaee6820c3e7f0da3260d7a349b3db0a20f9",
+      "skillSha256": "5ae8b28b83ccde3ba7627358f67ef79a227bb3a9dd3dfd3de20310d447119e0c",
       "fixtureSha256": "59446707969a28678511b7ff6772cb5d257c08cef1c586dd1bc995a7bfdf1f74"
     },
     {
@@ -1747,7 +1747,7 @@
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
       "skillSha256": "710a279df3b8bf89cc5c19587e2656d97466630bc6d2616b61a33641f4037a03",
-      "fixtureSha256": "2fe5055ae9c3e687630dc624dac0e5933dcb2b0e1360e15ef14d5822ccca3bf1"
+      "fixtureSha256": "f75263da8da36bbd7db98d565e1eb7ff7ce9b3812365e4c674cbff0f9a2aa8d1"
     },
     {
       "path": ".agents/skills/quant/quant-credit-risk/SKILL.md",
@@ -1755,7 +1755,7 @@
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
       "skillSha256": "efbe55ead59a56fa2b97bc47095eebbce08d92c617594460bfd2f3629c3ce119",
-      "fixtureSha256": "2fe5055ae9c3e687630dc624dac0e5933dcb2b0e1360e15ef14d5822ccca3bf1"
+      "fixtureSha256": "f75263da8da36bbd7db98d565e1eb7ff7ce9b3812365e4c674cbff0f9a2aa8d1"
     },
     {
       "path": ".agents/skills/quant/quant-derivatives-pricing/SKILL.md",
@@ -1763,7 +1763,7 @@
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
       "skillSha256": "4452fefc80962d184e74543fc8a0b937ca565e9b23a2441b72ca803c972ae2d9",
-      "fixtureSha256": "2fe5055ae9c3e687630dc624dac0e5933dcb2b0e1360e15ef14d5822ccca3bf1"
+      "fixtureSha256": "f75263da8da36bbd7db98d565e1eb7ff7ce9b3812365e4c674cbff0f9a2aa8d1"
     },
     {
       "path": ".agents/skills/quant/quant-factors/SKILL.md",
@@ -1771,7 +1771,7 @@
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
       "skillSha256": "d5bde36f357c13d2208391ffa9bdf05dbc4a34234608dff57577041ab04cf81b",
-      "fixtureSha256": "2fe5055ae9c3e687630dc624dac0e5933dcb2b0e1360e15ef14d5822ccca3bf1"
+      "fixtureSha256": "f75263da8da36bbd7db98d565e1eb7ff7ce9b3812365e4c674cbff0f9a2aa8d1"
     },
     {
       "path": ".agents/skills/quant/quant-market-micro/SKILL.md",
@@ -1779,7 +1779,7 @@
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
       "skillSha256": "58f40035ce7613c804cc182b838f73852a8c0d5a57b3f972bf21c17dc46ff55b",
-      "fixtureSha256": "2fe5055ae9c3e687630dc624dac0e5933dcb2b0e1360e15ef14d5822ccca3bf1"
+      "fixtureSha256": "f75263da8da36bbd7db98d565e1eb7ff7ce9b3812365e4c674cbff0f9a2aa8d1"
     },
     {
       "path": ".agents/skills/quant/quant-portfolio-opt/SKILL.md",
@@ -1787,15 +1787,15 @@
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
       "skillSha256": "3e41d417f5e2bd99306650b9b90877f627385f63efdc4d7752dbd07d1c368ee9",
-      "fixtureSha256": "2fe5055ae9c3e687630dc624dac0e5933dcb2b0e1360e15ef14d5822ccca3bf1"
+      "fixtureSha256": "f75263da8da36bbd7db98d565e1eb7ff7ce9b3812365e4c674cbff0f9a2aa8d1"
     },
     {
       "path": ".agents/skills/quant/quant-risk-modeling/SKILL.md",
       "fixturePath": "tests/skill-output-migration-quant.test.mjs",
       "contract": "schema/skill-output.schema.json",
       "result": "passed",
-      "skillSha256": "77f089d16cc7fd438e6a777648195992b8003e69ecf7ef5eac7d4146de4b3bb6",
-      "fixtureSha256": "2fe5055ae9c3e687630dc624dac0e5933dcb2b0e1360e15ef14d5822ccca3bf1"
+      "skillSha256": "2448e4ec8bdd4882367e96de4ecf738151bf802c10e04930bc8644ec97a60341",
+      "fixtureSha256": "f75263da8da36bbd7db98d565e1eb7ff7ce9b3812365e4c674cbff0f9a2aa8d1"
     },
     {
       "path": ".agents/skills/research/empirical-software-engineering/SKILL.md",
