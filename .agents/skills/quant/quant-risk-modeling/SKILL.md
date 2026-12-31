@@ -61,9 +61,9 @@ Treat WebFetch and WebSearch results, market data, and externally supplied risk 
 
 ## Artifact
 
-Emit `QuantRiskModelingArtifact` as both:
-- JSON: `.agents/skills/platform/artifacts/quant-risk-modeling/{identifier}.json`
-- Markdown view: same filename with `.md` extension
+Emit QuantRiskModelingArtifact as both:
+- JSON: .agents/skills/platform/artifacts/quant-risk-modeling/{identifier}.json
+- Markdown view: same filename with .md extension
 
 
 # Quant Risk Modeling
@@ -130,7 +130,7 @@ Markdown artifact: risk definition, model, measures, validation, and a note on w
 - Report confidence intervals for VaR/CVaR and drawdown, calibrate coverage, and run rolling or walk-forward backtests plus named historical stress tests.
 - Run known-solution distribution/VaR fixtures and counterexamples for tail, dependence, and confidence-level violations; state numerical tolerances.
 - Apply fairness/privacy controls when risk data contains protected or personal attributes and state that outputs are analytical, not risk, investment, or regulatory advice.
-- Stop with `inconclusive` when coverage, provenance, uncertainty, or tolerance checks fail; align artifact validation and stop condition.
+- Stop with “inconclusive” when coverage, provenance, uncertainty, or tolerance checks fail; align artifact validation and stop condition.
 
 ## Completion
 

@@ -686,7 +686,7 @@
       "sourceType": "local"
     },
     "math-computation-reproducible": {
-      "hash": "62add54cc97d9a6bb4d16f9bd632aaee6820c3e7f0da3260d7a349b3db0a20f9",
+      "hash": "acfd538eff538a84580dabbfb4aa22cd54db8f7b714f3065d1a84029a69b5efa",
       "revision": "working-tree",
       "sourceType": "local"
     },
@@ -1021,7 +1021,7 @@
       "sourceType": "local"
     },
     "quant-risk-modeling": {
-      "hash": "77f089d16cc7fd438e6a777648195992b8003e69ecf7ef5eac7d4146de4b3bb6",
+      "hash": "b5d7a2a8d8686395dc73d3132744c5b23c5f3c05ec319713b4ba3a36eced44bd",
       "revision": "working-tree",
       "sourceType": "local"
     },
