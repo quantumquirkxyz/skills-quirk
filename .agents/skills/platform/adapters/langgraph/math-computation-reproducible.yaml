@@ -8,7 +8,7 @@ nodes:
     tool: read
   - id: execute
     type: llm
-    model: reasoning
+    model: router
   - id: verify
     type: tool
     tool: check

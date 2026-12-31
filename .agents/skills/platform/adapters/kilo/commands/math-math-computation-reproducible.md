@@ -21,6 +21,6 @@ When to use: Make mathematical computations reproducible — SymPy, Mathematica,
 
 - risk: low; trust tier: 1; approval required: no
 - side effects: none
-- isolation: none; model tier: reasoning
+- isolation: none; model tier: router
 
 Stop when: All artifacts saved; container builds; result reproducible from artifacts alone.
