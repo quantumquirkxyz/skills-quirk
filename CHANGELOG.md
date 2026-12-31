@@ -10,6 +10,8 @@ This project follows semantic versioning once releases are cut:
 
 ## [Unreleased]
 
+- Hardened hard-science and quantitative-finance skills with explicit no-code routing and clarify, formalize, solve/derive, verify, report workflows.
+
 - Refined delivery workflow contracts with typed graph artifacts, compiler rejection of missing, duplicate, unproduced, and mismatched artifacts, regenerated delivery manifests, negative compiler regression coverage, and delivery control-plane documentation.
 - Fixed release-metadata validation to evaluate the cumulative PR or push range instead of only the latest commit.
 - Repaired baseline validation gates by aligning QSLP guardrail expectations, restoring portable I/O projection consistency, and regenerating QSLP metadata projections.
