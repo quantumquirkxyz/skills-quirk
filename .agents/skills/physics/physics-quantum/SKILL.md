@@ -171,4 +171,12 @@ Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`),
 - `rabi-oscillation` — known-solution: closed two-level driven system; `sesolve` (not `mesolve`); expect population oscillation `P_e(t) = sin²(Ω t / 2)` on resonance, tolerance 1e-4.
 - `lindblad-decay` — known-solution: open qubit amplitude damping with collapse operator `C = sqrt(γ) σ⁻`; `mesolve`; excited-state population decays `P_e(t) = exp(-γ t)`, trace of ρ stays 1 within 1e-8, tolerance 1e-4.
 - `dmrg-convergence` — known-solution: spin-1/2 Heisenberg chain; sweep bond dimension χ; require truncation error ≤ 1e-8; report converged ground-state energy per site and the χ at convergence.
- 
+
+## Hard-science workflow (including no-code requests)
+
+**Use when:** Route a request about a mathematical, physical, statistical, quantitative-finance, or computer-science-theory problem even when the user does not mention code, implementation, or software deliverables.
+
+**Workflow:** clarify definitions, assumptions, units, data, and scope; formalize equations, hypotheses, objectives, or model; solve/derive/compute/simulate using an appropriate analytic or numerical method; verify with an independent derivation, limiting case, dimensional/statistical sanity check, or reproducible cross-check; report the derivation, proof sketch, model, dataset, or technical report with explicit assumptions, limitations, and uncertainty.
+
+**Deliverable and handoff:** When no code is requested, produce the domain artifact (derivation, proof sketch, model, dataset, or report). Route to the software Core Flow only when the user explicitly requests an implementation artifact, executable analysis, or pull request.
+

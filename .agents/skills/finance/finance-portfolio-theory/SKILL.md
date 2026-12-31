@@ -107,4 +107,8 @@ Apply **Modern Portfolio Theory** — efficient frontier, CAPM, APT, performance
 - the next consumer is identified or the work is handed off
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+
+## Hard-science workflow (including no-code requests)
+
+**Use when:** Route quantitative-finance theory, valuation, portfolio, or risk questions even without code or implementation intent. Clarify assumptions, data, units, horizon, and risk measures; formalize the model and objective; derive/compute/simulate; verify independently with limiting cases, benchmark or sensitivity checks; report a model, derivation, dataset, or report with assumptions and limitations. Route to the software Core Flow only for an explicitly requested implementation artifact.
+

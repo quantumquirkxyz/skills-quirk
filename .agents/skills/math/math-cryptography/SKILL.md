@@ -171,4 +171,12 @@ Analyse or design a **cryptographic construction** with explicit hardness assump
 - quality gates all passed or explicitly documented as blocked
 ---
 @include .agents/skills/platform/contract-base.xml
- 
+
+## Hard-science workflow (including no-code requests)
+
+**Use when:** Route a request about a mathematical, physical, statistical, quantitative-finance, or computer-science-theory problem even when the user does not mention code, implementation, or software deliverables.
+
+**Workflow:** clarify definitions, assumptions, units, data, and scope; formalize equations, hypotheses, objectives, or model; solve/derive/compute/simulate using an appropriate analytic or numerical method; verify with an independent derivation, limiting case, dimensional/statistical sanity check, or reproducible cross-check; report the derivation, proof sketch, model, dataset, or technical report with explicit assumptions, limitations, and uncertainty.
+
+**Deliverable and handoff:** When no code is requested, produce the domain artifact (derivation, proof sketch, model, dataset, or report). Route to the software Core Flow only when the user explicitly requests an implementation artifact, executable analysis, or pull request.
+

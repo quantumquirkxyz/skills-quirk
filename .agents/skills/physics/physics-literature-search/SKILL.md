@@ -180,4 +180,12 @@ Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`),
 - `deduplication` — counterexample: `arXiv:2401.12345v1` and `arXiv:2401.12345v3` must resolve to one paper; two distinct papers with identical titles but different authors/arXiv IDs must not be merged.
 - `citation-completeness` — known-solution: a paper tracked in ADS, INSPIRE, and arXiv must show consistent citation counts within the agreed threshold; a divergence beyond threshold is flagged.
 - `rate-limit` — counterexample: a burst of requests exceeding arXiv's one-per-second limit must trigger backoff/retries; a continued hammer after repeated 429s must stop and report blocked.
- 
+
+## Hard-science workflow (including no-code requests)
+
+**Use when:** Route a request about a mathematical, physical, statistical, quantitative-finance, or computer-science-theory problem even when the user does not mention code, implementation, or software deliverables.
+
+**Workflow:** clarify definitions, assumptions, units, data, and scope; formalize equations, hypotheses, objectives, or model; solve/derive/compute/simulate using an appropriate analytic or numerical method; verify with an independent derivation, limiting case, dimensional/statistical sanity check, or reproducible cross-check; report the derivation, proof sketch, model, dataset, or technical report with explicit assumptions, limitations, and uncertainty.
+
+**Deliverable and handoff:** When no code is requested, produce the domain artifact (derivation, proof sketch, model, dataset, or report). Route to the software Core Flow only when the user explicitly requests an implementation artifact, executable analysis, or pull request.
+

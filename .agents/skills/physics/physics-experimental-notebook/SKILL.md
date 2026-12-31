@@ -176,4 +176,12 @@ Return `status` (`planned`, `observed`, `validated`, `uncertain`, or `blocked`),
 - `uncertainty-propagation` — known-solution: two repeated measurements (10.12, 10.18) with Type B calibration component `u_B = 0.05`; expected combined `u_c ≈ 0.053`, expanded `U = 2 · u_c ≈ 0.106`, reported as `10.15 ± 0.11`.
 - `calibration-traceability` — counterexample: a measurement whose calibration certificate is expired or lacks the standard-source chain must be flagged and excluded from the FAIR entry.
 - `audit-trail-immutability` — counterexample: an edited or deleted notebook entry without an addendum or signed commit must be rejected as non-immutable.
- 
+
+## Hard-science workflow (including no-code requests)
+
+**Use when:** Route a request about a mathematical, physical, statistical, quantitative-finance, or computer-science-theory problem even when the user does not mention code, implementation, or software deliverables.
+
+**Workflow:** clarify definitions, assumptions, units, data, and scope; formalize equations, hypotheses, objectives, or model; solve/derive/compute/simulate using an appropriate analytic or numerical method; verify with an independent derivation, limiting case, dimensional/statistical sanity check, or reproducible cross-check; report the derivation, proof sketch, model, dataset, or technical report with explicit assumptions, limitations, and uncertainty.
+
+**Deliverable and handoff:** When no code is requested, produce the domain artifact (derivation, proof sketch, model, dataset, or report). Route to the software Core Flow only when the user explicitly requests an implementation artifact, executable analysis, or pull request.
+
