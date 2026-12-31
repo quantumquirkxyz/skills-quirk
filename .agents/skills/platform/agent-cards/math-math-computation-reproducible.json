@@ -23,7 +23,7 @@
       ],
       "parameters": {
         "trustTier": "1",
-        "modelTier": "reasoning",
+        "modelTier": "router",
         "artifactType": "pull-request"
       }
     }
