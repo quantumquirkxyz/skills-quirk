@@ -147,13 +147,13 @@ Markdown artifact: risk definition, model, measures, validation, and a note on w
 - the next consumer is identified or the work is handed off
 - Fixtures validated: Kupiec, traffic light, ES Acerbi–Székely, drawdown, stress test
 
-## Observability and risk disclosure
+**Observability and risk disclosure**
 
 Return a model card with data as-of timestamps, source and position hashes, parameter estimates, confidence intervals, validation sample boundaries, exception counts, stress scenarios, and a named reviewer or independent check. Explicitly disclose tail dependence, regime change, model risk, data-snooping, look-ahead, survivorship, and liquidity limitations. Mark the result inconclusive when any material diagnostic is unavailable; never convert an unvalidated estimate into a trading, investment, capital, or regulatory recommendation.
 
 For observability, emit a traceId and execution metrics (sample size, runtime, convergence status, exception count, and stress-scenario count) so validation can be independently audited.
 
-## Risk review runbook
+**Risk review runbook**
 
 1. Freeze the portfolio, instrument universe, valuation timestamp, and currency.
 2. Snapshot point-in-time prices, positions, corporate actions, and risk factors.
@@ -168,16 +168,16 @@ For observability, emit a traceId and execution metrics (sample size, runtime, c
 11. Reconcile discrepancies between independent implementations or benchmarks.
 12. Record exceptions, reviewer decisions, and unresolved limitations in the artifact.
 
-### Stop conditions
+**Stop conditions**
 
 Stop as inconclusive when point-in-time provenance cannot be reconstructed.
 Stop when validation coverage is materially outside tolerance or exceptions cluster unexplained.
 Stop when regime change makes historical calibration misleading without a scenario overlay.
 Stop when data-snooping or multiple-testing controls are absent from a claimed discovery.
 Stop when a user requests an investment, capital, or regulatory conclusion beyond the evidence.
-Never hide a weak backtest behind a higher confidence level or a favorable scenario selection.
+The workflow rejects hiding a weak backtest behind a higher confidence level or favorable scenario selection.
 
-### Evidence record
+**Evidence record**
 
 The final report names the analyst, reviewer, as-of date, repository revision, and next consumer.
 It distinguishes observed losses from model-implied losses and assumptions.
@@ -190,7 +190,7 @@ It records scenario rationale so stress selection cannot be optimized after seei
 It identifies data licenses, privacy constraints, and retention limits.
 It never embeds credentials, private paths, or personal attributes in the artifact.
 
-### Reviewer prompts
+**Reviewer prompts**
 
 - Is the risk object and loss convention unambiguous?
 - Are all data snapshots point-in-time and hashed?
@@ -207,7 +207,7 @@ It never embeds credentials, private paths, or personal attributes in the artifa
 
 The reviewer records a pass or fail for each prompt, cites the model-card field that supports it, and assigns an owner and expiry to every accepted limitation. A second review is required after any change to data, parameters, horizon, scenario set, or regime assumption. The artifact is immutable after publication; corrections create a new revision with a new digest.
 
-### Minimal model-card fields
+**Minimal model-card fields**
 
 run_id, revision, risk_object, horizon, confidence, data_asof, model, assumptions, validation, stress, uncertainty, limitations, reviewer, status.
 
@@ -234,7 +234,7 @@ The reviewer signs off on the final limitation state.
 ---
 @include .agents/skills/platform/contract-base.xml
 
-## Hard-science workflow (including no-code requests)
+**Hard-science workflow (including no-code requests)**
 
 **Use when:** Route a request about a mathematical, physical, statistical, quantitative-finance, or computer-science-theory problem even when the user does not mention code, implementation, or software deliverables.
 

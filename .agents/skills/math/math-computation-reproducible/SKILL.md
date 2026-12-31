@@ -156,13 +156,13 @@ The container must run the script and produce the declared outputs.
 - any blockers or skipped validations are documented
 - the next consumer is identified or the work is handed off
 
-## Observability and independent reproduction
+**Observability and independent reproduction**
 
 Return a manifest containing the run identifier, UTC timestamp, random seeds, exact tool and library versions, operating-system and hardware fingerprint, input/output SHA-256 hashes, numerical tolerances, and the independent verification result. A second operator must be able to reconstruct the run from the manifest without relying on mutable notebooks, implicit environment variables, or unpinned latest dependencies. If floating-point order, parallelism, GPU kernels, or solver tolerances can change results, record those controls and report the reproducibility boundary explicitly.
 
 For observability, emit a traceId and execution metrics (runtime, memory, solver iterations, and retry count) alongside the manifest so discrepancies can be localized without guessing.
 
-## Reproduction runbook
+**Reproduction runbook**
 
 1. Freeze the question, notation, units, and expected output shape.
 2. Snapshot every input file and record its SHA-256 digest.
@@ -177,15 +177,15 @@ For observability, emit a traceId and execution metrics (runtime, memory, solver
 11. Investigate every discrepancy; do not average away unexplained differences.
 12. Report whether the result is bitwise, numerically, or qualitatively reproducible.
 
-### Failure handling
+**Failure handling**
 
 If a package cannot be pinned, record the version range and mark exact reproduction unavailable.
 If a solver is nondeterministic, record the seed and convergence tolerance and report a reproducibility envelope.
 If source data is unavailable, preserve its digest, provenance, and access date, then stop as inconclusive.
 If a result depends on hardware-specific kernels, name the supported hardware boundary.
-Never claim reproducibility from a screenshot, an uncommitted notebook, or an unverified narrative.
+Claims based on a screenshot, an uncommitted notebook, or an unverified narrative are rejected.
 
-### Evidence record
+**Evidence record**
 
 The final report names the responsible analyst, review date, repository revision, and next consumer.
 It distinguishes facts observed in the run from assumptions supplied by the requester.
@@ -198,7 +198,7 @@ It records convergence plots or residual summaries when an iterative method is u
 It identifies all external data licenses and retention constraints.
 It never embeds credentials, private paths, or personal data in the artifact.
 
-### Reviewer prompts
+**Reviewer prompts**
 
 - Can an independent reader identify the exact mathematical question?
 - Are all symbols, units, domains, and boundary conditions defined?
@@ -215,7 +215,7 @@ It never embeds credentials, private paths, or personal data in the artifact.
 
 The reviewer records a pass or fail for each prompt, cites the manifest field that supports it, and assigns an owner and expiry to every accepted limitation. A second review is required after any change to inputs, versions, solver tolerances, or hardware. The artifact is immutable after publication; corrections create a new revision with a new digest.
 
-### Minimal manifest fields
+**Minimal manifest fields**
 
 run_id, revision, seed, toolchain, platform, input_hashes, output_hashes, tolerance, independent_check, reviewer, status.
 
@@ -234,7 +234,7 @@ Any rerun records the parent revision and the new comparison result.
 ---
 @include .agents/skills/platform/contract-base.xml
 
-## Hard-science workflow (including no-code requests)
+**Hard-science workflow (including no-code requests)**
 
 **Use when:** Route a request about a mathematical, physical, statistical, quantitative-finance, or computer-science-theory problem even when the user does not mention code, implementation, or software deliverables.
 
